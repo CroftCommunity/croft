@@ -391,10 +391,27 @@ once croft-stack accepts it.
 
 ## Concurrency Map
 
-Phases 1–4 touch only croft, in this worktree (`worktrees/session-state/croft`,
-`claude/session-state`). Phase 5 contends for both phones and waits for their claims (held by
-`croftc-ac` for the relay-flap reading at the time of writing). The broker child plan is
-croft-stack's surface and is not claimed from here.
+Phases 1–4 touch only croft, in one worktree. Phase 5 contends for both phones and waits for
+their claims (held by `croftc-ac` for the relay-flap reading at the time of writing). The
+broker child plan is croft-stack's surface and is not claimed from here.
+
+## Starting the build
+
+The build has not started, and no worktree holds it. The placeholder worktree
+(`worktrees/session-state/croft`, `claude/session-state`) was removed 2026-11-30 once this plan
+was on main; its handoff notes are recorded here so nothing lived only in an untracked file.
+
+- Cut a fresh worktree and branch from `origin/main`
+  (`git -C croft worktree add ../worktrees/session-state/croft -b claude/session-state origin/main`).
+- Phases 1–4 are RED-first, with `make gate` green at each phase end. The Phase 1 mutation
+  audit runs in a detached scratch worktree with no `CARGO_TARGET_DIR` override.
+- Phase 5 needs the `testbed--samsung` and `testbed--pixel` claims and a `DEVICE-QUEUE.md`
+  seat. Step 0 is re-sign-in. Never `adb install -r` over the released APK.
+- croft main's `security / deps` gate has been red since 2026-10-26 (the workspace-wide
+  advisory triage, croft-stack `TODO.md` § Open). Check whether that triage has landed before
+  reading a red there as this build's.
+- The broker asks from D3 are filed in croft-stack `TODO.md` (croft-stack #44); they are
+  surfaced there, not built here.
 
 ## Out of scope
 
