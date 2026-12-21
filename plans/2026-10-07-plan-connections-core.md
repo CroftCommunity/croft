@@ -3,18 +3,34 @@
 **Status:** DRAFT, PARKED 2026-10-27 (owner) — landed as the plan of record so it is not an
 open PR; the owner's attention is on the Drystone protocol docs first. Pass 1 (croftc-06).
 The three framing decisions are the owner's, made 2026-10-07 (see *Decisions*); nothing
-below them is reviewed. **Before Phase 0:** an owner review pass and answers to the seven
-*Open Questions*. **No code before review.**
+below them is reviewed. **Before Phase 0:** an owner review pass and answers to the six
+*Open Questions* still open (1 to 5 and 7; question 6 was answered 2026-12-21). **No code
+before review.**
 **Pass 1 and its gap-analysis step done 2026-12-21** (the skill's structure added and every
-fact re-checked against today's code; see the Review Log); next Pass 2. Still PARKED: the
-re-check restarts nothing.
+fact re-checked against today's code; see the Review Log), **and the walk answers applied the
+same day**; next Pass 2. Still PARKED: neither the re-check nor the answers restart anything.
 
-**Family (2026-12-21):** the messaging plans name this file as their social-graph member:
-discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` (the family table and
-decisions 43, 50, 51) and `plans/2026-12-21-plan-social-app.md` (its decision 9). What they
-expect of it is wider than what it holds; that widening is an owner walk, recorded as Open
-Question 6 and not designed here. The social-app plan's people view (its task A4) waits on
-that walk by name; nothing in this plan waits on the social-app plan.
+**What this plan waits on (owner, 2026-12-21).** Two things, both the owner's word. First, the
+un-park. Second, the parent plan's ACCEPTED: asked what may start before the parent
+(discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md`) is ACCEPTED, with
+option 12 being "looking may start, building waits", the owner answered, verbatim: *"12"*.
+The looking that may start is the real-constraints plan's witnessed run and its reading
+tasks only. Nothing of this plan is in that set: Phase 0's probes and every C task wait.
+
+**Family (2026-12-21): this plan is the calling-side rule, not the home of the graph.** The
+family is twelve plans. The home of the social graph for messaging is the people plan,
+`plans/2026-12-21-plan-people.md` (tasks PP.1a, PP.1b, PP.2a, PP.2b, PP.3, PP.4). Asked where
+"the people in your graph" lives, with option 5 a new small people plan and option 4 widening
+and un-parking this one, the owner answered, verbatim: *"I think 5 and that includes 4
+potentially?"* So this plan stays PARKED and stays what it was written as: one rule for "may
+this person call me" over atproto follows, and mute. The people plan is written so that a
+follow can become a second kind of connection in the same graph later; at that point it may
+read this plan's rule or absorb it. That later step is designed in neither plan. The
+social-app plan's people view waits on the people plan, not on this one; nothing in this plan
+waits on the social-app plan or on the people plan. The design of how a persona and an
+atproto account are related is the persona-identity plan's, discovery
+`alpha/plans/2026-12-21-plan-identity-flows-from-the-persona.md` (tasks IF.1 to IF.8,
+discovery IF.D1 to IF.D3); this plan's C6c waits on it (Open Question 7).
 
 **Paths:** admit files are written short below; `croft-relay-admit/…` means croft-stack
 `relay/source/crates/croft-relay-admit/…`.
@@ -172,8 +188,11 @@ under croft-stack `relay/source/crates/croft-relay-admit/`.
    `update.rs`, `wire.rs`. `grep -rn 'mod connections\|mod grant\|SubjectId'` over `core`,
    `ports`, `ffi/src`: 0 hits.
 10. **`chat-core`'s mute.** `core/chat-core/src/model.rs:101–103` (`muted:
-    BTreeSet<PrincipalId>`), intents `ToggleMute` / `SetMuted` at `:141–142`, the persist effect
-    at `:164–165`, toggled in `update.rs:78–85`. It reaches the screen through
+    BTreeSet<PrincipalId>`), intents `ToggleMute` at `:141` and `SetMuted` at `:143`, the
+    persist effect `PersistMuted` at `:167`, handled in `update.rs:77` and `:84`. **The set is
+    not stored today:** the session drops the effect (`ffi/src/session.rs:347`,
+    `Effect::PersistMuted(_) => Ok(())`, with a comment that it has no home in the store yet),
+    so a mute does not survive a restart. It reaches the screen through
     `ffi/src/lib.rs:246,308,421,436` and `android/social` (`Rendering.kt:66,110`,
     `SocialScreen.kt:174`, `SocialSurface.kt:403`). The calling app reads none of it.
 11. **`PrincipalId` is `[u8; 32]`** (`core/social-tree-core/src/model.rs:62`): a persona-key
@@ -193,6 +212,14 @@ under croft-stack `relay/source/crates/croft-relay-admit/`.
 15. **Workspace rules cited.** `TRACKING.md:120–126` (no `-N`), `SHARED-CODE.md:74` ("a copy
     is debt with a name"), `SHARED-CODE.md:136` (check 47c), `DEPLOYMENT.md:46` (staging
     rehearses the next artifact), `COORDINATION.md:385` (claim file naming).
+16. **The two plans this one now points at exist.** croft `plans/2026-12-21-plan-people.md`
+    (its Open Question 4 is "Mute, block and remove: one thing, two or three?", tagged for
+    PP.2; its discovery task PP-D3 asks where the mute set lives when PP.2 starts) and
+    discovery `alpha/plans/2026-12-21-plan-identity-flows-from-the-persona.md` (its question
+    16 is "When a mapping exists, does calling's rule read it?", tagged for IF.5 and stated to
+    gate this plan's C6c; its task IF.7b writes the answer into this file). Read 2026-12-21 in
+    the `drystone-apply` worktree; both are drafts on open pull requests (croft 39, discovery
+    89), not on `main`.
 
 **Not observed live, carried as risks:** what `getRelationships` returns for blocked,
 deactivated and not-found actors (P0.4); a croft-stack CI fetch of a croft git dependency
@@ -217,8 +244,8 @@ deactivated and not-found actors (P0.4); a croft-stack CI fetch of a croft git d
   `croft-stack--admit-pin`.
 - **Device runs.** C4d needs a `testbed--<resource>` claim, the device queue
   (`bash .claude/bin/device-queue.sh --have samsung`), and re-sign-in as step 0.
-- **Calendar.** None. The plan is PARKED; it restarts only on the owner's word and after the
-  walk Open Question 6 asks for.
+- **Calendar.** None. The plan is PARKED; it restarts only on the owner's word, and not
+  before the parent plan is ACCEPTED (the header's "What this plan waits on").
 - **Rollback.** C1–C2 are additive and revert by reverting the merge. C3 reverts by pinning
   the previous admit release and converging, staging first; the exact rollback
   command is read from croft-stack's deploy docs when C3c is planned in detail, not assumed here. C4 reverts by reverting the merge; no release is cut by this plan.
@@ -239,13 +266,24 @@ Neighbours, re-read 2026-12-21:
 - **The messaging family (2026-12-21).** `plans/2026-12-21-plan-identity-and-pairing.md` task
   M3.4 adds a `PairingRecord` in `ports/store-redb/src/local.rs`, and
   `plans/2026-12-21-plan-delivery-engine.md` task M2.7 adds local take-back; neither writes
-  into `social-tree-core::connections` or `call-core` as written today. Whether they should is
-  Open Question 6. For `android/social` the family's one ownership rule applies: the social-app
+  into `social-tree-core::connections` or `call-core` as written today. Whether they should
+  was Open Question 6, answered 2026-12-21: they do not; the people plan reads what they
+  persist. For `android/social` the family's one ownership rule applies: the social-app
   plan owns layout, wording and composables. The sibling task owns the engine call, the FFI
   surface and the journey test. Where both touch one Kotlin file, the sibling's wiring lands
   first and the social-app task follows. Under that rule this plan is a sibling: C6b owns the
   engine call and the bindings test and writes no Kotlin in `android/social` (the FFI shape of
   `muted` is kept).
+- **The people plan (2026-12-21).** Its PP.1a adds `core/social-tree-core/src/people.rs` and
+  a `pub mod` line in `core/social-tree-core/src/lib.rs`, the same file C1a adds its own line
+  to, and edits the connections passage of `docs/adr/0002-core-layering.md`, which C1b also
+  edits. Its PP.1b and PP.2b write `ffi/src/lib.rs`, which C6b may write. None of these is a
+  dependency in either direction; they are shared files, so whichever lands second rebases.
+  Mute is the one real overlap: the people plan's PP-D3 and its Open Question 4 ask where
+  mute lives and whether that plan gives it a store, and C6 moves the same set. If the people
+  plan's answer gives mute a home first, C6a and C6b are re-read against it before they start.
+- **The persona-identity plan (2026-12-21).** Design only; it writes no code this plan
+  writes. Its task IF.7b edits this file's Open Question 7 once its section 5 is walked.
 - croft-stack: C3 touches `croft-relay-admit` and the deploy pins: a **claim**
   (`croft-stack--admit-pin`) and the staging-first rule (`DEPLOYMENT.md`).
 - connect: C4d touches nothing in connect beyond a `TODO.md` line; the register row is in the
@@ -536,7 +574,7 @@ honouring it; calling starts to. What a muted caller *experiences* is an Open Qu
 
 **C6b — chat reads it from there.**
 - **Call chain:** `ChatSession` (ffi) → `chat_core::update` (`ToggleMute`, `SetMuted`,
-  `update.rs:78–85`) → the connections annotation → projection → `ffi/src/lib.rs:421,436` →
+  `update.rs:77` and `:84`) → the connections annotation → projection → `ffi/src/lib.rs:421,436` →
   `android/social` rendering.
 - **Wiring test:** `ffi/kotlin/src/test/kotlin/WiringTest.kt` extended: toggle mute through the
   generated bindings, project, and read `muted == true` on the member and the line. It must
@@ -544,8 +582,10 @@ honouring it; calling starts to. What a muted caller *experiences* is an Open Qu
 - **Depends on:** C6a.
 - **Write-set:** `core/chat-core/src/model.rs`, `core/chat-core/src/update.rs`,
   `ffi/src/lib.rs` (only if the projection's source changes shape).
-- **Risks:** the persisted mute set's stored form (the shell owns durability,
-  `model.rs:164–165`); pre-1.0, no migration layer unless asked.
+- **Risks:** the mute set has no stored form today (the effect is dropped at
+  `ffi/src/session.rs:347`, Verified Assumption 10), so there is nothing to migrate, and
+  this part does not add a store; whether mute gets one, and where, is the people plan's
+  Open Question 4 and its PP-D3. If that answer lands first, this part is re-read against it.
 - **Done when:** (behavioural) muting a person in the social app still marks their lines and
   their member row, with the set held by connections; (verification) `make bindings`, then
   `make gate`.
@@ -553,7 +593,9 @@ honouring it; calling starts to. What a muted caller *experiences* is an Open Qu
 
 **C6c — calling honours it.** Not writable today: the mute set is keyed by `PrincipalId`
 (a persona key) and a caller is known by DID, and nothing relates the two (Verified
-Assumption 11). Waits on Open Questions 4 and 7.
+Assumption 11). Waits on Open Questions 4 and 7. Question 7 is asked in two sibling plans
+and answered in neither yet: the persona-identity plan's question 16 (walked in its task
+IF.5, written back here by its IF.7b) and the people plan's Open Question 4.
 
 ### C7 — Close-out
 
@@ -580,36 +622,43 @@ Owner-owned unless marked. Tags are proposed.
 5. **The lexicon questions from connect #10** — **PHASE-GATED (C2a):** connect #10 is merged;
    its seven questions are roadmap E161 and still open (`type` vs `$type`, datetime format,
    rkey kinds). They touch the same records; settle them before C2a freezes a parser.
-6. **The widening the messaging family owes this plan** — **BLOCKING:** the plan cannot be
-   revived as written, because the family now names it as the home of something it does not
-   contain. Not designed here; it is an owner walk. The facts the owner will need:
-   - What the family says. Parent plan decision 43 (owner, 2026-12-21): *"when yo uare signing
-     to exchange w/ a person you are really adding them to your own social graph, we want that
-     view as well"*; the parent's family table lists this file as its social-graph member
-     ("pairing as adding a person to your graph; the people view"). Parent decision 50 and the
-     social-app plan's decision 9: this plan owns the facts and rules (what a person in your
-     graph is, how they are added and removed, what each relationship grants); the social-app
-     plan owns the screen and its wording. Parent decision 51: a simple people list (paired
-     people, each with "remove") arrives in the app in M2 and grows into the full people view
-     in M3. The social-app plan's first open item waits on this walk.
-   - What this plan holds today. One kind of edge, an atproto follow, between DIDs, learned
-     from the AppView or a PDS, used for one question: may this person call me. Plus a mute
-     set. It has no notion of a person you paired with.
-   - What already exists elsewhere in the family. A pairing is recorded by the
-     identity-and-pairing plan (M3.4, a `PairingRecord` in the local store: whose root, which
-     client, when, how; never folded) and removed by the delivery-engine plan (M2.7, local
-     take-back). Those people are known by persona key (`PrincipalId`), not by DID.
-   - The decisions a walk would have to reach: whether a pairing is a second kind of edge in
-     this module beside a follow, or stays a store record this module reads; whether
-     `SubjectId` (question 3) must now cover both a DID and a persona key; what each
-     relationship grants (messaging, calling, both) and whether a follow and a pairing can
-     disagree; whether "remove" in the people list is this module's rule or M2.7's; and
-     whether the M2 people list can ship before this plan restarts (it is scheduled before M3,
-     while this plan is PARKED).
-7. **Muting across the two identities** — **PHASE-GATED (C6c):** you mute a person by their
-   persona key in chat; a call arrives from a DID. Until something relates the two (E120, out
-   of scope here), "a muted person cannot ring you" cannot be built. Either C6c waits for
-   E120, or calling keeps its own mute keyed by DID. This overlaps question 6.
+6. **The widening the messaging family owed this plan** — **ANSWERED 2026-12-21** (was
+   BLOCKING). The family had named this file as the home of "the people in your graph", which
+   it does not contain: it holds one kind of edge, an atproto follow between DIDs, used for
+   one question (may this person call me), plus a mute set. The owner was asked where that
+   home lives, with option 4 widening and un-parking this plan so a pairing is a second kind
+   of connection beside a follow, option 5 a new small people plan with this plan staying
+   parked as the calling-side rule, and option 6 no separate owner. The owner's answer,
+   verbatim: *"I think 5 and that includes 4 potentially?"*
+   What that settles here:
+   - The people plan (`plans/2026-12-21-plan-people.md`, tasks PP.1a, PP.1b, PP.2a, PP.2b,
+     PP.3, PP.4) is the home. This plan is not widened and not un-parked. It remains the
+     calling-side rule, which the people plan may later read or absorb when a follow becomes
+     a second kind of connection in the same graph. That later step is designed in neither
+     plan.
+   - Whether a pairing is an edge in this module: no. A pairing stays a store record (the
+     identity-and-pairing plan's M3.4a) that the people plan's projection reads; this
+     module's one edge kind stays the follow.
+   - What each relationship grants, and what "remove" means: the people plan's Open
+     Questions 1 and 2, with the removal itself still the delivery-engine plan's M2.7a.
+   - Whether a follow and a pairing can disagree: the people plan's Open Question 6.
+   - Whether the M2 people list can ship while this plan is PARKED: yes. The people plan's
+     tasks name no task of this plan as a dependency.
+   - Whether `SubjectId` must cover both a DID and a persona key: not settled by the answer.
+     It stays inside question 3, and what relates the two is the persona-identity plan's
+     design (its task IF.5).
+7. **Muting across the two identities** — **PHASE-GATED (C6c), open:** you mute a person by
+   their persona key in chat; a call arrives from a DID. Until something relates the two
+   (E120, out of scope here), "a muted person cannot ring you" cannot be built. Either C6c
+   waits for that relation, or calling keeps its own mute keyed by DID. The same question is
+   asked in two sibling plans, and it is answered there, not here:
+   - the persona-identity plan's question 16, "When a mapping exists, does calling's rule
+     read it?" (walked in its task IF.5; that plan states it gates C6c, and its task IF.7b
+     writes the owner's answer into this question);
+   - the people plan's Open Question 4, "Mute, block and remove: one thing, two or three?"
+     (walked before its PP.2), which also decides whether mute gets a store and where it
+     lives, the set C6a and C6b would move.
+   C6c stays unwritable until both are answered.
 
 Decided by agent: tasks keep their ids and are split with letters (C1a/C1b, C2a/C2b, C3a–C3c,
 C4a–C4d, C6a–C6c), because four of the six phases had an honest write-set above three files.
@@ -650,9 +699,14 @@ Each update sits in the phase that makes its reference stale.
 - croft `ops/RUNBOOK-two-device-call-test.md` — the device run: **C4d**.
 - connect `TODO.md` — **C4d**.
 - discovery `alpha/ROADMAP_TODO.md` E134 row — **C7**.
-- The family's references to this file (parent plan family table and decisions 43, 50; the
-  social-app plan decision 9 and its first open item; identity-and-pairing M3.4's naming
-  note) — no edit from this plan; they change in the walk of Open Question 6.
+- The family's references to this file (parent plan family table and decisions 43, 50, 51
+  and its open question 21; the social-app plan decision 9 and its Open Question 2; the
+  identity-and-pairing plan's M3.4a and M3.4b) — no edit from this plan. Open Question 6 is
+  answered, so each of those is re-pointed at the people plan by its own plan's edit, the
+  same day. What should remain naming this file: the people plan (as the calling-side rule
+  and for mute) and the persona-identity plan (its question 16 and task IF.7b).
+- This file's Open Question 7 — edited by the persona-identity plan's IF.7b when its section
+  5 is walked; no task of this plan schedules it.
 
 ## Review Log
 
@@ -732,6 +786,59 @@ findings name this plan (1, 18, 27, 28); the ownership ruling for finding 9 also
 - No ADR number is claimed here (the only ADR named is the existing 0002), no sibling plan is
   cited by line number, and no discovery task of another plan is cited. Status stays PARKED.
 
+### Pass 1: Gap-analysis step, walk answers applied — 2026-12-21
+Input: the owner's walk answers in the feature's ledger (`worktrees/drystone-apply/ROADMAP-DECISIONS.md`,
+"The Pass 1 walk: answers", "the last four items", the carried items, and the two DRAFTED
+notes). Applied by a fresh agent that edited this file only. Base: croft `origin/main`
+`a5a154f` (croft #38 merged; `git diff --stat 97c41eb a5a154f` is one plan file, no code),
+discovery `origin/main` `1c3be6b`; this work rides croft #39 and discovery #89, both open.
+The family is twelve plans.
+**Found:**
+- P1-1, answered *"12"*: this plan waits on the parent's ACCEPTED as well as on the un-park.
+  The header said only PARKED.
+- P1-2, answered *"I think 5 and that includes 4 potentially?"*: the people plan is the home
+  of the graph; this plan stays the calling-side rule. Open Question 6 was BLOCKING on
+  exactly this.
+- P1-3, answered *"8"*: the persona-identity plan exists. Its question 16 is this plan's
+  Open Question 7 seen from the design side, and it names C6c as gated.
+- Re-reading mute against the people plan's Verified Assumptions: this file's line numbers
+  for the mute intents and effect were wrong (`:141–142`, `:164–165`, `update.rs:78–85`), and
+  it called the mute set "persisted". The code has `ToggleMute` at `model.rs:141`, `SetMuted`
+  at `:143`, `PersistMuted` at `:167`, `update.rs:77` and `:84`, and the session drops the
+  effect at `ffi/src/session.rs:347`. Which pass should have caught it: the first
+  gap-analysis step, which confirmed "the mute set's location" without opening the session.
+- The people plan's PP.1a and this plan's C1a both add a line to
+  `core/social-tree-core/src/lib.rs`, and PP.1a and C1b both edit ADR-0002's connections
+  passage. Shared files, not dependencies.
+**Changed:**
+- Header: a "What this plan waits on" paragraph with the P1-1 quote; the Family paragraph
+  rewritten around the P1-2 quote; "seven Open Questions" corrected to the six still open.
+- Open Question 6 marked ANSWERED with the quote, and each sub-decision it listed given its
+  new home (people plan Open Questions 1, 2 and 6; M3.4a; M2.7a) or kept (the `SubjectId`
+  part, under question 3).
+- Open Question 7 cross-referenced to the people plan's Open Question 4 and the
+  persona-identity plan's question 16; it stays open and PHASE-GATED (C6c). C6c's text says
+  the same.
+- Verified Assumption 10 corrected and extended (mute is not stored); Verified Assumption 16
+  added (the two sibling plans and the questions cited).
+- C6b's Call chain line numbers corrected; C6b's Risks replaced: there is no stored form to migrate, and the store question is the
+  people plan's.
+- Concurrency Map: the family note updated for the answer; neighbour notes added for the
+  people plan and the persona-identity plan.
+- Delivery shape (Calendar), Documentation Impact (family references) and Next pass updated.
+**Confirmed (gap-analysis step re-run on the changed parts):**
+- Dependencies are still acyclic. No task of this plan depends on a task of the people plan
+  or the persona-identity plan except C6c, which waits on their answers; the people plan's
+  Depends-on lines name PP, M2.1, M2.7a and M3.4a only; the persona-identity plan's IF.7b
+  writes to this file and reads nothing from it.
+- No write-set changed, so all remain within three files.
+- Nothing here depends on the work the walk moved (P1-5 dormancy and re-entry, P1-6 the
+  relay-dependent cellular leg); P1-8 and P1-9 name nothing in this plan (it builds no
+  invariant-checked M1 code and reads no phone data).
+- Carried items: this file holds no device tag (`grep -c '\[device'`: 0), no release task
+  and so no dry-run tag, and no reference to "MR's results file".
+- D1 to D3 and every task id are untouched. Status stays PARKED.
+
 ## Execution Log
 
 (empty; nothing has started)
@@ -740,23 +847,31 @@ findings name this plan (1, 18, 27, 28); the ownership ruling for finding 9 also
 
 Paste: `/phase-plan pass2 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-10-07-plan-connections-core.md`
 
-- **Plan:** croft `plans/2026-10-07-plan-connections-core.md`. Status PARKED.
-- **Base:** croft `origin/main` `97c41eb` (re-check: `git -C <croft worktree> rev-parse
-  origin/main`); croft-stack `e53538e`; connect `00855fa`.
+- **Plan:** croft `plans/2026-10-07-plan-connections-core.md`. Status PARKED; Pass 1, its
+  gap-analysis step and the walk answers are on it.
+- **Base:** croft `origin/main` `a5a154f`, discovery `origin/main` `1c3be6b` (re-check:
+  `git -C <repo worktree> rev-parse origin/main`); croft-stack `e53538e`; connect `00855fa`.
+  Pull requests croft 39 and discovery 89 are open and carry the family's twelve plans.
 - **Branch / worktree:** `claude/drystone-apply`,
   `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft` (plans only; the build,
   when it starts, takes its own worktree).
 - **Pass file:** `skills/phase-plan/pass2.md`.
 - **Commit OK:** none standing; the main session commits plan edits.
 - **Locked decisions:** D1 (both sources, AppView default), D2 (mutuals rule, then mute), D3
-  (admit depends on the core); parent decisions 43, 50, 51 on who owns the people view.
-- **Open items:** Open Questions 1–7; question 6 is BLOCKING and is an owner walk (the
-  social-app plan's A4 waits on it).
-- **Risk targets for Pass 2, in order:** (1) the gap between this plan and what the family
-  says it owns (question 6); (2) C1a and C2a as tested code with no caller until C3a; (3) the
-  server taking a client repo as a dependency across two toolchains (P0.1, P0.2, C3a); (4) the
-  two identities, persona key and DID (questions 3 and 7); (5) the Android `State` change and
-  its exhaustive `when`s; (6) C3a's write-set if `tests/caps.rs` must move.
+  (admit depends on the core); owner 2026-12-21: building waits on the parent's ACCEPTED
+  (*"12"*); the people plan is the home of the graph and this plan stays PARKED as the
+  calling-side rule (*"I think 5 and that includes 4 potentially?"*).
+- **Open items:** Open Questions 1 to 5 and 7, all PHASE-GATED. Question 7 is answered in
+  the persona-identity plan (its question 16) and the people plan (its Open Question 4), not
+  here. Question 6 is ANSWERED.
+- **Risk targets for Pass 2, in order:** (1) mute: C6 moves a set that is not stored, while
+  the people plan asks where mute lives and whether to store it, so two plans may place the
+  same thing; (2) C1a and C2a as tested code with no caller until C3a; (3) the server taking
+  a client repo as a dependency across two toolchains (P0.1, P0.2, C3a); (4) the two
+  identities, persona key and DID (questions 3 and 7), now designed in the persona-identity
+  plan; (5) the Android `State` change and its exhaustive `when`s; (6) C3a's write-set if
+  `tests/caps.rs` must move; (7) the shared files with the people plan
+  (`core/social-tree-core/src/lib.rs`, ADR-0002).
 - **Next deliverable:** a `### Pass 2: Independent review — <date>` entry with every reviewer
   claim re-checked. **Done when:** each finding is folded in or answered, and the owner-owned
   ones are walked.

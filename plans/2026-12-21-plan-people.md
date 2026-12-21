@@ -1,7 +1,10 @@
 # People — the home of your graph: who you have paired with, how they are added and removed, what the connection grants
 
 date: 2026-12-21
-**Status: DRAFT.** Pass 1 and its gap-analysis step done 2026-12-21; next Pass 2. Nothing below is started. This is one plan of a family; it is new on 2026-12-21, written at the owner's
+**Status: DRAFT.** Pass 1 and its gap-analysis step done 2026-12-21, and the owner's Pass 1 walk
+answers applied the same day; next Pass 2. Nothing below is started. This is one plan of a family
+of twelve (the parent, nine children, this plan and the persona-identity plan); it is new on
+2026-12-21, written at the owner's
 decision of that day (ledger item P1-2: *"I think 5 and that includes 4 potentially?"*): a new
 small plan owns the facts and rules about the people you have paired with, and is written so
 that it can later take in a second kind of connection.
@@ -13,6 +16,10 @@ people view); owned ids PP.1, PP.2, PP.3, PP.4.
 **Waits on:** the parent plan ACCEPTED (M0.6); the delivery-engine plan's M2.1 and M2.7a for
 PP.1; the identity-and-pairing plan's M3.4a for PP.2; the owner's answers to the open questions
 each task names.
+**What may start before ACCEPTED: nothing of this plan.** ANSWERED 2026-12-21 (ledger item
+P1-1), the owner's words: *"12"*. Option 12 was "looking may start, building waits": only the
+real-constraints plan's witnessed run and its reading tasks may start early. Every task here,
+the discovery tasks PP-D1 to PP-D4 included, waits on the parent ACCEPTED.
 **Standing principle (first line of every milestone):** all with local authority, REQUIRING no
 central authority or processing, BUT able to leverage it when desired.
 **Evidence:** every Success and Exit states `tag (fidelity rung, stand-ins)` in the spec's A.9
@@ -20,7 +27,10 @@ terms (plan decision 23). **Paths:** paths are relative to this repository (crof
 **Family note.** The social-app plan owns the screen, its layout and its wording (plan decisions
 45 to 51). This plan owns the facts and rules behind it. The parked connections plan
 (`plans/2026-10-07-plan-connections-core.md`) stays parked and stays the calling-side rule
-("are we mutuals", between atproto accounts). Sibling plans are cited by task id and plan name.
+("are we mutuals", between atproto accounts). The persona-identity plan (discovery
+`alpha/plans/2026-12-21-plan-identity-flows-from-the-persona.md`, design only, tasks IF.1 to
+IF.8) owns how an atproto account relates to a persona; its IF.5 is where the second kind of
+connection gets its footing. Sibling plans are cited by task id and plan name.
 
 ## Problem Statement
 
@@ -78,7 +88,9 @@ One pure projection, and one page of rules.
 3. **The read across the FFI**, `ChatSession::people()`: the one call the People screen makes.
 4. **Room for a second kind of connection.** A person's row carries a closed set of connection
    kinds. Today the set has one member, a pairing. An atproto follow would be a second member.
-   That is the whole of what is built for it now (see Reasoning).
+   That is the whole of what is built for it now (see Reasoning). What relates a follow's
+   account to a paired person's persona is designed in the persona-identity plan's IF.5, not
+   here.
 
 ## Reasoning
 
@@ -87,7 +99,8 @@ One pure projection, and one page of rules.
 - **Option 4, widen and un-park the connections plan** so a pairing becomes a second kind of
   connection beside a follow. One home, as first pictured; but it mixes two identity systems
   that nothing relates yet (a paired person is known by persona key, a follow is between
-  atproto accounts; the link is E120 and is not built), and the M2 people list would wait on
+  atproto accounts; the link is E120, designed in the persona-identity plan's IF.5, and is not
+  built), and the M2 people list would wait on
   restarting a parked plan whose remaining work is the calling-side rule and a server deploy.
 - **Option 5, a new small people plan** for messaging; the connections plan stays parked as
   the calling-side rule; the two meet when persona and atproto account are linked.
@@ -98,7 +111,10 @@ The owner chose 5 and asked whether it includes 4 potentially. It does, in this 
 plan is the home of the graph, a pairing is its first kind of connection, and it is shaped so a
 follow can be a second kind in the same graph later, at which point the connections plan's
 mutual rule is read by, or folds into, this plan. That later step is not designed here and the
-connections plan is not un-parked.
+connections plan is not un-parked. It waits on the persona-identity plan's IF.5 being walked:
+that plan's questions 14 (what a mapping between an account and a root is, and where it lives)
+and 17 (whether a persona may have no external identity at all) both gate it, and its IF.7a
+carries the answers into this plan's note on a second kind of connection.
 
 **Why the projection lives in `social-tree-core`.** ADR-0002 (`docs/adr/0002-core-layering.md:52-66`)
 says the connections aspect is foundation-layer and "lands beside the fold as its own
@@ -116,13 +132,18 @@ them, and it is testable without a store.
 able to take in the follow. A row that says "connected by: pairing" costs one enum and makes
 the later change an added value and a compile error at every match, instead of a new field on
 every reader. Nothing else is built for the follow: no atproto type, no source port, no link
-between a persona key and an account.
+between a persona key and an account. A person with a pairing and no atproto account is the
+only case this plan builds, so nothing here assumes an external identity exists (the
+persona-identity plan's question 17 asks whether that stays allowed; this plan works either
+way).
 
 **What is not this plan's.** The screen and every word on it (social-app plan). The pairing
 act and its record (identity-and-pairing M3.4). The local take-back and its refusal
 (delivery-engine M2.7). Removal from a shared Group, which is a governance act (B+6, B+7). The
-link between a persona key and an atproto account (E120). The calling-side mutual rule and the
-server's use of it (connections plan).
+link between a persona key and an atproto account (E120; the persona-identity plan's IF.5).
+How a device joins a persona, what a lost or rotated root means, and what attestation is (the
+persona-identity plan's IF.1, IF.2 and IF.5). The calling-side mutual rule and the server's
+use of it (connections plan).
 
 **Assumptions.** That M2.1 and M2.7a persist enough to name a peer by persona key (PP-D1; the
 pairing code itself carries no persona key today, Verified Assumption 3). That the product
@@ -131,7 +152,11 @@ rules below are the owner's and are answered before the task that needs each.
 ## Verified Assumptions
 
 Checked 2026-12-21 against the croft worktree at HEAD `b62c14c` (`origin/main` `a5a154f`).
-Anything not listed is unverified.
+Anything not listed is unverified. Base re-read when the walk answers were applied, the same
+day: croft `origin/main` `a5a154f` (unchanged), worktree HEAD `9053ca0`; discovery `origin/main`
+`1c3be6b`, worktree HEAD `ff65dac`. The commits between are plan files only; rows 1 to 12 cite
+code and are unaffected. Rows 13 to 15 describe sibling plan text as it read at drafting; row 16
+was added at the re-read.
 
 | # | Claim | Evidence |
 |---|---|---|
@@ -150,6 +175,7 @@ Anything not listed is unverified.
 | 13 | The prefix PP is unused | `grep -rnE '\bPP\.[0-9]'` over croft plans and discovery `alpha/plans` → 0 |
 | 14 | The family calls the home of the graph "the social-graph plan" in three files | `grep -rln 'social-graph plan'` → the social-app plan, the identity-and-pairing plan, the parent (15 lines in all) |
 | 15 | What the sibling tasks say they will persist (plan text, not code; none is built) | delivery-engine M2.7a: "`store_redb::local` (a removed-peers set)"; identity-and-pairing M3.4a: "a `PairingRecord` table beside the group title", provenance a closed set of three (scan, typed, archive), "this record feeds it and is not a graph edge" |
+| 16 | The persona-identity plan exists and names this plan as a consumer | discovery `alpha/plans/2026-12-21-plan-identity-flows-from-the-persona.md`: tasks IF.1 to IF.8, discovery IF.D1 to IF.D3; its Serves line names "the people plan's later second kind of connection"; IF.5's wiring check has this plan's later-connection note cite its section 5 after IF.7; IF.7a's write-set includes this file; its questions 6, 14, 15 and 17 each say they gate the people plan |
 
 Not verified, carried as discovery: how M2.1 names the peer it persists (PP-D1); whether the
 session can learn a paired peer's persona key before M3 (PP-D2).
@@ -172,6 +198,9 @@ Reverse search for every name this plan adds is Verified Assumption 1 (0 hits ev
   PP.4. The edit is the parent's, by a discovery pull request.
 - Sibling plans that say "the social-graph plan" (Verified Assumption 14) — reworded by their
   owners to name this plan; listed in the Review Log, not edited here.
+- This plan itself — its note on a second kind of connection (Approach item 4, Reasoning, Open
+  Question 6) is re-pointed at the walked section by the persona-identity plan's IF.7a, after
+  IF.5 is walked. That edit is IF.7a's, in its croft pull request.
 - No runbook and no `ENFORCEMENT-SCENARIOS.md` row is added unless PP.3 adds a refusal
   (then the row goes where the delivery-engine plan's D10 puts social refusals).
 
@@ -267,7 +296,8 @@ before PP.1a's last step.
   - [ ] `docs/PEOPLE.md`: what a person is, how one is added (by pairing; the three
     provenances of plan decision 39 are all pairings), how one is removed (local take-back,
     delivery-engine M2.7; not removal from a shared Group), and a section "Not decided yet"
-    listing Open Questions 1 to 6 by number. With it, the one-sentence note in ADR-0002 and
+    listing Open Questions 1 to 8 by number, with the persona-identity plan's question number
+    beside each of 6, 7 and 8. With it, the one-sentence note in ADR-0002 and
     the module line in the crate README (same commit; docs of the same unit).
   - [ ] Last step: the mutation run PP-D4 names, survivors triaged as equivalent or real gap,
     after the green state is committed.
@@ -381,8 +411,8 @@ before PP.1a's last step.
 
 - [ ] **PP.4 Close-out.** Outcome Summary; Status; the parent's family row and State cell
   updated (a discovery pull request); `TODO.md` rows closed; deferred work filed with ids (the
-  second kind of connection and its dependence on E120; mute's home, with the connections
-  plan's C6); the worktree removed; Discoveries, each answering "which pass should have caught
+  second kind of connection and its dependence on E120 and on the persona-identity plan's IF.5;
+  mute's home, with the connections plan's C6); the worktree removed; Discoveries, each answering "which pass should have caught
   this?".
 
 **Exit.** The People screen's list in M2 and its view in M3 are drawn from one projection
@@ -419,8 +449,23 @@ gates.
    **PHASE-GATED (PP.1), asked only if PP-D2 answers "no".** Options: the list waits for M3;
    it shows a short form of what it has, said plainly; M2.1 is widened to record the key.
 6. **Can a pairing and a follow disagree, and who wins?** — **ADVISORY until a second kind of
-   connection is planned.** Facts: persona key and atproto account are not linked (E120).
-   Recorded so the later walk starts from it; nothing here depends on it.
+   connection is planned.** Facts: persona key and atproto account are not linked (E120). The
+   link is the persona-identity plan's IF.5, and three of its questions come first and are
+   walked there, not here: 14 (what a mapping is and where it lives), 16 (whether calling's rule
+   reads a mapping; also the connections plan's Open Question 7) and 17 (whether a persona may
+   have no external identity at all, in which case a person in this list may have a pairing and
+   never a follow). This question stays open and is walked after IF.5; nothing here depends on
+   it.
+7. **What does the list show when a person's root changes?** — **ADVISORY; the same question as
+   the persona-identity plan's question 6 (IF.2), which is its home.** Facts: a person is keyed
+   here by persona key; if a lost or stolen root is replaced by a new one, this projection
+   would show a second person unless told the two are one. Stays open; walked there. Nothing
+   before PP.4 depends on it, since no root rotation exists in code.
+8. **Does a row show whether a person is attested?** — **ADVISORY; the same question as the
+   persona-identity plan's question 15 (IF.5), which is its home.** Facts: provenance is context
+   and never a gate (plan decision 39); whether a pairing by scan counts as attestation, and
+   whether anything is shown, is undecided. Stays open; walked there. PP.2a shows provenance
+   as recorded and claims nothing about attestation.
 
 Decided by agent: the projection is a module in `social-tree-core`, because ADR-0002 places
 the connections aspect there and the connections plan's module would be its sibling.
@@ -492,6 +537,62 @@ sibling files. Base: croft `origin/main` `a5a154f`, worktree HEAD `b62c14c`; dis
   here; Open Question 7 cross-referenced to this plan's Open Question 4.
 - Parent: a family row for this plan; the social-graph row reworded; glosses on decision rows
   43, 50 and 51; open question 21 marked answered.
+- Persona-identity plan (added when the walk answers were applied): nothing owed. It already
+  names this plan in its Serves line, IF.5, IF.7a and questions 6, 14, 15 and 17.
+
+The ledger records the hand-offs above as changes to apply to each sibling in the same step
+that applied the walk answers here; whether each is made is read from the sibling, not from
+this list.
+
+### Pass 1: Gap-analysis step, walk answers applied — 2026-12-21
+
+Applied by a fresh agent from the ledger (`ROADMAP-DECISIONS.md`, sections "The Pass 1 walk:
+answers", "The Pass 1 walk: the last four items", "Pass 2, carried items for other plans", and
+the two DRAFTED notes). Base: croft `origin/main` `a5a154f`, worktree HEAD `9053ca0`; discovery
+`origin/main` `1c3be6b`, worktree HEAD `ff65dac`. Pull requests croft #39 and discovery #89 are
+open and carry this work. The family is twelve plans.
+**Found:**
+- P1-1, the owner's words *"12"* (looking may start, building waits): this plan had no line
+  saying what may start early. Nothing of it may.
+- P1-3, the owner's word *"8"*: the persona-identity plan now exists. This plan was drafted
+  before it and named E120 alone as the link between a persona key and an atproto account.
+  That plan's IF.5 designs the link, its IF.7a edits this file, and its questions 6, 14, 15 and
+  17 say they gate this plan. Question 16 is the connections plan's Open Question 7.
+- Two of those (6, a changed root; 15, attestation) had no counterpart question here.
+- P1-2, the owner's words *"I think 5 and that includes 4 potentially?"*: already the basis of
+  this plan; no text changed.
+- P1-4 and P1-7 (the persona-identity plan's questions 4 and 12): no question here is the same
+  question.
+- P1-5, P1-6, P1-8: no task here depends on dormancy or re-entry, on M4.4 or M5, or on an MH
+  invariant. P1-9: this plan reads no phone data.
+- Carried items: this plan has no device tag, no release task (so no dry-run tag), and no
+  mention of "MR's results file".
+- Sibling task ids, read again in the siblings as they stand (other agents were editing them
+  at the same time, so this is a reading at one moment): delivery-engine M2.1, M2.6b, M2.7a,
+  M2.7c, M2.7d, D10; identity-and-pairing M3.2, M3.3c, M3.4a, M3.4b; social-app A3, A4;
+  connections C1, C6, Open Questions 6 and 7. All exist under those ids. No sibling yet cited a
+  PP id at the time of the reading.
+**Changed:**
+- Header: the walk-applied status, the family of twelve, a "What may start before ACCEPTED"
+  line marked ANSWERED with the quote, and the persona-identity plan in the family note.
+- Approach item 4, Reasoning (three places) and "What is not this plan's": the link is cited
+  as the persona-identity plan's IF.5, with its questions 14 and 17.
+- Open Question 6 points at the persona-identity plan's questions 14, 16 and 17 and stays open.
+  Open Questions 7 and 8 added as pointers to its questions 6 and 15; both stay open there.
+- PP.1a's rules page lists Open Questions 1 to 8. PP.4 files the deferred second kind against
+  IF.5 as well as E120.
+- Verified Assumption 16 added; the base re-read recorded. Documentation Impact names IF.7a's
+  later edit to this file.
+- Hand-offs below: the persona-identity plan's side added.
+**Confirmed (gap-analysis re-run on the changed parts):**
+- Dependencies still acyclic. No PP task depends on an IF task: Open Questions 6, 7 and 8 are
+  ADVISORY and gate nothing built here. IF.7a writes to this file after IF.5 and depends on no
+  PP task.
+- Write-sets unchanged, each within three files. The one task text changed (PP.1a's rules
+  page) adds no file.
+- Nothing here depends on work the walk moved (dormancy and re-entry out of M1; the relay
+  cellular leg into M5).
+- No hedge added: each new "whether" is an open question with a named home.
 
 ## Execution Log
 
@@ -503,7 +604,8 @@ Paste: `/phase-plan pass2 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-a
 
 - **Plan:** the path above. **Pass file:** `skills/phase-plan/pass2.md` in the installed
   coding-agents checkout. A fresh session is recommended; this pass was not fresh.
-- **Base:** croft `origin/main` `a5a154f`; re-check with
+- **Base:** croft `origin/main` `a5a154f`, discovery `origin/main` `1c3be6b`; pull requests
+  croft #39 and discovery #89 are open and carry the family of twelve plans; re-check with
   `git -C /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft rev-parse origin/main`.
   **Branch and worktree:** `claude/drystone-apply`,
   `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft`. The build worktree
@@ -513,9 +615,14 @@ Paste: `/phase-plan pass2 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-a
   take in a follow later (owner, ledger P1-2); the connections plan stays parked; the
   social-app plan owns the screen (plan decision 50); a simple people list in M2 and the full
   view in M3 (plan decision 51); all three provenances are pairings and never a gate (plan
-  decision 39); take-back is local and before the first release (plan decision 30).
-- **Open items:** Open Questions 1 to 6 (owner's, none walked); PP-D1 to PP-D4 (none run);
-  the hand-offs listed in the Review Log, none yet made in the sibling plans or the parent.
+  decision 39); take-back is local and before the first release (plan decision 30); nothing
+  of this plan starts before the parent is ACCEPTED (owner, ledger P1-1, *"12"*); the link
+  between an account and a persona is designed in the persona-identity plan (owner, ledger
+  P1-3, *"8"*).
+- **Open items:** Open Questions 1 to 5 (owner's, none walked); Open Questions 6 to 8, which
+  wait on the persona-identity plan's walk of its questions 6 and 14 to 17; PP-D1 to PP-D4
+  (none run); the hand-offs listed in the Review Log, to be confirmed made by reading each
+  sibling and the parent.
 - **Risk targets for Pass 2, in order:**
   1. PP.1a's docs unit counts three files as one; is that an honest atomic unit.
   2. PP.1a has no caller until PP.1b; is "one pull request" enough to keep dead code off main.
@@ -524,6 +631,11 @@ Paste: `/phase-plan pass2 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-a
   5. PP.3 has no fields; is a task that waits wholly on two answers a task or an open question.
   6. `ConnectionKind` with one member: does it earn its place or is it speculative.
   7. Whether mute belongs in this plan at all before the connections plan restarts.
+  8. Open Questions 7 and 8 point at another plan's questions; does keying a person by
+     persona key survive a changed root, or does PP.1a's row need an identity that outlives
+     the key.
+  9. Every sibling id cited here was read while the siblings were being edited; read them
+     again.
 - **Deliverable of Pass 2:** three reviewers, one per lens, their claims re-checked, a
   `Pass 2: Independent review` entry. **Done when:** every finding is applied, dropped with a
   reason, or put to the owner.

@@ -1,15 +1,17 @@
 # The test rig — a first-class harness for messaging with no centre
 
 date: 2026-12-21
-**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21;
-next Pass 2. This is one plan of a family; it was split out of
+**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21,
+the owner's walk answers (P1-1, P1-8) applied the same day; next Pass 2. This is one plan of a
+family of twelve (the parent, nine children, the people plan and the persona-identity plan); it was split out of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision.
 **Parent:** discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the scene, the standing principle, the scenario ladder
 (B0…B+8), the milestone order, the Decision log ("plan decision N" below means a row of the
 parent's log), the open questions and the learnings. Read it first.
 **Serves:** parent milestone MH; every later milestone runs on it. Owns task ids MH.1–MH.8 and, with their first-draft ids kept, M1.1, M1.2 and M2.2 (the parent's milestone numbers M1 and M2 are otherwise the delivery-engine plan's).
-**Waits on:** the parent plan ACCEPTED (M0.6). Takes the wake model's numbers from the real-constraints plan when they exist; does not wait for them.
+**Waits on:** the parent plan ACCEPTED (M0.6). The owner, 2026-12-21, on what may start before that (walk item P1-1, option 12, "looking may start, building waits"): "12". For this plan that means every task and every throwaway spike waits on ACCEPTED; the only work of the family that may start earlier is the real-constraints plan's witnessed run and its reading tasks. Takes the wake model's numbers from the real-constraints plan when they exist; does not wait for them.
+**Gates:** the delivery-engine plan's M1 gates on this plan's Exit as § Exit now defines it (walk item P1-8): the rig exits with the invariants checkable today, and the rest arrive with the code they check.
 **Standing principle (first line of every milestone):** all with local authority, REQUIRING no
 central authority or processing, BUT able to leverage it when desired.
 **Evidence:** every Success and Exit states `tag (fidelity rung, stand-ins)` in the spec's A.9
@@ -46,6 +48,10 @@ at T1 is what makes the stale-seal class of failure (review B2) visible in simul
 Checked 2026-12-21 against the croft worktree at `739c50a` (plans-only ahead of `origin/main`
 `97c41eb`) and the shared discovery checkout. Read-only; nothing was built or run for this pass.
 Anything not listed here is unverified and is carried by a discovery task or an open question.
+Base refreshed 2026-12-21 when the walk answers were applied: croft `origin/main` is now
+`a5a154f` (croft PR 38 merged; the only change since `97c41eb` is the social-app plan file, so
+no row below is touched) and discovery `origin/main` is `1c3be6b`. This plan's edits ride croft
+PR 39; the discovery side of the family rides discovery PR 89.
 
 | # | Fact | Evidence |
 |---|---|---|
@@ -123,8 +129,9 @@ in docs (README.md, CLAUDE.md, TODO.md, CHANGELOG.md, `shell/apple/README.md`,
   `rustup which cargo`, never bare `cargo`). CI: `gate`, `core-purity`, `ports-and-ffi`,
   `shell-apple`, `security / deps`, `security / secrets`. A new dependency is checked against
   `CroftC/.claude/SUPPLY-CHAIN.md` and the osv gate before the PR opens.
-- **Enforcement proofs.** Three tasks add something that refuses (the clock lint in M1.2a, the
-  helpers-off gate in MH.6, each fault's must-catch). Each is watched refusing through the layer
+- **Enforcement proofs.** Four tasks add something that refuses (the clock lint in M1.2a, the
+  helpers-off gate in MH.6, each fault's must-catch in MH.3b, each invariant's must-catch in
+  MH.2). Each is watched refusing through the layer
   that runs it: a pushed branch or PR for the two CI checks, `cargo test` for the scenarios.
 - **Device runs.** Only MH.8b touches a phone. It needs a claim file
   `CroftC/.coordination/claims/testbed--samsung.md` and a seat from
@@ -133,6 +140,9 @@ in docs (README.md, CLAUDE.md, TODO.md, CHANGELOG.md, `shell/apple/README.md`,
 - **Unattended jobs.** The scale sweep's `schedule:` trigger (MH.6) runs on GitHub's hosted
   runners; nothing unattended runs on the laptop.
 - **Calendar.** None. MR's wake numbers are taken when they exist (header, "Waits on").
+- **Before ACCEPTED.** Nothing of this plan. Phase 0's read-only probes are "looking", but D3 is
+  a scratch test and the owner's answer to P1-1 lets only the real-constraints plan's witnessed
+  run and reading tasks start early, so Phase 0 waits with the rest.
 - **Rollback.** Every task is additive except M1.2a (a lint that can turn the gate red) and MH.3a
   (the transport moves behind a seam). Either is reverted by reverting its merge commit; no
   stored data and no release is involved, and no task of this plan cuts a release.
@@ -371,8 +381,9 @@ Each task keeps its text; the fields under it are this pass's additions.
     that plan hands its wake-model table to "test-rig M1.1 and M1.2", and no part here received
     it.)
     - **Changes:** the stand-in table is replaced by the measured windows per day and their
-      lengths from the real-constraints plan's MR.1 and MR.3 results file; each default cites the
-      MR task and run it came from; the address-change event's default timing cites MR.4.
+      lengths from the real-constraints plan's MR.1 and MR.3 results, which are the dated
+      "Measured" tables in `docs/PLATFORM-POSTURE.md` (that plan's Exit; it has no other results
+      file); each default cites the MR task, the table and the run it came from; the address-change event's default timing cites MR.4.
       `HARNESS.md` stops calling the numbers stand-ins.
     - **Call chain:** `harness/tests/wake_clock.rs` → `run_t1` → `WakeClock` → the defaults table.
     - **Wiring test:** `harness/tests/wake_clock.rs::
@@ -382,6 +393,7 @@ Each task keeps its text; the fields under it are this pass's additions.
       change). This part does not gate MH's Exit: the header's rule stands, the rig takes the
       numbers when they exist and does not wait for them.
     - **Write-set:** `harness/src/clock.rs`; `harness/tests/wake_clock.rs`; `HARNESS.md`.
+      `docs/PLATFORM-POSTURE.md` is read, never written, by this part.
     - **Risks:** every scenario result recorded before this part was computed on stand-ins;
       results that depend on the wake model are re-run after it and the earlier figures are not
       quoted as evidence.
@@ -410,29 +422,60 @@ Each task keeps its text; the fields under it are this pass's additions.
   - **Done when:** (1) the rig reports the stale seal as an undelivered message; (2) `cargo test
     -p croft-harness --test stale_seal`.
   - **Validation:** narrow.
-- [ ] **MH.2 A global invariant checker under every scenario.** Every held message ends
-  delivered or lapsed, never both, never neither; no duplicate delivery; ring convergence; fold
-  determinism; no status shown without its evidence. *Success:* each invariant has a scenario
-  that violates it and is caught. *Gates:* M1.1.
-  - **Changes:** the checker, run by `run_t1` after every scenario; one violating fixture per
-    invariant.
+- [ ] **MH.2 A global invariant checker under every scenario.** The checker runs after every
+  scenario and carries, at MH's Exit, the two invariants that can be checked against the code
+  that exists today: no duplicate delivery, and fold determinism. *Success:* each of those two
+  has a scenario that violates it and is caught, and a runner that skips the checker fails.
+  *Gates:* M1.1.
+  The owner, 2026-12-21, on walk item P1-8 (accepting the recommendation put to them: "the test
+  rig finishes with the invariants checkable today; each M1 task that builds code an invariant
+  checks adds that invariant and its must-catch fixture in the same task"): "Accept all as
+  recommended". So the other three invariants of the first draft are not built here. Each is
+  added to this checker, with its must-catch and must-pass fixture, by the task that builds the
+  code it checks:
+
+  | # | Invariant | Checkable when | Added by |
+  |---|---|---|---|
+  | 1 | No duplicate delivery | today | this task |
+  | 2 | Fold determinism | today | this task |
+  | 3 | Every message that was ever `held` ends in exactly one resting state, never two and never none | the queue and the statuses exist | the delivery-engine plan's M1.3e-i (statuses and the hold), widened by its M1.15d and M1.4b; `lapsed` arrives with its M1.3d |
+  | 4 | No status shown without its evidence | acknowledgement exists | the delivery-engine plan's M1.3e-i, widened by its M1.15d (acknowledgement) and M1.4b |
+  | 5 | Ring convergence | one persona runs on several clients | the delivery-engine plan's M1.13d |
+
+  The delivery-engine plan names the exact part in each case; this table says what this plan
+  hands over and is corrected to that plan's ids if they differ.
+  Invariant 3 is reworded from the first draft's "delivered or lapsed, never both, never
+  neither", which disagreed with the status words. The spec-proposals plan's M0.1 is the
+  authority for the eight words, and under them a `held` message may also rest at `received on
+  another of <persona>'s devices` or at a group count short of N of N (that plan's Open Question
+  6). The invariant as handed over: a message never carries two resting states at once, never
+  ends with none, and one that reached `delivered to <persona>` never becomes `lapsed`. The set
+  of resting states is read from M0.1's walked document by the task that adds the invariant, not
+  fixed here.
+  - **Changes:** the checker (`invariants::check`), run by `run_t1` after every scenario and
+    written so that an invariant is one registered value with its two fixtures, which is what
+    lets a later task in another plan add one without editing the runner; invariants 1 and 2,
+    each with one violating fixture and one passing fixture.
   - **Call chain:** every harness test → `run_t1` → `invariants::check` → `Report`.
-  - **Wiring test:** `harness/tests/invariants.rs`, one must-catch and one must-pass per
-    invariant, plus `::every_scenario_run_calls_the_checker` (a runner that skips the checker
-    fails).
+  - **Wiring test:** `harness/tests/invariants.rs`, one must-catch and one must-pass for each of
+    invariants 1 and 2, plus `::every_scenario_run_calls_the_checker` (a runner that skips the
+    checker fails) and `::an_invariant_registered_without_a_must_catch_is_refused` (the guard on
+    the hand-over: an invariant added later cannot arrive without its fixture).
   - **Depends on:** M1.1a, M1.1c.
   - **Write-set:** `harness/src/invariants.rs`; `harness/tests/invariants.rs`;
     `harness/src/lib.rs`.
-  - **Risks:** three of the five invariants name things that do not exist in code yet (V17): held,
-    delivered and lapsed, and "status with its evidence" (Open Question 2). Ring convergence
-    needs more than one client per persona, which the session does not model today (D1). The
-    delivery-engine plan gates its M1 on "MH exit", and MH's Exit requires a must-catch for every
-    invariant, so as written each milestone waits on the other (Open Question 2, BLOCKING). The
-    parent's decision 6 item 2 also has the harness run the integrity replay on every scenario;
-    the replay is the delivery-engine plan's M1.7a (`verify_integrity`), and it joins this
-    checker when that task lands, by that task.
+  - **Risks:** invariants 3 to 5 are owed by other tasks, and a hand-over nobody collects is a
+    silent gap; the registration guard above and the table in `HARNESS.md` (which lists all five
+    with "present" or "owed by <task id>") are the two checks, and this plan's close-out reads
+    that table. V17 still holds: no status word exists in code today. The parent's decision 6
+    item 2 also has the harness run the integrity replay on every scenario; the replay is the
+    delivery-engine plan's M1.7a (`verify_integrity`), and it joins this checker when that task
+    lands, by that task. `HARNESS.md` is written by M1.1b and MH.3b around this task; the
+    invariant table goes in with M2.2c's edit of that file if this task's write-set is held to
+    three (Pass 2 to check).
   - **Done when:** (1) duplicate delivery and a non-deterministic fold are each caught by a
-    scenario built to commit them; (2) `cargo test -p croft-harness --test invariants`.
+    scenario built to commit them, and an invariant offered without a must-catch is refused;
+    (2) `cargo test -p croft-harness --test invariants`.
   - **Validation:** narrow.
 - [ ] **MH.3 A transport seam.** *Probe:* a port under the social transport (an ADR, since
   ADR-0003 deviated on purpose), so T2 can inject drop, delay, reorder, and duplicate **on
@@ -507,26 +550,36 @@ Each task keeps its text; the fields under it are this pass's additions.
   - **Validation:** narrow.
 - [ ] **MH.6 The all-helpers-off library as a permanent CI gate (plan decision 34).** Every rung
   runs with every helper off on every change, from here on. Helper-on variants are added beside
-  it in M5, never instead. A real `schedule:` trigger for the scale sweep. *Success:* a change
-  that makes the queue wait on a helper fails the gate (watched through a pushed PR). *Gates:*
-  M1.1.
+  it in M5, never instead. A real `schedule:` trigger for the scale sweep. *Success:* the job is
+  live on every pull request and has refused once, on a library scenario that fails (watched
+  through a pushed PR). *Gates:* M1.1.
+  Reworded under the owner's answer to walk item P1-8 ("Accept all as recommended"; the answer
+  is quoted in MH.2). The first draft's Success, "a change that makes the queue wait on a helper
+  fails the gate", needs a queue and a helper, and neither exists at MH's Exit. That refusal is
+  a must-catch like the invariants: the fixture is added to the library by the delivery-engine
+  plan's M1 task that builds the offer loop (M1.3c as that plan reads today), and the helper
+  switch it turns by the helpers plan's M5. What the job asserts in between is Open Question 5,
+  still open.
   - **Changes:** a named CI job that runs the scenario library with every helper off, and a
     separate scheduled workflow for the scale sweep.
   - **Call chain:** `pull_request` → `ci.yml` job `helpers-off` → `cargo test -p croft-harness
     --test library` → `run_t1` (and T2 where the scenario has one).
-  - **Wiring test:** watched through a pushed PR: a throwaway branch in which a scenario waits on
-    a helper turns `helpers-off` red; `main` is green. Both run URLs go in the Execution Log.
+  - **Wiring test:** watched through a pushed PR: a throwaway branch in which a library scenario
+    is made to fail (B0 with its invariant inverted, the fixture M1.1a already has) turns
+    `helpers-off` red; `main` is green. Both run URLs go in the Execution Log.
   - **Depends on:** M1.1a; the library at this point is B0 only and grows with every later rung.
+    Open Question 5 before the job's assertion is written.
   - **Write-set:** `.github/workflows/ci.yml`; `.github/workflows/sweep.yml`;
     `harness/tests/library.rs`.
-  - **Risks:** no helper exists until M5 and no queue until the delivery-engine plan's M1.3, so
-    "off" has nothing to switch and "the queue waits on a helper" has no queue today; what the
-    gate asserts before then is Open Question 5, and the task's Success as written cannot be
-    watched before M1.3 (the same cycle as Open Question 2). A scheduled workflow with no failure route is a
+  - **Risks:** a red job on an inverted invariant proves the job is wired and blocks a merge; it
+    does not prove that a helper dependency is caught, and `HARNESS.md` says so until the
+    delivery-engine plan's fixture lands. A scheduled workflow with no failure route is a
     notification nobody reads (`CroftC/.claude/CI-PATTERN.md`); the sweep's failure opens an
-    issue or it is not done.
-  - **Done when:** (1) a change that makes delivery wait on a helper cannot merge;
-    (2) the two PR runs, and one scheduled run observed.
+    issue or it is not done. The sweep itself is the delivery-engine plan's M1.6; this task
+    gives it the trigger, and until M1.6 the scheduled run sweeps B0 only.
+  - **Done when:** (1) a change that breaks a library scenario cannot merge, with every helper
+    off (today: no relay contacted, per Open Question 5's answer); (2) the two PR runs, and one
+    scheduled run observed.
   - **Validation:** broad — the refusal and the schedule are both watched on GitHub.
 - [ ] **MH.7 The endpoint stall diagnosed.** *Probe:* find why about twenty endpoints on one host
   stall formation, before any 14 or 21 run. *Success:* the cause named from captured evidence,
@@ -548,7 +601,7 @@ Each task keeps its text; the fields under it are this pass's additions.
   - **Validation:** broad — measurement on this laptop and on the CI runner, n stated.
 - [ ] **MH.8 Tracing to logcat (E128)** per decision 6 item 4, with the wake and battery
   counters. *Success:* every refusal and every state change of the social app visible in `make
-  logcat`. `[device: android]`. *Gates:* none.
+  logcat`. [device: android]. *Gates:* none.
   - **MH.8a — the sink, and `make logcat`.**
     - **Changes:** on Android, `croft-ffi` installs a `tracing` subscriber that writes to the
       system log (D6); `make logcat` gains the social app's tag.
@@ -663,30 +716,43 @@ Each task keeps its text; the fields under it are this pass's additions.
     (2) `make gate` green on `main` after the last merge, and the `helpers-off` job green.
   - **Validation:** narrow.
 
-**Exit.** Every fault and every invariant has a must-catch and a must-pass scenario; the
-helpers-off gate is live and has refused once; B0 at T1 and T2 with compared end states; the
-stall diagnosed or bounded; a `HARNESS.md` in croft saying what each tier can and cannot prove.
+**Exit.** Every fault has a must-catch and a must-pass scenario; so does each invariant that
+can be checked against the code that exists at that point, which is two of five (no duplicate
+delivery, fold determinism), and `HARNESS.md` lists the other three as owed with the task that
+adds each (MH.2's table); the helpers-off gate is live and has refused once, on a failing
+library scenario; B0 at T1 and T2 with compared end states; the stall diagnosed or bounded; a
+`HARNESS.md` in croft saying what each tier can and cannot prove. `Modeled (rung A for the seal,
+rung B for the carriage)` at T1 and `Verified (rung A; real MLS, real iroh, loopback, one host)`
+at T2, as the tasks state.
 
-*As written this Exit cannot be met before the delivery-engine plan's M1, which gates on it:*
-three of MH.2's invariants and MH.6's refusal need the queue and the status words M1 builds.
-Open Question 2 (BLOCKING) is the owner's; nothing here resolves it.
+This is the exit the delivery-engine plan's M1 gates on (owner, 2026-12-21, walk item P1-8:
+"Accept all as recommended"). It needs nothing M1 builds, so the two milestones no longer wait
+on each other. The rig is not complete in the first draft's sense at this point: three
+invariants and the helper-dependency refusal arrive inside M1, each in the task that builds what
+it checks, and the family's claim "every invariant has a must-catch" becomes true at M1's exit,
+not here.
 
 ## Open Questions
 
 Owner-owned, to be walked one per message before the pass that needs each.
 
+0. **ANSWERED 2026-12-21 (walk item P1-1; a family question, recorded here so the header's
+   "Waits on" has its source).** What may start before the parent is ACCEPTED? Option 12 as
+   put: "looking may start, building waits: the witnessed run of today's app and the phone
+   measurements that need no new probe app". The owner, verbatim: "12". Nothing of this plan
+   starts before ACCEPTED.
+
 1. **PHASE-GATED (before MH.4).** May the rig run a privileged command on the laptop to separate
    peers at the network level, or does the real-partition tier run only on the Linux CI runner or
    in a container? *Why it is yours:* it is root on your machine. D5 lists the mechanisms first.
-2. **BLOCKING (in the owner walk as P1-8; raised from PHASE-GATED by the cross-plan re-check).**
-   MH's Exit and M1 wait on each other. The Exit requires a must-catch scenario for every
-   invariant and a helpers-off gate that "has refused once"; three of the five invariants (held,
-   delivered, lapsed; "no status without its evidence") and MH.6's refusal need the queue and the
-   status words that the delivery-engine plan's M1 builds; and that plan gates M1 on "MH exit".
-   Does MH's Exit become staged (the rig exits with the two invariants checkable today, no
-   duplicate delivery and fold determinism, and the M1 tasks that create each remaining thing add
-   its invariant and its must-catch), or does M1 stop gating on the whole Exit, or something
-   else? *Why it matters:* as written neither milestone can finish first.
+2. **ANSWERED 2026-12-21 (walk item P1-8; was BLOCKING).** MH's Exit and M1 waited on each
+   other: the Exit required a must-catch for every invariant and a helpers-off gate that had
+   refused a queue waiting on a helper, three of the five invariants and that refusal need the
+   queue and the status words the delivery-engine plan's M1 builds, and that plan gates M1 on
+   "MH exit". The recommendation put to the owner: the test rig finishes with the invariants
+   checkable today; each M1 task that builds code an invariant checks adds that invariant and
+   its must-catch fixture in the same task; M1 gates on MH's exit so defined. The owner,
+   verbatim: "Accept all as recommended". Applied in § Exit, MH.2 and MH.6.
 3. **ADVISORY.** Parent decision 6 item 5 ("a phone bug becomes a fixture the same day": a
    diagnostics export importable as a T1 scenario, from M4 onward) has no task in any plan. The
    export and its re-import into a store are the delivery-engine plan's M1.7a and M1.7b; nothing
@@ -697,6 +763,8 @@ Owner-owned, to be walked one per message before the pass that needs each.
 5. **PHASE-GATED (before MH.6).** No helper exists until M5, so "every helper off" switches
    nothing today. Until then, is the gate simply "the library passes and no relay is contacted"
    (asserted from the transport's `RelayMode::Disabled`), with the helper switch added by M5?
+   The answer to Open Question 2 settled when the helper-dependency refusal arrives (with the
+   queue, in M1); it did not settle this.
 6. **PHASE-GATED (before MH.8b).** MH.8b edits `android/social`, which the social-app plan
    rebuilds in place. Does tracing land in today's dev surface first, or wait and land in the
    rebuilt app's first task?
@@ -851,6 +919,66 @@ anything changed. Siblings are cited by task id, since their line numbers were m
   to M1.5c, M2.4c and M4.6, MH.6 to M1.6 and the helpers plan, MH.7 to M2.5, MH.8 to M2.6 and
   M4.3b.
 
+### Pass 1: Gap-analysis step, walk answers applied — 2026-12-21
+Run by a fresh agent with no prior context, applying the owner's recorded answers from
+`worktrees/drystone-apply/ROADMAP-DECISIONS.md` (§ "The Pass 1 walk: answers", § "The Pass 1
+walk: the last four items", § "Pass 2, carried items for other plans", and the two DRAFTED
+notes). No question was put to the owner; nothing was built or run. Base: croft `origin/main`
+`a5a154f`, discovery `origin/main` `1c3be6b`; croft PR 39 and discovery PR 89 open and carrying
+this work.
+
+**Found:**
+- P1-8 ("Accept all as recommended") names this plan: the Exit, MH.2, MH.6 and Open Question 2.
+- P1-1 ("12") applies to every plan; the header said "waits on ACCEPTED" without the answer.
+- Carried item, spec-proposals vetting: MH.2's "delivered or lapsed, never both, never neither"
+  disagrees with the status words' resting states (`received on another of <persona>'s devices`,
+  a group count).
+- Carried item, real-constraints vetting: MH.8's device tag was inside a code span, which
+  `.claude/bin/device_queue.py` skips; M1.2c said "MR's results file", which does not exist as
+  a file (the home is the Measured tables in `docs/PLATFORM-POSTURE.md`).
+- Stale base facts: `97c41eb`, "PR 38 open", "ten-plan family" (the two earlier entries above
+  are left as the record of their own day).
+- Nothing in the ledger's P1-2, P1-3, P1-5, P1-6 or P1-9 answers names this plan. Checked: no
+  task here reads phone data for publication (MH.8b's logcat run records in the runbook, not a
+  dump), no task cuts a release (so the dry-run tag form has no place here), no task depends on
+  dormancy or re-entry, on M4.4's cellular leg, or on a people or persona-identity task.
+
+**Changed:**
+- Header: status line, the family count, "Waits on" with the P1-1 quote, a "Gates" line.
+- § Verified Assumptions preface and § Delivery shape: the refreshed base; a "Before ACCEPTED"
+  line; enforcement proofs counted as four.
+- MH.2 replaced in place: two invariants built here, a table handing the other three to the
+  delivery-engine plan's M1 tasks, invariant 3 reworded against the resting states, a
+  registration guard added to the wiring test, Risks rewritten (the cycle is gone).
+- MH.6 replaced in place: Success, wiring test and done-when are the refusal that can be
+  watched at MH's Exit; the helper-dependency fixture is handed to M1.
+- § Exit replaced; the note that it could not be met is removed.
+- Open Question 2 marked ANSWERED with the quote; Open Question 0 added for P1-1, ANSWERED;
+  Open Question 5 notes what P1-8 did not settle.
+- M1.2c cites the Measured tables. MH.8's device tag written bare.
+- Next pass refreshed.
+
+**Gap-analysis re-run on the changed parts:**
+- Dependencies: MH.2 depends on M1.1a and M1.1c; MH.6 on M1.1a and Open Question 5; neither
+  depends on any delivery-engine task. The Exit depends on nothing outside this plan except the
+  parent ACCEPTED. Acyclic, and the MH and M1 cycle is closed.
+- Write-sets: MH.2 three files, MH.6 three files, unchanged. The invariant table in
+  `HARNESS.md` would be a fourth file for MH.2; it is placed with M2.2c's edit of that file and
+  flagged as risk target 3.
+- Moved work: nothing in this plan depends on the three handed-over invariants, on dormancy or
+  re-entry (P1-5), or on the relay-dependent cellular leg (P1-6).
+- Status words: every backticked status token in this file is one of the spec-proposals plan's
+  eight.
+
+**Confirmed:**
+- croft `origin/main` `a5a154f` differs from `97c41eb` only in `plans/2026-12-21-plan-social-app.md`
+  (`git diff --stat 97c41eb a5a154f`), so V1 to V18 stand as checked.
+- The real-constraints plan's Exit is "a dated table per experiment in `docs/PLATFORM-POSTURE.md`"
+  and its agent decision 22 names those tables as the one citable home.
+- The hand-over table in MH.2 cites the delivery-engine plan's parts as that plan placed them
+  the same day (M1.3e-i, M1.15d, M1.4b, M1.13d); reconciled by the main session after both
+  plans were edited, 2026-12-21.
+
 ## Execution Log
 
 (empty; nothing has started)
@@ -860,24 +988,30 @@ anything changed. Siblings are cited by task id, since their line numbers were m
 Paste: `/phase-plan pass2 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-test-rig.md`
 
 - **Plan:** the path above (croft `plans/2026-12-21-plan-test-rig.md`).
-- **Base:** croft `origin/main` `97c41eb`; re-check with
+- **Base:** croft `origin/main` `a5a154f` (discovery `origin/main` `1c3be6b`); re-check with
   `git -C /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft rev-parse origin/main`.
 - **Branch / worktree:** `claude/drystone-apply` in
-  `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft` (plans only). The build
+  `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft` (plans only; croft PR 39
+  carries it, discovery PR 89 the discovery side). The build
   worktree `worktrees/test-rig/croft` does not exist yet.
 - **Pass file:** `/Users/cpettet/git/chasemp/coding-agents/skills/phase-plan/pass2.md`.
 - **Commit OK:** none standing. The main session commits plan edits; nothing merges without the
   owner's word.
 - **Locked decisions:** parent decisions 23, 26, 27, 31, 34, 36 and decision 6 item 4; the task
-  ids; three tiers on one scenario format; the helpers-off library as a permanent CI gate.
-- **Open items:** Open Questions 1–7 (none walked yet; 2 is BLOCKING and in the owner walk as
-  P1-8); D1–D8 unrun.
+  ids; three tiers on one scenario format; the helpers-off library as a permanent CI gate; the
+  owner's answers P1-1 ("12": nothing of this plan before ACCEPTED) and P1-8 ("Accept all as
+  recommended": MH exits with the invariants checkable today, the rest arrive in M1).
+- **Open items:** Open Questions 1 and 3–7 (not walked; 0 and 2 are ANSWERED); D1–D8 unrun.
 - **Risk targets for Pass 2 to attack first:**
   1. M1.1a and M2.2a count "a crate and its registration" and "the docs of the same commit" as
      units to stay within three files. Is that honest, or do they need another split?
   2. M1.2a adds ports whose only caller in this plan is the harness. Dead code until M1.3?
-  3. MH.2 and MH.6 before the things they check exist (Open Questions 2 and 5): MH's Exit and
-     the delivery-engine plan's M1 wait on each other as written (Open Question 2, BLOCKING).
+  3. The hand-over of three invariants and the helper-dependency fixture to the delivery-engine
+     plan's M1 (MH.2's table, MH.6). Does each named M1 task there carry the invariant and its
+     must-catch in its own Changes and wiring test, under the same ids? Is the registration
+     guard enough to stop one being dropped? Where does the invariant table in `HARNESS.md`
+     land without making MH.2 a four-file task? And MH.6's refusal at exit proves wiring only
+     (Open Question 5 still open).
   4. MH.4's verification command is not written, because it depends on Open Question 1.
   5. M1.2c (added by the cross-plan re-check) takes the real-constraints plan's numbers in and
      gates nothing. Is a part that may never run before the rig's close-out honest, or should

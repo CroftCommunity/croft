@@ -1,14 +1,15 @@
 # Identity and pairing — a persona root, signed clients, the one card, the archive, invitations
 
 date: 2026-12-21
-**Status: DRAFT.** Pass 1 and its gap-analysis step done 2026-12-21; next Pass 2. Nothing below is started. This is one plan of a family; it was split out of
+**Status: DRAFT.** Pass 1 and its gap-analysis step done 2026-12-21, and the owner's Pass 1 walk answers applied the same day; next Pass 2. Nothing below is started. This is one plan of a family (twelve plans as of 2026-12-21: the parent, nine children, the people plan and the persona-identity plan); it was split out of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision.
 **Parent:** discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the scene, the standing principle, the scenario ladder
 (B0…B+8), the milestone order, the Decision log ("plan decision N" below means a row of the
 parent's log), the open questions and the learnings. Read it first.
 **Serves:** parent milestone M3.
-**Waits on:** the parent plan ACCEPTED (M0.6; which work of the family may start earlier is an owner question in the walk, and nothing in this plan is a candidate); the delivery engine through M2; the rename of `DeviceId` to the spec's "client", which true-up item 10 files as croft work and which no plan or TODO carries yet (open question 2). This plan is the client half of what the true-up calls "identity flows from the persona" (items 10, 12, 13, 42); the spec half is applied by the application pass in discovery.
+**Waits on:** the parent plan ACCEPTED (M0.6). Which work of the family may start earlier was walk item P1-1, ANSWERED 2026-12-21, the owner's word: "12", the option "looking may start, building waits". The only work that may start before ACCEPTED is the witnessed run and the reading tasks of the real-constraints plan; every task of this plan waits. Also: the delivery engine through M2; the persona-identity plan (discovery `alpha/plans/2026-12-21-plan-identity-flows-from-the-persona.md`, tasks IF.1 to IF.8), whose walked sections gate M3.1 (see M3.1); the rename of `DeviceId` to the spec's "client", which true-up item 10 files as croft work and which no plan or TODO carries yet (open question 2, which is that plan's question 7). This plan is the build half of what the true-up calls "identity flows from the persona" (items 10, 12, 13, 42); the persona-identity plan is the design half and builds nothing.
+**Names used below:** "the persona-identity plan" is the discovery plan just named; "the people plan" is croft `plans/2026-12-21-plan-people.md` (tasks PP.1a, PP.1b, PP.2a, PP.2b, PP.3, PP.4), the home of the social graph for messaging; "the connections plan" is croft `plans/2026-10-07-plan-connections-core.md`, PARKED, the calling-side rule.
 **Standing principle (first line of every milestone):** all with local authority, REQUIRING no
 central authority or processing, BUT able to leverage it when desired.
 **Evidence:** every Success and Exit states `tag (fidelity rung, stand-ins)` in the spec's A.9
@@ -28,23 +29,26 @@ A root key the person holds; client credentials it signs; the one pairing card d
 2026-09-08 with a chat section; camera scan; a pairing record that says how and when; a
 protected archive; invitations decided by a table with one outcome per row; the own-device ring
 formed on hardware. Pairing with a person is also adding them to one's social graph, which the
-social-graph plan owns and this plan's pairing record feeds.
+people plan owns and this plan's pairing record feeds.
 
 ## Reasoning
 
 Parent plan decisions 9, 27, 30, 32, 33, 39. Pairing comes after the hostile network at the
 owner's word ("after's fine"), and the whole scenario library re-runs on signed credentials when
-it lands. Out of scope here and still owed by this plan's next revision, named so they are not
-lost: revoking one client credential (a stolen phone), root compromise and rotation, invite
-expiry and replay policy, whether the root itself signs invites, and the published record
-(did:webvh) that connect's E161 depends on.
+it lands. Out of scope here, named so they are not lost, and since 2026-12-21 design questions
+of the persona-identity plan: revoking one client credential (a stolen phone), root compromise
+and rotation, invite expiry and replay policy, whether the root itself signs invites, and the
+published record (did:webvh) that connect's E161 depends on.
 
 ## Verified Assumptions
 
-Checked 2026-12-21 against the croft worktree at `739c50a` (croft `origin/main` `97c41eb`; the
-only difference is the social-app plan file) and discovery `origin/main` `1c3be6b`. Re-check
-before relying; anything not listed here is unverified and is a discovery task (D1–D7) or an open
-question below.
+Checked 2026-12-21 against the croft worktree at `739c50a` (croft `origin/main` was `97c41eb`)
+and discovery `origin/main` `1c3be6b`. Base refreshed the same day: croft `origin/main` is now
+`a5a154f` and the worktree HEAD `9053ca0`; `git diff --stat 97c41eb a5a154f` and
+`git diff --stat a5a154f HEAD` list plan files under `plans/` only, so no file cited in V1 to V23
+moved. discovery `origin/main` is still `1c3be6b`. This work is carried by two open pull
+requests, croft 39 and discovery 89. Re-check before relying; anything not listed here is
+unverified and is a discovery task (D1–D7) or an open question below.
 
 | # | What | Evidence |
 |---|---|---|
@@ -76,6 +80,8 @@ Not verified, and carried as discovery tasks: how openmls 0.8.1 lets an applicat
 credential (D1); whether the card fits one QR (D2); the scanner and QR libraries (D3); every
 name that M1, M2 and MH will create (D4); the Android custody medium (D5); the archive's
 libraries and cost on the phones (D6); whether the enforcement walker can grade chat rows (D7).
+D1 and D5 are run once, by the persona-identity plan's IF.D2, and cited from here as
+"persona-identity IF.D2" (see Phase 0).
 Failure behaviour of the camera on the two phones is not observed live.
 
 ## Documentation Impact
@@ -107,9 +113,15 @@ in the task that makes the reference stale.
   reviewer reads.
 - discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the family table's
   State cell for this plan (M3.10, by PR to discovery).
-- Sibling plans that cite this plan's ids (the delivery-engine plan and the social-app plan;
-  cited by task id, since their line numbers move): no id is renamed, so none goes stale. Lettered
-  parts (M3.1a…) are additions under the same id.
+- Sibling plans that cite this plan's ids (the delivery-engine plan, the social-app plan, the
+  people plan and the persona-identity plan; cited by task id, since their line numbers move):
+  no id is renamed, so none goes stale. Lettered parts (M3.1a…) are additions under the same
+  id. The people plan's PP.2a and PP.2b read M3.4a's record and listing; the persona-identity
+  plan's IF.7a edits this plan's open questions and the M3.1 gate as each of its sections is
+  walked.
+- discovery `alpha/thinking/identity-flows-from-the-persona.md` — the persona-identity plan's
+  design note, not yet written (its IF.1 creates it). Nothing here edits it; M3.1's gate reads
+  its section states.
 - New files this plan adds have no references yet: grepped `PairingRecord` (2 hits, this plan
   and the parent), `allow unsigned invitations` (4 hits, this plan, the parent, the review),
   `KeyCustody` (4 croft hits, listed in V16), `croft-social-v0.2.0` (2 hits, this plan).
@@ -129,11 +141,17 @@ in the task that makes the reference stale.
   `.claude/SUPPLY-CHAIN.md` before it is added and `security / deps` after.
 - **Device runs.** M3.3c, M3.5d and M3.9 need a `testbed--<resource>` claim and a seat in the
   device queue (`bash .claude/bin/device-queue.sh --have samsung`). Locations only, never values.
-- **Calendar and external dependencies.** The delivery-engine plan through M2; the test rig
-  (MH); the `DeviceId` rename, which has no owner today (open question 2); the release path (M0.5) for
-  M3.6. None has a date.
+- **Calendar and external dependencies.** The parent ACCEPTED (P1-1, answered: building
+  waits); the delivery-engine plan through M2; the test rig (MH); the persona-identity plan's
+  walks (IF.1 before M3.1a and M3.1d, IF.2 before M3.1c, IF.3 before M3.2a and M3.7a); the
+  people plan's PP.2b before the social-app plan's A4 draws the people view; the `DeviceId`
+  rename, which has no owner today (open question 2); the release path (M0.5) for M3.6. None
+  has a date.
 - **Manual steps.** The release tag for M3.6 is pushed by hand through the release path's
-  workflow; the owner holds the signing backup.
+  workflow; the owner holds the signing backup. The dry-run tag that goes first has the form
+  `croft-social-dry-v<versionName>-rc.<N>` (the release-path plan's Delivery shape), N counting
+  up and never reused; for this release, `croft-social-dry-v0.2.0-rc.1` first. The dry-run tag
+  and its pre-release are deleted after the run.
 - **Rollback.** Each task is one merge commit and reverts alone until M3.1c lands. After M3.1c a
   client's identity is a root and a credential: reverting the code does not give a phone back
   its earlier identity, so M3.1c and M3.1d ship together in one release and the release note
@@ -173,7 +191,8 @@ assertion, a camera to read it, a protected archive, and the device-Group admitt
 - PLANNED: true-up item 42 (archive = root + signed identity mappings, HIGH priority); items 12,
   13 (root signs client credentials; signing over derivation; "one persona one vote the backstop");
   38 (published record); one-stream R6 (desktop QR a phone scans, "largely UI work"). The plan
-  "identity flows from the persona" is not written. connect has nothing on did:webvh yet (E161 =
+  "identity flows from the persona" was written as a DRAFT on 2026-12-21 (the persona-identity
+  plan; design only; walk item P1-3). connect has nothing on did:webvh yet (E161 =
   connect #10; its TODO expects a croft S3 proposal).
 - SPEC SAYS: a persona is "a root key pair standing for a single cryptographic lineage" (Part 2
   l.65); the principal key is its own CA for its clients, and adding a device is "the deliberate,
@@ -207,16 +226,24 @@ M3.1d, M3.2c, M3.3a, M3.3b, M3.4b, M3.5c and M3.7c land the surface method, the 
 library, and the journey test, with whatever words a test needs marked provisional; the
 social-app plan's A4 then draws the screens and settles the words; this plan's runs on phones
 (M3.3c, M3.5d, M3.9) and its release (M3.6) come after A4. The dependency between the two
-plans is by lettered part, never whole task to whole task.
+plans is by lettered part, never whole task to whole task. Since the walk's P1-2 answer the
+facts of the people view are the people plan's: M3.4b is in the list above for the diagnostics
+export only, and the read that hands a contact's pairing record to a screen is the people
+plan's PP.2b.
 
 #### Phase 0 — Discovery (no production code)
 
-Run D1, D2, D3, D5, D6 and D7 before M3.1a. Run D4 when the delivery engine reaches M2 and the
+Run D2, D3, D6 and D7 before M3.1a. D1 and D5 are defined here and run once, read-only, by the
+persona-identity plan's IF.D2, because the options put to the owner in that plan's walk depend
+on them (that plan's agent decision 4); this plan does not repeat them and cites the result as
+"persona-identity IF.D2". Where IF.D2 records a part of D1 or D5 as "not answerable by reading"
+(D1's scratch crate is a build, not a read), that part alone is run here before M3.1a, and the
+finding is sent back to that plan's note. Run D4 when the delivery engine reaches M2 and the
 test rig has exited, and again before any task whose fields cite it. Findings go into Verified
 Assumptions; if a finding changes a task, the task is changed here and the change is logged.
 
 - [ ] **D1: Where can an application refuse a credential in openmls 0.8.1, and what can a bare
-  credential carry?**
+  credential carry?** Run once by persona-identity IF.D2; cited from there.
   - **Probe:** read `openmls-0.8.1/src/credentials/` and
     `src/group/mls_group/processing.rs` (the functions that hand back a `Credential` at
     `:364-376, 418-426, 459, 508`) and the key-package validation path; then a scratch crate
@@ -255,7 +282,9 @@ Assumptions; if a finding changes a task, the task is changed here and the chang
   - **Success criteria:** every task field below that says "per D4" is replaced by a named file,
     function, test and command.
   - **Disposition:** throwaway.
-- [ ] **D5: Where does the root key rest on an Android phone?**
+- [ ] **D5: Where does the root key rest on an Android phone?** Run once by persona-identity
+  IF.D2; cited from there. D5 finds what the platform allows; which medium is chosen is that
+  plan's question 2 (IF.1).
   - **Probe:** read the current AndroidX documentation for `security-crypto` (the calling app
     pins `1.1.0-alpha06`, V15) and for Android Keystore key wrapping; confirm whether
     `EncryptedSharedPreferences` is still supported, and what the supported way is to wrap a
@@ -270,7 +299,9 @@ Assumptions; if a finding changes a task, the task is changed here and the chang
     argon2id at candidate memory and iteration settings on the Samsung and the Pixel (a device
     run: TESTBED claim and device queue first).
   - **Success criteria:** crate names with licences; one parameter set that takes under a stated
-    time on the slower phone; the numbers recorded here as `Measured`.
+    time on the slower phone; the numbers recorded here as `Measured`. Timings only are
+    recorded; no dump of either phone's state is taken or published (the walk's P1-9 rule for
+    phone data would apply to one).
   - **Disposition:** keep-as-fixture (the parameter set and the timings).
 - [ ] **D7: Can the enforcement matrix grade a chat row?**
   - **Probe:** read `core/call-core/tests/enforcement_matrix.rs` in full and
@@ -283,8 +314,9 @@ Assumptions; if a finding changes a task, the task is changed here and the chang
     finding that a second walker is needed, with its crate.
   - **Disposition:** throwaway.
 
-**Done when (Phase 0):** D1, D2, D3, D5, D6 and D7 have written their findings into Verified
-Assumptions before M3.1a starts; D4 before the first task that cites it.
+**Done when (Phase 0):** D2, D3, D6 and D7 have written their findings into Verified
+Assumptions before M3.1a starts; D1 and D5 are recorded there as "persona-identity IF.D2" with
+that plan's evidence, plus any part run here; D4 before the first task that cites it.
 
 #### M3.1 — Persona root and signed client credential
 
@@ -295,15 +327,22 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   plan "identity flows from the persona". *Success:* a device-Group forms under
   lineage-restricted admission and rejects a non-descendant, on croft's stack; the FULL scenario
   library re-runs on signed credentials at T1 and T2 (plan decision 31); `Verified (rung A,
-  loopback)`. *Gates:* the sibling plan exists as a DRAFT; the application pass for the DeviceId
-  rename.
+  loopback)`. *Gates:* the persona-identity plan
+  (discovery `alpha/plans/2026-12-21-plan-identity-flows-from-the-persona.md`) exists as a
+  DRAFT, met 2026-12-21, and the sections of its design note that M3.1 reads are WALKED: IF.1
+  (the root) before M3.1a and M3.1d, IF.2 (devices) before M3.1c; the `DeviceId` rename as that
+  plan's question 7 settles it.
 
   "The credential-validation hook" is the spec's phrase (§6.6.5). croft has no such hook today:
   credentials are read at three call sites that check length only (V2). D1 names the call sites
   that must check descent. The task is five parts.
-  The gate above names "the application pass" for the `DeviceId` rename; true-up item 10 files
-  that rename as croft work and no plan or TODO carries it, so the gate as written cannot be
-  met by the application pass (open question 2).
+  The gate was first written as "the sibling plan exists as a DRAFT; the application pass for
+  the DeviceId rename". The owner's answer to walk item P1-3 ("8", open question 1) had that
+  plan written, and the ledger's reading keeps M3.1 "gated on its walked draft", so the gate
+  now names the file and the walked sections; that plan's IF.7a keeps the section names here
+  current as each walk ends. True-up item 10 files the rename as croft work and no plan or TODO
+  carries it, so the application pass cannot meet that half; it is open question 2, the same
+  question as the persona-identity plan's question 7.
 
 - [ ] **M3.1a The root, the client credential and the descent check, as code with no caller
   yet in the app.**
@@ -324,8 +363,9 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   **Wiring test:** `descent_pins.rs::a_key_package_whose_credential_is_not_signed_by_its_root_is_refused`,
   through `OpenMlsKeyLayer::principal_in_key_package`, the entry the host calls when it invites.
   RED at start (today any 32 bytes pass).
-  **Depends on:** D1. The gates stated in M3.1 (the sibling plan as a DRAFT; the application
-  pass for the rename) cannot be met as written — see open questions 1 and 2.
+  **Depends on:** D1 (as persona-identity IF.D2 records it); the persona-identity plan's IF.1
+  WALKED (its question 1, whether the root is in daily use, gates this part); open question 3
+  only if D1 says no.
   **Write-set:** `ports/keylayer-openmls/src/identity.rs`; `ports/keylayer-openmls/Cargo.toml`
   with `Cargo.lock` (one unit); `ports/keylayer-openmls/tests/descent_pins.rs`.
   **Risks:** D1 may find that identity bytes cannot carry the proof, which changes this task to
@@ -375,7 +415,8 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   through the FFI.
   **Changes:**
   - [ ] `ffi/src/session.rs`: `Session::open` takes the client key and the root-signed
-    credential (or the root, per open question 4); `:138` stops deriving the principal from the
+    credential (or the root, per open question 4, which is the persona-identity plan's
+    question 4); `:138` stops deriving the principal from the
     device id; `:384-392` registers the real device→principal pairs.
   - [ ] `ffi/tests/session_pins.rs`: two sessions opened under one root with different client
     keys report one principal and two device ids; a record authored by one is accepted by the
@@ -386,7 +427,8 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   → the fold's `CredentialResolver::resolve` (`core/social-tree-core/src/ports/mod.rs:100`).
   **Wiring test:** `session_pins.rs::two_clients_of_one_root_are_one_principal_and_two_devices`.
   RED at start.
-  **Depends on:** M3.1b; the `DeviceId` rename, which has no owner today (open question 2).
+  **Depends on:** M3.1b; the persona-identity plan's IF.2 WALKED (its questions 4 and 7: how a
+  second device joins, and who carries the `DeviceId` rename; open questions 4 and 2 here).
   **Write-set:** `ffi/src/session.rs`; `ffi/tests/session_pins.rs`; `CLAUDE.md`.
   **Risks:** V6: two `DeviceId` types. The per-device lamport rule in the fold keys on device
   id; splitting device from principal is the first time two devices author for one principal in
@@ -412,7 +454,9 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   `ChatSession(...)` → `Session::open`.
   **Wiring test:** a journey test beside `SocialJourneyTest.kt`, named per D4, that fails if the
   loader hands back a different principal on the second launch.
-  **Depends on:** M3.1c, D5, D4 (file names).
+  **Depends on:** M3.1c; D5 (as persona-identity IF.D2 records it); the persona-identity plan's
+  IF.1 WALKED (its questions 2 and 3: where the root rests, and what a person sees at first
+  run); D4 (file names).
   **Write-set:** per D4, three files: the loader, the surface, the journey test.
   **Risks:** a JVM test has no Android Keystore, so the wrapping itself is first exercised on a
   device (M3.3c is the first device run that would show it). A phone that carries a v0.1.x
@@ -474,7 +518,8 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   M3.2b's write-set, so within this part the proof is
   `pairing_pins.rs::a_version_two_blob_is_refused_naming_the_older_build`, and the part is not
   called wired until M3.2b.
-  **Depends on:** M3.1a (the proof's length), D2. Open question 5 (who owns the card format).
+  **Depends on:** M3.1a (the proof's length), D2. Open question 5 (who owns the card format;
+  the persona-identity plan's question 11, walked in IF.3).
   **Write-set:** `ports/transport-iroh/src/pairing.rs`;
   `ports/transport-iroh/tests/pairing_pins.rs`; `core/social-tree-core/WIRE-REGISTER.md`.
   **Risks:** the calling section is the connect contract's ground (`docs/CONTRACT.md`; the
@@ -535,7 +580,7 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
 
 - [ ] **M3.3 QR display and camera scan on Android.** *Probe:* the scanner dependency under
   SUPPLY-CHAIN rules; `CAMERA` permission; show-and-scan both ways; a JVM journey test.
-  `[device: android x2]`. *Success:* two fresh installs pair by camera on the two phones.
+  [device: android x2]. *Success:* two fresh installs pair by camera on the two phones.
   *Gates:* M3.2.
 
   The social-app plan's A4 also lists "camera pairing". Decided by agent 3: this plan owns the
@@ -581,7 +626,7 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   2. *Verification:* `cd android && ./gradlew :social:testDebugUnitTest`.
   **Validation:** moderate.
 
-- [ ] **M3.3c Two fresh installs pair by camera on the two phones.** `[device: android x2]`
+- [ ] **M3.3c Two fresh installs pair by camera on the two phones.** [device: android x2]
   **Goal:** the device proof.
   **Changes:** `ops/RUNBOOK-s2-two-device-sealed-chat.md` gains the camera rungs and their
   results; no code. Any defect found gets a test that fails without its fix, in its own PR.
@@ -608,6 +653,11 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   context"*); provenance and date are shown as context, never used as a gate. *Success:* the
   record survives restart and is in the diagnostics export. *Gates:* M3.2.
 
+  Since the walk's P1-2 answer, the people plan is the home of the social graph for messaging.
+  This task stores the record and puts it in the export. What a person in the graph is, and the
+  read that puts "how and when" on a contact, are the people plan's PP.2a and PP.2b, which read
+  this record; the social-app plan's A4 draws the screen.
+
 - [ ] **M3.4a The record is stored and read back.**
   **Goal:** a pairing leaves a durable local fact: whose root, which client, when, how.
   **Changes:**
@@ -620,31 +670,37 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   **Call chain:** the surface's `pairWith(code)` → a new session method → `local.rs`.
   **Wiring test:** `session_pins.rs::a_pairing_survives_restart_with_how_and_when`. RED at start.
   **Depends on:** M3.2b; D4 for how M2.7's take-back stores a peer, which this record
-  "inherits" (delivery-engine plan, M2.7).
+  "inherits" (delivery-engine plan, M2.7). The people plan's PP.2a and PP.2b depend on this
+  part as built.
   **Write-set:** `ports/store-redb/src/local.rs`; `ffi/src/session.rs`;
   `ffi/tests/session_pins.rs`.
   **Risks:** if M2.7 already made a peer table, this is a widening of that table, not a second
-  one; D4 settles it before the part starts. The social-graph plan owns the facts and rules of
-  the people view (parent decision 50); this record feeds it and is not a graph edge.
+  one; D4 settles it before the part starts. The people plan owns the facts and rules of the
+  people view (parent decision 50; walk item P1-2); this record feeds it and is not a graph
+  edge. The record's fields, its three provenance values and the listing are what PP.2a and
+  PP.2b read, so a change to any of them after this part lands is a change to the people plan
+  too. The removed-peers set of M2.7a is read by the people plan's PP.1b; widening that table
+  here must keep that read working.
   **Done when:**
   1. *Behavioural:* after a restart the app still knows who was paired, when and how.
   2. *Verification:* `cargo test -p croft-ffi --test session_pins`.
   **Validation:** moderate.
 
 - [ ] **M3.4b The record is in the diagnostics export and on the contact.**
-  **Goal:** a phone's exported state includes its pairings; the person sees how and when on the
-  contact.
+  **Goal:** a phone's exported state includes its pairings. The half of the title that puts how
+  and when on the contact is built by the people plan's PP.2b (the read across the FFI) and
+  drawn by the social-app plan's A4; one plan builds that read, and it is not this one.
   **Changes:** per D4: the pairing records added to the export (the export is the delivery
-  engine's M1.7) and a surface method that hands a contact's record to the screen. The contact
-  screen that shows it is the social-app plan's A4, which follows.
+  engine's M1.7). No surface method for the contact is added here.
   **Call chain / Wiring test / Write-set:** per D4.
-  **Depends on:** M3.4a; M1.7. Not A4: this part lands first and A4 depends on it.
+  **Depends on:** M3.4a; M1.7. Not A4 and not the people plan: nothing here waits on either,
+  and A4's people part waits on PP.2b, not on this part.
   **Risks:** the export must not carry key material; a pairing record holds public keys only,
   and the test asserts that.
   **Done when:**
-  1. *Behavioural:* an export taken after pairing lists the pairing; the surface hands the
-     screen the date and method. That the contact shows them as context, with no control that
-     depends on them, is observed when A4 lands and is checked again in M3.3c's run.
+  1. *Behavioural:* an export taken after pairing lists the pairing, with its date and method.
+     That the contact shows them as context, with no control that depends on them, is PP.2b's
+     and A4's to show and is checked on phones in M3.3c's run.
   2. *Verification:* the export's test command per D4.
   **Validation:** moderate.
 
@@ -677,7 +733,8 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   not called done as a feature until M3.5b's wiring test is green.
   **Wiring test:** `ffi/tests/custody_pins.rs` in M3.5b. Within this part:
   `archive_pins.rs::a_wrong_passphrase_is_refused_and_reveals_nothing`.
-  **Depends on:** M3.1a, D6.
+  **Depends on:** M3.1a, D6; the persona-identity plan's IF.1 WALKED (its question 2, where the
+  root rests, gates what the archive must be able to take out).
   **Write-set:** the crate manifest unit; `ports/key-custody/src/lib.rs`;
   `ports/key-custody/tests/archive_pins.rs`.
   **Risks:** a hand-rolled container is the classic mistake; the format is a documented
@@ -702,8 +759,9 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   export from one temp store, import into another, assert equal principal, different device id,
   pairing records present, and that a message sealed before the import does not open on the
   restored client (the limit of plan decision 32, asserted, not just stated).
-  **Depends on:** M3.5a, M3.4a, M3.1c. Open question 4 (where the root lives) decides what
-  "signed identity mappings" contains.
+  **Depends on:** M3.5a, M3.4a, M3.1c. Open question 4 (where the root lives; the
+  persona-identity plan's question 4) decides what "signed identity mappings" contains; what a
+  mapping is belongs to that plan's question 14 (IF.5).
   **Write-set:** `ffi/src/custody.rs` with `ffi/src/lib.rs`; `ffi/tests/custody_pins.rs`;
   `ports/keylayer-openmls/src/identity.rs`.
   **Risks:** an import onto a phone that already has a persona must refuse or ask, never
@@ -736,14 +794,15 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
      recorded in the Execution Log.
   **Validation:** moderate.
 
-- [ ] **M3.5d The restore run: Samsung to a wiped emulator.** `[device: android]`
+- [ ] **M3.5d The restore run: Samsung to a wiped emulator.** [device: android]
   **Goal:** the device proof of the archive.
   **Changes:** a runbook section with the run's result; no code.
   **Call chain / Wiring test:** none (a device run); connected by the runbook entry cited from
   the Execution Log.
   **Depends on:** M3.5c; the social-app plan's A4 (the backup and restore screens); M1.13
   (reconciliation) per D4; open question 11 (a device-Group must exist for the re-admission
-  half); a TESTBED claim and the device queue.
+  half; decided with the persona-identity plan's question 4); that plan's question 6 (what a
+  restore is when the root was lost or stolen); a TESTBED claim and the device queue.
   **Write-set:** `ops/RUNBOOK-s2-two-device-sealed-chat.md`.
   **Risks:** "the device-Group re-admits the restored client" needs a device-Group to exist,
   which is M3.9's subject; if M3.9 has not run, this run proves persona and pairings only and
@@ -797,17 +856,18 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   | yes | any | any | no (replayed or expired) | refused with a reason |
 
   The in-room scan is the second row with the room as the channel. An invite found through a
-  published record is outside this plan (the identity plan). Whether the root itself signs
-  invites, which keeps the root in routine use on a phone, is an open question for the identity
-  plan; so are invite expiry and replay windows. *Success:* one test per row, an ENFORCEMENT
+  published record is outside this plan (the persona-identity plan, IF.5). Whether the root
+  itself signs invites, which keeps the root in routine use on a phone, is an open question for
+  the persona-identity plan (its question 8); so are invite expiry and replay windows (its
+  question 9). *Success:* one test per row, an ENFORCEMENT
   matrix row and pin per refusal, both states of the unsigned setting covered; the screens and
   wording are a task in the UI plan and go through `DESIGN.md`. *Gates:* M3.1, M3.4.
 
   "The UI plan" is the social-app plan, task A4, which draws the invitation screens after
   M3.7c lands (the rule above). The table's fifth row cannot be built or
   tested until "fresh" has a definition, and the first four rows need to know which key signed
-  the package; both are named above as questions for a plan that does not exist yet. They are
-  open questions 6 and 7 here and gate M3.7a.
+  the package; both are questions of the persona-identity plan (its questions 9 and 8, walked
+  in IF.3). Open questions 6 and 7 here point there, stay open, and gate M3.7a.
 
 - [ ] **M3.7a The signed invitation package.**
   **Goal:** an invitation is one package whose signature binds the Welcome and the record offer
@@ -817,7 +877,8 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   **Call chain:** `Session::invite` (`ffi/src/session.rs:898`) → the signer → the package;
   reading: a new session call beside `read_record` (`:595`) → verify → claims.
   **Wiring test:** an `ffi/tests/` pin, `an_invitation_whose_welcome_was_swapped_is_refused`.
-  **Depends on:** M3.1c; open questions 6 and 7.
+  **Depends on:** M3.1c; open questions 6 and 7, which are answered by the persona-identity
+  plan's IF.3 walk (its questions 9 and 8).
   **Write-set:** not fixed until the two questions are answered; at most three files, or the
   part splits.
   **Risks:** today a Welcome and a record travel as separate artifacts over gossip (the S2
@@ -839,7 +900,8 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   **Call chain:** the session's invitation reader (M3.7a) → the decision function → the
   outcome the surface renders. Wired in M3.7c.
   **Wiring test:** in M3.7c. Within this part: the exhaustive-rows test.
-  **Depends on:** M3.7a for the facts' definitions; open question 6 for "fresh".
+  **Depends on:** M3.7a for the facts' definitions; open question 6 for "fresh" (the
+  persona-identity plan's question 9).
   **Write-set:** `core/chat-core/src/invite.rs` with `core/chat-core/src/lib.rs` (one unit);
   `core/chat-core/tests/invite_rows.rs`.
   **Risks:** the table has a dash in some cells; the exhaustive test is what proves no
@@ -891,7 +953,7 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
 
 - [ ] **M3.9 The ring on hardware (plan decision 27).** *Probe:* no first-draft task formed a
   device-Group on a device. One phone plus `croft-peer` on the laptop as one persona; then both
-  phones as one persona plus `croft-peer`. `[device: android x2]`. A desktop chat app is later
+  phones as one persona plus `croft-peer`. [device: android x2]. A desktop chat app is later
   work this rung moves onto when it exists (roadmap note, not a task here). *Success:* sent on
   one appears on all; a client held back catches up from a sibling; `Verified (rung A; clients
   named: which phones, plus a headless laptop peer without a phone's background limits)`.
@@ -901,7 +963,11 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   **Changes:** runbook rungs and results; whatever `croft-peer` needs to act as a client of a
   persona (per D4). No task above gives a second device a credential under the first device's
   root: M3.1 creates a root on one device and M3.5 moves the whole root. How a second device
-  joins a persona is open question 4, and its answer may add a task before this one.
+  joins a persona is open question 4 (the persona-identity plan's question 4, walked in IF.2),
+  and its answer may add a task before this one. This plan names no primary device: which
+  device of a ring is primary, who states it, and whether the spec says so are the
+  persona-identity plan's questions 12 and 13 (IF.4), and this run forms the ring without
+  deciding any of them.
   **Call chain:** per D4 and open question 4.
   **Wiring test:** none for the run itself; the loopback form of it is M3.1b's device-Group
   test, and the laptop form is a `croft-peer` scenario per D4.
@@ -929,7 +995,10 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   signed APK on the release page.
   **Wiring test:** the workflow's certificate-digest gate (release-path checklist item 5),
   watched through the pushed tag.
-  **Depends on:** M3.3c, M3.5d, M3.7d, M3.9; the social-app plan's A4 (open question 10); the
+  **Depends on:** M3.3c, M3.5d, M3.7d, M3.9; the social-app plan's A4, whose people part waits
+  on the people plan's PP.2b and no longer on a parked plan (open question 10, answered); open
+  question 9 (the persona-identity plan's question 5: may a release add devices before one can
+  be removed); the
   release path (M0.5), whose M0.5d refuses a tag that does not equal the module's `versionName`
   (`android/social/build.gradle.kts:36`, `0.1.0` today), so the bump is part of this task; the delivery engine's
   M2.7 still present (no release offers pairing without a take-back, V20).
@@ -940,29 +1009,35 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   1. *Behavioural:* both phones run v0.2.0 installed from the release page and pair by camera.
   2. *Verification:* the release's asset digest equals the recorded one; `.claude/DEPLOYED.md`
      regenerated shows the tag.
-  **Validation:** external write: the dry-run tag first, then the real tag, the published asset
-  read back.
+  **Validation:** external write: the dry-run tag first, in the form
+  `croft-social-dry-v<versionName>-rc.<N>` (here `croft-social-dry-v0.2.0-rc.1`, N counting up
+  and never reused; the tag and its pre-release deleted after the run, per the release-path
+  plan's Delivery shape), then the real tag, the published asset read back.
 
 - [ ] **M3.10 Close-out.** Outcome summary against the Exit below, each line with its A.9 tag;
   this file's Status; the parent's family table row (a discovery PR); deferred work filed in
-  croft `TODO.md` (revocation, rotation, invite expiry if still open, the published record);
+  croft `TODO.md` (revocation, rotation, invite expiry if still open, the published record,
+  each citing the persona-identity plan's section where one answers it);
   the worktree removed; and Discoveries, each answering "which pass should have caught this?".
   **Write-set:** this plan file; `TODO.md`; the parent plan (in discovery).
   **Done when:** the Status line says COMPLETE with the release tag, and nothing in Open
   Questions is still tagged BLOCKING or PHASE-GATED.
 
-**Out of scope here, named for the unwritten plan "identity flows from the persona" (plan
-decision 32; open question 1).** Revoking one client
-credential (a stolen phone); persona root compromise or rotation; invite expiry and replay
-policy; whether the root signs invites.
+**Out of scope here, and design questions of the persona-identity plan (plan decision 32; open
+question 1, answered).** Revoking one client credential (a stolen phone), its question 5;
+persona root compromise or rotation, its question 6; invite expiry and replay policy, its
+question 9; whether the root signs invites, its question 8. The primary device of a ring is
+also not this plan's: its questions 12 and 13. That plan designs and builds nothing; a build
+task that an answer calls for is added to this plan by its IF.7a, with full fields, when the
+answer exists. None is written here ahead of the answer.
 
 **What we expect to learn or settle.** Whether bare-signature credentials can carry a descent
 proof the hook validates, or the wire-freeze needs a credential type. Whether a QR can carry the
 card at a usable ECC. The archive format, which becomes the one thing a user must keep.
 
 **Questions this milestone is expected to raise.** The published record (did:webvh mapping the
-atproto DID to the root) is outside this plan; that unwritten plan owes it and connect's E161
-depends on it. How much of the trust reasoning a screen must show for a person to decide well.
+atproto DID to the root) is outside this plan; the persona-identity plan's IF.5 owes its design
+(that plan's IF.D3 and questions 14 to 17) and connect's E161 depends on it. How much of the trust reasoning a screen must show for a person to decide well.
 
 **Exit.** Pairing by camera with descent proven, `Verified (rung A, two named phones)`; archive
 round trip `Verified (rung A, emulator restore target named)`; the ring on hardware per M3.9;
@@ -973,24 +1048,46 @@ round trip `Verified (rung A, emulator restore target named)`; the ring on hardw
 Each is the owner's unless it says otherwise. Tags: BLOCKING (before any task starts),
 PHASE-GATED (before the named task), ADVISORY.
 
-1. **Which plan is "identity flows from the persona"?** M3.1 is gated on that plan existing as a
-   DRAFT, and the parent's order table repeats the gate (parent, row 6 of § Approach). The family
-   table lists ten plans and none of them is it; true-up item 42 calls it a discovery plan that
-   is not written. Either this plan is its client half and the gate is dropped, or a new plan is
-   written first. The phrase "the identity plan" is used two ways in the family: the parent
-   (its order table and its decision 32) means the unwritten plan, and the delivery-engine plan
-   means this file. Until the owner answers, this file says "this plan" for itself and names
-   the unwritten one in full. In the owner walk now (P1-3). **BLOCKING** — nothing in M3.1 may
-   start while its own gate cannot be met.
+Answered in the owner's Pass 1 walk on 2026-12-21 (worktree ledger `ROADMAP-DECISIONS.md`,
+"The Pass 1 walk: answers"); the owner's words are quoted exactly:
+
+- **P1-1, what may start before the parent is ACCEPTED. ANSWERED 2026-12-21:** "12". Option 12
+  was "looking may start, building waits". Every plan of the family waits on the parent
+  ACCEPTED except the witnessed run and the reading tasks of the real-constraints plan.
+  Nothing in this plan starts before ACCEPTED.
+- **P1-2, where the people in one's graph live. ANSWERED 2026-12-21:** "I think 5 and that
+  includes 4 potentially?". Option 5 was a new people plan; it is written (croft
+  `plans/2026-12-21-plan-people.md`) and is the home of the social graph for messaging. The
+  connections plan stays PARKED as the calling-side rule. See open question 10 and M3.4.
+- **P1-3, the plan M3.1 was gated on. ANSWERED 2026-12-21:** "8". Option 8 was to write it as
+  its own plan now, design only. See open question 1.
+
+Questions 2 to 7, 9 and 11 below are the same questions as ones the persona-identity plan now
+asks, with its Phase 0 facts behind them. Each is walked there, once, and stays open here
+until that plan's IF.7a carries the answer back. Old walk items P1-4 and P1-7 are that plan's
+questions 4 and 12.
+
+1. **Which plan is "identity flows from the persona"?** M3.1 was gated on that plan existing as
+   a DRAFT when the family had ten plans and none of them was it. **ANSWERED 2026-12-21 (walk
+   item P1-3), the owner's word:** "8". Option 8 was to write it as its own plan now, design
+   only. It is written: discovery `alpha/plans/2026-12-21-plan-identity-flows-from-the-persona.md`,
+   a DRAFT with Pass 1 done, tasks IF.1 to IF.8 and discovery IF.D1 to IF.D3, twenty design
+   questions with their own walk. The ledger's reading: M3.1 "stays gated on its walked draft".
+   M3.1's gate now names the file and the sections (see M3.1). The phrase "the identity plan"
+   was used two ways in the family; this file says "this plan" for itself and "the
+   persona-identity plan" for the other. No longer blocking as a question; the walks it names
+   are dependencies of M3.1a, M3.1c and M3.1d.
 2. **The `DeviceId` rename has no owner.** True-up item 10 files it as croft work ("a croft TODO
    to rename `DeviceId` to the spec's 'client' across crates and the FFI"). It is not in croft
    `TODO.md`, no plan of the family carries it, and it is 156 occurrences in 19 files, so it
    cannot meet the three-file rule as one task. Options: one mechanical pull request accepted as
    an exception; or M3.1c proceeds on the old name and the rename is dropped from this plan's
-   gates. **PHASE-GATED (M3.1c).**
+   gates. The same question as the persona-identity plan's question 7 (IF.2); walked there.
+   Open. **PHASE-GATED (M3.1c).**
 3. **If a bare credential cannot carry the descent proof** (D1's finding), the credential type
-   changes, which is a wire-format choice ahead of the wire-freeze. **PHASE-GATED (M3.1a)**;
-   asked only if D1 says no.
+   changes, which is a wire-format choice ahead of the wire-freeze. The same question as the
+   persona-identity plan's question 10 (IF.3); walked there. Open. **PHASE-GATED (M3.1a)**;
+   asked only if D1 (persona-identity IF.D2) says no.
 4. **How does a second device join a persona?** Nothing in M3.1 gives a second phone, or
    `croft-peer`, a credential under the first phone's root. Two readings fit the plan: the root
    is copied to each device through the archive (M3.9 is gated on M3.5, which suggests this), or
@@ -998,38 +1095,57 @@ PHASE-GATED (before the named task), ADVISORY.
    add-a-device exchange (the spec's "scanning a code, that the principal then attests", and
    `alpha/thinking/multi-device.md` §10.1, "independent device keys"). The answer fixes what
    `Session::open` takes (M3.1c), what the archive contains (M3.5b) and whether M3.9 needs a new
-   task before it. **BLOCKING** for M3.1c onward; M3.1a and M3.1b do not depend on it.
+   task before it. This was walk item P1-4; by agent decision stated to the owner it moved into
+   the persona-identity plan's walk and is that plan's question 4 (IF.2). Walked there. Open.
+   **PHASE-GATED (M3.1c, M3.5b, M3.9)**; M3.1a and M3.1b do not depend on it. (The tag was
+   written BLOCKING "for M3.1c onward", which is this file's PHASE-GATED; agent decision 12.)
 5. **Who owns the one card's format?** The 2026-09-08 decision is one card for calling and chat.
    The calling half is the connect contract's; the social app deliberately does not speak that
    contract (`ports/transport-iroh/src/pairing.rs:7-12`). M3.2a as written builds the envelope
    and the chat section in croft and leaves the calling section to the one-stream plan's R6.
-   Whether the envelope itself belongs in connect's contract is undecided. **PHASE-GATED (M3.2a).**
+   Whether the envelope itself belongs in connect's contract is undecided. The same question as
+   the persona-identity plan's question 11 (IF.3); walked there. Open. **PHASE-GATED (M3.2a).**
 6. **What makes an invitation stale?** The table refuses a package that is "replayed or
-   expired", and the plan defers expiry and replay policy to a plan that does not exist. The
-   fifth row cannot be built or tested without a definition. **PHASE-GATED (M3.7a).**
+   expired", and the plan deferred expiry and replay policy to a plan that did not exist. The
+   fifth row cannot be built or tested without a definition. The same question as the
+   persona-identity plan's question 9 (IF.3); walked there. Open. **PHASE-GATED (M3.7a).**
 7. **Which key signs an invitation?** The root, which keeps the root in daily use on a phone, or
-   the client credential, whose descent a reader can check. **PHASE-GATED (M3.7a).**
+   the client credential, whose descent a reader can check. The same question as the
+   persona-identity plan's question 8 (IF.3); walked there. Open. **PHASE-GATED (M3.7a).**
 8. **Are the 24 words in v0.2.0?** M3.5f is optional in the task's own text and is not in the
    release's gates. **ADVISORY.**
 9. **Does v0.2.0 ship without a way to revoke one device?** Revoking a stolen phone's credential
    is out of scope here by parent decision 32. The 2026-09-08 rule says not to offer a capability
    that cannot be taken back, "or say plainly that it cannot". v0.2.0 would add devices to a
    persona with no revocation. Options: ship and say so on the screen and in the release note;
-   or hold the ring (M3.9) out of the release until revocation is planned. **PHASE-GATED (M3.6).**
-10. **Does v0.2.0 wait on the parked social-graph plan?** The social-app plan's A4 depends on
-    the social-graph (connections) plan being walked and accepted, for the people view. M3.3c,
-    M3.5d and M3.6 here depend on A4. As the family reads today, the v0.2.0 release therefore
-    waits on a plan that is PARKED. Either A4 is split so that the pairing, backup and
-    invitation screens do not wait on the people view, or the release waits. This is part of
-    the owner walk now (P1-2). **PHASE-GATED (M3.6).**
+   or hold the ring (M3.9) out of the release until revocation is planned. The same question as
+   the persona-identity plan's question 5 (IF.2); walked there. Open. **PHASE-GATED (M3.6).**
+10. **Does v0.2.0 wait on the parked social-graph plan?** The social-app plan's A4 depended on
+    the connections plan being walked and accepted, for the people view, and M3.3c, M3.5d and
+    M3.6 here depend on A4, so the release waited on a plan that is PARKED. **ANSWERED
+    2026-12-21 (walk item P1-2), the owner's words:** "I think 5 and that includes 4
+    potentially?". Option 5 was a new people plan that owns the paired-person facts and rules,
+    with the connections plan left PARKED as the calling-side rule; "includes 4" is read in the
+    ledger as: the people plan is written so that an atproto follow can become a second kind of
+    connection in the same graph later. So v0.2.0 does not wait on a parked plan. It waits on
+    A4, whose people part waits on the people plan's PP.2b, which waits on M3.4a here. The
+    people plan has its own open questions (its 3 and 4 gate PP.2) and they are walked there.
 11. **M3.5 and M3.9 each need the other's result.** M3.5's Success says "the device-Group
     re-admits the restored client" on hardware. The first task that forms a device-Group on
     hardware is M3.9, and M3.9 is gated on M3.5 (a to d). M3.1b forms one at loopback only. So
     M3.5d as written can prove that persona and pairings survive a restore, and cannot prove
     re-admission. Options: M3.9's first rung (one phone plus `croft-peer` as one persona) moves
     ahead of M3.5d, which needs open question 4 answered first; or M3.5d's success is narrowed
-    to persona and pairings and the re-admission half moves into M3.9. Not resolved here.
-    **PHASE-GATED (M3.5d).**
+    to persona and pairings and the re-admission half moves into M3.9. Not resolved here: the
+    persona-identity plan's question 4 (IF.2) names this choice as a consequence of its answer,
+    and it is decided with that answer. Open. **PHASE-GATED (M3.5d).**
+12. **Which device of a ring is the primary one?** Not this plan's question, and no task here
+    decides it; recorded because a reader looking for it in the plan that forms the ring
+    (M3.9) found nothing. It lives in the persona-identity plan: its question 12 (what a ring
+    is before signed credentials) and question 13 (whether the primary-device fact is written
+    into the spec and who states it), both walked in IF.4. If the answer needs a signed
+    statement from a client or the root, the build task arrives here through IF.7a.
+    **ADVISORY** for this plan.
 
 Decided by agent (listed so the owner can override):
 
@@ -1062,6 +1178,15 @@ Decided by agent (listed so the owner can override):
 11. Decided by agent (cross-plan ruling R4): no ADR in this plan is given a number or a numbered
     filename; each takes the next free number at write time, because ADR-0005 belongs to the
     accepted session-state plan. (This plan named none; confirmed.)
+12. Decided by agent: open question 4's tag is PHASE-GATED (M3.1c, M3.5b, M3.9), not BLOCKING,
+    because this file defines BLOCKING as "before any task starts", M3.1a and M3.1b do not
+    depend on the answer, and the persona-identity plan tags the same question PHASE-GATED.
+13. Decided by agent: M3.4b keeps the export and the contact read is built by the people plan's
+    PP.2b, because the people plan's hand-off says one of the two plans builds that read and
+    the walk's P1-2 answer made that plan the home of the graph.
+14. Decided by agent: where the persona-identity plan's read-only IF.D2 cannot answer a part of
+    D1 or D5, that part alone is run here before M3.1a, because D1's probe includes a scratch
+    build that a read cannot replace and M3.1a's shape depends on its result.
 
 ## Review Log
 
@@ -1201,6 +1326,89 @@ findings numbered 1 to 28. Every finding naming this plan was opened on both sid
 as it applies to the family (the walk's first item); the social-graph half of finding 1 (open
 question 10, in the walk).
 
+### Pass 1: Gap-analysis step, walk answers applied — 2026-12-21
+
+Run by a fresh agent applying recorded owner decisions; no question was put to the owner.
+Source: the worktree ledger `ROADMAP-DECISIONS.md`, sections "The Pass 1 walk: answers", "The
+Pass 1 walk: the last four items", "Pass 2, carried items for other plans", and the two DRAFTED
+notes (the people plan; the persona-identity plan). The people plan and the persona-identity
+plan were read for every line that names this plan. Base: croft `origin/main` `a5a154f`,
+worktree HEAD `9053ca0`; discovery `origin/main` `1c3be6b`, worktree HEAD `6ee6724`; open pull
+requests croft 39 and discovery 89 carry this work.
+
+**Found:**
+- P1-1, answered "12": this plan already waited on the parent ACCEPTED and held no open
+  question on it; the header called it "an owner question in the walk".
+- P1-2, answered "I think 5 and that includes 4 potentially?": the people plan exists. This
+  file called the graph's home "the social-graph plan" in Approach, M3.4a and open question
+  10. The people plan's PP.2b and this plan's M3.4b both described the read that hands a
+  contact's record to a screen; the people plan's hand-off says one plan builds it.
+- P1-3, answered "8": the persona-identity plan exists as a DRAFT. Open question 1 was BLOCKING
+  on a plan that is now written. That plan names this plan's open questions 2 to 7, 9 and 11
+  as its questions 7, 10, 4, 11, 9, 8, 5 and (as a consequence of 4) 4, and gates M3.1a,
+  M3.1c, M3.1d, M3.2a, M3.5a, M3.5b, M3.5d, M3.6, M3.7a, M3.7b and M3.9 on named walks. Its
+  IF.D2 runs this plan's D1 and D5 once, read-only.
+- P1-4 and P1-7 moved into that plan's walk (its questions 4 and 12). Open question 4 here is
+  the old P1-4.
+- P1-5, P1-6 and P1-8: nothing in this plan depends on dormancy or re-entry, on M4.4's
+  cellular leg, or on which task adds a test-rig invariant. Checked by reading every Depends-on
+  line: the delivery-engine ids this plan cites are M1.7, M1.8, M1.9, M1.13, M2.2 and M2.7,
+  none of them moved work.
+- P1-9: this plan reads no phone data dump. D6 times argon2 on the two phones and records
+  timings only; a line says so.
+- Carried items: four device tags sat inside code spans, where `.claude/bin/device_queue.py`
+  skips them; M3.6 said "the dry-run tag first" without the form; this plan did not mention a
+  primary device (the spec-proposals vetting counted 0 hits); "MR's results file" does not
+  appear in this plan (grep, 0 hits), so that item has nothing to change here.
+- Open question 4 was tagged BLOCKING "for M3.1c onward", which is this file's PHASE-GATED.
+
+**Concurrency:**
+- No change; the map stays sequential, for the same reason.
+
+**Changed:**
+- Header: Status; Waits-on carries P1-1's answer with the quote and names the persona-identity
+  plan; a line fixes the three plan names used below. The family is twelve plans.
+- Verified Assumptions: base refreshed (`a5a154f`; the two diffs list plan files only, so V1 to
+  V23 stand); D1 and D5 marked as run once by persona-identity IF.D2.
+- Phase 0: the run order, D1, D5 and the Done-when say IF.D2 runs D1 and D5 once and this plan
+  cites the result; a part IF.D2 cannot answer by reading is run here (agent decision 14).
+- M3.1's gate names the persona-identity plan's file and the walked sections; M3.1a, M3.1c and
+  M3.1d name the walk each waits on. M3.2a, M3.5a, M3.5b, M3.5d, M3.7, M3.7a, M3.7b, M3.9 and
+  M3.6 name the persona-identity question that each open question now is.
+- M3.4, M3.4a and M3.4b name the people plan. M3.4b keeps the export and no longer adds the
+  contact read, which is PP.2b's (agent decision 13).
+- M3.6's Validation and Delivery shape's Manual steps carry the dry-run tag form
+  `croft-social-dry-v<versionName>-rc.<N>`.
+- The four device tags are written bare.
+- The primary device: M3.9, the out-of-scope paragraph and new open question 12 say it lives in
+  the persona-identity plan's questions 12 and 13.
+- Open questions: 1 and 10 ANSWERED with date and quote; 2 to 7, 9 and 11 point at the
+  persona-identity question and stay open; 4 retagged (agent decision 12); a block at the top
+  records P1-1, P1-2 and P1-3. Agent decisions 12 to 14 added.
+- Grounding, Reasoning, Documentation Impact, Delivery shape's calendar line and the two
+  closing paragraphs no longer call the persona-identity plan unwritten.
+- Next pass: base, open items and risk targets.
+
+**Confirmed (the gap-analysis step re-run on the parts an answer changed):**
+- Dependencies are still acyclic. Persona-identity IF.D2 → IF.1 → M3.1a → M3.1b; IF.2 → M3.1c
+  → M3.1d and M3.1e; IF.3 → M3.2a and M3.7a. None of IF.1 to IF.6 depends on a task of this
+  plan; IF.7a edits this file after a walk and is not a dependency of any walk. M3.4a → PP.2a
+  → PP.2b → A4's people part → M3.3c, M3.5d, M3.6; PP.2 also waits on PP.1, which waits on the
+  delivery engine's M2.1 and M2.7a, which this plan already waits on (the engine through M2).
+  Nothing in the people plan or the persona-identity plan waits on M3.3c, M3.5d, M3.6 or M3.9.
+- Write-sets: no write-set grew. M3.4b's shrank by the surface method; it is still "per D4".
+  Every other part is unchanged and within three files.
+- Nothing here depends on work the walk moved (P1-5, P1-6, P1-8).
+- No task id was renamed or added; siblings' citations of M3.x still resolve.
+- The social-app plan (as read at the time of this entry, while another agent was editing it)
+  names the people plan's PP.2b for A4's people part, which agrees with this plan. It still
+  lists M3.4b among the parts that write wiring into `android/social`; after agent decision 13
+  M3.4b is the export only, and whether the export touches that module is D4's to find.
+  Reported, not fixed here.
+
+**Left open:** open questions 2 to 7, 9 and 11, walked in the persona-identity plan; open
+question 8 (the 24 words), this plan's own, ADVISORY.
+
 ## Execution Log
 
 Empty. Nothing is started.
@@ -1212,8 +1420,9 @@ Paste into a fresh session:
 `/phase-plan pass2 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-identity-and-pairing.md`
 
 - **Plan:** `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-identity-and-pairing.md`
-- **Base:** croft `origin/main` `97c41eb` (re-check: `git -C /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft rev-parse origin/main`);
-  discovery `origin/main` `1c3be6b`.
+- **Base:** croft `origin/main` `a5a154f` (re-check: `git -C /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft rev-parse origin/main`);
+  discovery `origin/main` `1c3be6b`. Open pull requests croft 39 and discovery 89 carry the
+  family, which is twelve plans.
 - **Branch and worktree:** `claude/drystone-apply`,
   `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft` (plans only; the build gets
   its own worktree, § Delivery shape).
@@ -1222,9 +1431,14 @@ Paste into a fresh session:
 - **Standing commit OK:** none recorded for this plan. Push and open a PR without asking; ask
   before merging.
 - **Locked decisions:** parent decisions 9, 27, 30, 31, 32, 33, 39 and 50; the 2026-09-08 one
-  card; true-up items 10, 12, 13 and 42. The plan stays DRAFT until the parent is ACCEPTED.
-- **Open items:** open questions 1 and 4 are BLOCKING and unanswered; 2, 3, 5, 6, 7, 9, 10 and
-  11 are PHASE-GATED; 8 is ADVISORY. Eleven agent decisions await override. D1–D7 are not run.
+  card; true-up items 10, 12, 13 and 42; the walk's answers P1-1 ("12": building waits on the
+  parent ACCEPTED), P1-2 (the people plan is the home of the graph; the connections plan stays
+  PARKED) and P1-3 ("8": the persona-identity plan is its own design-only plan and M3.1 is
+  gated on its walked sections). The plan stays DRAFT until the parent is ACCEPTED.
+- **Open items:** open questions 1 and 10 are ANSWERED. Questions 2 to 7, 9 and 11 are
+  PHASE-GATED, open, and walked in the persona-identity plan (its questions 7, 10, 4, 11, 9, 8,
+  5, and 4 again); Pass 2 does not walk them here. 8 and 12 are ADVISORY. Fourteen agent
+  decisions await override. D1–D7 are not run; D1 and D5 are run by persona-identity IF.D2.
 - **Risk targets for Pass 2 to attack first:**
   1. M3.1a–c: is "identity bytes carry the proof" sound, and are the three call sites in V2
      really all of them? Read `ports/keylayer-openmls/src/lib.rs` in full.
@@ -1238,6 +1452,12 @@ Paste into a fresh session:
   6. The part-level order with the social-app plan's A4 (agent decision 9): read A4 as it now
      stands and confirm no cycle remains, and that M3.2c, M3.4b and M3.5c can each pass a
      journey test before any A4 screen exists.
+  7. The hand-off with the people plan: read its PP.2a and PP.2b and confirm M3.4a's fields and
+     listing are what they read, that exactly one plan builds the contact read, and that the
+     social-app plan's A4 agrees about M3.4b.
+  8. The hand-off with the persona-identity plan: its IF.D2 runs D1 "read-only", and D1 includes
+     a scratch build. Confirm the split in agent decision 14 leaves no part of D1 unrun, and
+     that every gate that plan states for an M3 task appears in that task's Depends-on here.
 - **Deliverable and done-when:** a `### Pass 2: Independent review — <date>` entry with each
   reviewer's findings re-checked by the main session, BLOCKER and REVISE items folded into the
   tasks or walked with the owner.
