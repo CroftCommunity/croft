@@ -1,7 +1,7 @@
 # Identity and pairing — a persona root, signed clients, the one card, the archive, invitations
 
 date: 2026-12-21
-**Status: DRAFT.** Pass 1 and its gap-analysis step done 2026-12-21, and the owner's Pass 1 walk answers applied the same day; Pass 2 done 2026-12-21; next Pass 3. Nothing below is started. This is one plan of a family (twelve plans as of 2026-12-21: the parent, nine children, the people plan and the persona-identity plan); it was split out of
+**Status: DRAFT.** Pass 1 and its gap-analysis step done 2026-12-21, and the owner's Pass 1 walk answers applied the same day; Pass 2 done 2026-12-21; Pass 3 done 2026-12-21 (ready to start at Phase 0 and M3.7e once the parent is ACCEPTED; eleven parts are named not ready in its Review Log entry); next is execution, which waits on the parent ACCEPTED. Nothing below is started. This is one plan of a family (twelve plans as of 2026-12-21: the parent, nine children, the people plan and the persona-identity plan); it was split out of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision.
 **Parent:** discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the scene, the standing principle, the scenario ladder
@@ -48,7 +48,10 @@ and discovery `origin/main` `1c3be6b`. Base refreshed the same day: croft `origi
 `a5a154f` and the worktree HEAD `5f4a25a` (re-read in Pass 2; the `9053ca0` first written here
 is an ancestor); `git diff --stat 97c41eb a5a154f` and `git diff --stat a5a154f HEAD` list plan
 files under `plans/` only, so no file cited in V1 to V29 moved. V24 to V29 were added in Pass 2,
-each opened by the vetting agent. discovery `origin/main` is still `1c3be6b`. This work is carried by two open pull
+each opened by the vetting agent. discovery `origin/main` is still `1c3be6b`. Pass 3 re-read the
+base the same day: croft `origin/main` `a5a154f`, worktree HEAD `1c34eac`;
+`git diff --stat a5a154f 1c34eac` lists nine files, all under `plans/`, so no cited code moved.
+V28 was corrected and V30 to V32 added in Pass 3. This work is carried by two open pull
 requests, croft 39 and discovery 89. Re-check before relying; anything not listed here is
 unverified and is a discovery task (D1–D7) or an open question below.
 
@@ -81,7 +84,10 @@ unverified and is a discovery task (D1–D7) or an open question below.
 | V25 | The MLS store keeps the leaf's signature and encryption key pairs as JSON in the app-private redb file | `ports/keylayer-openmls/src/store.rs:505-520` |
 | V26 | A root-signed lineage claim was carried on an openmls 0.8.1 leaf in June: `LineageClaim { lineage_id, device_did, lineage_sig }` in a structured `BasicCredential` identity, read off another member's leaf and verified against the root's public key; a claim not signed by the named root is rejected; 4 tests green. The check is the application's ("MLS treats the identity bytes as opaque"). `CredentialType::Other` was accepted at group founding; whether a second member's client accepts it through add and commit validation was not exercised | discovery `alpha/Proofs/lineage-groups/T1_LINEAGE_CREDENTIAL_FINDINGS.md` (2026-06-16), test `crates/lineage-mls/tests/t1_lineage_credential.rs`. It does not record a byte length, a bound on identity length, croft's call sites, or openmls 0.10 |
 | V27 | CI lints `ports/` crates one named arm at a time (`store-redb`, `croft-ffi`, `transport-iroh`, `call-transport-iroh`, `croft-arc`, `call-session`), and its own comment says an arm is added in the commit that adds the crate. The purity clippy (disallowed methods) runs for `social-tree-core` and `call-core` only; `chat-core` gets a wasm `cargo check` and has no `clippy.toml`, so a clock read in `chat-core` passes CI | `.github/workflows/ci.yml:84-119` (arms; note at `:88-91`), `:44, 57, 62`; `ls core/*/clippy.toml` → `call-core`, `social-tree-core` |
-| V28 | Who builds a bare persona or opens a bare session today: `OpenMlsKeyLayer::new` / `persistent` / `Persona::new` in `ffi/src/session.rs`, `ports/keylayer-openmls/src/lib.rs`, `tests/loopback_e2e.rs`, `tests/restart_pins.rs`; `Session::open` in `ffi/src/lib.rs:465`, `ffi/tests/session_pins.rs` (15 calls), `tracing_pins.rs` (5), `record_pins.rs` (4), `sealed_timeline_pins.rs` (3), `ffi/examples/measure_artifacts.rs` (2); Kotlin `ChatSession.open` / `SocialSurface.open` in `SocialSurface.kt`, `SocialActivity.kt`, `SocialJourneyTest.kt`, `GossipWiringTest.kt`, `PairingJourneyTest.kt`. `ffi/tests/rules_pins.rs` opens no session | `grep -rlE 'OpenMlsKeyLayer::(new\|persistent)\|Persona::new'` and `grep -rn 'Session::open'` over `core ports ffi bin`; `grep -rln 'ChatSession.open\|SocialSurface.open' android/social/src` |
+| V28 | Who builds a bare persona or opens a bare session today: `OpenMlsKeyLayer::new` / `persistent` / `Persona::new` in `ffi/src/session.rs`, `ports/keylayer-openmls/src/lib.rs`, `tests/loopback_e2e.rs`, `tests/restart_pins.rs`; `Session::open` in `ffi/src/lib.rs:465`, `ffi/tests/session_pins.rs` (15 calls), `tracing_pins.rs` (5), `record_pins.rs` (4), `sealed_timeline_pins.rs` (3), `ffi/examples/measure_artifacts.rs` (2); Kotlin `ChatSession.open` / `SocialSurface.open` in `SocialSurface.kt`, `SocialActivity.kt`, `SocialJourneyTest.kt`, `GossipWiringTest.kt`, `PairingJourneyTest.kt`. `ffi/tests/rules_pins.rs` opens no session. Corrected in Pass 3: the Kotlin grep was run over `android/social/src` only and missed `ffi/kotlin/src/test/kotlin/WiringTest.kt` (7 uses of `ChatSession`; it is the JVM wiring test `make bindings` runs); `tests/restart_pins.rs` holds 18 of the key-layer constructor calls and `loopback_e2e.rs` 4. The full list by file is V31 | `grep -rlE 'OpenMlsKeyLayer::(new\|persistent)\|Persona::new'` and `grep -rn 'Session::open'` over `core ports ffi bin`; `grep -rln 'ChatSession.open\|SocialSurface.open' android/social/src` |
+| V30 | The Rust matrix walker resolves a `RUST:<path>::<fn>` pin by joining the path to `core/call-core` and looking for the text `fn <name>(` in that file; the document's grammar says "path relative to `core/call-core`". It checks that a named test exists, not that it passes. It asserts the set of pins is not empty, and pins the count of Kotlin-only rows (13), which may only shrink. Nothing in it is specific to calling rows except the base directory, so a pin in `ports/keylayer-openmls` or `ffi/tests` resolves today only if written with `../../` in the path, which the grammar does not describe. There is no social or chat row in the matrix today | `core/call-core/tests/enforcement_matrix.rs` (100 lines, read in full in Pass 3; `:18` the count, `:36-55` the pin parser, `:70-83` the existence check); `docs/ENFORCEMENT-SCENARIOS.md:14-24`; `grep -n 'social\|chat' docs/ENFORCEMENT-SCENARIOS.md` → 0 rows |
+| V31 | Every user of the bare path, by file, on 2026-12-21 at `1c34eac`. Key layer: `ports/keylayer-openmls/tests/loopback_e2e.rs` (4 calls), `tests/restart_pins.rs` (18); `src/lib.rs` (the two constructors, 4 uses of `credential_principal`), `src/identity.rs` (its definition); `ffi/src/session.rs` (one `persistent` call inside `Session::open`). `tests/persistence_pins.rs` uses the storage type only and `tests/fold_harness/mod.rs` names neither `Persona` nor `OpenMlsKeyLayer` (0 hits), so neither builds a persona. The core's `keylayer_seam.rs`, `invite_seam.rs` and `admission_pins.rs` use the port trait, not this adapter. FFI: `ffi/tests/session_pins.rs` (15), `tracing_pins.rs` (5), `record_pins.rs` (3), `sealed_timeline_pins.rs` (3), `ffi/examples/measure_artifacts.rs` (2), `ffi/src/lib.rs:464-465` (the export). Kotlin: `ffi/kotlin/src/test/kotlin/WiringTest.kt` (7), `android/social` tests `SocialJourneyTest.kt` (6), `PairingJourneyTest.kt` (6), `GossipWiringTest.kt` (1), and main `SocialSurface.kt:58-59` and `SocialActivity.kt` (1). The calling side's `CallSession::open` (14 lines in `ffi/src/call.rs`, `ffi/tests/call_pins.rs`, `bin/croft-arc/src/arc.rs`, `ports/call-session/tests/session_steps.rs`) is a different type and is not part of the bare path, but it matches the pattern `Session::open\(` | `grep -rnE '(^\|[^A-Za-z_])Session::open\(' core ports ffi bin` → 29 lines in 6 files; `grep -rnE 'credential_principal' core ports ffi bin` → 5 lines in 2 files; `grep -rnE 'Session::open\(' core ports ffi bin` → 43 lines (the 14 extra are `CallSession::open`); `grep -rnE 'OpenMlsKeyLayer::(new\|persistent)\(\|Persona::(new\|over)\(' core ports ffi bin`; `grep -rnE 'ChatSession\(\|ChatSession\.open\|SocialSurface\.open\|SocialSurface\(' --include='*.kt' android ffi` → 22 lines in 6 files. Run in Pass 3 |
+| V32 | The workspace decision index has no prior art for a QR drawer, a scanner, argon2 or BIP39 | `grep -niE 'qr\|zxing\|barcode\|scanner\|argon\|bip39\|mlkit' /Users/cpettet/git/chasemp/CroftC/.claude/DECISIONS.md` → 0 hits on those terms (one unrelated row matched "scanner" as osv-scanner). The pairing code is uppercase base32, chosen so the blob fits QR alphanumeric mode (`ports/transport-iroh/src/pairing.rs:16-19`) |
 | V29 | `WIRE-REGISTER.md` scopes itself to "every serialized artifact this crate reads or writes" (`core/social-tree-core`), so a row for a format owned by `transport-iroh` or `key-custody` needs that sentence widened in the same edit | `core/social-tree-core/WIRE-REGISTER.md:3` |
 
 Not verified, and carried as discovery tasks: the part of D1 that V26 does not answer (the
@@ -121,6 +127,12 @@ in the task that makes the reference stale.
   Its opening sentence scopes the register to one crate (V29); M3.2a widens it in the same edit.
 - `TODO.md` (croft) — the items this plan defers (revocation, rotation, the published record)
   are filed at M3.10.
+- A new ADR under `docs/adr/` for the custody seam, numbered at write time (agent decision
+  11): M3.5a, as the first commit of its pull request.
+- `.gitleaks-extra.toml` (croft root; does not exist today) — a dated path entry for the
+  fixture archive, only if `security / secrets` flags it: M3.5e.
+- `core/chat-core/clippy.toml` (new): M3.7e. Configuration, listed because `ci.yml`'s comments
+  describe where the purity lints live and M3.7e extends that comment.
 - `android/social/src/main/AndroidManifest.xml` — the comment listing what is deliberately not
   requested gains the reason for CAMERA (M3.3b). Code, listed here because the comment is prose a
   reviewer reads.
@@ -247,6 +259,50 @@ facts of the people view are the people plan's: M3.4b is in the list above for t
 export only, and the read that hands a contact's pairing record to a screen is the people
 plan's PP.2b.
 
+**How every part is run (added in Pass 3; each part's own fields say what is particular to it).**
+
+1. *Test first.* A part starts by writing its named tests and watching each fail for the
+   reason it names, before any production line. The test names in a part's Changes and Wiring
+   test are the list; a behaviour with no named test is not built. A test's expected value is
+   written by hand from this plan, the spec or a published vector, never copied from the
+   output of the code under test.
+2. *A test that proves an absence has a control.* "No log line carries the passphrase", "no
+   error string carries key bytes", "no plain file holds the root", "the export holds no key
+   material": each such assertion is a search, and a search that cannot find anything is green
+   for nothing. Each one runs twice in the same test: once over the real output, where it must
+   find nothing, and once over a control that must be found (a value the code is allowed to
+   print, such as the public key or a marker line, or a deliberately leaky stand-in the test
+   builds). The search looks for the raw bytes, their lower-case and upper-case hex, their
+   base32 and base64, and Rust's `Debug` form of a byte slice.
+3. *Secret material.* A secret is the root's private half, a client or device private key, the
+   passphrase, the key derived from it, the archive's plaintext, and the 24 words. On the Rust
+   side each lives in a newtype that derives `Zeroize` and `ZeroizeOnDrop`, has no `Debug`,
+   `Display` or `Serialize` that prints it, and is never passed to `tracing`. Each part that
+   introduces one names three tests: it is never logged (rule 2, over a `tracing` capture of
+   the kind `ffi/tests/tracing_pins.rs:16-38` already builds); it is never left on disk in the
+   clear (rule 2, over every file under the test's temporary directory); and it is wiped (a
+   compile-time bound that the type is `ZeroizeOnDrop`, and a test that calling `zeroize`
+   leaves the buffer all zeros). `Zeroize` does not reach Kotlin or the copies uniffi makes;
+   what can be claimed there is D8's to find, and until D8 is run no part claims that a secret
+   that crossed the FFI was wiped on the far side.
+4. *Logging.* A refusal is a `tracing::warn!` with `target: "croft.ffi"` (or the crate's own
+   target below the FFI) and a `reason` field, the pattern at `ffi/src/session.rs:131, 319`;
+   a success is `debug!`. A log line may carry a public key, a principal, a device id, a
+   count, a version or an epoch; it never carries a secret. On the Kotlin side a refusal is
+   `Log.w(TAG, "refused: …")`, the pattern at `SocialActivity.kt:161`. Each part that adds a
+   refusal names its line in its fields.
+5. *Checkpoints.* Each lettered part is one pull request and one entry in the Execution Log:
+   the commit, the `make gate` result, and for a logic-heavy part the `cargo mutants` survivors
+   with each one triaged as equivalent or a real gap. The green state is committed before any
+   mutation run. A part marked "not wired until" another part keeps its checkbox open until
+   that other part's wiring test is green; the checkbox, not the merge, is what a later part's
+   Depends-on reads.
+6. *Fields that say "per D4".* Such a part does not start until D4 has replaced those fields in
+   this file with a named file, function, test and command, and the quality gates (test-first
+   order, tests that can fail, documentation) have been re-read against the replaced part and
+   logged in the Review Log. Until then the part is not ready, and the Pass 3 entry says so by
+   name.
+
 #### Phase 0 — Discovery (no production code)
 
 Run D2, D3, D6 and D7 before M3.1a. D1 and D5 are defined here and run once, read-only, by the
@@ -300,19 +356,34 @@ Assumptions; if a finding changes a task, the task is changed here and the chang
 - [ ] **D3: Which libraries draw and read the code?**
   - **Probe:** under `.claude/SUPPLY-CHAIN.md`, compare candidates for drawing a QR and for
     scanning one on Android: licence, size added to the APK, last release, open advisories, and
-    whether the scanner needs Google Play services on the phone. Check `.claude/DECISIONS.md`
-    for prior art first.
+    whether the scanner needs Google Play services on the phone. `.claude/DECISIONS.md` was
+    checked for prior art in Pass 3 and has none (V32).
   - **Success criteria:** one named library for each job with its licence and its reason, or an
-    open question for the owner if every usable scanner needs a Google service on the phone.
+    open question for the owner if every usable scanner needs a Google service on the phone;
+    and whether one library does both jobs, which fixes M3.3b's write-set.
   - **Disposition:** throwaway.
 - [ ] **D4: What did M1, M2 and MH actually build?**
   - **Probe:** read the merged code for: the scenario library's entry point and its command at
     T1 and T2 (the test-rig plan's MH.6 for the library and its gate, MH.5 for the two-tier comparison); `bin/croft-peer` and its command line (M2.2); the reconciliation
     entry point (M1.13); the diagnostics export and its format (M1.7); the format-versioning
     test (M1.8); where the local take-back stores a removed peer (M2.7); and the Android file
-    layout after the social-app plan's A1–A3.
+    layout after the social-app plan's A1–A3. Added in Pass 3: how many scenarios the library
+    holds and how long one tier takes, which decides whether M3.1e runs as one part or one per
+    tier; which Kotlin tests call the surface's opener and its pairing methods after the
+    rebuild (today's are V31); whether the diagnostics export is written from Rust or from the
+    Android module (which decides whether M3.4b touches `android/social` at all); and what the
+    rebuilt module uses for a text field, and whether that component can hand over what was
+    typed without making a `String` (for M3.5c's passphrase).
   - **Success criteria:** every task field below that says "per D4" is replaced by a named file,
-    function, test and command.
+    function, test and command, and each of the four added questions has an answer. The
+    parts that wait on it, with what each needs: M3.1d (the loader, the surface, the journey
+    test), M3.1e (the library's persona builder and its two commands), M3.2c and M3.4c (the
+    surface, the screen state, the journey test), M3.3a and M3.3b (the composable and the two
+    tests), M3.4b (the export's writer, its test and command), M3.5c (the surface, the screen
+    state, the journey test, the text field), M3.5e (the versioning test's file and command),
+    M3.9 (`croft-peer`'s command line), M3.1f step 4 (the Kotlin test files). Each of these
+    is a question the merged code answers by reading, so the deferral is specific; none of
+    them can be answered today because the code is not written.
   - **Disposition:** throwaway.
 - [ ] **D5: Where does the root key rest on an Android phone?** Run once by persona-identity
   IF.D2; cited from there. D5 finds what the platform allows; which medium is chosen is that
@@ -347,8 +418,47 @@ Assumptions; if a finding changes a task, the task is changed here and the chang
   - **Success criteria:** the exact row format and walker for an invitation refusal, or the
     finding that a second walker is needed, with its crate.
   - **Disposition:** throwaway.
+  - **Read half done in Pass 3 (V30):** the walker and the document were read in full. Today's
+    walker accepts a pin in another crate only through a `../../` path the grammar does not
+    describe, checks that a pin's test exists and not that it passes, and the matrix has no
+    chat row. What is left is not a probe: it is the delivery-engine plan's D10 answer (widen
+    the matrix with a third pin kind, or a social matrix file), which this plan reads and does
+    not decide. M3.1b is the first part of this plan that needs it.
+- [ ] **D8: What copies of a secret does uniffi make, and can any be wiped?** (Added in
+  Pass 3.) Run before M3.1c.
+  - **Probe:** read the uniffi version in `Cargo.lock`, in the local registry: how a `Vec<u8>`
+    argument, a `Vec<u8>` return and a `String` return cross (which buffers are allocated on
+    each side, and whether any is zeroed when freed); read the generated Kotlin for
+    `ChatSession.open` to see what it does with the `ByteArray` it is handed.
+  - **Success criteria:** for each direction, the list of copies and which of them croft code
+    can overwrite; a sentence for each of M3.1c, M3.1d, M3.5b, M3.5c and M3.5f saying what
+    that part may claim about a secret after the call returns. If a copy cannot be wiped, the
+    part's Done-when says so in words and claims no more.
+  - **Disposition:** throwaway.
+- [ ] **D9: How does a test stop an import partway without a test-only branch in production
+  code?** (Added in Pass 3.) Run before M3.5b.
+  - **Probe:** read `ports/keylayer-openmls/tests/persistence_pins.rs` (it runs a child
+    process, `:251`, and reopens the store, `:277`) and the delivery engine's crash tests as
+    merged; say whether a kill can be placed between the import's writes from outside, or
+    whether the reachable test is the weaker one: a store that holds the restored root and
+    lacks the last-written marker opens as "not restored".
+  - **Success criteria:** the named technique for M3.5b's interrupted-import pin, or the
+    weaker property stated as the pin, with the reason.
+  - **Disposition:** keep-as-fixture if it produces a harness; otherwise throwaway.
+- [ ] **D10: Is `chat-core` clean under the purity lint today?** (Added in Pass 3.) Run before
+  M3.7e.
+  - **Probe:** in a scratch copy, add the disallowed-methods list of
+    `core/call-core/clippy.toml` to `core/chat-core` and run
+    `cargo clippy -p chat-core --all-targets -- -D warnings --force-warn missing_docs` under
+    the pinned toolchain; count the findings by lint.
+  - **Success criteria:** zero findings, or the list, with each one marked "purity" or "other"
+    and M3.7e's write-set restated to include the files that must change (splitting M3.7e if
+    that is more than three).
+  - **Disposition:** throwaway.
 
-**Done when (Phase 0):** D2, D3, D6 and D7 have written their findings into Verified
+**Done when (Phase 0):** D8 before M3.1c, D9 before M3.5b and D10 before M3.7e have written
+their findings into Verified Assumptions; D7's remainder is the delivery-engine plan's D10,
+cited before M3.1b. D2, D3, D6 and D7 have written their findings into Verified
 Assumptions before M3.1a starts; D1's build has written its four results there before the
 persona-identity plan's IF.3 walk; D5 is recorded there as "persona-identity IF.D2" with
 that plan's evidence, plus any part run here; D4 before the first task that cites it.
@@ -397,7 +507,22 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
     `credential_principal` (`:109`) is not changed in this part (agent decision 15).
   - [ ] `ports/keylayer-openmls/Cargo.toml`: `zeroize` named directly (it is already in the
     lockfile, V14), with the reason in the commit.
-  - [ ] `ports/keylayer-openmls/tests/descent_pins.rs` (new): the pins below.
+  - [ ] `ports/keylayer-openmls/tests/descent_pins.rs` (new), written first and watched
+    failing: a credential signed by root R reads as principal R (the case that must pass);
+    refused, each naming descent: one bit flipped in the signature; one bit flipped in the
+    client key; one bit flipped in the root public key; a credential validly signed by a
+    second root but naming the first; the signature of another client of the same root; a
+    credential one byte short and one byte long of the length D1 fixed; an empty identity; and
+    32 bare bytes, which the new function refuses as "not a signed credential" (the bare
+    reader still accepts them until M3.1f). The expected results are written by hand; the
+    signatures in the fixtures are made by the test with `ed25519-dalek`, not by the function
+    under test. Secret pins (rule 3 above): `the_root_is_never_printed` (the `Debug` of every
+    public type that holds the root, and every error string this file can produce, searched
+    for the root's private bytes, with the root's public key as the control that must be
+    found); `the_root_is_wiped` (the `ZeroizeOnDrop` bound and the all-zeros check). This
+    part writes nothing to disk, so it has no on-disk pin; M3.1d and M3.5a have theirs.
+  **Logging:** none added; this part has no caller. The refusal's reason is carried in the
+  error type and is logged by M3.1b and M3.1c, which call it.
   **Call chain:** none into the app yet. M3.1b is the first caller (the key layer) and M3.1c
   the first caller from a session. This part is not wired, and is not called done as a feature
   until M3.1c's pin through `Session::accept_invite` is green.
@@ -447,6 +572,26 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
     as they are until M3.1f.
   - [ ] `docs/ENFORCEMENT-SCENARIOS.md`: the descent refusal row with its `RUST:` pin, in the
     form D7 found.
+  **Test first, with the edges named:** the three cases above are written and watched failing
+  before `lib.rs` changes. For the Welcome: a tree of three members with the non-descendant
+  first, in the middle and last (three cases, so a check that reads only the sender or only
+  the first leaf fails one of them), and a tree where every member descends, which must be
+  joined (the case that must pass). For a group of several personas the rule is "each
+  credential's signature holds for the root that credential names"; for a device-Group it is
+  also "that root is mine". The second rule is passed to the key layer as an explicit
+  argument when the group is made or joined and is never inferred from the group's contents
+  (agent decision 28); what marks a stored group as a device-Group is the persona-identity
+  plan's question 12 (IF.4) and is not settled here. Device-Group edges: two clients of one
+  root join; a client of a second root with a valid credential under that second root is
+  refused with a reason that names lineage, not descent; a forged credential is refused
+  naming descent. For the host: a key package with a forged credential, and one with a valid
+  credential, which is accepted. For `stage_commit`: the sender forged; one forged Add among
+  two valid ones.
+  **Logging:** each refusal is a `warn!` naming the site (`welcome`, `key_package`, `commit`,
+  `departure`), the reason (descent or lineage) and the refused leaf's index and public
+  principal; a join is a `debug!` with the member count checked. The time the Welcome check
+  takes on the three-member tree and on the largest tree the loopback suite builds is printed
+  by the test and copied into the Execution Log (the cost named under Risks).
   **Call chain:** the joiner: `Session::accept_invite` (`ffi/src/session.rs:980`) →
   `join_from_welcome` (`lib.rs:240`) → the descent check on each member → `into_group`. The
   host: `Session::invite` (`session.rs:898`) → `principal_in_key_package` (`:907`,
@@ -458,7 +603,11 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   `loopback_e2e.rs::a_joiner_refuses_a_welcome_whose_tree_holds_a_leaf_that_does_not_descend_from_its_root`,
   through `join_from_welcome`, the function `accept_invite` calls. RED at start. The pin
   through the session is M3.1c's, and this part is not called wired until that pin is green.
-  **Depends on:** M3.1a, D7; D1's build for the confirmed list of sites.
+  **Depends on:** M3.1a; D7's read half (V30) and the delivery-engine plan's D10 answer, which
+  fixes the row's form and which walker reads it; D1's build for the confirmed list of sites.
+  If D10 has not been answered when this part is otherwise ready, the row waits and the part
+  is not called done: the refusal is not left out of the matrix and no third decision is
+  made here.
   **Write-set:** `ports/keylayer-openmls/src/lib.rs`;
   `ports/keylayer-openmls/tests/loopback_e2e.rs`; `docs/ENFORCEMENT-SCENARIOS.md`.
   **Risks:** the wiring test first written for this part staged an external commit through
@@ -474,8 +623,14 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
      lineage-restricted admission and rejects a non-descendant.
      `Verified (rung A, loopback; real openmls, in-process transport)`.
   2. *Verification:* `cargo test -p keylayer-openmls --test loopback_e2e` and
-     `cargo test -p call-core --test enforcement_matrix` (or the walker D7 names).
-  **Validation:** moderate. Tests plus the full `make gate`.
+     `cargo test -p call-core --test enforcement_matrix` (or the walker D10 names). The matrix
+     row is enforcement: it is watched refusing once, through the gate that runs it (the row
+     written with its pin's test renamed makes the walker fail under `make gate`), then
+     passing. The walker proves the pin exists, not that it passes (V30); the pin itself is
+     run by the first command.
+  **Validation:** moderate. Tests plus the full `make gate`; `cargo mutants` on the descent
+  and lineage checks in `lib.rs` after green (a check at four sites is where one site is most
+  easily left unguarded), survivors triaged in the Execution Log.
 
 - [ ] **M3.1c The session opens signed; principal and device stop being the same bytes.**
   **Goal:** a session opened the new way has `PrincipalId` equal to the root public key and
@@ -493,8 +648,19 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   - [ ] `ffi/tests/session_pins.rs`: a session opened signed refuses, in words, a Welcome
     from a host whose credential does not descend from its root; two sessions opened under
     one root with different client keys report one principal and two device ids; a record
-    authored by one is accepted by the other as the same persona.
+    authored by one is accepted by the other as the same persona. Written first and watched
+    failing. Further cases in the same file: a session opened signed accepts a Welcome from a
+    host that does descend (the case that must pass); the principal reported is the root's
+    public key and is not equal to the device id; a client key offered with a credential
+    signed by a different root is refused at open, in words; a key of the wrong length is
+    refused as today (`session.rs:131`). Secret pin (rule 3): over a `tracing` capture of a
+    signed open and a refused open, no line carries the client's private key or, if open
+    question 4 has the root passed in, the root's; the control is the device id, which the
+    "session opened" line does carry (`session.rs:199`).
   - [ ] `CLAUDE.md` (croft): the identity sentence.
+  **Logging:** the refused Welcome is a `warn!` with the reason from M3.1b; the refused open
+  is a `warn!` naming which check failed; the signed open is the existing `debug!` with the
+  principal added beside the device.
   **Call chain:** the Kotlin `ChatSession` constructor (generated by uniffi from `ffi/`) →
   the new open → the signed key layer → `Session::accept_invite` (`session.rs:980`) →
   `join_from_welcome` → the descent check; and the new open → `RegistryCredentialResolver`
@@ -506,7 +672,8 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   `session_pins.rs::two_clients_of_one_root_are_one_principal_and_two_devices`. Both RED at
   start. The first is the wiring test of M3.1a and M3.1b as well.
   **Depends on:** M3.1b; the persona-identity plan's IF.2 WALKED (its questions 4 and 7: how a
-  second device joins, and who carries the `DeviceId` rename; open questions 4 and 2 here).
+  second device joins, and who carries the `DeviceId` rename; open questions 4 and 2 here); D8
+  (what may be claimed about key bytes that crossed uniffi).
   **Write-set:** `ffi/src/session.rs` with `ffi/src/lib.rs` (one unit);
   `ffi/tests/session_pins.rs`; `CLAUDE.md`.
   **Risks:** V6: two `DeviceId` types. The per-device lamport rule in the fold keys on device
@@ -532,12 +699,30 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
     not stay) and does with the old store what open question 16 settles. When a wrapped root
     is present and cannot be opened it says so in words and stops; it never makes a new
     persona silently.
-  - [ ] The surface that opens the session (`SocialSurface.kt:59`) calls the signed open of
-    M3.1c.
-  - [ ] A JVM journey test: first launch creates a root; second launch reuses it and the
-    principal shown is stable; a launch over a v0.1.x files directory leaves no `device.key`;
-    a root that will not unwrap produces the words and no new persona (through a wrapper the
-    test makes fail, since a JVM test has no Android Keystore).
+  - [ ] The surface gains a second opener that calls the signed open of M3.1c, beside the one
+    at `SocialSurface.kt:58-59`, which stays: three existing test files call it thirteen times
+    (V31), and changing it in place would put them in this part's write-set. The activity
+    uses the new opener; the old one is removed in M3.1f (step 4).
+  - [ ] A JVM journey test, written first and watched failing: first launch creates a root;
+    second launch reuses it and the principal shown is stable; a launch over a v0.1.x files
+    directory leaves no `device.key`; a root that will not unwrap produces the words and no
+    new persona (through a wrapper the test makes fail, since a JVM test has no Android
+    Keystore). The cases that prove an absence each carry their control (rule 2): "never
+    mints silently" is run with a wrapper that fails (no second root is created, the words
+    are shown, the wrapped blob on disk is byte-for-byte what it was) and with a wrapper that
+    works (the same root is returned), and also with no blob at all on a first launch (a root
+    is created; this is the one case where making one is right). "No plain file holds a
+    key" searches every file under the test's files directory for the root's and the device
+    key's bytes: the test's wrapper must transform what it stores, the search must find
+    nothing, and the same search over a v0.1.x directory must find `device.key`'s bytes (the
+    control). "No log line carries key bytes" is over the test's log capture, with the
+    principal as the control. Wipe: the `ByteArray` handed to the wrapper and to the FFI is
+    all zeros after the loader returns, read through the reference the test's wrapper kept;
+    what that proves about copies uniffi made is D8's finding and is stated with it.
+  **Logging:** `Log.w` for an unopenable root (the reason class only: missing key, wrong key,
+  corrupt blob, as far as D5 says the platform tells them apart); `Log.d` for "root created"
+  and "root loaded" with the principal. The state line at `SocialActivity.kt:157-160` gains
+  no field that holds key material.
   **Call chain:** `SocialActivity` launch → the identity loader → `SocialSurface` →
   the signed `ChatSession` constructor → the session's signed open (M3.1c).
   **Wiring test:** a journey test beside `SocialJourneyTest.kt`, named per D4, that fails if the
@@ -580,7 +765,10 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   M3.1f then removes the bare builder, so a scenario cannot slip back.
   **Depends on:** M3.1c; the test rig's exit; D4.
   **Write-set:** per D4.
-  **Risks:** the library may be large enough that this part needs to split by tier.
+  **Risks:** the library's size is not known until it exists; D4 records its scenario count and
+  one tier's run time, and this part is one part if both tiers change the same three files or
+  fewer, and one part per tier otherwise. A scenario that cannot run signed is a finding with
+  its reason, not a skip.
   **Done when:**
   1. *Behavioural:* the full library is green at T1 and T2 on signed credentials, each rung
      named, or a stated reason per rung that cannot run (plan decision 31).
@@ -592,26 +780,53 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   **Changes:** every remaining user of the bare constructors moves to the signed ones, then
   the bare ones are deleted: `Session::open`, the bare forms of `OpenMlsKeyLayer::new` and
   `persistent`, `Persona::new`'s bare credential, and `credential_principal`. The users
-  counted on 2026-12-21 (V28) are two key-layer test files, four `ffi/tests/` files, one
-  example, `ffi/src/lib.rs:464-465`, and three Kotlin test files. That is more than three
-  files, so the part runs as numbered steps of at most three files each, listed by a fresh
-  `grep -rlE` before it starts; each step is green on its own because both paths exist until
-  the last step, and the last step is the deletion.
+  were listed by file in Pass 3 (V31): the grep this part first left to its start was run
+  then. They are more than three files, so the part runs as six numbered steps, each its own
+  commit and each green under `make gate` because both paths exist until step 5:
+  1. `ports/keylayer-openmls/tests/loopback_e2e.rs`, `tests/restart_pins.rs` (22 calls): the
+     bare cases move to signed personas.
+  2. `ffi/tests/session_pins.rs`, `ffi/tests/tracing_pins.rs`, `ffi/tests/record_pins.rs`
+     (23 calls).
+  3. `ffi/tests/sealed_timeline_pins.rs`, `ffi/examples/measure_artifacts.rs`,
+     `ffi/kotlin/src/test/kotlin/WiringTest.kt` (the JVM wiring test `make bindings` runs).
+  4. The three Kotlin test files of `android/social` that call the surface's bare opener
+     (today `SocialJourneyTest.kt`, `PairingJourneyTest.kt`, `GossipWiringTest.kt`; the names
+     after the rebuild are D4's), then the bare opener itself if it fits; otherwise the opener
+     goes with step 5.
+  5. `ffi/src/session.rs` with `ffi/src/lib.rs` (one unit): `Session::open` and its export are
+     deleted, with the surface's bare opener if step 4 left it. The compiler and
+     `make bindings` are the check.
+  6. `ports/keylayer-openmls/src/lib.rs`, `src/identity.rs`, `tests/descent_pins.rs`: the pin
+     below is written and watched failing, then the bare constructors and
+     `credential_principal` are deleted.
+  The list is re-read by the same greps (V31's evidence column) on the day the part starts,
+  because the delivery engine, the test rig and the social-app plan add callers before then;
+  a new caller joins the step whose crate it is in, and a step that would pass three files
+  splits.
   **Call chain:** none added; this part removes one.
   **Wiring test:** the last step's
   `descent_pins.rs::a_bare_thirty_two_byte_credential_is_refused_wherever_a_credential_is_read`,
   RED before the deletion; and the compiler, which refuses any call left to a deleted
   constructor.
   **Depends on:** M3.1d, M3.1e.
-  **Write-set:** stated per step before the part starts; three files at most in each.
-  **Risks:** `tests/persistence_pins.rs` and `tests/fold_harness/` build personas by other
-  routes that the V28 grep did not match; the fresh grep is by type, not by constructor name.
+  **Write-set:** the six steps above; three files at most in each.
+  **Risks:** `tests/persistence_pins.rs` and `tests/fold_harness/` were read in Pass 3 and
+  build no persona (V31), so they are in no step. The list is today's and the part is far
+  off; the re-read at its start is what keeps it true. Six commits under one task id is the
+  size rule applied per step, not avoided: each step is a mechanical move of callers that is
+  green alone, and only steps 5 and 6 delete anything.
   **Done when:**
   1. *Behavioural:* a credential that is 32 bare bytes is refused at every site of M3.1b,
-     with no constructor that turns the check off.
-  2. *Verification:* `grep -rnE 'credential_principal|Session::open\(' core ports ffi bin`
-     returns nothing outside history; `make gate`.
-  **Validation:** moderate.
+     with no constructor that turns the check off. The pin has one case per site (key
+     package, Welcome member, commit sender, Add proposal, departure lookup), and a signed
+     credential passes at each (the case that must pass).
+  2. *Verification:* `grep -rnE 'credential_principal|(^|[^A-Za-z_])Session::open\(' core ports ffi bin`
+     returns nothing (34 lines today, V31; the pattern first written here, `Session::open\(`
+     alone, also matches the calling side's `CallSession::open`, which stays, so it could
+     never have returned nothing); the Kotlin grep of V31 finds no call to the bare opener;
+     `make gate`.
+  **Validation:** moderate. `cargo mutants` on `identity.rs` and the credential checks of
+  `lib.rs` is run again after step 6, because the logic M3.1a and M3.1b audited has changed.
 
 #### M3.2 — The one card, with its chat section
 
@@ -637,7 +852,19 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
     build".
   - [ ] `ports/transport-iroh/tests/pairing_pins.rs`: round trip; corruption; a version 2 blob
     refused; a chat-only card and a card with an unknown section both read; encoded length at
-    or under the D2 figure.
+    or under the D2 figure. Written first and watched failing, with the edges named: the
+    version 2 fixture is today's pinned bytes kept as a literal (so the refusal is tested
+    against what an old build really made, not against this encoder's idea of it); an
+    envelope version one above the newest is refused with "made by a newer build", a
+    different sentence from the older-build one; a chat section whose own version is one
+    above the newest is reported as present and unreadable, and the card's other sections
+    still read; a card with no section is refused; a card with the same section twice is
+    refused; a substitution at the first, a middle and the last character each fail the
+    checksum; a card one character over the D2 figure is refused at encode with the two
+    lengths in the error; proof bytes of length zero and of the D1 length both round trip
+    unchanged (the crate does not interpret them).
+  **Logging:** none in the transport crate beyond what it has; the reasons are in the error
+  type and the FFI logs them (M3.2b).
   - [ ] `core/social-tree-core/WIRE-REGISTER.md`: the card joins the register as the pairing
     blob's version 3 (parent decision 6, item 3). The register has no pairing row today
     (`grep -n pairing core/social-tree-core/WIRE-REGISTER.md`, 0 hits, 2026-12-21), so this adds
@@ -663,8 +890,11 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   **Done when:**
   1. *Behavioural:* a card with only a chat section encodes, fits the D2 capacity and decodes;
      an old code is refused in words a person can act on.
-  2. *Verification:* `cargo test -p transport-iroh --test pairing_pins`.
-  **Validation:** narrow.
+  2. *Verification:* `cargo test -p transport-iroh --test pairing_pins`. This runs the crate
+     alone; the proof through the entry point is M3.2b's `link_pins` test, and this part's
+     checkbox stays open until it is green.
+  **Validation:** narrow, plus `cargo mutants` on `pairing.rs` after green (an encoder and
+  decoder), survivors triaged in the Execution Log.
 
 - [ ] **M3.2b The chat section is signed and checked across the FFI.**
   **Goal:** a card read by the app has had its signature over (client key, dial card)
@@ -674,7 +904,12 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
     `read_pairing_code` verifies it and returns the root, the client, and the list of sections
     present.
   - [ ] `ffi/tests/link_pins.rs`: a card whose signature does not cover its dial card is
-    refused; the sections are reported.
+    refused; the sections are reported. Written first and watched failing. The cases: a
+    genuine card reads and reports root, client and sections (the case that must pass); the
+    address inside a genuine card swapped; the client key swapped; the root swapped for a
+    second root; the proof bytes emptied; the proof of one card placed on another card of
+    the same root. Each is refused with a reason a person can act on, and each refusal is a
+    `warn!` with that reason (the logging for this part).
   - [ ] `CLAUDE.md` (croft): the pairing sentences.
   **Call chain:** the app's "show my code" → `GossipLink::pairing_code` → session proof → card
   encoder; the app's "read a code" → `read_pairing_code` → verify → `PairingCode`.
@@ -688,8 +923,15 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   **Write-set:** `ffi/src/link.rs`; `ffi/tests/link_pins.rs`; `CLAUDE.md`.
   **Risks:** the Kotlin tests `PairingJourneyTest.kt` and `GossipWiringTest.kt` call
   `pairingCode` and `readPairingCode` (V10, V11) and go red with the signature; they are
-  repaired in M3.2c, so M3.2b and M3.2c merge as one PR if the gate cannot be green between
-  them.
+  repaired in M3.2c. M3.2a's own text says the FFI round-trip pin (`link_pins.rs:83`) goes
+  red when the format changes and green in this part. So none of M3.2a, M3.2b and M3.2c
+  passes `make gate` alone as written. Decided in Pass 3 (agent decision 26): the three land
+  as one pull request of three commits in order, each commit with its own three-file
+  write-set, `make gate` required at the pull request's head, and the tests that are red
+  after commits one and two named here in advance (the FFI round trip after the first; the
+  two Kotlin tests after the second). The other way to do it, the card added beside the old
+  blob and the old blob removed in a later part as M3.1 does, needs a new lettered part and
+  is a restructure; it is reported to the main session and not applied.
   **Done when:**
   1. *Behavioural:* swapping the address inside a genuine card makes it unreadable, with a
      reason.
@@ -703,7 +945,10 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   composable, its wording and its layout are the social-app plan's task A4, which follows.
   **Call chain:** the pairing screen → the surface's `pairingCode()` → `GossipLink::pairing_code`.
   **Wiring test:** a journey test, named per D4, that fails if the code is produced before the
-  grant line has been shown.
+  grant line has been shown. Written first. It has both cases: asking for the code before the
+  grant line is shown yields no code and a state that says why; asking after yields the code;
+  and the sections named on the grant line are the set the card reports (compared as sets,
+  so a card that gained a section without the line naming it fails).
   **Depends on:** M3.2b; D4. Not A4: this part lands first and A4 depends on it.
   **Write-set:** per D4.
   **Risks:** this is the "grants must be named" rule of the 2026-09-08 decision (V20); the
@@ -750,14 +995,20 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   **Changes:** `android/social/src/main/AndroidManifest.xml` (CAMERA, with its reason in the
   comment that lists what is not requested); the scanner from D3; the scan screen and its
   journey test, which feeds a decoded string and asserts `pairWith` is reached and that a
-  denied permission falls back to typing with words.
+  denied permission falls back to typing with words. Written first; its cases: a scanned
+  card pairs; a scanned code that is not a card (a web address) gets the same refusal a typed
+  one gets; a scanned version 2 code gets the older-build words; permission denied once and
+  denied for good each fall back to typing with words; the scan result is handed over once
+  even if the scanner reports the same code twice. `Log.w` on each refusal with its reason.
   **Call chain:** the scan screen → the scanner's result → the surface's `pairWith(code)`
   (`SocialSurface.kt:148` today) → `readPairingCode`.
   **Wiring test:** per D4; RED at start.
   **Depends on:** M3.3a, D3.
   **Write-set:** the manifest; the scan screen; the journey test (the dependency line is in the
-  file M3.3a already edits and rides with the manifest as one unit only if D3 chose one
-  library for both jobs; otherwise this part splits).
+  file M3.3a already edits; D3's finding says whether one library does both jobs. If it does,
+  this write-set is these three files; if it does not, the scanner's dependency line is a
+  fourth file and the part is two commits: the dependency with the manifest, then the screen
+  with its test).
   **Risks:** a JVM test cannot open a camera; permission denial and a camera in use are not
   observed live until M3.3c.
   **Done when:**
@@ -771,7 +1022,12 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   results; no code. Any defect found gets a test that fails without its fix, in its own PR.
   **Call chain:** none added; this run exercises M3.1d through M3.3b on hardware.
   **Wiring test:** none (a device run). The check that the output is connected is the runbook
-  entry with date, build and both serials' roles, cited from this plan's Execution Log.
+  entry with date, build and both serials' roles, cited from this plan's Execution Log. It
+  can fail: a rung is recorded green only when the receiving phone shows the other's persona
+  and a message sealed after the scan opens there; a rung that did not is recorded red with
+  what was seen. Each phone's `adb logcat` for the app's tag is saved for the run and its
+  path recorded (a location, never a value), and is searched for the device key's and the
+  root's bytes with rule 2's control: the first run on hardware of M3.1d's wrapping.
   **Depends on:** M3.3b; the social-app plan's A4 (the pairing screens a person uses on the
   phones); a TESTBED claim and the device queue.
   **Write-set:** `ops/RUNBOOK-s2-two-device-sealed-chat.md`.
@@ -809,7 +1065,14 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
     in by the shell (the core reads no clock); listing records.
   - [ ] `ffi/tests/session_pins.rs`: the record survives closing and reopening the store; all
     three provenances are stored and none changes what the session will accept; the same
-    card read twice leaves one record.
+    card read twice leaves one record. Written first and watched failing. The edges: the
+    same (root, client) read again by another method keeps the first time and method; the
+    same root with a second client is a second record; two roots are two records; the listing
+    is compared as a set of (root, client, method, time), not as a count; a stored
+    provenance value outside the three is a loud error on read, not a default; the time is
+    the value the caller passed, at zero and at a large value, and the core read no clock.
+  **Logging:** `debug!` when a record is written or found already present, with the root and
+  client public keys and the method; `warn!` on the unreadable-provenance error.
   **Call chain:** a new session method → `local.rs`. Nothing in the app calls it in this
   part: `pairWith` today only sets a field in memory and `read_pairing_code` touches no
   session (V10, V11). M3.4c is the caller, and this part is not called wired until M3.4c's
@@ -848,7 +1111,11 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   **Depends on:** M3.4a; M1.7. Not A4 and not the people plan: nothing here waits on either,
   and A4's people part waits on PP.2b, not on this part.
   **Risks:** the export must not carry key material; a pairing record holds public keys only,
-  and the test asserts that.
+  and the test asserts that by rule 2: the export of a session whose private keys the test
+  knows is searched for each of them and finds none, and the same search finds the paired
+  root's public key (the control). The test is written first and is red while the export
+  lists no pairing. Whether this part touches `android/social` at all depends on where M1.7
+  writes the export, which D4 reads.
   **Done when:**
   1. *Behavioural:* an export taken after pairing lists the pairing, with its date and method.
      That the contact shows them as context, with no control that depends on them, is PP.2b's
@@ -865,7 +1132,10 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   `readPairingCode` → the session's record method (M3.4a) → `local.rs`.
   **Wiring test:** a journey test beside `PairingJourneyTest.kt`, named per D4: pair, close
   the surface, open it on the same store, and the pairing is listed with its method. RED at
-  start. It is the wiring test of M3.4a as well.
+  start. It is the wiring test of M3.4a as well. Its other cases: a code that is refused
+  (bad checksum, older build, bad signature) leaves no record; a code that reads and whose
+  link then fails to start leaves a record that says a card was read and nothing more; the
+  method stored is the one the screen used.
   **Depends on:** M3.4a; D4. Before M3.3b's scan screen exists the method recorded is
   "typed"; M3.3b's journey test asserts "scan" for a scanned card. Not A4: this part lands
   first.
@@ -911,10 +1181,32 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
     passphrase, truncation and an unknown version each refused in words that carry no secret
     bytes. The format has a versioned section for identity mappings that holds no entries in
     this version (agent decision 17).
-  - [ ] `ports/key-custody/tests/archive_pins.rs`.
+  - [ ] `ports/key-custody/tests/archive_pins.rs`, written first and watched failing. The
+    cases: seal then open with the same passphrase returns the same bytes and the writing
+    version (the case that must pass); a passphrase wrong by one character, and the right
+    one with a trailing space, are refused; an empty passphrase is refused at seal, because
+    an archive sealed under it is not ciphertext in any useful sense (§7.3.9; anything
+    stricter is open question 17); truncation to zero bytes, to the header alone, and by one
+    byte; one bit flipped in the ciphertext, in the salt, in the stored KDF settings and in
+    the version byte, each refused (the header is authenticated, not just read); version
+    zero and one above the newest refused by name; KDF settings in the header below the
+    floor or above the ceiling D6 recorded are refused before any memory is allocated (an
+    archive must not be able to make a phone allocate without bound); sealing the same
+    bytes twice gives two different files (a fresh salt and nonce). One fixture is a
+    published argon2id test vector, so the expected key comes from outside this code.
+    Secret pins (rule 3): the sealed file and every error string are searched for the
+    passphrase, the derived key and any eight-byte run of the plaintext, with the version
+    byte and the salt as the control; no file other than the archive appears in the test's
+    directory; the three newtypes are `ZeroizeOnDrop` and read all zeros after `zeroize`.
   - [ ] An ADR recording the custody seam's design (the adr agent), superseding ADR-0003
-    Decision 5's "named, not designed"; it is the fourth file, so it lands as the first commit
-    of M3.5b's PR if it cannot ride as part of the crate's unit.
+    Decision 5's "named, not designed". It is the first commit of this part's pull request,
+    before the crate, and is this part's fourth write-set entry: an exception to the
+    three-file rule taken because it is a document the code then implements and holds no
+    code (agent decision 27).
+  **Logging:** `warn!` for each refusal with its class (wrong passphrase or damaged, which
+  an authenticated format cannot tell apart and does not pretend to; truncated; unknown
+  version; settings out of range); `debug!` for a seal or an open with the version and the
+  byte count. Never the passphrase, the key or the plaintext.
   **Call chain:** none into the app yet; M3.5b is the caller. This part is not wired, and is
   not called done as a feature until M3.5b's wiring test is green.
   **Wiring test:** `ffi/tests/custody_pins.rs` in M3.5b. Within this part:
@@ -922,15 +1214,23 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   **Depends on:** M3.1a, D6; the persona-identity plan's IF.1 WALKED (its question 2, where the
   root rests, gates what the archive must be able to take out).
   **Write-set:** the crate's registration unit (manifests, lockfile, CI arms);
-  `ports/key-custody/src/lib.rs`; `ports/key-custody/tests/archive_pins.rs`.
+  `ports/key-custody/src/lib.rs`; `ports/key-custody/tests/archive_pins.rs`; the ADR.
+  **The CI arms are enforcement and are watched refusing.** On this part's pull request, one
+  pushed commit adds a deliberate clippy finding to `ports/key-custody` and one a formatting
+  fault; the `ports-and-ffi` job is watched red on each, the two runs are linked from the
+  Execution Log, and both commits are reverted before the merge, when the job is watched
+  green. An arm that was never seen red is not counted as a gate (croft's G7).
   **Risks:** a hand-rolled container is the classic mistake; the format is a documented
   composition of the D6 crates and nothing invented. The spec requires ciphertext only at rest
   and "exactly the lost principal's authority and never more" (§7.3.9).
   **Done when:**
   1. *Behavioural:* a sealed archive opens only with its passphrase and says which version
      wrote it.
-  2. *Verification:* `cargo test -p key-custody` (crate name fixed in this part).
-  **Validation:** narrow, plus `cargo mutants` on the crate.
+  2. *Verification:* `cargo test -p key-custody` (crate name fixed in this part). This runs
+     the crate alone; the proof through the entry point is M3.5b's `custody_pins`, and this
+     part's checkbox stays open until it is green.
+  **Validation:** narrow, plus `cargo mutants` on the crate, survivors triaged in the
+  Execution Log.
 
 - [ ] **M3.5b Export and import through the session.**
   **Goal:** the session exports the root and the pairing records, with the mappings section
@@ -941,7 +1241,7 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   read out through a custody-only path (ADR-0003 forbids an export method on `KeyLayer`, V16).
   **Call chain:** the app's "back up" → a new FFI export call → session state → `key-custody`
   seal; the app's "restore" → import → open → a new client key signed by the restored root →
-  `Session::open`.
+  the signed open of M3.1c (`Session::open` is the bare open and is gone by the release).
   **Wiring test:** `custody_pins.rs::an_imported_archive_is_the_same_persona_on_a_new_client`:
   export from one temp store, import into another, assert equal principal, different device id,
   pairing records present, and that a message sealed before the import does not open on the
@@ -950,8 +1250,22 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   again (the step that makes the persona usable is written last; agent decision 21);
   importing the same archive twice gives the same persona and one client key; an import onto
   a store that already holds a persona does not replace it without the explicit choice open
-  question 15 settles.
-  **Depends on:** M3.5a, M3.4a, M3.1c. Open question 4 (where the root lives; the
+  question 15 settles. All are written first and watched failing. How the interrupted import
+  is produced is D9's finding; if D9 finds only the weaker property reachable, the pin says
+  which property it proves. The pairing records are compared as sets before and after. The
+  wrong-passphrase and damaged-file refusals of M3.5a are each repeated here through the FFI
+  call, and each leaves the target store exactly as it was (its files compared byte for
+  byte). Secret pins (rule 3): over a `tracing` capture of an export and an import, no line
+  carries the root, the passphrase or the derived key, with the principal as the control;
+  after an export the test's directory holds the archive and the stores and no other file,
+  and no file but the stores' own holds a private key in the clear (the MLS store's key
+  pairs are the stated exception, V25); the root read out for the archive never leaves the
+  M3.1a newtype, which the compiler shows by the custody function's signature.
+  **Logging:** `debug!` for export and import with the archive version and the count of
+  pairing records; `warn!` for each refusal with its class, and for an import found
+  unfinished at open.
+  **Depends on:** M3.5a, M3.4a, M3.1c; D8 (what may be claimed about the passphrase after
+  the call) and D9. Open question 4 (where the root lives; the
   persona-identity plan's question 4, IF.2). What a mapping is belongs to that plan's
   question 14 (IF.5) and is not fixed here: the section is empty until that answer, and its
   entry format then arrives as a new format version under M1.8's test. Open question 13
@@ -989,9 +1303,19 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   **Risks:** the passphrase is typed on a phone keyboard. It is not part of the state the app
   logs (`SocialActivity.kt:157-160` logs the whole state today, draft text included), is not
   kept in saved UI state, and crosses the FFI as bytes that are overwritten after the call;
-  the journey test asserts that no log line and no saved state carries it. How the text field
-  avoids holding it as a `String` longer than the call is found at D4, in the module as
-  rebuilt. Showing how old an archive is, and how many pairings were made since, is A4's to
+  the journey test asserts that no log line and no saved state carries it, by rule 2: the
+  passphrase is a marker string the test chose, the log capture and the saved-state bundle
+  are searched for it, and the control is a second marker the test types into the draft
+  field, which today's state line does print. The same test asserts that a wrong passphrase
+  at restore shows words and changes nothing, that "saved" is not reported when the written
+  file does not open (the test's file sink truncates it), and that it is reported when it
+  does. What the text field holds while a person types, and whether it can hand the
+  characters over without a `String`, is one of D4's added questions; a JVM `String` cannot
+  be wiped, so if the field makes one this part says so in its Done-when and claims only: no
+  log, no saved state, and the bytes handed to the FFI overwritten after the call (with D8's
+  limit).
+  **Logging:** `Log.d` for "backup written and re-opened" with the byte count; `Log.w` for a
+  refused restore with its class and for a backup that did not re-open. Showing how old an archive is, and how many pairings were made since, is A4's to
   decide and draw.
   **Done when:**
   1. *Behavioural:* on the emulator, back up to a file, clear the app's data, restore, and the
@@ -1004,7 +1328,13 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   **Goal:** the device proof of the archive.
   **Changes:** a runbook section with the run's result; no code.
   **Call chain / Wiring test:** none (a device run); connected by the runbook entry cited from
-  the Execution Log.
+  the Execution Log. It can fail: a rung is green only when the emulator shows the same
+  principal the Samsung showed and the same set of pairing records, compared entry by entry.
+  The passphrase for the run is made up for the run and protects nothing kept; both sides'
+  `adb logcat` for the app's tag is saved (path recorded, a location only) and searched for
+  that passphrase and for the root's bytes with rule 2's control. The archive file is deleted
+  from the emulator and from wherever the Samsung saved it when the run ends, and the runbook
+  says so.
   **Depends on:** M3.5c; the social-app plan's A4 (the backup and restore screens); M1.13
   (reconciliation) per D4; open question 13 (what a restore gives back inside a group); open
   question 11 (a device-Group must exist for the re-admission
@@ -1033,8 +1363,15 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   M1.8); a committed fixture archive made by this version, with a fixed test passphrase that
   protects nothing real.
   **Depends on:** M3.5a; M1.8.
-  **Risks:** a fixture archive in the repository looks like a secret to a scanner; it is
-  allowlisted by path with a dated reason, or generated in the test from fixed bytes.
+  **Risks:** a fixture archive in the repository may look like a secret to a scanner. It is
+  committed, not generated in the test, because the point is bytes that this version wrote
+  and a later version must still open. The root inside it is made for the fixture and is
+  used nowhere else; the passphrase is in the test in the clear. If `security / secrets`
+  flags the file on this part's pull request, a path entry with a dated reason goes into
+  `.gitleaks-extra.toml` (the file `security.yml:12` names for this) in the same pull
+  request, as part of the fixture's unit. The test is written first and is red until the
+  fixture exists; it also asserts that the fixture does not open under a wrong passphrase,
+  so a test that opened nothing would not pass.
   **Done when:**
   1. *Behavioural:* the versioning test opens the committed v0.2.0 archive.
   2. *Verification:* the M1.8 test command per D4.
@@ -1054,6 +1391,21 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   shows them sets `FLAG_SECURE` (no screenshot, no recents thumbnail), offers no copy to the
   clipboard, and the words are in no log line and no saved state; the pin asserts the last
   two.
+  **What this part builds and what it does not (Pass 3).** Its three files are Rust. It
+  builds the encoding and the FFI call. The screen that shows the words, with `FLAG_SECURE`
+  and no clipboard, is in no part's write-set: this part's is full, and the rule under Tasks
+  gives the surface method and its journey test to this plan, not to A4. So if open question
+  8 is answered yes, a lettered part for the Kotlin side is added before M3.6 (a change to
+  the plan's structure, reported in the Pass 3 entry and not made here); if it is answered
+  no, this part is not built for v0.2.0. Tests, written first: the published BIP39 vectors
+  for 24 words (expected values from outside this code); a phrase with one word changed
+  fails its checksum; 23 and 25 words, a word not in the list, and mixed case and extra
+  spaces each have a stated result; words made from a root decode to that root and to the
+  same principal. Secret pins (rule 3): no `tracing` line carries the words or the root,
+  with the principal as the control; the phrase is built on the Rust side in a zeroizing
+  string; the copy uniffi hands to Kotlin and the JVM `String` it becomes cannot be wiped,
+  and D8 says what may be claimed. `Log` lines: the fact that words were shown or entered,
+  never a word.
   **Done when:**
   1. *Behavioural:* 24 words restore the same root on a fresh store.
   2. *Verification:* `cargo test -p croft-ffi --test custody_pins`.
@@ -1094,6 +1446,13 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   **Call chain:** `Session::invite` (`ffi/src/session.rs:898`) → the signer → the package;
   reading: a new session call beside `read_record` (`:595`) → verify → claims.
   **Wiring test:** an `ffi/tests/` pin, `an_invitation_whose_welcome_was_swapped_is_refused`.
+  Written first, with: a genuine package reads and names its signer (the case that must
+  pass); the Welcome swapped; the record offer swapped; the signer's key swapped; the
+  signature emptied; the package truncated. Each refusal is a `warn!` with its reason.
+  **Readiness (Pass 3):** not ready. Its crate, its files and its signer are all unanswered
+  (open questions 6 and 7), so the test-first order and the write-set cannot be judged yet;
+  when the persona-identity plan's IF.7a brings the answers, this part's fields are
+  completed and the quality gates re-read against it, as rule 6 under Tasks says for D4.
   **Depends on:** M3.1c; open questions 6 and 7, which are answered by the persona-identity
   plan's IF.3 walk (its questions 9 and 8).
   **Write-set:** not fixed until the two questions are answered; at most three files, or the
@@ -1122,7 +1481,13 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   **Write-set:** `core/chat-core/src/invite.rs` with `core/chat-core/src/lib.rs` (one unit);
   `core/chat-core/tests/invite_rows.rs`.
   **Risks:** the table has a dash in some cells; the exhaustive test is what proves no
-  combination falls between rows. The purity lint that would catch a clock read in this
+  combination falls between rows. Counted in Pass 3: four yes/no facts are sixteen
+  combinations, and the table as written covers each exactly once (row one, unsigned,
+  eight; row five, signed and not fresh, four; row two, one; row three, one; row four,
+  two). With the setting that is thirty-two inputs. The test holds all thirty-two expected
+  outcomes as a literal table written by hand from the rows above, not computed by a second
+  function; it asserts that the setting changes the outcome for the eight unsigned inputs
+  and for no other; and the tests are written and watched failing before the module exists. The purity lint that would catch a clock read in this
   module does not run on `chat-core` today (V27); M3.7e turns it on first.
   **Done when:**
   1. *Behavioural:* every combination of the four facts and the setting yields one outcome, and
@@ -1149,7 +1514,14 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   **Write-set:** `ffi/src/session.rs`; `ports/store-redb/src/local.rs` with
   `ports/store-redb/src/tables.rs` (one unit); `ffi/tests/invite_pins.rs`.
   **Risks:** croft's rule that a surface never reports an outcome it did not observe: "held" must
-  be a stored state a restart keeps, not a screen state.
+  be a stored state a restart keeps, not a screen state. Pins for that, written first with
+  the per-row tests: a held invitation is still held after the store is closed and reopened;
+  the setting reads off on a fresh store, on after it is turned on, on after a restart, and
+  off again after it is turned off; an unsigned invitation is refused with the setting off
+  and warned with it on, and a signed one behaves the same in both (so a setting that
+  loosened anything else fails). Every refusal and every hold is a `warn!` naming the row;
+  an offer is a `debug!`. Mutation testing for the decision itself is M3.7b's; here the
+  per-row tests through the session are what show the session passes the right facts.
   **Done when:**
   1. *Behavioural:* each of the five rows, sent to a session, produces its outcome; the setting
      defaults to off on a fresh store and survives restart.
@@ -1171,7 +1543,12 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   pinned.
   **Done when:**
   1. *Behavioural:* deleting an invitation pin makes the matrix test fail.
-  2. *Verification:* the walker's command per D7; watched failing once, then passing.
+  2. *Verification:* the walker's command per D7 and the delivery-engine plan's D10; watched
+     failing once, then passing, through the gate that runs it: one pushed commit on this
+     part's pull request renames a pinned invitation test, the `gate` job is watched red, the
+     run is linked from the Execution Log, and the commit is reverted. The walker proves a
+     pin exists, not that it passes (V30), so the count of chat rows and the rows' pins are
+     both asserted, and the pins themselves run in `make gate`.
   **Validation:** narrow.
 
 - [ ] **M3.7e The chat pond's purity is linted in CI.** Runs before M3.7b.
@@ -1184,10 +1561,11 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   **Wiring test:** the gate watched through a pushed pull request, both ways: a branch that
   adds a clock read to `chat-core` is refused by the job, and the branch without it passes.
   The refused run is linked from the Execution Log.
-  **Depends on:** nothing in this plan.
-  **Write-set:** `core/chat-core/clippy.toml`; `.github/workflows/ci.yml`.
+  **Depends on:** D10. No other task of this plan.
+  **Write-set:** `core/chat-core/clippy.toml`; `.github/workflows/ci.yml`; any file D10 lists.
   **Risks:** `chat-core` has never been linted with `-D warnings` in CI, so the first run may
-  be red for reasons that are not purity; those are fixed in this part or the part splits.
+  be red for reasons that are not purity. D10 counts them before this part starts and
+  restates the write-set, so the part begins knowing whether it is two files or more.
   **Done when:**
   1. *Behavioural:* CI refuses a clock read in `chat-core`.
   2. *Verification:* the two runs above, by link.
@@ -1216,7 +1594,18 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   **Wiring test:** none for the run itself; the loopback form of it is M3.1b's device-Group
   test, and the laptop form is a `croft-peer` scenario per D4.
   **Depends on:** M3.1 (all parts), M3.5 (a–d), open question 4, `croft-peer` (test rig M2.2),
-  reconciliation (M1.13); a TESTBED claim and the device queue.
+  reconciliation (M1.13); a TESTBED claim and the device queue; and the social-app plan's
+  open question on who builds the screen a second device is added from (recorded in the
+  worktree ledger as that plan's Q8, "before M3.9"), since no part here or there draws it.
+  **Readiness (Pass 3):** not ready, and not for want of D4 alone: how a second device gets a
+  credential is unanswered (open question 4), so this task has no call chain, no test for
+  its loopback form beyond M3.1b's, and no write-set past the runbook. When the answer
+  arrives through IF.7a the build parts it needs are added ahead of this run with full
+  fields, and the quality gates are re-read against them.
+  **The run can fail, and is observed:** a rung is green only when a message sent on one
+  client is read on each other client by name, and the held-back client shows it after
+  catching up; each client's log (logcat for a phone, standard error for `croft-peer`) is
+  saved and its path recorded, a location only.
   **Write-set:** `ops/RUNBOOK-s2-two-device-sealed-chat.md`; further files per D4 and open
   question 4.
   **Risks:** the per-device ordering rule in the fold is fatal on a gap today
@@ -1249,7 +1638,19 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   M2.7 still present (no release offers pairing without a take-back, V20).
   **Write-set:** `CHANGELOG.md`; `android/social/build.gradle.kts`; `ops/RELEASING.md`.
   **Risks:** the release-path plan's checklist item 9 (does an in-place update keep app data)
-  decides whether v0.1.0 phones keep anything at all across this update.
+  decides whether v0.1.0 phones keep anything at all across this update. Agent decision 2 (a
+  v0.1.x install starts as a new persona) meets the people plan's open question 9 (what
+  happens to the people already in a list when the phone updates from the first release);
+  that question is walked in the people plan and its answer is read before the release note
+  is written. The bare path cannot ship beside the signed one: between M3.1b and M3.1f both
+  exist in the tree, this task depends on M3.1f, and any other social release cut in that
+  interval (the delivery engine's or the helpers', through the same release path) is cut
+  from a tree where no phone code calls the signed path before M3.1d and none calls the bare
+  one after M3.1f; a release cut between M3.1d and M3.1f would carry both, so none is cut
+  there, and the release-path checklist is where that is checked.
+  **Phase states:** built, merged, deployed (the tag's workflow run, by run id), observed
+  (both phones installed from the release page and the Done-when seen on them). The task is
+  done only at observed.
   **Done when:**
   1. *Behavioural:* both phones run v0.2.0 installed from the release page and pair by camera;
      one then joins the other's group from that scan, with the invitation offered as the
@@ -1367,7 +1768,11 @@ questions 4 and 12.
    the client credential, whose descent a reader can check. The same question as the
    persona-identity plan's question 8 (IF.3); walked there. Open. **PHASE-GATED (M3.7a).**
 8. **Are the 24 words in v0.2.0?** M3.5f is optional in the task's own text and is not in the
-   release's gates. **ADVISORY.**
+   release's gates. Pass 3 found that a yes adds work no part holds: M3.5f builds the
+   encoding and the FFI call, and the screen that shows the words (no screenshot, no
+   clipboard) has no part. So the answer decides whether a part is added before the
+   release. Proposed tag, for that reason: **PHASE-GATED (M3.5f, M3.6)** (was ADVISORY).
+   Open.
 9. **Does v0.2.0 ship without a way to revoke one device?** Revoking a stolen phone's credential
    is out of scope here by parent decision 32. The 2026-09-08 rule says not to offer a capability
    that cannot be taken back, "or say plainly that it cannot". v0.2.0 would add devices to a
@@ -1441,6 +1846,14 @@ questions 4 and 12.
     unopened so it can still be exported for diagnosis. The data is on the owner's phones. The
     release-path plan's checklist item 9 measures whether an update keeps app data at all.
     Open. **PHASE-GATED (M3.1d).**
+17. **Is there a rule for the archive's passphrase beyond "not empty"?** (Added in Pass 3.)
+    The archive holds the root, and its only protection is the passphrase a person types on
+    a phone. M3.5a refuses an empty one, because that would not be ciphertext in any useful
+    sense. Anything more is product behaviour: a minimum length, a strength meter, a
+    generated passphrase offered, or no rule and a plain warning. Each changes what a person
+    sees at backup, and a rule that is too strict means people skip the backup. Open.
+    **PHASE-GATED (M3.5c)**: the screen state is where the rule is applied; the format in
+    M3.5a is the same under every answer.
 
 Decided by agent (listed so the owner can override):
 
@@ -1516,6 +1929,26 @@ Decided by agent (listed so the owner can override):
 25. Decided by agent (Pass 2): the matrix row for the grants-named rule lands in M3.7d, because
     M3.2c's write-set is full and M3.7d already edits that file; M3.2c's journey test is the
     pin from the day it lands.
+26. Decided by agent (Pass 3): M3.2a, M3.2b and M3.2c land as one pull request of three
+    commits with `make gate` required at its head, because the plan's own text has the FFI
+    round-trip pin red after the first and two Kotlin tests red after the second, so none
+    passes the gate alone. The other way (the card beside the old blob, and a removal part)
+    is a restructure and is the main session's or the owner's to choose.
+27. Decided by agent (Pass 3): the custody ADR is the first commit of M3.5a's pull request and
+    a fourth write-set entry, because a design record should exist before the code that
+    follows it and it holds no code; this replaces "the first commit of M3.5b's PR if it
+    cannot ride".
+28. Decided by agent (Pass 3): the same-root rule of a device-Group is passed to the key layer
+    as an explicit argument and never inferred from a group's contents, because a rule that
+    is inferred can be switched off by whoever shapes the contents. What marks a stored group
+    as a device-Group stays the persona-identity plan's question 12.
+29. Decided by agent (Pass 3): M3.1d adds a signed opener to the surface beside the bare one,
+    which M3.1f removes, because three existing test files call the bare opener thirteen
+    times and changing it in place would break M3.1d's three-file write-set (the reasoning
+    of decision 15, one layer up).
+30. Decided by agent (Pass 3): the fixture archive of M3.5e is committed, not generated in the
+    test, because its purpose is bytes an old version wrote; a scanner allowlist entry is
+    added only if the scanner flags it.
 
 ## Review Log
 
@@ -1872,62 +2305,214 @@ committing. Base at vetting: croft `origin/main` `a5a154f`, worktree HEAD `5f4a2
 - Tooling: `ci.yml` has no clippy or fmt arm for `ports/keylayer-openmls` either (seen while
   re-checking V27; not this plan's to fix).
 
+### Pass 3: Quality Gates — 2026-12-21
+
+Run by a fresh agent (general-purpose, model fable) that did not write the plan; edits re-checked and committed by the main session.
+
+Deliverable: a person holds a persona root that signs each client, pairs by camera with a
+card that proves descent, keeps a passphrase-sealed archive that brings the persona and its
+pairings back, and gets invitations decided by a five-row table; observed as
+`croft-social-v0.2.0` installed from the release page on both phones, pairing by camera, with
+a Welcome from a host that does not descend refused through `Session::accept_invite`.
+Spot-check: croft `origin/main` `a5a154f`, worktree HEAD `1c34eac` (nine files changed since
+`a5a154f`, all under `plans/`); discovery `origin/main` `1c3be6b`, worktree HEAD `2e7dbea`.
+Lines re-opened and found as cited: `identity.rs:38, 54, 59-64, 109`; `lib.rs:84, 119, 240,
+253, 363, 435, 452, 560`; `session.rs:127, 138, 595, 705, 898, 907, 980, 1014`;
+`link.rs:148, 269`; `link_pins.rs:83`; `Makefile:73-77`; `ci.yml:44-62, 84-119`;
+`SocialActivity.kt:157-161`; `SocialSurface.kt:58-59`; `build.gradle.kts:36`. The pinned
+toolchain resolves (`rustup which cargo` → `1.97.1-aarch64-apple-darwin`).
+
+**TDD ordering:**
+- No part said "written first". A rule for every part now does (rule 1 under Tasks), and each
+  part that names tests says they are written and watched failing before its production
+  change.
+- Named behaviours and edges added where a part had one happy-path test: M3.1a (nine
+  credential cases), M3.1b (a forged leaf first, middle and last; descent against lineage;
+  the host; the commit), M3.1c, M3.1d, M3.2a (older and newer versions, section edges, the
+  length edge), M3.2b, M3.2c, M3.3b, M3.4a, M3.4c, M3.5a (passphrase, truncation, bit flips,
+  KDF settings floor and ceiling), M3.5b, M3.5c, M3.5f, M3.7a, M3.7b, M3.7c.
+- Verification through the entry point: M3.1a, M3.1b, M3.2a, M3.4a and M3.5a verify a crate
+  alone by design; each now says its checkbox stays open until the named pin through the
+  session or the surface is green (rule 5). That is what stops M3.1c or M3.4c being skipped.
+- M3.1f's verification grep could never have returned nothing: `Session::open\(` also matches
+  the calling side's `CallSession::open` (14 lines). Replaced with a bounded pattern; 34
+  lines today.
+- M3.1d as written changed the surface's opener in place, which three existing test files
+  call thirteen times; it now adds a signed opener beside it (agent decision 29).
+- M3.2a, M3.2b and M3.2c cannot each pass `make gate`; the "merge as one PR if" hedge is
+  replaced by a decision (agent decision 26) and a restructure candidate is reported.
+
+**Tests that can fail:**
+- Every test that proves an absence now has a control that must be found (rule 2): the
+  root's `Debug` and error strings (M3.1a), log lines (M3.1c, M3.1d, M3.5b, M3.5c, M3.5f),
+  files on disk (M3.1d, M3.5a, M3.5b), the export (M3.4b), logcat on hardware (M3.3c, M3.5d).
+  "Never mints silently" has a failing wrapper, a working wrapper and a first launch.
+- Expected values from outside the code: hand-made signatures in M3.1a, a published argon2id
+  vector in M3.5a, the BIP39 vectors in M3.5f, a literal thirty-two-row table in M3.7b
+  (counted: the table covers all sixteen fact combinations exactly once), the version 2 blob
+  as literal bytes in M3.2a.
+- Sets, not counts: pairing records (M3.4a, M3.5b, M3.5d), the card's sections (M3.2c).
+- Enforcement watched refusing through what runs it: the `key-custody` CI arms on a pushed
+  pull request (M3.5a, was missing), the matrix row (M3.1b, M3.7d), alongside M3.7e which
+  already had it.
+- Mutation steps added: M3.1b, M3.2a, and again after M3.1f; M3.1a, M3.5a and M3.7b had one.
+- Dry-run, read-only, 2026-12-21: `grep -rnE 'credential_principal|Session::open\(' core ports ffi bin`
+  → 48 lines (so "returns nothing" was unreachable; see above);
+  `grep -n allowBackup android/social/src/main/AndroidManifest.xml` → 0;
+  `grep -cE 'name = "(argon2|bip39|qrcode)"' Cargo.lock` → 0;
+  `grep -n pairing core/social-tree-core/WIRE-REGISTER.md` → 0; `ls core/*/clippy.toml` →
+  `call-core`, `social-tree-core`; `grep -n versionName android/social/build.gradle.kts` →
+  `:36`, `0.1.0`; the V28 greps, which found the gap now in V31. Not run, because they build
+  or need a device: every `cargo test`, `cargo clippy`, `cargo mutants`, `make gate`,
+  `make bindings`, `./gradlew`, `adb`.
+
+**Observability:**
+- A logging rule for every part (rule 4), following the patterns already in
+  `ffi/src/session.rs` and `SocialActivity.kt`, and a Logging line in M3.1a to M3.1d, M3.2a,
+  M3.2b, M3.3b, M3.4a, M3.5a to M3.5c, M3.5f, M3.7a, M3.7c. A secret is never a log field;
+  public keys, counts, versions and reason classes are.
+- Device runs save each client's log and record its path, a location only.
+
+**Debugging readiness:**
+- One pull request and one Execution Log entry per lettered part, with the gate result and
+  the triaged mutation survivors (rule 5). M3.1f is six commits, each green alone.
+- M3.6 gains its phase states and is done only at observed.
+
+**Validation calibration:**
+- Tiers are as declared and fit their scope. Added: mutation to M3.1b and M3.2a; the two
+  red-run links to M3.5a; the pull-request red run to M3.7d. M3.6 already had the dry-run tag
+  first and the asset read back.
+- The two-constructor interval: nothing ships with both paths if no social release is cut
+  between M3.1d and M3.1f; M3.6 says so and names where it is checked.
+
+**Concurrency honesty:**
+- Map confirmed; sequential plan. Candidates not applied: M3.7e depends on nothing but D10 and
+  could run beside M3.1; it and M3.5a both edit `ci.yml`, so they could not run beside each
+  other.
+
+**Discovery (if Phase 0 exists):**
+- Every task has a disposition. D7's read half resolved now (V30); its remainder is the
+  delivery-engine plan's D10 answer. D3's prior-art check resolved now (V32). The grep
+  M3.1f left to its start was run now (V31) and turned into six listed steps.
+- Not resolvable by reading today: D1's build, D2 (needs a host code from a JVM run), D3's
+  comparison, D5 (the persona-identity plan's IF.D2), D6 (phones).
+- Added: D8 (what uniffi copies of a secret can be wiped; before M3.1c), D9 (how a test stops
+  an import partway; before M3.5b), D10 (is `chat-core` lint-clean today; before M3.7e).
+- "Per D4": D4's probe gained four questions and now lists each waiting part with what it
+  needs. Each deferral is a question the merged code answers by reading, so each is
+  specific; none is answerable today. Rule 6 says those parts do not start until their
+  fields are replaced and the gates re-read.
+- Ready, once the walk or discovery each names has ended (fields complete, gates answered):
+  M3.7e, M3.1a, M3.1b, M3.1c, M3.1f, M3.2a, M3.2b, M3.4a, M3.5a, M3.5b, M3.7b, M3.7c, M3.7d,
+  M3.3c, M3.5d, M3.6, M3.10; M3.5f for its Rust half.
+- Not ready, fields still unnamed until D4: M3.1d, M3.1e, M3.2c, M3.3a, M3.3b, M3.4b, M3.4c,
+  M3.5c, M3.5e. Not ready until an owner answer brings the fields: M3.7a (open questions 6
+  and 7), M3.9 (open question 4).
+
+**Coherence:**
+- The plan still solves its Problem Statement, with one stated exception it already carried:
+  "a lost phone loses everything" is answered for the persona and the pairings and not for
+  group membership (open question 13). No scope beyond the deliverable was found.
+- Hedges settled: M3.1f's "fresh grep" (run; V31); M3.2b's "merge as one PR if" (decision
+  26); M3.5a's ADR "if it cannot ride" (decision 27); M3.5e's "allowlisted or generated"
+  (decision 30); M3.1e's "may need to split" and M3.3b's "otherwise this part splits" (each
+  now decided by a named discovery result); M3.7e's "or the part splits" (D10); M3.5c's
+  text-field question (D4).
+- Superseded text replaced: M3.5b's call chain ended at the bare `Session::open`; V28's
+  Kotlin count; M3.1f's Risk about two test files, which were read and build no persona.
+- Secret material, per part: M3.1a, M3.1c, M3.1d, M3.5a, M3.5b, M3.5c and M3.5f each name the
+  holder and the three tests (never logged, not on disk in the clear, wiped). Two honest
+  limits are now written and not papered over: nothing can wipe a JVM `String` or the copies
+  uniffi makes (D8 decides what may be claimed), and the MLS store's key pairs stay in the
+  clear in the app-private store (V25, already stated).
+- M3.5f builds no screen, and none of its requirements (no screenshot, no clipboard) has a
+  part; open question 8's answer decides whether one is added. Its tag is proposed
+  PHASE-GATED.
+- Carried from the ledger: M3.6 reads the people plan's question 9 before the release note;
+  M3.9 names the social-app plan's question on the second-device screen.
+
+**Documentation impact:**
+- Each listed document has a task that updates it in the part that makes it stale. Added:
+  the custody ADR (M3.5a), `.gitleaks-extra.toml` if needed (M3.5e), `chat-core`'s
+  `clippy.toml` (M3.7e). No "docs phase" at the end; M3.10 files deferred work only.
+
+**Needs the main session or the owner (not done here):**
+- A restructure candidate: the card added beside the old blob with a removal part, in place
+  of decision 26's single pull request.
+- A part for the Kotlin side of the 24 words, if open question 8 is yes.
+- Build parts for adding a second device, when open question 4 is answered (M3.9).
+
+**Owner questions open:** none BLOCKING. PHASE-GATED, with the task each gates: 2 (M3.1c),
+3 (M3.1a, only if D1 says no), 4 (M3.1c, M3.5b, M3.9), 5 (M3.2a), 6 and 7 (M3.7a), 8
+(M3.5f, M3.6; proposed in this pass), 9 (M3.6), 11 (M3.5d), 13 (M3.4a, M3.5b, M3.5d, M3.6),
+14 (M3.2b), 15 (M3.5b, M3.5c), 16 (M3.1d), 17 (M3.5c; new in this pass). ADVISORY: 12.
+Agent decisions 26 to 30 are this pass's and await override.
+
+**Confirmed ready:** yes, to start, and only at its start: once the parent is ACCEPTED,
+Phase 0 (D1's build, D2, D3, D8, D10) and M3.7e may begin. Every other build part waits on
+the walk or discovery it names, and the eleven parts listed above as not ready are not
+confirmed by this pass: each is re-gated when its fields are written.
+
 ## Execution Log
 
 Empty. Nothing is started.
 
 ## Next pass
 
-Paste into a fresh session:
+Paste into a fresh session, after the parent plan is ACCEPTED:
 
-`/phase-plan pass3 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-identity-and-pairing.md`
+`/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-identity-and-pairing.md`
 
 - **Plan:** `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-identity-and-pairing.md`
-- **Base:** croft `origin/main` `a5a154f` (re-check: `git -C /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft rev-parse origin/main`);
+- **Base:** croft `origin/main` `a5a154f`, plans branch HEAD `1c34eac` at Pass 3 (re-check:
+  `git -C /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft rev-parse origin/main`);
   discovery `origin/main` `1c3be6b`. Open pull requests croft 39 and discovery 89 carry the
-  family, which is twelve plans.
-- **Branch and worktree:** `claude/drystone-apply`,
-  `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft` (plans only; the build gets
-  its own worktree, § Delivery shape).
-- **Pass file:** `skills/phase-plan/pass3.md`.
+  family, which is twelve plans. Every line cite in Verified Assumptions is re-read against
+  the base on the day execution starts; the delivery engine and the social-app rebuild land
+  first and will have moved them.
+- **Branch and worktree:** the plan file lives on `claude/drystone-apply`,
+  `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft`. The build gets its own:
+  `worktrees/identity-and-pairing/croft`, branch `claude/identity-and-pairing` (§ Delivery
+  shape); one pull request per lettered part, except M3.2a to M3.2c, which are one (agent
+  decision 26).
+- **Pass file:** `skills/phase-plan/execute.md`. The Review Log's newest entry is
+  `Pass 3: Quality Gates — 2026-12-21`.
 - **Standing commit OK:** none recorded for this plan. Push and open a PR without asking; ask
   before merging.
+- **Gate:** `make gate`, under the pinned toolchain
+  (`PATH="$HOME/.rustup/toolchains/1.97.1-aarch64-apple-darwin/bin:$PATH"`).
 - **Locked decisions:** parent decisions 9, 27, 30, 31, 32, 33, 39 and 50; the 2026-09-08 one
   card; true-up items 10, 12, 13 and 42; the walk's answers P1-1 ("12": building waits on the
-  parent ACCEPTED), P1-2 (the people plan is the home of the graph; the connections plan stays
-  PARKED) and P1-3 ("8": the persona-identity plan is its own design-only plan and M3.1 is
-  gated on its walked sections). The plan stays DRAFT until the parent is ACCEPTED.
-- **Open items:** open questions 1 and 10 are ANSWERED. Questions 2 to 7, 9 and 11 are
-  PHASE-GATED, open, and walked in the persona-identity plan (its questions 7, 10, 4, 11, 9, 8,
-  5, and 4 again). Four are new from Pass 2 and are the owner's, all PHASE-GATED: 13 (what a
-  restore gives back inside a group; the review's BLOCKER), 14 (which key signs the card's chat
-  section; walked in the persona-identity plan), 15 (a persona already on the phone at
-  restore), 16 (the earlier build's store on update). 8 and 12 are ADVISORY. Twenty-five agent
-  decisions await override; 15 to 25 are Pass 2's. D2 to D7 are not run; D1 is half answered
-  (V26) and its build is not run; D5 is run by persona-identity IF.D2.
-- **Risk targets for the quality gates:**
-  1. Wiring: M3.1a and M3.1b have no caller from the app until M3.1c, and M3.4a none until
-     M3.4c. Is each named pin really through the entry point the app runs
-     (`Session::accept_invite`; the surface's `pairWith`), and does anything stop M3.1c or M3.4c
-     from being skipped?
-  2. Size: M3.1f runs as steps of three files each, counted by grep before it starts. Is that
-     honest, or is it the size rule avoided? M3.1c, M3.4a, M3.5a and M3.7c each count a
-     two-file unit as one.
-  3. The two-constructor interval (M3.1b to M3.1f): can a release or a phone reach the bare
-     path during it? M3.6 depends on M3.1f; check nothing else ships in between.
-  4. Tests that prove a negative: "no log line carries the passphrase", "no key bytes in an
-     error string", "never mints silently". Does each have a fixture it must refuse and one it
-     must pass?
-  5. The parts whose fields are "per D4" (M3.1d, M3.1e, M3.2c, M3.3a, M3.3b, M3.4b, M3.4c,
-     M3.5c, M3.5e): can Pass 3's gates be answered for them at all before D4, and if not, is
-     that stated per gate and not papered over?
-  6. Open question 13: every task that would change with its answer (M3.4a, M3.5b, M3.5d,
-     M3.6, the Exit) cites it. Check none claims re-admission ahead of the answer.
-  7. M3.7e's proof is a refused pull request. Is a gate watched failing through CI planned for
-     the `key-custody` arms too (M3.5a)?
-  8. Secret material: every part that holds the root, the passphrase, the derived key, the
-     archive plaintext or the 24 words names the type that holds it and a test (M3.1a, M3.1d,
-     M3.5a, M3.5b, M3.5c, M3.5f). Check the Kotlin side, which `Zeroize` does not reach.
-- **Deliverable and done-when:** a `### Pass 3` entry in the Review Log in the skill's format,
-  each quality gate answered per task or its gap written as an open question or a discovery
-  item, and the Status line moved on.
+  parent ACCEPTED), P1-2 (the people plan is the home of the graph) and P1-3 ("8": the
+  persona-identity plan is design only and M3.1 is gated on its walked sections).
+- **What must be true before the first task starts:**
+  1. The parent plan is ACCEPTED (P1-1). Nothing here starts before that, discovery included.
+  2. No BLOCKING question is open. Nothing else is needed for Phase 0 and M3.7e.
+- **Order of the first tasks:**
+  1. Phase 0, the parts that need no other plan: D1's build (before the persona-identity
+     plan's IF.3 walk), D3, D8, D10; D2 once D1 has the proof's length.
+  2. M3.7e (the purity lint for `chat-core`), after D10. It depends on no other task.
+  3. Then wait: M3.1a needs the persona-identity plan's IF.1 WALKED and D1's results; M3.1b
+     needs the delivery-engine plan's D10 answer for the matrix row; M3.1c needs IF.2 WALKED
+     (open questions 2 and 4) and D8. D6 needs the phones. D4 runs when the delivery engine
+     reaches M2 and the test rig has exited.
+  4. After that the order under Tasks holds: M3.1a, M3.1b, M3.1c, M3.1d, M3.1e, M3.1f, then
+     M3.2, M3.3, M3.4, M3.5, M3.7, M3.9, M3.6, M3.10.
+- **Not ready, and why (re-gate each when its fields are written; rule 6 under Tasks):**
+  M3.1d, M3.1e, M3.2c, M3.3a, M3.3b, M3.4b, M3.4c, M3.5c and M3.5e wait on D4 for their file,
+  test and command names. M3.7a waits on open questions 6 and 7 for its crate and signer.
+  M3.9 waits on open question 4 for how a second device joins.
+- **Open questions, all the owner's, none BLOCKING:** PHASE-GATED 2 (M3.1c), 3 (M3.1a, only if
+  D1 says no), 4 (M3.1c, M3.5b, M3.9), 5 (M3.2a), 6 and 7 (M3.7a), 8 (M3.5f, M3.6), 9 (M3.6),
+  11 (M3.5d), 13 (M3.4a, M3.5b, M3.5d, M3.6), 14 (M3.2b), 15 (M3.5b, M3.5c), 16 (M3.1d),
+  17 (M3.5c). ADVISORY 12. Questions 2 to 7, 9, 11 and 14 are walked in the persona-identity
+  plan and arrive through its IF.7a; 8, 13, 15, 16 and 17 are this plan's own to walk.
+  Thirty agent decisions await override; 26 to 30 are Pass 3's.
+- **For the main session before it commits this pass:** the restructure candidates in the
+  Pass 3 entry (a removal part for the old pairing blob in place of decision 26; a Kotlin
+  part for the 24 words if question 8 is yes; build parts for a second device after question
+  4). None was applied.
+- **Deliverable and done-when:** `croft-social-v0.2.0` installed from the release page on both
+  phones, pairing by camera, a non-descendant host refused through `Session::accept_invite`,
+  the archive round trip on the emulator, the ring on hardware; each Exit line with its A.9
+  tag in M3.10's outcome summary, and this file's Status COMPLETE.
