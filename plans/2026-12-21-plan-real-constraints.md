@@ -2,8 +2,10 @@
 
 date: 2026-12-21
 **Status: DRAFT.** Nothing below is started. Pass 1 (with its gap-analysis step), Pass 2 (independent review)
-done 2026-12-21. Pass 3 done 2026-12-21. Open Question 1 answered by the owner the same day; Open Question 15
-(what may be published from the personal Pixel) is still BLOCKING for anything read from the Pixel; next is execution. This is one plan of a family; it was split out of
+done 2026-12-21. Pass 3 done 2026-12-21. Open Questions 1 and 15 were answered by the owner the same day and are
+applied below (15: from either phone only a filtered extract of the battery statistics and logs with times relative to
+the start of the run are published, never a raw battery dump). No BLOCKING question is open. Open Question 34 (the
+Pixel's device row and three things like it, which that answer does not plainly cover) is PHASE-GATED; next is execution. This is one plan of a family; it was split out of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision.
 **Parent:** discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the scene, the standing principle, the scenario ladder
@@ -241,10 +243,11 @@ Review Log).
 4. `ops/real-constraints/` — NEW (MR.Pa, MR.Pd, MR.Pf): the golden log
    `fixtures/format-v1.golden.log` (MR.Pa, read by both the Kotlin test and `summarize.py`),
    `summarize.py`, `extract_battery.py`, their known-answer fixtures, and under `logs/` what
-   each run commits. What a run may commit from the owner's personal phone is Open Question
-   15; until it is answered nothing read from the Pixel is committed (no log, no dump, no
-   device row, no command output), and a raw system battery dump is committed from neither
-   phone. These are the first Python files in croft (Verified Assumption 22); the runbook's
+   each run commits. What a run may commit is fixed by the owner's answer to Open Question
+   15, and it is the same for both phones: a wake log only as its run-relative copy (MR.Pd),
+   battery statistics only as the filtered extract (MR.Pf), and never a raw system battery
+   dump, a pulled log with clock times in it, or a logcat file. The Pixel's device row and
+   its command output are Open Question 34 and stay out until that is answered. These are the first Python files in croft (Verified Assumption 22); the runbook's
    first section says which `python3` ran them. Grepped `ops/real-constraints`: no references.
 5. `android/probe/` — NEW (MR.Pa), with its unit tests, removed again in the close-out. `env/build-croft-ffi-android.sh`
    and `.gitignore` each gain the probe module in MR.Pe and lose it again in the close-out. Grepped `android/probe` and
@@ -264,7 +267,7 @@ Review Log).
 9. `CroftC/.claude/TESTBED.md` (the workspace repository, not croft) records no OS version for
    either phone (Verified Assumption 10) and D2 reads them. This plan does not edit that file;
    D2's result is reported to the main session, and what of the Pixel's may be written there
-   is part of Open Question 15.
+   is Open Question 34, item (g).
 
 ## Delivery shape
 
@@ -273,9 +276,9 @@ Review Log).
    runbook entry and may ride on the same branch.
 2. **Pull requests.** Three, each a merge commit with a `land:` subject, pushed and opened
    without asking, merged only on the owner's word: (a) the probe module and the runbook with
-   D1–D4's findings (MR.Pa–MR.Pf; the Pixel's column of every table in it stays empty until
-   Open Question 15 is answered); (b) the results, one commit per experiment, each carrying its
-   log and its table; (c) the close-out, which removes the probe module.
+   D1–D4's findings (MR.Pa–MR.Pf; the Pixel's column of D1's command table and its row of D2's stay empty
+   until Open Question 34 is answered); (b) the results, one commit per experiment, each
+   carrying its run-relative log, its battery extract where it has one, and its table; (c) the close-out, which removes the probe module.
 3. **Gates.** croft's declared gate is `make gate`, run under the pinned toolchain
    (`PATH="$HOME/.rustup/toolchains/1.97.1-aarch64-apple-darwin/bin:$PATH"`, never bare `cargo`);
    CI runs `gate`, `core-purity`, `ports-and-ffi`, `shell-apple`, `security / deps`,
@@ -311,7 +314,9 @@ Review Log).
      and the claim note are written before anything is forced, not with the result.
    - *A date change runs only under an exclusive claim* on that phone, because a wrong date
      breaks sign-in and secure connections for every other session using it.
-   - *Read-out order:* pull the log, record what was pulled, confirm the recompute, and only
+   - *Read-out order:* pull the log to a directory outside every working tree, record what
+     was pulled, write its run-relative copy and pass the copy through `summarize.py --verify`
+     (MR.Pd; Open Question 15, answered), confirm the recompute on the copy, and only
      then uninstall or re-arm. The log lives in the probe's own storage and an uninstall
      deletes it. A rerun writes a new file; it never appends to or replaces an earlier one.
 5. **Calendar.** MR.0 needs the owner in person with both phones; the session installs the
@@ -406,7 +411,8 @@ and into `ops/RUNBOOK-real-constraints.md` when MR.Pd creates it.
     (these become the restore block of Delivery shape item 4); whether the system's battery
     statistics reset when the phone is charged, which MR.6 relies on and nobody has sourced;
     the format of the battery dump, which MR.Pf's filter and fixture are written against (the
-    row kinds only: a sample that names other apps is not copied into the repository); and,
+    row kinds only, with a note of which kinds carry a date or a clock time and which name
+    the build: a sample that names other apps is not copied into the repository); and,
     from each phone's own settings, whether the Pixel hosts a hotspot with mobile data off and
     whether the Samsung, with no SIM, hosts one at all (MR.5 depends on both). A hotspot's
     network name and password are never recorded.
@@ -414,8 +420,10 @@ and into `ops/RUNBOOK-real-constraints.md` when MR.Pd creates it.
     documentation URL → the output on the Samsung and on the Pixel, with the commands that are
     refused on a non-rooted user build marked as refused; one line each for the battery-reset
     rule and the two hotspot facts, each with its source or the screen it was read from. The
-    Pixel's column is filled in the repository only after Open Question 15 is answered; until
-    then it is held outside every working tree.
+    Pixel's column is command output read from the owner's phone, which is neither a log nor
+    a battery dump, so the answer to Open Question 15 does not plainly cover it: it is filled
+    in the repository only after Open Question 34 is answered, and until then it is held
+    outside every working tree. Output pasted for either phone has any clock time removed.
   - **Disposition:** `keep-as-fixture` (the table opens `ops/RUNBOOK-real-constraints.md`).
 - [ ] **D2: What exactly are the two phones?** [device: android x2]
   - **Probe:** `adb shell getprop` for Android release, API level, security patch and build; the
@@ -423,9 +431,12 @@ and into `ops/RUNBOOK-real-constraints.md` when MR.Pd creates it.
     default on each.
   - **Success criteria:** one row per phone, dated; every later table cites it. Cannot be
     answered by reading; it is read off each handset. The Pixel's row (its Android release, security
-    patch and build) describes the owner's personal phone, so it is not committed, and not
-    written into a log header, until Open Question 15 says what of it may be; until then the
-    Pixel's row is cited as "Pixel 9 Pro, row withheld".
+    patch and build) describes the owner's personal phone, and the answer to Open Question 15 (logs and
+    battery statistics) does not plainly cover it, so it is not committed, and not written
+    into a log header or a read-out entry, until Open Question 34 says what of it may be;
+    until then the Pixel's row is cited as "Pixel 9 Pro, row withheld". A log header names a
+    phone by its row's short name (`samsung`, `pixel`), never by release, patch level or
+    build.
   - **Disposition:** `keep-as-fixture`.
 - [ ] **D3: Can a process started by a job or an alarm load the shared library and bind a
   socket?**
@@ -504,8 +515,9 @@ in weeks); each has a device check that names what a failure looks like. The two
 scripts are written the same way, fixtures first. Each part keeps to three files, a test and
 its fixture counting with the file they test as one unit.
 Order: MR.Pa, MR.Pb, MR.Pe, MR.Pc, MR.Pd, MR.Pf. MR.Pf does not start until D1 has recorded the
-dump's format and Open Question 15 is answered, because its allow-list is the owner's answer;
-nothing else waits for it except MR.6.
+dump's format: its allow-list is the owner's answer to Open Question 15 (the probe's own rows
+and whole-device totals) spelled in the row kinds D1 found. It also follows MR.Pd, whose pulled
+log gives it the start of the run. Nothing else waits for it except MR.6.
 
 **The log format, version 1 (fixed here so that both sides are written against one text).**
 One line per event, fields separated by a tab, the first field the line kind. `H` header, once
@@ -517,7 +529,12 @@ step (MR.Pc): step name, milliseconds taken, or the word `failed` and the reason
 after the header also carries, in this order: milliseconds since boot on the clock that keeps
 counting while the phone sleeps, wall time, battery percent, charging or not, device idle or
 not, screen on or not (the last two as D4 item 10 names the calls; if no public call exists
-the field holds `unknown`, never a guess). Arming a run starts a new file. The golden file
+the field holds `unknown`, never a guess). Wall time is what the phone writes, and no file
+with a wall time in it is committed, from either phone (Open Question 15, answered
+2026-12-21). What is committed is the run-relative copy MR.Pd's script writes, in which that
+field holds `+` followed by the milliseconds since the start of the run; the script's
+`--verify` refuses a file in which any line holds anything else there. The device row id is a
+short name (`samsung`, `pixel`), never a release, patch level or build. Arming a run starts a new file. The golden file
 `ops/real-constraints/fixtures/format-v1.golden.log` holds one line of each kind; the Kotlin
 test asserts the probe writes exactly those lines from fixed inputs, and `summarize.py`'s
 known answers include that same file, so a change on either side alone turns one of the two
@@ -543,8 +560,9 @@ platform allows, and the table labels it so.
   sources, a periodic job, an inexact allow-while-idle alarm, a receiver for
   `ACTION_BOOT_COMPLETED`, and the file append. `targetSdk` is 35, the social module's own
   (Verified Assumption 2), because service-type rules depend on it. The lines are those of
-  "The log format, version 1" above; wall time is always written on the phone, and whether the
-  Pixel's wall times are ever committed is Open Question 15. A line written at start cannot
+  "The log format, version 1" above; wall time is always written on the phone and is never committed: the pulled log stays
+  outside every working tree and its run-relative copy is what lands (Open Question 15,
+  answered; MR.Pd). A line written at start cannot
   say how long the process was allowed to run: the window's length is the last tick minus the
   start, reported as a lower bound, one tick wide. A reboot leaves no line until the phone is
   next unlocked (Verified Assumption 18); it then shows as a `boot` start with a new boot
@@ -604,8 +622,9 @@ platform allows, and the table labels it so.
   job, a forced alarm and a reboot each leave the lines the format says. *Verification:*
   `make gate` green under the pinned toolchain with `LogLineTest` among the tests it ran (read
   the gradle report for the probe module; a module with no tests is also green); then the
-  wiring check's five steps on the Samsung with the log pulled and read. Nothing read from the
-  Pixel is committed by this task.
+  wiring check's five steps on the Samsung with the log pulled and read. No log is committed by
+  this task: a pulled log lands only as its run-relative copy, which MR.Pd's script writes,
+  so until MR.Pd exists the pulled logs of both phones stay outside every working tree.
   **Validation:** moderate. **Disposition:** `throwaway` at close-out. [device: android x2]
 - [ ] **MR.Pb The three postures.** The probe can be put into each posture MR.1 names: default;
   battery-optimization exemption requested through the system's own screen; a foreground service
@@ -703,8 +722,10 @@ platform allows, and the table labels it so.
   void, and it is rerun; silence in a log is never read as "the OS granted nothing" unless
   lines on either side show the phone was up and unplugged. Each read-out records in the
   entry, from adb: boot count, battery level, and both phones' clocks against the laptop's
-  (and the build fingerprint, for the Samsung; for the Pixel only what Open Question 15
-  allows).
+  (and the build fingerprint, for the Samsung; for the Pixel none, until Open Question 34
+  is answered). The clocks are recorded as differences in milliseconds, and an entry gives
+  the date of a run and never the time of day it was armed or read out, for either phone: a
+  start time in the entry would turn every run-relative time back into a clock time.
   *The void rule, judged in Pass 3.* "Half the planned hours" is a convention, not a measured
   number, and it is kept as one: it only decides between "rerun" and "report", and every
   figure prints its valid hours whatever the rule says. Three things it did not say are now
@@ -717,12 +738,30 @@ platform allows, and the table labels it so.
   in twenty pieces never reach the state being measured. The script prints the longest
   unbroken valid stretch beside every figure, and a run whose longest stretch is shorter than
   the wait-before-doze D1 reads from that phone is void for every Doze figure. If D1 cannot
-  read that wait, the stretch is printed and no threshold is applied, and the table says so.
+  read that wait, the stretch is printed and no threshold is applied, and the table says so. The same holds for
+  the Pixel while Open Question 34 is open: its wait is part of D1's Pixel column, a threshold
+  on the command line would publish it, so none is given and the table says so.
   The Pixel is charged at night, so its valid hours lean to the daytime: the script prints
   valid hours in four six-hour bands of the day, a rate is printed per valid hour and never
   multiplied up to "per day" unless every band has valid hours, and a table says which bands
-  are missing. (If Open Question 15 forbids the Pixel's wall times, the bands are computed
-  before the times are removed and only the four totals are kept.)
+  are missing. The bands need the time of day, which no committed file holds (Open Question 15,
+  answered). They are computed from the pulled log at the moment its run-relative copy is
+  written: the four totals are printed then and kept in the entry, marked as the one figure a
+  reader cannot recompute from the committed copy, and the same command run on the copy
+  prints "bands: not in a run-relative log" in their place.
+  *What is committed is a run-relative copy (Open Question 15, answered 2026-12-21; both
+  phones, agent decision 35).* `--relative-times <pulled log> [<second pulled log>] --out
+  <directory>` writes a copy of each log in which every wall time is replaced by `+` and its
+  distance in milliseconds from the start of the run, and nothing else on a line is changed.
+  The milliseconds since boot stay as written: they count from the phone's last start, are
+  not a time of day, and the rules that split a run read them. The start of the run is the
+  first line of the log. For the two logs of one run it is the earlier of the two first
+  lines after the recorded clock difference is applied, and both copies count from it, so the
+  overlap is computed from the two copies with no clock difference left to apply. A cut-off
+  last line is left out of the copy and reported, because a line cut inside its time field
+  could hold part of a clock time. `--verify <file>` is the check at staging: it exits
+  non-zero, naming the line, unless the file is a probe log in which every line's wall-time
+  field is run-relative. Given one copy and one pulled log as a pair, the script refuses.
   *Refusals and what the script says while it works.* To standard error, one line for every
   stretch it leaves out, with the reason (charging, reboot, clock went backwards) and its
   length, and one for every line skipped. It exits non-zero, naming file and line and printing
@@ -733,8 +772,10 @@ platform allows, and the table labels it so.
   *Reruns and disagreement:* a rerun adds a new dated table and never replaces an earlier one;
   each table says which run is current for the test-rig plan's M1.2c; two runs that disagree
   get a line in the runbook saying so, and both stay.
-  **Call chain:** `adb` read-out → a log file committed under `ops/real-constraints/logs/` →
-  `summarize.py` → the row pasted into `docs/PLATFORM-POSTURE.md`.
+  **Call chain:** `adb` read-out to a directory outside every working tree →
+  `summarize.py --relative-times` → the run-relative copy, passed through `--verify` and
+  committed under `ops/real-constraints/logs/` → `summarize.py` → the row pasted into
+  `docs/PLATFORM-POSTURE.md`.
   **Test first.** The fixtures come before the script. `known-answers.log` is written by hand,
   each case a small log with its answer worked on paper and typed into the case's header; the
   answers never come from running the script. `summarize.py` starts as a file that reads the
@@ -771,12 +812,22 @@ platform allows, and the table labels it so.
   (h) *Coverage and intrusion.* Valid hours fall in the right six-hour bands, with a stretch
   that crosses a band edge split at the edge; a `launcher` start after the first line of a
   real-time run is reported as "probe opened at hour N" beside every figure.
+  (i) *Run-relative copies (added when Open Question 15 was answered).* Every figure but the
+  bands computed from the copy of a known-answer log equals the figure from the log itself;
+  for the pair of case (b) that overlaps only after the clock difference is applied, the two
+  copies overlap by the same amount with none applied; a copy holds no wall time on any
+  line, the first line, the last line and the line after a `boot` start included; a cut-off
+  last line is absent from the copy; `--verify` passes a copy, refuses a pulled log, and
+  refuses a copy into which one wall time has been typed back on one line in the middle,
+  naming that line; a pair of one copy and one pulled log is refused.
   **Mutation step, before this task is called done.** On the committed green state, by hand,
   one at a time: the void comparison changed from "fewer than" to "at most"; the charging
   exclusion removed; the window gap changed from two intervals to three; the overlap's
   earlier-end and later-start swapped; the clock difference not applied; an unknown version
   accepted; a cut-off line counted as a window; joint valid hours replaced by the smaller of
-  the two phones' own. Each must turn a named case red. Restore with `git checkout HEAD --
+  the two phones' own; the wall time of the line after a `boot` start left unconverted in
+  the copy; `--verify` changed to pass a line whose wall-time field does not begin with `+`.
+  Each must turn a named case red. Restore with `git checkout HEAD --
   ops/real-constraints/summarize.py` only after `git status --porcelain` on that file shows
   the one mutation and nothing else, and run the whole self-check after each restore. A
   mutant that stays green is either shown equivalent in the Execution Log or gets a case.
@@ -786,7 +837,9 @@ platform allows, and the table labels it so.
   watched: with the fixture file intact the command prints figures for MR.Pa's pulled Samsung
   log; with one answer in the fixture file changed by hand it prints no figure for that same
   log and exits non-zero. (Editing a fixture line proves the comparison is made; it is the
-  mutation step, not this, that proves the rules.)
+  mutation step, not this, that proves the rules.) The staging check is watched the same way,
+  through the runbook's read-out step that runs it: the run-relative copy of MR.Pa's pulled
+  Samsung log passes `--verify`, and the pulled log itself, given to `--verify`, is refused.
   **Depends on:** MR.Pa, MR.Pb, MR.Pc (the line kinds; a later change to the format, as in
   MR.4, raises the format version, adds a golden line and a case here, in one commit before
   the commit that uses it).
@@ -796,14 +849,18 @@ platform allows, and the table labels it so.
   **Risks:** a wrong overlap figure becomes the answer to "is phone-to-phone a product posture";
   clock difference between the two phones shifts the overlap (each read-out records both phones'
   clocks against the laptop's and the entry states the difference).
-  If Open Question 15 is answered "times relative to the run's start" for the Pixel, this task
-  gains one mode before any Pixel log is staged: `--relative-times` writes a copy of a log
-  with every wall time replaced by its distance from the first line, with a case whose test
-  is that every figure computed from the copy equals the figure from the original.
+  A wall time left in a committed file is publication in a public repository and cannot be
+  taken back, and nothing mechanical stops a `git add` of a pulled log (no commit hook,
+  Verified Assumption 22): the protection is that a pulled log never sits inside a working
+  tree and that `--verify` is run on every log about to be staged, stated as that and no
+  more. An entry that gave the time of day a run started would undo the copy, which is why
+  entries give dates only.
   **Done when:** *Behavioural:* any table row can be recomputed from a committed log by one
   command, and that command refuses to print anything when its own arithmetic is broken.
   *Verification:* every case seen red and then green; the mutation list run and written up;
-  both halves of the wiring check watched; the entry holds the command and its whole output,
+  both halves of the wiring check watched, and `--verify` seen to pass a copy and refuse a
+  pulled log; `grep` for the run's date and for a colon-separated time in the first copy of
+  each phone finds nothing; the entry holds the command and its whole output,
   and running the command again on a clean checkout and comparing with `diff` shows no
   difference.
   **Validation:** narrow. **Disposition:** `keep-as-fixture` (the runbook, the script and the
@@ -838,21 +895,36 @@ platform allows, and the table labels it so.
   on the Samsung.
   **Validation:** moderate. **Disposition:** `throwaway` at close-out. [device: android=samsung]
 - [ ] **MR.Pf Only a filtered extract of the battery statistics is ever committed (added in
-  Pass 2; waits on Open Question 15).** croft is a public repository
+  Pass 2; its allow-list is the owner's answer to Open Question 15).** croft is a public repository
   (`gh repo view CroftCommunity/croft --json visibility` → `PUBLIC`, 2026-12-21). A raw system
   battery dump describes the whole phone, not the probe, and the Pixel is the owner's personal
   phone. `ops/real-constraints/extract_battery.py` (standard library only) reads a raw dump
-  held outside every repository and writes only the rows the owner's answer allows; the raw
+  held outside every repository and writes only the rows the owner's answer allows: the
+  probe app's own rows and whole-device totals, with any time given as its distance from the
+  start of the run. The rule is the same for the Samsung's dump and the Pixel's. The raw
   dump is never committed and is deleted after the entry's figures are confirmed.
-  **This task does not start until Open Question 15 is answered and D1 has recorded the
-  dump's row kinds.** The list of rows that may be kept IS the owner's answer; a list written
-  before it would be this plan deciding it. If the answer is "no system statistics at all",
-  this task is closed as not needed and MR.6 uses the probe's own battery column only.
+  **This task does not start until D1 has recorded the dump's row kinds.** Open Question 15
+  is answered (2026-12-21): what may be kept is the probe app's own rows and whole-device
+  totals, times relative to the start of the run, and never the raw dump. The allow-list is
+  that answer spelled in D1's row kinds and nothing wider. A row kind goes on the list as a
+  probe row (kept only when the row's package is exactly `ing.croft.probe`) or as a
+  whole-device total (a kind that by D1's record carries figures for the whole phone and
+  names no app, account or network). A kind D1 cannot place in one of the two is left off
+  the list; if MR.6 turns out to need it, that is a question for the owner, not a third
+  class decided here.
   **The filter keeps what is named and drops everything else.** It is an allow-list of row
   kinds, each kept only when the row belongs to the probe; a row of a kind it does not know
   is dropped and counted, never passed through. It refuses, with a non-zero exit and no
   output file, a dump whose header it does not recognise, and a dump in which it found no row
-  for the probe (an empty extract would pass any "no other app" test).
+  for the probe (an empty extract would pass any "no other app" test). A row of an allowed
+  kind that names another package, or holds an account-like or network-name-like string, is
+  dropped and counted. A row that names the build, the device or its patch level is neither
+  a probe row nor a total and is dropped; the dump's header is read to recognise the dump
+  and is not copied. No date and no clock time reaches the extract: where a kept row's kind
+  carries one, it is rewritten as the distance from the start of the run, which the script
+  reads from the first line of the run's pulled wake log (a file outside every working tree,
+  so the start never appears on a command line or in an entry); a kept row in which a date
+  or a clock time is still found after that is dropped and counted.
   **Test first.** The fixture dump is written by hand from the row kinds D1 recorded, with
   invented package names, and its header states the exact set of lines the extract must
   contain. `--self-check` is seen to fail against a script that writes nothing, and the
@@ -860,41 +932,54 @@ platform allows, and the table labels it so.
   other packages; a package whose name only begins with the probe's (`ing.croft.probe2`) and
   one that only ends with it (`xing.croft.probe`); a row of a kind not on the list that
   mentions the probe's name; a row of an allowed kind with an account-like and a
-  network-name-like string in a free-text field; a whole-device total, kept or dropped as the
-  owner answered. The comparison is of sets: the output's lines equal the stated set, no line
-  more and none missing. Mutations run by hand on the committed green state, each to turn the
-  check red: the exact-name match loosened to "starts with", then to "contains"; the unknown
-  kind passed through; the empty-extract refusal removed.
+  network-name-like string in a free-text field, which is dropped; a whole-device total,
+  which is kept; a row of a total kind that names a network, which is dropped; a probe row
+  holding a clock time, which comes out with the time as a distance from the fixture's
+  stated run start; a probe row holding a date in a field its kind's rule does not rewrite,
+  which is dropped; a row naming a build, which is dropped. The comparison is of sets: the
+  output's lines equal the stated set, no line more and none missing. A second fixture file
+  is not needed: `--verify` is checked against the expected extract (passes), the fixture
+  dump (refused), and the expected extract with one clock time typed into one line
+  (refused, naming the line). Mutations run by hand on the committed green state, each to
+  turn the check red: the exact-name match loosened to "starts with", then to "contains";
+  the unknown kind passed through; the empty-extract refusal removed; the total-kind row
+  that names a network kept; the date-and-time check taken out of `--verify`.
   **Call chain:** `adb` read-out to a directory outside every working tree →
   `extract_battery.py` → the extract committed under `ops/real-constraints/logs/` →
   `summarize.py` → MR.6's table.
   **Wiring check:** the mechanism that runs this is the runbook's read-out step, so that is
-  what is watched. The step is: run `extract_battery.py <raw dump> <extract>`, which runs its
-  known answers first; then run `extract_battery.py --verify <file>` on every extract about to
-  be staged under `ops/real-constraints/logs/`, which exits non-zero if any line is not an
-  allowed row (every wake log about to be staged is read by `summarize.py`, which refuses a
-  file that is not a probe log); then read the first real extract line by line; only then
-  `git add` by name.
+  what is watched. The step is: run `extract_battery.py <raw dump> <pulled wake log>
+  <extract>`, which runs its known answers first; then run `extract_battery.py --verify
+  <file>` on every extract about to be staged under `ops/real-constraints/logs/`, which exits
+  non-zero if any line is not an allowed row or holds a date or a clock time (every wake log
+  about to be staged is passed through `summarize.py --verify`, which refuses a file that is
+  not a probe log or that holds a wall time, MR.Pd); then read the first real extract of
+  each phone line by line; only then `git add` by name.
   Watched twice through that step, on the Samsung's dump: a real extract passes `--verify`;
   and the raw dump itself, given to `--verify`, is refused. Nothing mechanical stops a `git
   add` of a file that skipped this step (the repository has no commit hook, Verified
   Assumption 22, and a check in CI would run after the push, which in a public repository is
   after publication). The protection is that a raw dump never sits inside a working tree, and
   it is stated as that and no more.
-  **Depends on:** D1 (the dump's row kinds); Open Question 15 (what may be kept).
+  **Depends on:** D1 (the dump's row kinds, and which of them carry a time or name the
+  build); MR.Pd (the pulled wake log that gives the start of the run). Open Question 15 is
+  answered and fixes what may be kept.
   **Write-set:** `ops/real-constraints/extract_battery.py`,
   `ops/real-constraints/fixtures/battery-dump-known-answer.txt`,
   `ops/RUNBOOK-real-constraints.md` (the read-out step that names where the raw dump sits and
   when it is deleted).
   **Risks:** a filter written against a guessed format passes its own fixture and leaks on the
   real dump, so the fixture is written from D1's recorded format and the first real extract is
-  read line by line by the session before it is staged; the extract may lack what MR.6 needs,
+  read line by line by the session before it is staged; a clock time written in a form the
+  check does not know passes it, so D1 records every form the dump uses and the first
+  extract of each phone is read in full; the extract may lack what MR.6 needs,
   in which case MR.6 reports drain from the probe's own battery-level column only and says so.
-  **Done when:** *Behavioural:* an extract holds only the rows the owner allowed, and a file
-  that holds anything else is refused at the read-out step before it is staged.
-  *Verification:* the self-check seen red and then green; the four mutations run and written
-  up; `--verify` seen to pass an extract and refuse a raw dump; the first staged extract read
-  in full; `git log --diff-filter=A --name-only -- ops/real-constraints/logs/` lists exactly
+  **Done when:** *Behavioural:* an extract holds only the probe's own rows and whole-device
+  totals, with no date and no clock time in it, and a file that holds anything else is
+  refused at the read-out step before it is staged.
+  *Verification:* the self-check seen red and then green; the six mutations run and written
+  up; `--verify` seen to pass an extract and refuse a raw dump; the first staged extract of
+  each phone read in full; `git log --diff-filter=A --name-only -- ops/real-constraints/logs/` lists exactly
   the files the runbook's entries name.
   **Validation:** narrow. **Disposition:** `keep-as-fixture`.
 
@@ -938,11 +1023,12 @@ platform allows, and the table labels it so.
   after step (3) and has not risen.
   **What is written down as it happens.** The session keeps `adb logcat` for
   `ing.croft.social` running to a file outside the repository for the length of the visit,
-  so that outcome (b) or (c) can be traced afterwards; the file is not committed (it is a log
-  from both phones, Open Question 15) and the entry quotes only the lines that explain an
-  outcome.
-  **Depends on:** the owner's time; a claim on both phones. Nothing in this plan. Whether it may
-  run before the parent is ACCEPTED is Open Question 1.
+  so that outcome (b) or (c) can be traced afterwards; the file is never committed (a logcat file is not a filtered extract; Open Question 15,
+  answered) and the entry quotes only the lines of `ing.croft.social` that explain an
+  outcome, each with its clock time replaced by its distance from the start of the visit.
+  The entry gives the date of the visit and no time of day.
+  **Depends on:** the owner's time; a claim on both phones. Nothing in this plan. It may
+  run before the parent is ACCEPTED (Open Question 1, answered).
   **Write-set:** `ops/RUNBOOK-s2-two-device-sealed-chat.md`.
   **How the build gets on the phones:** before the owner arrives the session reads what social
   build each phone carries. If either differs from `main`, the social app (only
@@ -984,9 +1070,10 @@ platform allows, and the table labels it so.
   numbers in; M1.1 only defines the model's shape) as the source of its wake model's default
   parameters.
   **Depends on:** MR.Pa, MR.Pb, MR.Pd; D1 (forced idle and forced bucket). The real-time run
-  needs the Pixel for 24 hours with the exemption granted (Open Question 2), and nothing read
-  from the Pixel, forced or real-time, is committed before Open Question 15 is answered: until
-  then the Samsung's rows land and the Pixel's cells say "held, not yet published".
+  needs the Pixel for 24 hours with the exemption granted (Open Question 2), and every log,
+  from either phone, forced or real-time, is committed only as its run-relative copy (Open
+  Question 15, answered; MR.Pd). The Pixel's rows cite its device row as withheld until Open
+  Question 34 is answered.
   **Write-set:** `docs/PLATFORM-POSTURE.md` (with the `CHANGELOG.md` line if this is the first
   table), `ops/RUNBOOK-real-constraints.md` (with `ops/JOURNAL.md`),
   `ops/real-constraints/logs/` (one file per phone per run; an atomic unit with the entry).
@@ -1017,8 +1104,9 @@ platform allows, and the table labels it so.
   **Call chain:** as MR.Pc.
   **Wiring check:** the step times in the table recompute from the committed log; the table is
   cited by delivery-engine M1.3 where it sizes the offer session.
-  **Depends on:** MR.Pc, D3, MR.Pd. The Pixel's log (its step times carry wall times) is not
-  committed before Open Question 15 is answered; the Samsung-as-starter half can land first.
+  **Depends on:** MR.Pc, D3, MR.Pd. Each phone's log is committed as its
+  run-relative copy (Open Question 15, answered); the step times are durations and the copy
+  leaves them as they are.
   **Write-set:** `docs/PLATFORM-POSTURE.md`, `ops/RUNBOOK-real-constraints.md` (with
   `ops/JOURNAL.md`), `ops/real-constraints/logs/`.
   **Risks:** a first bind after a cold process start includes library loading; both the cold and
@@ -1051,9 +1139,9 @@ platform allows, and the table labels it so.
   **Wiring check:** the overlap figure recomputes from the two committed logs; the figure is
   cited by the parent's proxies table (the row "real phones' on/off patterns").
   **Depends on:** MR.Pa, MR.Pb, MR.Pd; MR.1's forced runs done first so a broken probe is not
-  found 48 hours in. The Pixel for 48 hours (Open Question 2). Open Question 15 before the
-  Pixel's log, or any figure made from it, is committed: the overlap needs both logs, so
-  until then this task can be run and read out and nothing of it lands.
+  found 48 hours in. The Pixel for 48 hours (Open Question 2). Both logs are committed
+  as run-relative copies that count from one start (Open Question 15, answered; MR.Pd), and
+  the overlap is recomputed from the two copies.
   **Write-set:** `docs/PLATFORM-POSTURE.md`, `ops/RUNBOOK-real-constraints.md` (with
   `ops/JOURNAL.md`), `ops/real-constraints/logs/`.
   **Risks:** one run is one sample of two particular phones in one house; the row says `n = 1`
@@ -1093,8 +1181,8 @@ platform allows, and the table labels it so.
   `LinkTiming.kt`) → wake log → table.
   **Wiring check:** the table is cited by delivery-engine M2.1, which already lists MR.4 as a
   gate, and by test-rig M1.2c for the address-change event's default timing.
-  **Depends on:** MR.Pa, MR.Pc, MR.Pd; D1, D3. Open Question 15 before anything read from the
-  Pixel is committed. Addresses are part of what this task observes: the entry records
+  **Depends on:** MR.Pa, MR.Pc, MR.Pd; D1, D3. Each phone's log is committed as its
+  run-relative copy (Open Question 15, answered). Addresses are part of what this task observes: the entry records
   whether an address or port changed and never the address itself, for either phone.
   **Test first, for the code this task adds.** The announce and discover lines are a new line
   kind, so before `Probe.kt` changes: a golden line and a `LogLineTest` case for it (seen
@@ -1137,7 +1225,9 @@ platform allows, and the table labels it so.
   gate. (The test rig's address-change event takes its timing from MR.4, not from here; the
   earlier claim that it cites MR.5 was wrong.)
   **Depends on:** a claim on both phones; D1. No probe code. The Pixel (Open Question 2). The
-  entry describes a run on the owner's phone, so it lands after Open Question 15; it never
+  entry describes a run on the owner's phone and is neither a log nor a battery dump, so
+  the answer to Open Question 15 does not plainly cover it: it lands after Open Question 34,
+  item (f). It gives no time of day, and it never
   holds the hotspot's name or password, an address, or a screenshot of a settings screen.
   **Write-set:** `docs/PLATFORM-POSTURE.md`, `ops/RUNBOOK-real-constraints.md` (with
   `ops/JOURNAL.md`).
@@ -1166,7 +1256,8 @@ platform allows, and the table labels it so.
   extract; the table is cited by delivery-engine M4.3 (which confirms MR.1 and MR.6 on the
   built app). The test-rig plan's tracing sink (MH.8, its D7) reads MR.1 and MR.3 only and does
   not cite this table; nothing here claims it does.
-  **Depends on:** MR.3's run (same 48 hours); D1; MR.Pf; Open Question 15.
+  **Depends on:** MR.3's run (same 48 hours); D1; MR.Pf. Open Question 15 is answered:
+  from both phones the run-relative log and the filtered extract are what land.
   **Write-set:** `docs/PLATFORM-POSTURE.md`, `ops/RUNBOOK-real-constraints.md`,
   `ops/real-constraints/logs/`.
   **Risks:** if the system's battery statistics reset when the phone is charged (unsourced; D1
@@ -1175,7 +1266,8 @@ platform allows, and the table labels it so.
   the Pixel's drain comes from the probe's own battery-level column over its uncharged hours
   and is labelled so. The probe's cost is not the future app's cost, and the row is labelled as
   the cost of waking, not of the product. A raw dump describes every app on the phone and
-  croft is public: see MR.Pf and Open Question 15.
+  croft is public, which is why only MR.Pf's extract is ever committed (Open Question 15,
+  answered).
   **Done when:** *Behavioural:* the plan can state the drain for the measured posture over the
   same valid hours the overlap was measured, labelled as the whole phone's drain with the
   probe installed (no run without the probe is planned, so the probe's own share is not
@@ -1217,7 +1309,7 @@ platform allows, and the table labels it so.
   as not run.
   **Done when:** *Behavioural:* the plan can say what the Samsung does to an app nobody opens,
   after how long, what state the app is in when next opened, and whether changing the date
-  hurries it. *Verification:* dated table, raw log committed, parent open question 14 answered
+  hurries it. *Verification:* dated table, the log's run-relative copy committed, parent open question 14 answered
   in one sentence.
   **Validation:** broad. **Disposition:** `keep-as-fixture`.
 - [ ] **MR.8 iOS, by reading.** No iPhone is registered. Background refresh and processing
@@ -1282,8 +1374,8 @@ Owner-owned, to be walked by the main session one per message:
    ACCEPTED?** The owner was given three options (everything waits; looking may start and
    building waits, meaning the witnessed run of today's app and the phone measurements that need
    no new probe app; or looking and spec drafting may start) and answered *"12"*, the second.
-   Read into this plan: MR.0 (the owner-witnessed run of today's app) and the tasks that only read or only look at the phones as they are (D1, D2, D4, MR.8, and the part of D3 that is reading) may start before the parent is ACCEPTED. The probe app (MR.Pa to MR.Pf), the part of D3 that needs probe code, and every measurement that depends on a probe part wait on ACCEPTED. Open Question 15 still governs
-   anything read from the Pixel, MR.0's entry included.
+   Read into this plan: MR.0 (the owner-witnessed run of today's app) and the tasks that only read or only look at the phones as they are (D1, D2, D4, MR.8, and the part of D3 that is reading) may start before the parent is ACCEPTED. The probe app (MR.Pa to MR.Pf), the part of D3 that needs probe code, and every measurement that depends on a probe part wait on ACCEPTED. Open Question 15, answered the same day, governs
+   anything read from the phones, MR.0's entry included.
 2. **PHASE-GATED (MR.1 real time, MR.3, MR.5, MR.6) — Will the owner lend the Pixel for
    unattended runs of up to 48 hours, with a probe app installed, a battery exemption granted
    and removed, and mobile data switched off for the hotspot test?** Rationale: the Pixel is the
@@ -1325,9 +1417,31 @@ Owner-owned, to be walked by the main session one per message:
    that file by section heading. (The other half of this item, that no sibling cited MR.0's
    baseline, was settled in the cross-plan re-check: delivery-engine M2.6 is the reader.)
 
-15. **BLOCKING (before anything read from the Pixel is committed: the Pixel's part of D1, D2,
-    MR.1, MR.2, MR.4 and MR.5, and all of MR.Pf, MR.3 and MR.6) — What may this plan publish
-    about the owner's personal phone?** Added in Pass 2
+15. **ANSWERED 2026-12-21 (was BLOCKING) — What may this plan publish about the owner's
+    personal phone?** The main session put this to the owner as walk item P1-9, in a table of
+    the four items then left, each with its recommendation (here: the filtered extract, and
+    run-relative times) and the offer to accept all as recommended. The owner answered
+    *"Accept all as recommended"* (as typed, the message ends with a stray double-quote
+    mark). The main session's reading, as the ledger records it: only a filtered extract (the
+    probe app's own rows and whole-device totals), with times relative to the start of the
+    run; never the raw battery dump; the same rule applied to the Samsung's dumps by agent
+    decision.
+    Read into this plan, for both phones: (a) battery statistics are committed only as
+    MR.Pf's extract, which keeps the probe's own rows and whole-device totals, drops every
+    other row (a row naming the build included), holds no date and no clock time, and is
+    checked by `--verify` before it is staged; a raw dump is never inside a working tree.
+    (b) and (e) A wake log, from a real-time run or a forced one, is committed only as the
+    run-relative copy MR.Pd's script writes; the pulled log with its wall times stays outside
+    every working tree; `summarize.py --verify` refuses a log that holds a wall time. A
+    logcat file is never committed, and a line quoted from one has its clock time replaced.
+    An entry gives the date of a run and never the time of day it started, since that would
+    undo the copy. The four six-hour band totals are published as computed figures. What the
+    answer does not plainly cover (items (c), (d), (f) and (g) below: they are neither a log
+    nor a battery dump) is Open Question 34, and stays withheld until that is answered.
+    The agent's own readings in applying this are decision 35, open to override.
+    *The question as it stood, kept for the record (before anything read from the Pixel was
+    committed: the Pixel's part of D1, D2, MR.1, MR.2, MR.4 and MR.5, and all of MR.Pf, MR.3
+    and MR.6).* Added in Pass 2
     (lens A, graded BLOCKER; re-checked: croft is a public repository, and the plan said "the
     raw dump is committed"). Two kinds of data are at stake. (a) The system's battery dump
     describes the whole phone: a reviewer states it lists every installed app and its activity
@@ -1357,6 +1471,30 @@ Owner-owned, to be walked by the main session one per message:
     logs and device row are committed as the plan has always said; it is the standing test
     phone and already named with its app versions in the S2 runbook. That too is the owner's
     to overrule in the same answer.
+34. **PHASE-GATED (before the Pixel's row of D2, the Pixel's column of D1's command table, or
+    MR.5's entry is committed; nothing else waits on it) — What else may be published about
+    the Pixel that is neither a log nor a battery dump?** Added 2026-12-21, when the answer
+    to Open Question 15 was applied. That answer speaks of battery statistics and of times.
+    Four things this plan reads from the owner's phone are neither, and the plan does not
+    stretch the answer to them: (c) the Pixel's device row (Android release, API level,
+    security patch level, build) and the build fingerprint each read-out entry would carry;
+    (d) the Pixel's column of D1's command table (what each command printed on that phone,
+    how long it waits before it dozes, and whether it can host a hotspot with mobile data
+    off); (f) MR.5's entry, which describes a run on the Pixel's hotspot; (g) whether the
+    Pixel's OS facts are written into the workspace's `TESTBED.md`. The letters are those of
+    Open Question 15. Today: all four are held outside every working tree; a table names the
+    phone as "Pixel 9 Pro, row withheld"; the Pixel's Doze figures are printed with their
+    longest unbroken stretch and no threshold (MR.Pd). An example of what that costs: MR.1's
+    table would give the Pixel's windows per valid hour and a reader could not tell which
+    Android version granted them. Options: (i) nothing more: the four stay withheld, the
+    Pixel's figures are published without an OS version, and MR.5 publishes its table row
+    and no entry; (ii) the Android release and API level only, with D1's column and MR.5's
+    entry published without any clock time, and no patch level, build or fingerprint
+    anywhere; (iii) the whole row, patch level and build included. Recommendation: (ii),
+    because the release is what a reader needs to read the tables, while the patch level
+    says how up to date the owner's phone is and the build identifies it more closely than
+    any table needs. Whatever the answer, a hotspot's name, its password and any address are
+    never recorded. Until answered the plan behaves as (i).
 
 Decided by agent (override any of these):
 
@@ -1364,7 +1502,8 @@ Decided by agent (override any of these):
    because `android/social` already sets that pattern, the probe needs the same shared library
    for MR.2, and `make gate` picks a module up with no new wiring.
 7. Decided by agent: the probe is throwaway spike code removed at close-out, while the runbook,
-   the script and the raw logs are kept, because the numbers must be re-derivable and the
+   the script and the committed logs (run-relative copies, since Open Question 15 was
+   answered) are kept, because the numbers must be re-derivable and the
    product's own instrumentation is the tracing sink in the test-rig plan (parent decision 6
    item 4), not this app.
 8. Decided by agent: the probe uses the platform's job and alarm interfaces directly and adds no
@@ -1408,7 +1547,9 @@ Decided by agent (override any of these):
     owner's windows (Open Question 2).
 20. Decided by agent (Pass 2): no raw system battery dump is committed from either phone, and
     nothing from the Pixel is committed before Open Question 15 is answered. This is the
-    restrictive default while the owner's decision is pending, not the decision.
+    restrictive default while the owner's decision is pending, not the decision. (The
+    owner answered on 2026-12-21: the first half is now the owner's rule; the second half is
+    replaced by that rule and, for what it does not cover, by Open Question 34.)
 21. Decided by agent (Pass 2): the shared library reaches the probe by extending the existing
     script's module loop and the ignore rule (MR.Pe), not by a symlink into the social module's
     `jniLibs`, because a symlink would make the social module's build depend on a directory the
@@ -1458,7 +1599,23 @@ Decided by agent (override any of these):
 33. Decided by agent (Pass 3): pending Open Question 15, "nothing from the Pixel" is read
     widely: no log, dump, device row, command output or run entry. This only widens the
     restrictive default of decision 20 to the tasks it had not named; it decides nothing
-    about what may eventually be published.
+    about what may eventually be published. (Since 2026-12-21 the owner's answer to Open
+    Question 15 governs logs and battery statistics; this default still holds for the four
+    things in Open Question 34.)
+35. Decided by agent (walk answer applied, 2026-12-21), each a reading made in applying the
+    owner's answer to Open Question 15 and open to override: (1) the rule is applied to the
+    Samsung's battery dumps (the main session's decision, in the ledger) and, by this plan,
+    to the Samsung's wake logs as well, because one path for both phones leaves no branch in
+    which the wrong phone's pulled log is staged, and the overlap needs both logs counted
+    from one start; (2) "the start of the run" is the first line of the log, and for a pair
+    one start for both; (3) the other fields of a probe line (milliseconds since boot, boot
+    count, battery percent, charging or not) are kept as the probe's own rows, the count
+    since boot being a duration and not a time of day; (4) an entry gives a date and never a
+    time of day; (5) the four band totals, computed before the times are removed, are
+    published as computed figures; (6) MR.0's entry records the test app's on-screen counts
+    from both phones, as the S2 runbook already does, with quoted log lines made relative;
+    (7) the Samsung's device row and build fingerprint are committed as before, since the
+    answer concerned the owner's personal phone and the Samsung is the standing test phone.
 
 ## Review Log
 
@@ -1782,7 +1939,90 @@ run, MR.3, MR.5 and MR.6; Open Question 3 gates MR.1's real-time run, MR.3, MR.6
 ADVISORY: 4 and 5. With 1 answered yes, MR.0, D1 to D4, MR.8 and MR.Pa to MR.Pe can run on the
 Samsung without waiting for 15.
 
-*Main session, after the pass, 2026-12-21:* the owner answered Open Question 1 the same day (looking may start, building waits; read into the header). Open Question 15 remains BLOCKING for anything read from the Pixel and for any battery dump. MR.0 and the reading tasks can start on those terms; the probe parts wait on the parent's ACCEPTED.
+*Main session, after the pass, 2026-12-21:* the owner answered Open Question 1 the same day (looking may start, building waits; read into the header). Open Question 15 remains BLOCKING for anything read from the Pixel and for any battery dump. MR.0 and the reading tasks can start on those terms; the probe parts wait on the parent's ACCEPTED. (Superseded later the same day: Open Question 15 was answered; see the next entry.)
+
+### Pass 3: Quality Gates, walk answer applied — 2026-12-21
+Run by a fresh agent (model fable) applying a recorded owner decision; it edited this file
+only and made no commit. Base re-read: worktree HEAD `9053ca0`; croft `origin/main`
+`a5a154f`; discovery `origin/main` `1c3be6b`; croft pull request #39 and discovery pull
+request #89 are open and carry this work; the family is twelve plans (the parent, nine
+children, the people plan and the persona-identity plan).
+**Found:**
+- Open Question 15 (walk item P1-9) is answered. The owner's words: *"Accept all as
+  recommended"*, to a table whose recommendation for this item was the filtered extract and
+  run-relative times. The ledger's reading: only a filtered extract (the probe app's own
+  rows and whole-device totals), with times relative to the start of the run; never the raw
+  battery dump; applied to the Samsung's dumps too.
+- These places waited on the question by name (Status, Documentation Impact items 4 and
+  9, Delivery shape item 2, D1, D2, the probe's introduction, MR.Pa, MR.Pd twice, MR.Pf,
+  MR.0, MR.1 to MR.6, Next pass). Each still read as if nothing could land.
+- MR.Pf's filter and fixtures did not enforce the answer. Nothing in them concerned time:
+  a probe row with a date in it would have passed the set comparison if the fixture said so,
+  and `--verify` checked row kinds only. The whole-device total was "kept or dropped as the
+  owner answered". A row naming the build was not a fixture row.
+- The run-relative mode in MR.Pd was conditional and had no check at staging: a pulled log
+  with wall times is a valid probe log, so `summarize.py` would have read it and the
+  read-out step would have staged it.
+- Three ways a clock time could still have reached a committed file with the mode in place:
+  an entry stating when a run was armed (which turns every relative time back into a clock
+  time); a run start passed to the extract script on a command line the entry records; a
+  logcat line quoted in MR.0's entry.
+- The answer does not plainly cover four things read from the Pixel that are neither a log
+  nor a battery dump: its device row and build fingerprint, its column of D1's table,
+  MR.5's entry, and the workspace's `TESTBED.md`.
+**Changed:**
+- Open Question 15 marked ANSWERED with the quote and what is read into the plan; its old
+  text kept under it for the record. Open Question 34 (PHASE-GATED) added for the four
+  things not plainly covered, with the restrictive default in force until it is answered.
+  Agent decision 35 added (seven readings); decisions 7, 20 and 33 annotated.
+- Every task text that waited on Open Question 15 replaced in place with the rule it now
+  follows: D1, D2, the probe's introduction, the log format, MR.Pa, MR.Pd, MR.Pf, MR.0 to
+  MR.7, Documentation Impact items 4 and 9, Delivery shape items 2 and 4.
+- MR.Pd: `--relative-times` is no longer conditional and applies to both phones; one start
+  for a pair; `--verify` added as the check at staging; case (i) and two mutations added;
+  the wiring check watches `--verify` pass a copy and refuse a pulled log; band totals are
+  computed before conversion and marked as not recomputable; entries give dates only.
+- MR.Pf: the allow-list is stated as two classes (the probe's own rows by exact package
+  name; whole-device totals) with no third; rows naming a build, an account or a network
+  are dropped; no date or clock time reaches an extract, and `--verify` refuses one; the
+  run's start is read from the pulled wake log, never from a command line; five fixture
+  rows and two mutations added (six mutations in all); it now depends on MR.Pd.
+- MR.0: the stale "is Open Question 1" sentence corrected; logcat lines quoted with
+  relative times.
+- Status, the note under the Pass 3 entry, and Next pass.
+**Confirmed (the quality gates re-run on the changed part):**
+- *TDD ordering:* the new behaviour in both scripts is fixture-first: MR.Pd's case (i) is
+  written with the other cases and seen red before the mode exists; MR.Pf's new rows are in
+  the hand-written fixture that fails against the script that writes nothing.
+- *Tests that can fail:* each new rule has a must-refuse and a must-pass, both watched
+  through the runbook's read-out step that runs the check, not only by a hand call:
+  `summarize.py --verify` (a copy passes; a pulled log, and a copy with one wall time typed
+  back, are refused) and `extract_battery.py --verify` (an extract passes; a raw dump, and
+  an extract with one clock time typed in, are refused). Four mutations were added so a
+  check that has stopped looking turns a case red.
+- *Observability:* both scripts name the file and line they refuse; the conversion reports a
+  dropped cut-off line; the extract counts what it dropped.
+- *Debugging readiness and validation tiers:* unchanged; MR.Pd and MR.Pf stay narrow with
+  their mutation steps.
+- *Concurrency and dependencies:* still sequential and acyclic. MR.Pf gained MR.Pd as a
+  dependency, which the stated order (MR.Pa, MR.Pb, MR.Pe, MR.Pc, MR.Pd, MR.Pf) already
+  satisfied; nothing depends on MR.Pf but MR.6. Write-sets unchanged and within three.
+- *Coherence:* no task text now waits on Open Question 15. What remains withheld is named
+  in one place (Open Question 34) and each task that touches it cites it.
+- *Stated limits, not hidden:* nothing mechanical stops a `git add` of a pulled log or a raw
+  dump (no commit hook); the protection is that neither ever sits inside a working tree and
+  that `--verify` runs at the read-out step. A clock time in a form the check does not know
+  would pass it; D1 records the forms and the first file of each kind from each phone is
+  read in full.
+- Dry-run now, read-only: the device-queue parser on this file after the edits (result in
+  the line below). Not run: anything with adb, gradle, cargo or `make`.
+- Device-queue parser (`scan_file` on this file): 14 items, no flags, before the edits and
+  after; the same 14 tasks.
+**Confirmed ready:** yes, for execution on the terms of Open Question 1 (looking may start;
+the probe parts wait on the parent's ACCEPTED). No BLOCKING question is open. PHASE-GATED:
+Open Question 2 (the Pixel's windows), Open Question 3 (how long the Samsung is held) and
+Open Question 34 (the Pixel's device row, its column of D1's table, MR.5's entry).
+ADVISORY: 4 and 5.
 
 ## Execution Log
 
@@ -1797,8 +2037,9 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
    `git ls-remote` on 2026-12-21); re-check with
    `git -C /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft rev-parse origin/main`
    after a fetch. The plan itself lives on branch `claude/drystone-apply`, worktree
-   `worktrees/drystone-apply/croft`, HEAD `b62c14c` before this pass's edits (croft pull
-   request #39, plans only).
+   `worktrees/drystone-apply/croft`, HEAD `9053ca0` before the walk answer was applied (croft
+   pull request #39, plans only; open). Discovery `origin/main` is `1c3be6b` and discovery
+   pull request #89 is open with the discovery half of the family, which is twelve plans.
 3. **Branch and worktree for the work:** a new worktree `worktrees/real-constraints/croft`,
    branch `claude/real-constraints`, cut from `origin/main` once #39 has merged so the plan is
    in it, with its own `FEATURE.md`.
@@ -1809,22 +2050,27 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
 6. **Before the first task starts:** nothing further for MR.0 and the reading tasks (Open
    Question 1, answered by the owner 2026-12-21: looking may start, building waits). The probe
    parts and everything that depends on them start after the parent is ACCEPTED.
-7. **Must be answered before anything read from the Pixel is committed, and before MR.Pf
-   starts at all:** Open Question 15 (BLOCKING). Until then the Pixel's part of D1, D2, MR.1,
-   MR.2, MR.4 and MR.5 is held outside every working tree, and MR.3 and MR.6 can be run and
-   read out but not landed.
+7. **The publication rule (Open Question 15, answered 2026-12-21), for both phones:** a wake
+   log is committed only as its run-relative copy and only after `summarize.py --verify`;
+   battery statistics only as MR.Pf's extract and only after `extract_battery.py --verify`;
+   no raw dump, pulled log or logcat file is ever inside a working tree; an entry gives a
+   date and never a time of day. Still withheld until Open Question 34 is answered: the
+   Pixel's row of D2, its column of D1's table, and MR.5's entry.
 8. **Phase-gated:** Open Question 2 (the Pixel's windows: 48 hours for MR.3 and MR.6, 24
    hours with the exemption for MR.1, an hour with mobile data off for MR.5); Open Question 3
    (how long the Samsung may be held, and how many days MR.7 may take if Samsung publishes no
-   figure). Advisory: 4 and 5. Agent decisions 6–14 and 16–33 are open to override.
-9. **Order of the first tasks, once Open Question 1 is answered yes:**
+   figure); Open Question 34 (what of the Pixel that is neither a log nor a battery dump may
+   be published). Advisory: 4 and 5. Agent decisions 6–14, 16–33 and 35 are open to override.
+9. **Order of the first tasks (Open Question 1 is answered: steps 1, 2, 3 and 5 may start
+   now; steps 4 and 6 wait on the parent's ACCEPTED):**
    (1) the worktree and `FEATURE.md`; (2) D4's remaining reading (items 1, 2, 7, 9, 10) and
    MR.8, which need no phone; (3) a claim on the Samsung, `--have samsung`, then D1 and D2 on
    the Samsung; (4) MR.Pa parts (i) to (iii), MR.Pb, MR.Pe, MR.Pc, MR.Pd, each ending on a
    green `make gate`, its device check and a commit; (5) MR.0 whenever the owner has forty
    minutes with both phones (it needs no probe); (6) MR.1's forced runs on the Samsung.
-   The Pixel's half of D1, D2 and the forced runs, then MR.Pf, MR.2 to MR.6, follow Open
-   Questions 15 and 2; MR.7 follows MR.1 and Open Question 3; MR.9 is last.
+   The Pixel's half of D1 and D2 is read when the Pixel is lent and held until Open
+   Question 34; MR.Pf follows D1 and MR.Pd; the Pixel's forced runs and MR.2 to MR.6 follow
+   Open Question 2; MR.7 follows MR.1 and Open Question 3; MR.9 is last.
 10. **Deliverable and done-when for execution:** the tables and the baseline entry of the
     Exit, each row reproduced by its entry's command with `diff`, and `main` with no probe
     code (MR.9's verification).
