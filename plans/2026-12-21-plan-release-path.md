@@ -2,7 +2,8 @@
 
 date: 2026-12-21
 **Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21;
-Pass 2 done 2026-12-21; next Pass 3. This is one plan of a family; it was split out of
+Pass 2 done 2026-12-21; Pass 3 done 2026-12-21; Q5 answered by the owner the same day: this plan waits on
+the parent's ACCEPTED and starts after it. This is one plan of a family; it was split out of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision.
 **Parent:** discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the scene, the standing principle, the scenario ladder
@@ -44,8 +45,9 @@ today, so a signer change will never be cheaper.
 Checked 2026-12-21 against croft `origin/main` `97c41eb` (worktree HEAD `739c50a`) and the live
 repository settings; re-checked the same day in Pass 2 against `origin/main` `a5a154f` (PR 38
 merged; `git diff --stat 97c41eb origin/main` touches one plan file, so no cited code moved)
-and worktree HEAD `4a7cb92`. Anything not listed here is unverified and appears as a discovery task or
-an open question.
+and worktree HEAD `4a7cb92`; and again in Pass 3 against `origin/main` `a5a154f` (unchanged) and
+worktree HEAD `b62c14c`, when V26 to V33 were added from discovery tasks run by reading.
+Anything not listed here is unverified and appears as a discovery task or an open question.
 
 | # | Fact | How |
 |---|---|---|
@@ -74,9 +76,20 @@ an open question.
 | V23 | The workspace version register is already out of date for an unrelated row: `deployed-versions.sh --check` exits 1 (tally 0.1.0 → 0.2.0, `croft-tally-v0.2.1`), and a live meta-repo worktree `worktrees/usage-measurement/CroftC` exists. | `bash CroftC/.claude/bin/deployed-versions.sh --check`; `git -C CroftC worktree list`, 2026-12-21. |
 | V24 | `CroftC/.claude/CLAUDE.md:102-103` still reads "(2) the v0.6.0 cut from CI with the key that signed v0.5.0" (the sentence wraps, so V11's grep does not see it); croft `TODO.md` has no `v0.6.0` row. | `sed -n '100,104p'`; `grep -n 'v0\.6\.0' TODO.md` → no hits. |
 | V25 | CI-PATTERN rules that bind a publishing workflow: 4 (`concurrency` scoped), 5 (`permissions: contents: read` at workflow level, elevated only on the publishing job), 9 (a `workflow_dispatch` path that can publish). Its table lists croft with 1 workflow (there are 2). | `CroftC/.claude/CI-PATTERN.md:33-50`, `:113`. |
+| V26 | (D4, run in Pass 3.) The published v0.5.0 asset is signed by this laptop's Android debug keystore: one signer, `C=US, O=Android, CN=Android Debug`, certificate SHA-256 `c847c33126c7c553c069192e3dabac639207e7cb0bd9590dfc1db92a346ace22`; the laptop's `~/.android/debug.keystore` (alias `androiddebugkey`) prints the same 32 bytes. The two tools print one digest in two forms: `apksigner` as 64 lowercase hex characters, `keytool` as upper-case pairs joined by colons (`C8:47:C3:…:CE:22`). | `gh release download v0.5.0 --repo CroftCommunity/croft` into an empty scratch directory; `apksigner verify --print-certs <apk>` (build-tools 35.0.0) → exit 0 and four lines: `Signer #1 certificate DN: …`, `Signer #1 certificate SHA-256 digest: <64 hex>`, `Signer #1 certificate SHA-1 digest: …`, `Signer #1 certificate MD5 digest: …`; `keytool -list -v -keystore ~/.android/debug.keystore -storepass android` → `SHA256: C8:47:…:CE:22`. 2026-12-21. |
+| V27 | (D4.) `apksigner sign` takes each password from a named environment variable: `--ks-pass env:<NAME>` and `--key-pass env:<NAME>`. Without `--key-pass` it tries the store password and then PROMPTS, which on a runner is a hang, so both flags are always given. | `apksigner sign --help` (build-tools 35.0.0), 2026-12-21. |
+| V28 | (D1.) `ubuntu-latest` is Ubuntu 26.04. Its published image (version `20261214.36.1`) carries NDK `29.0.14206865` (not the default; the default is `27.3.13750724`), so its path is `/usr/local/lib/android/sdk/ndk/29.0.14206865`; build-tools `35.0.0` (so `/usr/local/lib/android/sdk/build-tools/35.0.0/apksigner` and `zipalign`); `ANDROID_SDK_ROOT` and `ANDROID_HOME` both `/usr/local/lib/android/sdk`, which is what both `env/` scripts read first; rustup 1.29.3 with Rust 1.100.1 as its default, so the pinned 1.97.1 and its Android target are installed by `rustup show` reading `rust-toolchain.toml`, the step `ci.yml`'s `gate` job already uses before `make gate` (which runs `env/android-local-properties.sh`). No `sdkmanager` install is needed. A published list, not a run: M0.5b's first green job is the observation. | `actions/runner-images` `README.md:23` (the label) and `images/ubuntu/Ubuntu2604-Readme.md:9,125-128,224,231,236-241`, read through `gh api`; `.github/workflows/ci.yml`; 2026-12-21. |
+| V29 | `android/social/src/main/jniLibs/*/libcroft_ffi.so` is ignored by git, so an APK assembled on a runner without the FFI build step contains no native library. That is the refuse fixture for M0.5b's contains-the-library step. | `git check-ignore -v android/social/src/main/jniLibs/arm64-v8a/libcroft_ffi.so` → `.gitignore:36`. |
+| V30 | (D2 a, b.) "Running a workflow that references an environment that does not exist will create an environment with the referenced name", with no protection rules or secrets. "Secrets stored in an environment are only available to workflow jobs that reference the environment", and where approval is required not until a reviewer approves. Deployment branch and tag rules, environment secrets and required reviewers are all available to a public repository on a free plan; a tag pattern is entered as its own rule and matched against the run's `GITHUB_REF`. The documentation does not say what a run on a non-matching ref looks like. | GitHub Docs, "Managing environments for deployment" and "Deployments and environments" reference, read 2026-12-21. |
+| V31 | (D2 c.) A ruleset's rules ("Restrict creations", "Restrict updates", "Restrict deletions"; each lets only bypass actors do that to a matching tag) apply to every pattern the ruleset targets, and rulesets that target the same tag are added together, most restrictive wins. Two patterns treated differently therefore need TWO rulesets. Rulesets are available on croft as it stands. | GitHub Docs, "Available rules for rulesets" and "About rulesets", read 2026-12-21; `gh api repos/CroftCommunity/croft/rulesets` → `[]` (HTTP 200) where the private `croft-stack` answers 403 "make this repository public to enable this feature". |
+| V32 | (D2 d.) `github.run_number` "begins at 1 for the workflow's first run, and increments with each new run. This number does not change if you re-run the workflow run." The documentation says nothing about a renamed or recreated workflow file. | GitHub Docs, contexts reference, read 2026-12-21. |
+| V33 | `chasemp` is the only collaborator on croft, with the admin role. No second human account exists to play "someone outside the bypass list". | `gh api repos/CroftCommunity/croft/collaborators`, 2026-12-21. |
 
 Not observed live (carried as risks): a signing step refusing on a wrong digest; an environment
-refusing a ref; an in-place update keeping or losing app data.
+refusing a ref, and where that refusal appears; a ruleset refusing a tag push, and its wording;
+what `github.run_number` does after a workflow file is renamed; what a half-finished
+`gh release create` leaves; an in-place update keeping or losing app data. The first three are
+watched in M0.5d, the last in M0.5h.
 
 ## Documentation Impact
 
@@ -103,12 +116,17 @@ and `.jks` (this plan and the parent only), `release.yml` (croft 0), `apksigner`
 ## Delivery shape
 
 - **PRs:** three. PR 1 in croft from `claude/release-path` carries M0.5a–d, f, g, one commit per
-  part. PR 2 in the `CroftC` meta-repo (worktree `worktrees/release-path/CroftC`) carries M0.5e
-  and M0.5e2. PR 3 in croft carries M0.5h's manifest edit and run record, after the run. Merge
-  order: PR 1 first (the workflow must be on `main` before a tag can run it; M0.5d's three
-  refusal runs and M0.5h's passing run are therefore after-merge steps, and their Done-when lines
-  are met after the merge, not in the PR); PR 2 before M0.5h's dry-run tags, so the generator has
-  its social row when the first real tag exists; PR 3 last.
+  part, plus the RED commits M0.5b and M0.5d name: a test or a check is pushed before the code
+  it grades, its red `release-social / build` run is the evidence that it can fail, and the run
+  id goes into the Execution Log beside the green one. PR 2 in the `CroftC` meta-repo (worktree `worktrees/release-path/CroftC`) carries M0.5e
+  and M0.5e2. PR 3 in croft carries M0.5h in two commits that land at two times, because a tag
+  builds what is on `main`: the manifest edit is pushed and merged BEFORE M0.5h's first tag (the
+  dry run must be of the build that has it), and the run record is pushed to a second small pull
+  request after the run. Merge order: PR 1 first (the workflow must be on `main` before a tag
+  can run it; M0.5d's refusal runs and M0.5h's passing run are therefore after-merge steps, and
+  their Done-when lines are met after the merge, not in the PR); PR 2 before M0.5h's dry-run
+  tags, so the generator has its social row when the first real tag exists; PR 3's manifest
+  commit before those tags too; the run record last.
 - **Claims:** besides `testbed--samsung` for M0.5h, two contested surfaces get a claim file in
   `CroftC/.coordination/claims/` before they are touched (`COORDINATION.md` § Claims): landing on
   croft `main` and on the meta-repo's `main`, and the release and version pins (the secret
@@ -122,13 +140,20 @@ and `.jks` (this plan and the parent only), `release.yml` (croft 0), `apksigner`
   (`gh release delete <tag> --cleanup-tag --yes`); none is ever kept. Sibling release tasks
   that say "the dry-run tag first" (delivery-engine M2.6b, M4.7; identity-and-pairing M3.6;
   helpers M5.4) use this form with their own version and the next N.
+- **Probe refs (M0.5d only):** two refusals belong to GitHub's settings and not to the workflow
+  file, so they are watched from refs made for the purpose and removed in the same task: a
+  branch `claude/release-path-probe` (never merged, deleted after its run) and a tag
+  `croft-social-lockprobe-v0.0.0-rc.1`. Neither matches `croft-social-v*` or
+  `croft-social-dry-v*`, so neither starts the release job on `main`; the `-rc.` keeps the
+  changelog check quiet (V18) and the version register reads only `croft-social-v` (M0.5e).
 - **Gate:** croft's declared gate is `make gate`, run with
   `PATH="$HOME/.rustup/toolchains/1.97.1-aarch64-apple-darwin/bin:$PATH"` (bare `cargo` is
   Homebrew's). CI jobs on every PR: `gate`, `core-purity`, `ports-and-ffi`, `shell-apple`,
   `security / deps`, `security / secrets`. The meta-repo's check is
   `bash .claude/bin/workspace-audit.sh` and `bash .claude/bin/test-deployed-versions.sh`.
 - **Manual, external and owner-present steps:** generating the keystore; writing four Actions
-  secrets; creating the `release` environment and the tag ruleset; pushing the dry-run tag;
+  secrets; creating the `release` environment and the two tag rulesets; pushing the dry-run
+  tags and the two probe refs of M0.5d;
   installing on the Samsung (TESTBED claim `testbed--samsung`, then
   `bash .claude/bin/device-queue.sh --have samsung`). Each is named in its task as an external
   write: stated first, done supervised, read back.
@@ -197,7 +222,12 @@ the secrets are stored, or the dry-run tag's form), the part is the plan.
 
 No production code. Each finding goes into Verified Assumptions before the part that needs it.
 
-- [ ] **D1: Does GitHub's `ubuntu-latest` runner carry NDK `29.0.14206865`, and at what path?**
+- [x] **D1: Does GitHub's `ubuntu-latest` runner carry NDK `29.0.14206865`, and at what path?**
+  - **Result (Pass 3, by reading; V28):** yes, at `/usr/local/lib/android/sdk/ndk/29.0.14206865`;
+    build-tools `35.0.0` is present; the pinned Rust comes from `rustup show`; nothing is
+    installed with `sdkmanager`. Left for execution: nothing to probe. M0.5b's first green job
+    is where the published list is seen to be true, and if the image has moved by then the job
+    fails at the script's own "NDK toolchain missing" line, which names the path.
   - **Probe:** read the runner image's published software list for the current `ubuntu-latest`;
     if it is absent or a different version, confirm `sdkmanager "ndk;29.0.14206865"` is the
     install path. No workflow is pushed to find out.
@@ -209,8 +239,17 @@ No production code. Each finding goes into Verified Assumptions before the part 
   - **Success criteria:** a yes with the path, or the install command and its measured time, for
     the NDK and for build-tools; the toolchain install step that satisfies the script's check.
   - **Disposition:** throwaway. *Feeds:* M0.5b, M0.5d.
-- [ ] **D2: What do a tag ruleset and an environment restrict on a public repository in a
+- [x] **D2: What do a tag ruleset and an environment restrict on a public repository in a
   free-plan organisation, and what does a refusal look like?**
+  - **Result (Pass 3, by reading):** (a) confirmed, V30; (b) confirmed, V30; (c) confirmed with
+    a change, V31: two rulesets, not one with two rules; (d) confirmed for new runs and re-runs,
+    V32; the documentation is silent on a renamed file, so M0.5f states the never-rename rule
+    as a precaution and not as a known fact; (e) dropped: the secrets API documentation does
+    not say whether a job token may list secret names, and no step depends on the answer
+    (M0.5c's list is owner-run, its CI check reads two files); (f) is V20 plus § Delivery
+    shape's rollback line, and stays "not observed live". What each refusal LOOKS like is not
+    in the documentation: M0.5d watches both (refusals 4 to 6) and records the wording.
+    Left for execution: nothing to probe before M0.5c.
   - **Probe:** GitHub's documentation for rulesets (tag targets, who may create a matching tag)
     and for environments (deployment tag patterns, required reviewers, whether environment
     secrets are withheld from a run on a non-matching ref). Record the plan-tier limits.
@@ -235,10 +274,20 @@ No production code. Each finding goes into Verified Assumptions before the part 
     this runs on Android's defaults.
     Then `zipalign -c -v 4` on that output (M0.5d signs it with `apksigner` directly, which
     needs an aligned file).
+    Then `apksigner verify --print-certs` on the same unsigned file, keeping its exact output
+    and exit code: that text is the unsigned fixture of M0.5d's script test, so the fixture is
+    what the real tool says and not a guess at it.
   - **Success criteria:** an `…-release-unsigned.apk` containing `lib/arm64-v8a/libcroft_ffi.so`,
-    its exact file name, and whether it is already aligned; or the first error.
-  - **Disposition:** throwaway. *Feeds:* M0.5b.
-- [ ] **D4: Which certificate signed the published v0.5.0 asset, and how is a digest read?**
+    its exact file name, and whether it is already aligned; the unsigned verify output and exit
+    code; or the first error.
+  - **Disposition:** keep-as-fixture for the unsigned verify output (a text file under
+    `.github/scripts/fixtures/`, part of M0.5d's test unit); the build output itself is
+    throwaway. *Feeds:* M0.5b, M0.5d. Not run in Pass 3: it is a build, and planning passes do
+    not build.
+- [x] **D4: Which certificate signed the published v0.5.0 asset, and how is a digest read?**
+  - **Result (Pass 3, run; V26, V27):** the laptop's debug keystore signed it; the two digests
+    are equal. The plan's central fact is now measured. The four-line `apksigner` output of V26
+    is the signed fixture's shape. Left for execution: nothing.
   - **Probe:** download the asset of V1 into an empty scratch directory; run
     `apksigner verify --print-certs` from build-tools 35.0.0 on it and
     `keytool -list -v -keystore ~/.android/debug.keystore -storepass android` on this laptop;
@@ -251,7 +300,8 @@ No production code. Each finding goes into Verified Assumptions before the part 
   - **Disposition:** keep-as-fixture: the `apksigner` output shape becomes the fixture for
     M0.5d's digest script. *Feeds:* M0.5d, M0.5g (the correction's wording).
 
-**Done when:** D1–D4 are recorded in Verified Assumptions and Q2 has its facts.
+**Done when:** D1–D4 are recorded in Verified Assumptions and Q2 has its facts. After Pass 3
+only D3 is left to run; D1, D2 and D4 are recorded (V26 to V32).
 
 ### M0.5a — Keystore files cannot be committed (checklist step 1)
 
@@ -263,13 +313,20 @@ No production code. Each finding goes into Verified Assumptions before the part 
 **Call chain:** `git status` / `git add <path>` in the repository → `.gitignore` → the new rows.
 **Wiring test:** `for f in x.jks x.keystore keystore.properties android/keystore.properties; do
 git check-ignore -q "$f" || exit 1; done` (one path per call: `-q` refuses several, V4).
-RED today (exit 1 at the first path, V4); GREEN when the loop exits 0.
+RED today (exit 1 at the first path, V4; re-run in Pass 3, each of the four paths exits 1);
+GREEN when the loop exits 0. The other side, which must stay true so the rows are not simply
+"ignore everything": `git check-ignore -q android/social/build.gradle.kts` and
+`git check-ignore -q android/social/release-signer.sha256` each exit 1 (not ignored; M0.5c
+commits the second). Order: the loop is run and seen to fail in the new worktree before the
+rows are written.
 **Depends on:** parent M0.6 (ACCEPTED).
 **Write-set:** `.gitignore`.
 **Risks:** a keystore under another extension (`.p12`, `.pfx`). Step 2 keeps the file outside
 every repository, which is the real control; these rows are the backstop.
 **Done when:** 1. *Behavioural:* a keystore file dropped into the tree does not appear in
-`git status`. 2. *Verification:* the wiring command above exits 0.
+`git status` (watched once: `touch x.jks; git status --porcelain x.jks` prints nothing; the file
+is then removed). 2. *Verification:* the wiring command above exits 0 and the two not-ignored
+reads exit 1.
 **Validation:** narrow. The command is the test.
 
 ### M0.5b — CI builds the social APK, unsigned (checklist step 6, first half)
@@ -286,9 +343,10 @@ APK, unsigned. This is the thing that has never existed (V2).
 - [ ] `.github/workflows/release-social.yml`: workflow-level `permissions: contents: read`
   (CI-PATTERN rule 5, V25); job `build` on `pull_request`, paths: the workflow,
   `.github/scripts/**`, `env/**`, `android/social/**`, `ffi/**`, `core/**`, `ports/**`,
-  `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml` (everything the library and the APK are built
-  from, and the scripts the job tests). Steps: pinned toolchain installed so the script's
-  rustup check passes (D1, V22), NDK and build-tools per D1,
+  `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `ops/RELEASING.md` (everything the library
+  and the APK are built from, the scripts the job tests, and the document M0.5c's names check
+  reads). Steps: `rustup show` to install the pinned toolchain so the script's rustup check
+  passes (V22, V28), the NDK and build-tools already on the image (V28; nothing installed),
   `env/build-croft-ffi-android.sh --no-emulator`, `env/gen-kotlin-bindings.sh`,
   `env/android-local-properties.sh`, `./gradlew :social:assembleRelease`, then a step that
   fails unless the APK contains `lib/arm64-v8a/libcroft_ffi.so`. Actions pinned by SHA (the
@@ -298,10 +356,29 @@ APK, unsigned. This is the thing that has never existed (V2).
 `env/build-croft-ffi-android.sh --no-emulator` → `cargo build --release -p croft-ffi --target
 aarch64-linux-android` → `android/social/src/main/jniLibs/arm64-v8a/libcroft_ffi.so` →
 `env/gen-kotlin-bindings.sh` → `./gradlew :social:assembleRelease` → the unsigned APK.
-**Wiring test:** the `build` job on this part's own PR, with its contains-the-library step. RED
-at start: watched once with the script unchanged, where it refuses with "NDK toolchain missing"
-(V7; that refusal comes before any rustup call). GREEN when the job passes and the listing shows
-the library.
+**Wiring test:** the `build` job on this part's own PR, with its contains-the-library step.
+**Order, test first, each push a run that is watched (run ids to the Execution Log):**
+1. *RED 1, the job exists and the script is unchanged.* The workflow is pushed with all its
+   steps; the job fails at the script's "NDK toolchain missing: …/darwin-x86_64" line (V7; that
+   refusal comes before any rustup call). Shows: the job runs the real script on a pull request.
+2. *RED 2, the contains-the-library step can refuse.* The script's host fix is pushed, with the
+   `env/build-croft-ffi-android.sh` step left out of the workflow for this one commit. Gradle
+   assembles an APK with no native library (V29) and the job must fail AT the contains step,
+   with its line `release-social: REFUSED contains-library: lib/arm64-v8a/libcroft_ffi.so not
+   in <apk>`. If the job is green here, the step is vacuous and is fixed before going on.
+3. *GREEN.* The step is restored; the job passes and its listing names the library.
+The contains step refuses on three things, each with its own line: no file matches
+`*-release-unsigned.apk`; more than one matches; the one APK lacks the library. It reads the
+APK's own listing (`unzip -l`), never the `jniLibs` directory, because the question is what
+shipped inside the file.
+**The script's host refusal has both fixtures in the same job:** the pass is the build itself
+on Linux (and `make ffi-android` on this laptop for macOS, unchanged); the refuse is one extra
+step that runs the script with a stub `uname` first on `PATH` printing `FreeBSD`, and fails
+unless the script exits non-zero with `refusing: unsupported host FreeBSD (darwin and linux
+only)`. Watched red in RED 1 (the unchanged script does not print that line).
+**Logging:** the job prints, as plain lines a reader of the run can search for, the NDK path it
+used, `rustup which rustc`, the APK's file name and size, and the listing line for the library;
+the script keeps `set -euo pipefail` and gains no `set -x`.
 **Depends on:** M0.5a; D1, D3; Q6 (whether the release build keeps the application id the
 development build uses; it decides one line of the `release` build type).
 **Write-set:** `env/build-croft-ffi-android.sh`, `android/social/build.gradle.kts`,
@@ -316,9 +393,12 @@ manifest edit rebases over whichever of the two landed.
 **Done when:** 1. *Behavioural:* a PR touching the social app, the core, the ports or the
 scripts shows a `release-social / build` check that produced an unsigned APK with the native
 library inside. 2. *Verification:* `gh pr checks <n> --repo CroftCommunity/croft` shows `build`
-pass, and the job log's listing line names `lib/arm64-v8a/libcroft_ffi.so`.
-**Validation:** moderate. The check is watched failing first, then passing; `make gate` locally
-under the pinned toolchain because the Gradle file changed.
+pass, and the job log's listing line names `lib/arm64-v8a/libcroft_ffi.so`; the Execution Log
+holds the two red run ids and the green one, each with the step it stopped at.
+**Checkpoint:** after GREEN, `make ffi-android` on this laptop still passes (the macOS path is
+unchanged) and `make gate` is green, before M0.5c begins.
+**Validation:** moderate. The check is watched failing twice for two different stated reasons,
+then passing; `make gate` locally under the pinned toolchain because the Gradle file changed.
 
 ### M0.5c — The key exists, outside every repository, and its names are recorded (steps 2, 3)
 
@@ -326,17 +406,27 @@ under the pinned toolchain because the Gradle file changed.
 owner, and a written record of names and of the certificate digest.
 **Changes, in this order:**
 - [ ] The `release` environment is created first, restricted to the two tag patterns per D2 and
-  configured per Q2, before any secret exists and before any workflow names it (D2 (a): a
-  workflow naming a missing environment may get an unprotected one made for it). *(external
-  write, owner-approved; names stated first, then created, then read back with
-  `gh api repos/CroftCommunity/croft/environments`)*
+  configured per Q2, before any secret exists and before any workflow names it (V30: a
+  workflow that names a missing environment gets one created for it with no protection). So
+  M0.5b's workflow file, which lands earlier, has no `environment:` line at all; M0.5d adds it.
+  *(external write, owner-approved; the name, the two tag patterns and the Q2 setting stated
+  first, then created, then read back with `gh api repos/CroftCommunity/croft/environments`
+  (one environment, `release`, its deployment policy set to selected patterns) and
+  `gh api repos/CroftCommunity/croft/environments/release/deployment-branch-policies` (exactly
+  two rules, both of type tag, `croft-social-v*` and `croft-social-dry-v*`, and no branch
+  rule). Both read-only commands return "no environment" today, V3.)*
 - [ ] The real keystore is generated in a directory outside `~/git` with the owner present; it
   never enters a working tree. *(external, owner-present; Q1)*
 - [ ] The owner takes the offline backup of the real key, and confirms it opens.
 - [ ] `android/social/release-signer.sha256`: the REAL key's certificate SHA-256 digest, one
-  line, read locally with `keytool`. A digest is public by nature (it is in every APK), so it is
-  committed. The throwaway key's digest is never recorded anywhere: M0.5d's third refusal means
-  something only because this file names the real key from its first commit.
+  line of exactly 64 lowercase hex characters, the form `apksigner` prints. `keytool` prints the
+  same bytes as upper-case pairs joined by colons (V26), so the line is written by lower-casing
+  and removing the colons, and M0.5d's script refuses a file in any other shape (it does not
+  tidy one up). The owner reads the `keytool` line aloud or on screen against the file before
+  it is committed; that comparison is the only independent source for this value. A digest is
+  public by nature (it is in every APK), so it is committed. The throwaway key's digest is
+  never recorded anywhere: M0.5d's third refusal means something only because this file names
+  the real key from its first commit.
 - [ ] Four secrets are written from stdin into the `release` ENVIRONMENT, never at repository
   level: `gh secret set <NAME> --env release --repo CroftCommunity/croft` (V21; keystore as
   base64, store password, key alias, key password). A repository-level secret would be readable
@@ -354,9 +444,21 @@ then this part is connected only by `ops/RELEASING.md` naming them.
 `gh secret list --env release --repo CroftCommunity/croft` lists exactly the four names
 `ops/RELEASING.md` records, and `gh secret list --repo CroftCommunity/croft` (repository level)
 lists none. RED today (V3: no environment, no secrets). This cannot run in a pull-request job
-(no rights to list secrets there; D2 (e)). (2) In CI, from M0.5d on: a check in
-`.github/scripts/test-check-signer.sh` that the names in `ops/RELEASING.md` are exactly the
-`secrets.*` names `release-social.yml` reads; it needs no secret and no API call.
+(it is kept out of CI on purpose; whether a job token could list names is not documented, D2
+(e)). (2) In CI, from M0.5d on: a check in `.github/scripts/test-check-signer.sh` that the SET
+of names in `ops/RELEASING.md` § Social releases equals the SET of `secrets.*` names
+`release-social.yml` reads (sets compared, not counts; `secrets.GITHUB_TOKEN` excluded by
+name); it needs no secret and no API call. It has both fixtures: against the two real files it
+must pass; against a copy of the document with one name removed, and against a copy with one
+extra name, it must refuse and print the name that differs. It is RED in the `build` job when
+first pushed in M0.5d, because the workflow then reads no secret and the document names four.
+**Preconditions, each a read that is made before the write it guards, so the order cannot be
+skipped quietly:** before the keystore is generated, M0.5a's loop exits 0 on the branch and the
+target directory is outside every repository (`git -C <dir> rev-parse` fails); before the
+digest file is committed, the owner has said the backup opens (recorded in the Execution Log
+with the time, no location beyond what Q1 allows); before any secret is written, the two
+environment reads above show `release` with its two tag rules; after the secrets are written,
+the two `gh secret list` reads.
 **Depends on:** M0.5a (the ignore rows are on the branch before a keystore exists); D2; Q1; Q2.
 **Write-set:** `ops/RELEASING.md`, `android/social/release-signer.sha256`.
 **Shared-state contract:** no file under any git working tree ever holds the keystore or a
@@ -369,46 +471,117 @@ secrets work; it is deleted there, not here.
 **Done when:** 1. *Behavioural:* the `release` environment holds four named secrets (the
 throwaway key until M0.5d's last step), the repository level holds none, the owner holds a
 backup of the real one, and a reader of `ops/RELEASING.md` can name them and find the digest.
-2. *Verification:* the two `gh secret list` reads above; `git log -p` on the branch shows no
-keystore and no value.
-**Validation:** external write. Stated, supervised, read back.
+2. *Verification:* the two `gh secret list` reads above; the two environment reads; the digest
+file matches `^[0-9a-f]{64}$` and is one line; `git log -p origin/main..HEAD` on the branch,
+read in full and not through `head`, shows no keystore and no value.
+**Validation:** external write. Each write is stated first with exactly what will be created
+(names and patterns, never values), done with the owner watching, and read back before the
+next one starts. Re-running any step is safe: `gh secret set` overwrites, and the environment
+call is idempotent.
 
 ### M0.5d — Signing, behind refusals (steps 4, 5, and the rest of 6)
 
 **Goal:** a pushed `croft-social-v*` tag builds, signs, checks the signer against the recorded
 digest, checks the tag against the manifest version, and publishes; anything else is refused.
 **Changes:**
-- [ ] `.github/scripts/check-signer.sh`: reads `apksigner verify --print-certs` output for an
-  APK, compares its SHA-256 with `android/social/release-signer.sha256`, exits non-zero with
-  both digests printed on a mismatch or when no signer is found.
-- [ ] `.github/scripts/test-check-signer.sh`: two fixtures, one it must pass and one it must
-  refuse (the D4 output shape, and the same with a different digest), plus an unsigned-APK
-  fixture, plus the names check of M0.5c (2); run by the `build` job on every PR that touches
-  the paths of M0.5b (which include `.github/scripts/**`).
+- [ ] **First, and pushed alone so its red run is seen:** `.github/scripts/test-check-signer.sh`
+  with its fixture files under `.github/scripts/fixtures/`, run by the `build` job on every PR
+  that touches the paths of M0.5b (which include `.github/scripts/**`). At this commit the two
+  scripts below do not exist and the workflow reads no secret, so the `build` job is red at this
+  step for three stated reasons (signer script missing, version script missing, names differ).
+  It drives each script only through its command line, the same one the workflow uses, with a
+  stub `apksigner` first on `PATH` that prints a fixture's text and returns its exit code. The
+  stub answers as the real tool was seen to answer: the signed text is V26's four lines, the
+  unsigned text and exit code are D3's recording. Named cases for `check-signer.sh`, each
+  saying what it catches:
+  1. signed by the recorded digest → exit 0, prints `release-social: signer ok <digest>`;
+  2. the same output with ONE hex character of the digest changed → non-zero, both digests
+     printed (catches a comparison that always passes, or one that compares a prefix);
+  3. the unsigned fixture (the tool's non-zero exit) → non-zero, "no signer" (catches reading
+     text and ignoring the tool's exit code);
+  4. the tool exits 0 but prints no `SHA-256 digest` line → non-zero (catches "empty equals
+     empty" when the digest file is also empty);
+  5. two signers (`Signer #1` and `Signer #2`), the first one the recorded digest → non-zero,
+     "expected exactly one signer" (catches reading only the first line);
+  6. the recorded digest appears only on the `SHA-1` or `MD5` line → non-zero (catches a loose
+     match on any line);
+  7. the digest file missing, empty, two lines, in upper case, or in `keytool`'s colon form →
+     non-zero each, naming the file and the shape wanted (`^[0-9a-f]{64}$`, one line); the
+     script refuses and does not tidy the value;
+  8. no APK path given, or a path that does not exist → non-zero.
+  Named cases for `check-tag-version.sh <tag> <gradle file>` (the gradle literal is
+  `versionName = "0.1.0"` today, V5): `croft-social-v0.1.0` passes; `croft-social-dry-v0.1.0-rc.1`
+  and `-rc.12` pass; and each of these is refused with the tag and the `versionName` printed:
+  `croft-social-v0.1.1`, `croft-social-v0.1.0.1`, `croft-social-v0.1`, `croft-social-v0.1.0-rc.1`
+  (a real tag never carries a candidate suffix: the register would read it as a release),
+  `croft-social-dry-v0.1.0` (a dry tag always carries one, V18), `croft-social-dry-v0.1.0-rc.`,
+  `croft-social-dry-v0.1.0-rc.x`, `v0.1.0`, an empty tag, and a gradle file with no
+  `versionName` line or with two.
+  Plus the names check of M0.5c (2) with its three fixtures.
+- [ ] `.github/scripts/check-signer.sh <apk>`: runs `apksigner verify --print-certs`, requires
+  exit 0 and exactly one signer, compares that signer's `SHA-256 digest` line with
+  `android/social/release-signer.sha256`, and exits non-zero with both digests printed on any
+  difference. `set -euo pipefail`; no fallback of any kind.
+- [ ] `.github/scripts/check-tag-version.sh <tag> <gradle file>`: the version rule of step 2
+  below as a script, so its edges are tested on every pull request and not only when a tag is
+  pushed.
+- [ ] **Mutation step, before this part is called done** (shell has no mutation tool here, so
+  by hand): the green state is committed first; `git status --porcelain .github/scripts` prints
+  nothing; then one change at a time, the test run after each, and the file put back with
+  `git checkout HEAD -- <path>` only after that status check is empty again. At least: the
+  digest comparison made always-true; the exit-code check on `apksigner` removed; the
+  one-signer check removed; the match loosened from the `SHA-256` line to any line; the
+  digest-file shape check removed; in the version script, the `-rc.<N>` requirement on dry tags
+  removed and the comparison changed from equal to prefix. Every one must turn
+  `test-check-signer.sh` red. A survivor is either given a named case above or written down as
+  equivalent with the reason, in the Execution Log. The full test is run once more after the
+  last restore.
 - [ ] `.github/workflows/release-social.yml`: job `release` on `push: tags: [croft-social-v*,
   croft-social-dry-v*]`, `environment: release`, job-level `permissions: contents: write`
   (required: the default is read, V17), a `concurrency` group keyed on the tag with
   cancel-in-progress off, `fetch-depth: 0` on checkout. Steps, in order:
-  1. refuse unless the tagged commit is an ancestor of `origin/main`;
+  1. refuse unless the tagged commit is an ancestor of `origin/main`
+     (`git merge-base --is-ancestor "$GITHUB_SHA" origin/main`; exit 1 is the refusal, and any
+     other non-zero exit, such as a missing ref, is also a failure, with its own words);
   2. refuse unless the tag's version (prefix and any `-rc.<N>` stripped) equals the social
-     `versionName` (VERSIONING.md:54);
-  3. refuse if a release already exists for this tag, a draft included (`gh release view`);
+     `versionName` (VERSIONING.md:54), by `check-tag-version.sh`;
+  3. refuse if a release already exists for this tag, a draft included (`gh release view`;
+     only "release not found" lets the run continue, and any other failure of that command,
+     such as a network error, stops the run rather than being read as "none exists");
   4. build exactly as M0.5b, with NO secret in the environment of any build step, so no cargo
      build script, proc-macro or Gradle plugin ever runs with the key or its passwords in reach;
   5. one signing step, the only step that is given the four secrets: decode the keystore into
-     `$RUNNER_TEMP`, `apksigner sign` (build-tools 35.0.0, passwords passed by environment
-     variable, D4) on the unsigned APK found by glob (`*-release-unsigned.apk`, D3);
+     `$RUNNER_TEMP`, `apksigner sign` (build-tools 35.0.0, `--ks-pass env:<NAME>` and
+     `--key-pass env:<NAME>` both always given, V27) on the unsigned APK found by glob
+     (`*-release-unsigned.apk`, D3; exactly one match or the step refuses). The step first
+     refuses, naming the secret by NAME only, if any of the four is empty (an empty secret is
+     how a run outside the environment looks from inside). No `set -x` in this step;
   6. `check-signer.sh` on the signed file;
   7. then, and only then, `gh release create <tag> --verify-tag --latest=false` with the APK
      (a `croft-social-dry-v*` tag adds `--prerelease`). Social releases never take the "Latest"
      mark, which `ops/RELEASING.md` keeps for the newest validated calling build (V20).
   No step echoes, uploads as an artifact, or logs the keystore; the decoded keystore is removed
   in an `always()` step. The workflow has no `workflow_dispatch` trigger (Q7).
-- [ ] A tag ruleset with a different rule per pattern (D2 (c)): on `croft-social-v*`, creation
-  restricted to the bypass list and no update or deletion, so a published version can never be
-  re-pointed; on `croft-social-dry-v*`, creation restricted and deletion allowed, because dry
-  tags are always deleted after their run. *(external write, owner-approved; Q2)*
-- [ ] Last, after the three refusals are watched: the four environment secrets are overwritten
+  **What the run says, so a failure can be traced from the run page alone:** every refusal is
+  one line of the form `release-social: REFUSED <step name>: <reason> (tag=<tag> sha=<sha>)`,
+  written to the log and to the run's summary (`$GITHUB_STEP_SUMMARY`), and the step names are
+  fixed words (`ancestor`, `tag-version`, `existing-release`, `signing-inputs`, `signer`) so
+  the Verification below can look for them. A passing run's summary states the tag, the commit,
+  `versionName`, `versionCode`, the APK's name and SHA-256, and the signer digest. Nothing
+  secret is ever in a line: names and digests only.
+- [ ] Two tag rulesets and not one, because a ruleset applies all its rules to all its patterns
+  and has one bypass list (V31). `release-tags-create` targets `croft-social-v*` and
+  `croft-social-dry-v*`: creation restricted to its bypass list (who is on it is Q2's answer).
+  `release-tags-lock` targets `croft-social-v*`: update and deletion restricted, with an EMPTY
+  bypass list, so nobody, an administrator included, can re-point or remove a published
+  version without first editing the ruleset, which is a visible act. Dry tags are in no
+  deletion rule, because they are always deleted after their run. For refusal 6 below the lock
+  ruleset briefly also targets `croft-social-lockprobe-v*`; that pattern is removed in the same
+  task. *(external write, owner-approved: each ruleset's name, targets, rules and bypass
+  list stated first, then created, then read back with
+  `gh api repos/CroftCommunity/croft/rulesets` and `…/rulesets/<id>`: enforcement `active`,
+  target `tag`, the stated patterns and rules. Today that call returns `[]`, V3.)*
+- [ ] Last, after the six refusals are watched: the four environment secrets are overwritten
   with the real key's values from stdin (`gh secret set <NAME> --env release`), and
   `gh secret list --env release` is read back (the updated-at times move; the repository-level
   list is still empty). That read-back proves the write happened, not that the values are
@@ -418,7 +591,8 @@ digest, checks the tag against the manifest version, and publishes; anything els
 `release` → environment `release` admits the run → ancestor check → version check →
 existing-release check → unsigned build → the signing step (the only one with secrets) →
 `.github/scripts/check-signer.sh` → `gh release create`.
-**Wiring test:** the job itself, watched through pushed tags, three times, each with its own
+**Wiring test:** the job itself, watched through pushed refs: seven refusals in all, set out in
+the table below. The first three are the workflow's own steps, each with its own
 dry-run tag (`-rc.1`, `-rc.2`, `-rc.3`): (1) a tag on a commit not on `main` → refused at the
 ancestor step; (2) a tag whose version disagrees with `versionName` → refused at the version
 step; (3) a correct tag on `main` while the environment secrets still hold M0.5c's throwaway
@@ -426,28 +600,63 @@ keystore → signed by the wrong key, refused at `check-signer.sh` before anythi
 Each refusal is a red run with the step named. Because (2) and (3) must get past step 1, a
 vacuous ancestor refusal (for example from a shallow checkout) would show up as (2) or (3)
 failing at the wrong step. The passing run is M0.5h.
-**Depends on:** M0.5b, M0.5c; D1 (build-tools on the runner), D2, D4; Q2.
-**Write-set:** `.github/workflows/release-social.yml`, `.github/scripts/check-signer.sh`,
-`.github/scripts/test-check-signer.sh`.
+**Each refusal and the run that shows its other side.** A refusal with only a red fixture
+could be refusing everything; one with only a green fixture could be refusing nothing.
+
+| # | Refusal | Must refuse, watched through | Must pass, watched through |
+|---|---|---|---|
+| 1 | tagged commit not on `main` (step `ancestor`) | `-rc.1` pushed on a branch commit | `-rc.2` and `-rc.3` get past it |
+| 2 | tag and `versionName` differ (step `tag-version`) | `-rc.2`: for this run only, the tag names a version the gradle file does not have (for example `croft-social-dry-v0.1.9-rc.2`) | `-rc.3` gets past it; the edges are the script cases above, in the `build` job |
+| 3 | wrong signer (step `signer`) | `-rc.3`, signed by the throwaway key | M0.5h's first run, signed by the real key |
+| 4 | the environment keeps the key from a ref outside its two tag patterns | a push of branch `claude/release-path-probe`, which carries one extra workflow file, `release-probe.yml`, that exists on that branch only (so the release workflow's own run counter is untouched). It starts on that branch push, names `environment: release`, and its only step tests whether the keystore secret, read by its recorded name, is empty, printing `probe: secret empty` or `probe: SECRET PRESENT` (never the value). Wanted: the job is stopped by the environment before any step, or the step prints `empty`. `SECRET PRESENT` means the control is dark: stop, the throwaway key is all that was exposed, and the environment is fixed and the probe repeated before any real key is written | `-rc.2` and `-rc.3` on `main` reach their steps, and `-rc.3` signs, so a matching tag is given the secrets |
+| 5 | only the bypass list can create a release tag (ruleset `release-tags-create`) | the same probe branch has a second job, with no environment and `permissions: contents: write`, that tries `git push origin croft-social-dry-v0.0.0-rc.99` as the workflow's own token, which is on no bypass list (the only human with write access is the owner, V33, so the job token is the one outside actor there is). Wanted: the push is rejected and the job prints the rejection. If it succeeds the control is dark: the tag is deleted, the ruleset fixed, the probe repeated. A tag pushed by that token starts no workflow | the owner's own pushes of `-rc.1` to `-rc.3` are accepted |
+| 6 | a published tag cannot be moved or deleted (ruleset `release-tags-lock`) | with `croft-social-lockprobe-v*` added to the lock ruleset's targets, the owner pushes `croft-social-lockprobe-v0.0.0-rc.1`, then tries `git push --delete` and a forced re-point; both must be rejected, and the wording is recorded. Then the probe pattern is removed from the ruleset, the tag deleted, and the ruleset read back showing `croft-social-v*` alone | the dry tags, which the lock ruleset does not target, are deleted without complaint at the end of this task |
+| 7 | a release already exists (step `existing-release`) | not here: M0.5h re-runs its first green run after it has published, and that re-run must stop at this step | every run above gets past it |
+
+Refusals 4 to 6 run while the environment still holds the throwaway key. The probe branch and
+its workflow copy are never merged; the branch is deleted after its run and
+`git ls-remote origin 'refs/heads/claude/release-path-probe' 'refs/tags/croft-social-lockprobe-*' 'refs/tags/croft-social-dry-*'`
+prints nothing before the real key is written.
+**Depends on:** M0.5b, M0.5c; D1 (build-tools on the runner), D2, D3 (the unsigned fixture), D4; Q2.
+**Write-set:** `.github/workflows/release-social.yml`; the check scripts as one atomic unit
+(`.github/scripts/check-signer.sh`, `.github/scripts/check-tag-version.sh`,
+`.github/scripts/test-check-signer.sh` and its `fixtures/` directory: two small scripts and
+the one test that grades both, which land together or not at all).
 **Shared-state contract:** the workflow never runs on `pull_request` with secrets in scope (the
 `build` job has none); no build step has a secret in its environment; refusal runs use only
-`croft-social-dry-v*` tags, which are deleted after (`git push --delete`), and publish nothing.
+`croft-social-dry-v*` tags, which are deleted after (`git push --delete`), and publish nothing;
+the probe branch is never merged and never opened as a pull request; the real key is not in
+GitHub while any probe ref exists.
 **Risks:** a workflow edited on a branch and tagged there would run the branch's copy of the
 workflow; the ancestor check is inside that copy, so the real control is the environment and the
-ruleset (D2 says exactly what they refuse). A third-party action in the signing job could read
+ruleset, which is why refusals 4 to 6 exist: the documentation says what those settings are
+for (V30, V31) and not what a refusal looks like, so each is watched. A third-party action in the signing job could read
 the secrets; the job uses only `actions/checkout` and `actions/setup-java`, SHA-pinned, and
 neither runs in the signing step. If `check-signer.sh` itself were broken, refusal (3) would
 publish a throwaway-signed pre-release on a dry tag that nobody installs; it is removed by
 delete, and no `croft-social-v*` tag is pushed before M2.6.
+**What the pull request proves, and what it cannot.** PR 1's own checks prove the two scripts
+(every named case, in the `build` job, red first) and that the workflow file parses. They do
+not prove one refusal of the release job: that job cannot run until the file is on `main`. So
+this part is in two halves with a checkpoint between them. *Before merge:* the red `build` run
+with the test alone, the green one with the scripts, the mutation step. *After merge, in this
+order:* the two rulesets created and read back; refusals 1 to 3 by dry tags; refusals 4 to 6
+by the probe refs; every probe and dry ref gone; only then the real key written.
 **Done when (met after PR 1 has merged; the tags must point at `main`):** 1. *Behavioural:*
-three wrong pushes are refused, each for its stated reason, and none publishes or prints key
-material. 2. *Verification:* `gh run list --workflow release-social.yml --repo
-CroftCommunity/croft` shows the three failed runs; `gh run view <id> --log-failed` shows the
-named step for each; `gh release list` shows nothing new;
-`bash .github/scripts/test-check-signer.sh` passes locally and in the `build` job; the three dry
-tags are gone (`git ls-remote --tags origin 'croft-social-dry-*'` prints nothing).
+six wrong attempts are refused, each for its stated reason and at its stated place, and none
+publishes or prints key material; refusal 7 is owed to M0.5h and named there. 2.
+*Verification:* `gh run list --workflow release-social.yml --repo CroftCommunity/croft` shows
+the three failed runs; `gh run view <id> --log-failed`, read in full, shows for each the line
+`release-social: REFUSED <step>` with the step of the table (`ancestor`, `tag-version`,
+`signer`) and no later step run; the probe run's log shows `probe: secret empty` or the
+environment's own refusal, and the rejected tag push; the owner's terminal output for refusal
+6 is pasted into the Execution Log; `gh release list` shows nothing new;
+`bash .github/scripts/test-check-signer.sh` passes locally and in the `build` job; the
+`git ls-remote` line above prints nothing; the Execution Log holds every run id.
 **Validation:** broad. Enforcement code: both fixtures through the mechanism that runs it, which
-here is a pushed tag.
+here is a pushed tag for the workflow's own steps, a pushed branch for the environment, and a
+pushed tag from an outside actor for the rulesets. External writes (rulesets, tags, the probe
+branch, the secrets): each stated first, done supervised, read back.
 
 ### M0.5e — The workspace registers know croft has two artifacts (step 7, meta-repo)
 
@@ -463,9 +672,18 @@ here is a pushed tag.
 **Call chain:** `bash .claude/bin/deployed-versions.sh` → `body()` → the new row →
 `latest_tag croft croft-social-v`; `workspace-audit.sh` check 18 compares the result with
 `DEPLOYED.md`.
-**Wiring test:** a new case in `test-deployed-versions.sh` asserting the generated body has a
-social row and that a `croft-social-dry-v0.1.0-rc.1` tag does not appear in it. RED before the
-generator changes.
+**Wiring test:** new cases in `test-deployed-versions.sh`, which runs the generator itself
+against a fixture workspace, written and seen RED before the generator changes. Each names
+what it catches: (1) with tags `v0.5.0` and `croft-social-v0.1.0` in the fixture's croft, the
+body has a social row showing `croft-social-v0.1.0` and the calling row still shows `v0.5.0`
+(catches the new prefix swallowing or replacing the calling row); (2) with
+`croft-social-dry-v0.1.0-rc.1` and `croft-social-lockprobe-v0.0.0-rc.1` also present, neither
+appears anywhere in the body (catches a prefix match that is too loose); (3) with no
+`croft-social-v` tag at all, the social row is present and its tag cell is the generator's
+existing "none" form, not an error and not a missing row (the state from this part until
+M2.6); (4) with `croft-social-v0.1.0` and `croft-social-v0.2.0`, the row shows `0.2.0`. The
+expected cells are written by hand in the test from the fixture's tags, not copied from the
+generator's output.
 **Depends on:** nothing in croft; lands before M0.5h's tags. The register is already out of
 date for an unrelated row (V23, the tally session's): this part regenerates after that
 session's change has landed, or, if it has not, names in its commit the tally rows the
@@ -494,7 +712,10 @@ plans the v0.6.0 cut on that key, and describes croft's workflows as they are.
 **Call chain:** documents only; `.claude/CLAUDE.md` is loaded into every session in the workspace.
 **Wiring test:** `grep -nE 'CI-signed|CI signed|signed by CI' .claude/CLAUDE.md` and
 `grep -n 'key that' .claude/CLAUDE.md` (the wrapped sentence's first line ends "with the key
-that") return nothing. RED today (one hit each).
+that") return nothing, and `grep -c 'one new release key' .claude/CLAUDE.md` returns at least
+1 (the replacement uses those words, so deleting the sentence outright does not pass). RED
+today: one hit each for the first two (lines 75 and 102, re-run in Pass 3) and none for the
+third.
 **Depends on:** D4 (the correction's evidence); Q7 for the CI-PATTERN line only.
 **Write-set:** `.claude/CLAUDE.md`, `.claude/CI-PATTERN.md`.
 **Risks:** a peer session editing `.claude/CLAUDE.md` § Current focus: `ListAgents` first.
@@ -510,9 +731,11 @@ of v0.5.0 and the current plan for v0.6.0. 2. *Verification:* the two greps abov
 - [ ] `docs/VERSIONING.md`: the social artifact, its tag pattern and the dry-run form; that
   `versionCode` in CI is the workflow run number passed as a Gradle property (derived, never
   decided, monotonic); and the one way that number can go backwards, recorded as a rule: the
-  workflow file `release-social.yml` is never renamed or recreated, because the counter is
-  believed to start again and phones would refuse the next build as a downgrade (D2 (d)
-  confirms).
+  workflow file `release-social.yml` is never renamed or recreated. GitHub documents the
+  counter as per workflow, rising with each new run and unchanged by a re-run (V32), and does
+  not say what a rename does; if the counter started again, phones would refuse the next build
+  as a downgrade, so the rule is kept as a precaution and says so. M0.5h's read of
+  `versionCode` on the phone is where a counter going backwards would first be seen.
 - [ ] `CHANGELOG.md`: the `[Unreleased]` entry for this plan's work; a note that social releases
   use `## [croft-social X.Y.Z]` headings (V14); and the split rule for a file that two artifacts
   share: at a social cut, only the entries whose bold lead begins "Social app" move under the
@@ -520,14 +743,19 @@ of v0.5.0 and the current plan for v0.6.0. 2. *Verification:* the two greps abov
   calling cut (today that section holds the calling app's D3 entries, pending v0.6.0).
 **Call chain:** documents only. `release-social.yml`'s version step (M0.5d) is what enforces the
 rule the document states.
-**Wiring test:** none of its own; the check that catches these being wrong is
-`bash .claude/bin/changelog-shape.sh` in the workspace audit and M0.5d's version refusal.
+**Wiring check (documents, so a check that can fail in place of a test):**
+`grep -n 'release-social.yml' docs/VERSIONING.md` and `grep -n 'croft-social' CHANGELOG.md
+docs/VERSIONING.md` each print at least one line. RED today (no hits in either file, run in
+Pass 3). The checks that catch these documents drifting later are
+`bash <CroftC>/.claude/bin/changelog-shape.sh <croft dir>` in the workspace audit and M0.5d's
+version refusal.
 **Depends on:** M0.5d (documents what the workflow does).
 **Write-set:** `docs/VERSIONING.md`, `CHANGELOG.md`.
 **Risks:** none beyond drift from the workflow; written in the same PR.
 **Done when:** 1. *Behavioural:* a reader can tell which tag releases which app, and which
-changelog entries a social cut takes. 2. *Verification:* `bash .claude/bin/changelog-shape.sh`
-passes for croft.
+changelog entries a social cut takes. 2. *Verification:* the two greps above print lines, and
+`bash <CroftC>/.claude/bin/changelog-shape.sh <croft dir>` prints no `FLAG` line (run in Pass 3
+against the worktree: exit 0, six `NOTE` lines, no `FLAG`; that is the baseline).
 **Validation:** narrow.
 
 ### M0.5g — The "CI-signed" sentences are corrected (step 8, croft)
@@ -541,9 +769,14 @@ a home.
   measured digests as the evidence.
 - [ ] `TODO.md`: a row for what the v0.6.0 cut needs from this path (I10).
 **Call chain:** documents only.
-**Wiring test:** `grep -rnE 'CI-signed|CI signed|signed by CI' ops TODO.md` (the same pattern as
-V11) returns only lines that carry the correction marker, and `grep -n 'v0\.6\.0' TODO.md`
-returns the new row. RED today (five uncorrected lines; no row, V24).
+**Wiring check:** the correction marker is the literal text `Correction (` followed by the
+date, placed on the SAME line as the phrase it corrects (the check is line by line, so a
+marker on the next line does not count). Then
+`grep -rnE 'CI-signed|CI signed|signed by CI' ops TODO.md | grep -v 'Correction ('` (the same
+pattern as V11) prints nothing, the unfiltered grep still prints five lines (the original
+words stay; a count of zero would mean they were deleted, which is the wrong fix), and
+`grep -n 'v0\.6\.0' TODO.md` prints the new row. RED today, re-run in Pass 3: five uncorrected
+lines (`ops/JOURNAL.md:844`, the runbook's `:950`, `:980`, `:1221`, `TODO.md:27`); no row.
 **Depends on:** D4.
 **Write-set:** `ops/JOURNAL.md`, `ops/RUNBOOK-two-device-call-test.md`, `TODO.md`.
 **Risks:** line numbers drift (one already did: `TODO.md:21` became `:27` on 2026-12-21);
@@ -559,12 +792,23 @@ two greps above.
 release page.
 **Changes:**
 - [ ] `android/social/src/main/AndroidManifest.xml`: `android:allowBackup="false"`, matching the
-  calling app (V6). It is here, before the data check, because it changes what survives.
+  calling app (V6). It is here, before the data check, because it changes what survives. It is
+  merged to `main` before the tag below is pushed (§ Delivery shape). Its check, RED today
+  (`grep -n allowBackup android/social/src/main/AndroidManifest.xml` prints nothing, run in
+  Pass 3): after the green run, the manifest inside the APK downloaded from the release page is
+  dumped with `aapt2` from build-tools 35.0.0 and shows `allowBackup` false. The source grep
+  alone would not show that the published file carries it.
 - [ ] Push the next dry-run tag (say `croft-social-dry-v0.1.0-rc.4`) from a commit on `main`.
   *(external write: a pre-release)* This is the first run signed with the real key. If it goes
   red at the signing step or at `check-signer.sh`, the real secrets were written wrongly: they
   are rewritten from the laptop's copy of the real keystore, which still exists for exactly this
   reason, and the run is repeated with the next N.
+- [ ] Refusal 7 of M0.5d's table, owed here because it needs a published release to exist: the
+  green run above is re-run as it stands (`gh run rerun <id> --repo CroftCommunity/croft`). The
+  re-run must go red at step `existing-release` with its `REFUSED` line, and
+  `gh release view <tag> --json assets,isDraft,isPrerelease` must show the same one asset as
+  before, not two and not a replaced one. A re-run that goes green, or that fails anywhere
+  else, is a defect in step 3 and is fixed before the phone is touched.
 - [ ] On the Samsung (TESTBED claim, device queue): uninstall the debug-signed social app,
   download the pre-release APK from the release page in the phone's browser and install it,
   create some state (a group and a message). Then push a second dry-run tag (`-rc.5`) from the
@@ -586,7 +830,16 @@ Protect prompt; both are recorded as seen, since neither has been observed for t
 **Call chain:** the M0.5d chain, ending at `gh release create` → the release page → the phone's
 browser → the installer → `SocialActivity` reading its redb store.
 **Wiring test:** the passing run of `release-social.yml` on the dry-run tag, with
-`check-signer.sh` printing the recorded digest.
+`check-signer.sh` printing the recorded digest. It is the pass side of refusals 1, 2, 3 and 7
+of M0.5d's table, and it can fail: at `signing-inputs` or `signer` if the real secrets were
+written wrongly, which the first bullet above plans for. The digest it prints is compared with
+the committed file and, independently of the workflow, with `apksigner verify --print-certs`
+run on this laptop against the APK downloaded from the release page.
+**Checkpoints, in order, each read before the next step:** the run is green and its summary
+shows the recorded digest; the re-run is red at `existing-release`; the phone shows the first
+build's `versionCode`; the second run is green with a higher run number; the phone shows the
+second build's `versionCode`; the state read-back is written down; only then the laptop
+keystore is deleted and the tags removed.
 **Depends on:** M0.5a–g on `main`; M0.5e on the meta-repo's `main`; Q6 (if the release build
 shares the development build's application id, this run's uninstall is what it costs).
 **Write-set:** `android/social/src/main/AndroidManifest.xml`, `ops/RELEASING.md`.
@@ -601,9 +854,14 @@ with what was observed. 2. *Verification:* before the tags are deleted,
 `gh release view croft-social-dry-v0.1.0-rc.5` shows a pre-release with one APK, not Latest, and
 `apksigner verify --print-certs` on the downloaded asset prints the digest in
 `android/social/release-signer.sha256`; `adb shell dumpsys package ing.croft.social` (or the
-application id Q6 settles) shows the second build's `versionCode` above the first's; the run
-record in `ops/RELEASING.md`; afterwards `gh release list` shows no dry-run release.
-**Validation:** external write and device run: stated, supervised, read back.
+application id Q6 settles) shows the second build's `versionCode` above the first's, and each
+equal to its run's number as the run summary states it; the re-run's log shows
+`release-social: REFUSED existing-release`; the run record in `ops/RELEASING.md`; afterwards
+`gh release list` shows no dry-run release and
+`git ls-remote --tags origin 'croft-social-dry-*'` prints nothing.
+**Validation:** external write and device run: stated, supervised, read back. The states are
+built, merged, published as a pre-release, and observed on the phone; this part is done only
+at observed, with the run ids recorded.
 
 ### M0.5i — Close-out
 
@@ -629,8 +887,10 @@ six sentences are corrected. Not a normative claim; carries no A.9 tag.
 - **Q2 (owner; PHASE-GATED, before M0.5c).** Should every signing run wait for your approval
   click in GitHub before the key is released to it, or is restricting who can push a release tag
   enough? *Why gated:* it decides how the `release` environment is configured, and since Pass 2
-  the environment is created in M0.5c, before any secret is written; D2 supplies what each
-  choice actually refuses.
+  the environment is created in M0.5c, before any secret is written. Both choices are available
+  to this repository on its present plan (V30). The same answer names who is on the list of
+  people allowed to create a release tag (M0.5d's first ruleset); today that can only be you
+  (V33).
 - **Q3 (owner; ADVISORY).** `main` has no branch protection at all (V3). The workflow checks that
   a tagged commit is on `main`, but nothing restricts what reaches `main`. Turn protection on
   (required checks before merge) as part of this work, or leave it as it is? *Why advisory:* the
@@ -657,11 +917,11 @@ six sentences are corrected. Not a normative claim; carries no A.9 tag.
   exception for this one workflow. Keep the exception, or add the button? *Why advisory:* the
   release path works either way; the plan takes the narrower route until you say otherwise.
 
-- **Q5 (owner; BLOCKING for the start, walked as P1-1).** This plan's header says it waits on the
-  parent being ACCEPTED. The family disagrees about which plans do (the real-constraints and
-  spec-proposals plans leave it open; the test-rig, social-app and identity plans wait). The
-  owner is being asked what may start before ACCEPTED; until answered, this plan waits, as its
-  header says. *Why blocking:* M0.5a's "Depends on" is that gate.
+- **Q5 (owner; ANSWERED 2026-12-21, was BLOCKING; walk item P1-1).** Asked what may start
+  before the parent is ACCEPTED (everything waits; looking may start and building waits, meaning
+  the witnessed run of today's app and the phone measurements that need no new probe app; or
+  looking and spec drafting may start), the owner answered *"12"*, the second. This plan builds,
+  so it waits on ACCEPTED, as its header already said. M0.5a's "Depends on" stands.
 
 Decided by agent:
 - One ownership rule for `android/social`, stated identically in every plan that writes it: "The
@@ -709,6 +969,26 @@ Decided by agent:
 - Journal and runbook sentences are corrected by a dated note beside them, not rewritten,
   because those files record what was believed on the day.
 - M0.5 is split into parts a–i (with M0.5e2); its nine checklist steps and its text are unchanged above them.
+- Added in Pass 3, each open to override:
+  - Two rulesets, not one: creation restricted on both tag patterns with the Q2 bypass list, and
+    a separate lock on `croft-social-v*` with an empty bypass list, because a ruleset has one
+    bypass list for all its rules (V31) and the person who may create a release tag should not
+    thereby be able to move one.
+  - The environment and the rulesets are each watched refusing, from a probe branch and a probe
+    tag made for the purpose and removed in the same task, while only the throwaway key is in
+    GitHub. Without that, the two controls the plan calls "the real control" would have been
+    trusted on their configuration alone.
+  - The outside actor for the tag-creation refusal is the workflow's own job token, because the
+    owner is the only person with write access (V33).
+  - The version rule is a script (`check-tag-version.sh`) with its edges tested on every pull
+    request, and the two check scripts with their one test file count as one unit in M0.5d's
+    write-set.
+  - A real `croft-social-v*` tag never carries `-rc.<N>` and a dry tag always does; both are
+    refusals of the version script.
+  - The digest file holds the `apksigner` form (64 lowercase hex); the script refuses any other
+    shape and does not normalise.
+  - The already-published refusal is watched by re-running M0.5h's first green run.
+  - M0.5h's manifest edit merges before its tags and its run record after, as two landings.
 
 ## Review Log
 
@@ -874,40 +1154,151 @@ items for D1, D2, D3 or D4 to confirm.
   bump; no other open PR, worktree or claim touches this scope.
 - Not re-measured by anyone: which certificate signed v0.5.0. It stays D4.
 
+### Pass 3: Quality Gates — 2026-12-21
+Run by a fresh agent (general-purpose, model fable) that did not write the plan; edits re-checked and committed by the main session.
+Deliverable: a pushed dry-run tag yields a signed social APK on a pre-release whose signer
+digest equals the committed one, installed on the Samsung from the release page, with every
+refusal on the way watched refusing and watched passing through a pushed ref; observed in the
+run pages, the release page and the phone. Spot-check: croft `origin/main` `a5a154f`
+(unchanged since Pass 2), worktree HEAD `b62c14c`; `android/social/build.gradle.kts`, the
+social manifest, `env/build-croft-ffi-android.sh`, `ci.yml`, `Makefile`, `rust-toolchain.toml`,
+`.gitignore` read; live settings re-read (no environment, ruleset or secret; one release
+asset; `sha_pinning_required`; default token permission read; one collaborator).
+**TDD ordering:**
+- M0.5d wrote the two scripts before their test. Now the test and its fixtures are pushed
+  alone first, its red `build` run is the evidence, then the scripts; the names check is red at
+  the same push.
+- M0.5b had one red run that stopped before the step it was meant to prove. Now three pushes:
+  red at the script's NDK refusal, red AT the contains-the-library step (the FFI step left out
+  for one commit, V29), then green.
+- M0.5a, M0.5e, M0.5e2, M0.5f, M0.5g, M0.5h: each check is stated as run and seen red before
+  the edit, with today's red result recorded where it could be run now.
+- § Delivery shape allowed one commit per part, which left no room for a red commit; it now
+  names the RED commits and where their run ids go.
+**Tests that can fail:**
+- Enforcement fixtures, the owner's rule. Found with one side missing: the
+  already-published refusal (no refuse fixture); the contains-the-library step (never watched
+  refusing); the script's unsupported-host refusal (no fixture at all); the names check (no
+  refuse fixture); the ignore rows (no "not ignored" side); and the environment and the tag
+  ruleset, which the plan itself calls the real control and which had no fixture of either
+  kind. Each now has both, in M0.5d's table of seven refusals, M0.5b, M0.5c and M0.5a, and
+  each is watched through a pushed tag, a pushed branch or a pull-request job.
+- `check-signer.sh`: eight named cases (one changed hex character, unsigned, no digest line,
+  two signers, digest on the SHA-1 line only, five bad shapes of the digest file, no APK) in
+  place of "one passes, one refuses"; the version rule became `check-tag-version.sh` with
+  twelve named tags; a hand mutation step with its restore rule closes the part.
+- Fixtures come from the real tool: the signed shape is V26 (run today); the unsigned shape is
+  recorded by D3, not invented. The stub `apksigner` returns the real exit codes.
+- The names check compares sets, not counts. M0.5e's expected cells are written by hand.
+- M0.5g's "correction marker" was undefined, so its check could not be run; it is now a
+  literal on the same line, and the check also fails if the original words are deleted.
+  M0.5e2 gained a positive grep so that deleting the sentence does not pass.
+- Dry-run now, read-only: M0.5a's loop (exit 1 on all four paths); M0.5g's grep (five lines)
+  and the `v0.6.0` grep (none); M0.5e2's two greps (lines 75 and 102); M0.5f's greps (none);
+  `changelog-shape.sh` on the worktree (exit 0, six NOTE, no FLAG); `gh api` reads of
+  environments, rulesets, secrets, Actions permissions, collaborators; `gh release view
+  v0.5.0`; `git ls-remote --tags origin 'croft-social-*'` (nothing). Not run:
+  `test-deployed-versions.sh`, `workspace-audit.sh`, `make gate` (tests and builds).
+**Observability:**
+- Every refusal prints one fixed-form line, `release-social: REFUSED <step>: <reason>`, to
+  the log and the run summary, with fixed step words the Verification lines look for; a
+  passing run's summary states tag, commit, version, APK hash and signer digest. No `set -x`
+  in the signing step; names and digests only.
+- The signing step refuses on an empty secret, naming it by name: that is how a run outside
+  the environment looks from inside.
+- `gh release view` in step 3 and `git merge-base` in step 1 no longer read an unrelated
+  failure as "refused" or as "none exists".
+**Debugging readiness:**
+- Checkpoints added: after M0.5b (laptop `make ffi-android` and `make gate`); M0.5c's
+  preconditions, each a read before the write it guards; M0.5d's before-merge and after-merge
+  halves in a stated order; M0.5h's seven ordered checkpoints. Run ids go to the Execution Log.
+**Validation calibration:**
+- External writes (environment, deployment patterns, rulesets, secrets, tags, probe refs) each
+  have what is stated first and the exact read-back command; two were missing (the ruleset,
+  the environment's tag patterns; the endpoint for the second was confirmed from GitHub's REST
+  documentation).
+- M0.5d says plainly what PR 1's checks prove (the scripts) and what they cannot (any refusal
+  of the release job). M0.5h is done at observed, not at merged.
+**Concurrency honesty:**
+- Map confirmed; sequential plan. The probe refs add no parallel work.
+**Discovery (if Phase 0 exists):**
+- D1 resolved by reading (V28): the runner has the pinned NDK and build-tools; no install step.
+- D2 resolved by reading (V30 to V32) with one change to the plan: one ruleset cannot treat
+  two patterns differently, so there are two. Item (e) dropped, nothing depends on it. What a
+  refusal looks like is not documented and is watched in M0.5d.
+- D4 run (V26, V27): the v0.5.0 asset's signer is the laptop debug keystore, digests equal.
+  The plan's central fact is measured for the first time since the authoring session.
+- D3 not run (a build); it gained one output, the unsigned verify text, and its disposition is
+  now keep-as-fixture for that text. It is the only discovery task left for execution.
+**Coherence:**
+- The plan still solves the stated problem; nothing added serves anything but the deliverable.
+- Found: M0.5h's manifest edit was in a pull request that lands after the run, so the dry run
+  would have built an APK without it. § Delivery shape now lands it before the tags.
+- Found: M0.5c wrote the digest from `keytool`, whose form differs from `apksigner`'s (V26); a
+  correct key would have been refused. The file's form is now fixed and the script refuses
+  any other.
+- Found: M0.5b's workflow could have named the environment before it existed (V30); stated
+  that it does not until M0.5d.
+- Hedges: "may get an unprotected one made for it" is now a fact (V30); "is believed to start
+  again" is now "undocumented, kept as a precaution"; "D2 confirms" references point at the
+  V rows. The ENFORCEMENT-SCENARIOS matrix was considered and not applied: that rule is
+  for enforcing network surfaces, and this workflow's refusals are listed in M0.5d's table.
+- Possible restructure, not done, for the owner or the main session: M0.5d now holds the
+  scripts, the workflow, two rulesets, six watched refusals and the key overwrite. It reads in
+  order, but a split into "scripts and workflow" and "settings and refusal runs" would be
+  cleaner.
+**Documentation impact:**
+- Every row of the table has a task; no end-of-plan docs task exists. `ops/RELEASING.md`
+  joined the `build` job's path filter, since the names check reads it. No new document.
+**Confirmed ready:** no. Q5 (BLOCKING) is open: whether this plan may start before the parent
+is ACCEPTED; M0.5a depends on it. PHASE-GATED and still open: Q6 before M0.5b; Q1 and Q2
+before M0.5c (Q2 also names the tag-creation bypass list used in M0.5d). ADVISORY: Q3, Q4, Q7.
+Everything else is ready: with Q5 answered, D3 and M0.5a can start.
+
+*Main session, after the pass, 2026-12-21:* the owner answered Q5 the same day (this plan waits on the parent's ACCEPTED). No BLOCKING question remains; D3 and M0.5a start once the parent is ACCEPTED.
+
 ## Execution Log
 
 (empty)
 
 ## Next pass
 
-Paste: `/phase-plan pass3 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-release-path.md`
+Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-release-path.md`
 
-- **Plan:** the path above. **Pass file:** `skills/phase-plan/pass3.md`.
-- **Base:** croft `origin/main` `a5a154f` (PR 38 merged); worktree HEAD `4a7cb92` plus this
-  pass's edit; re-check with
-  `git -C /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft rev-parse origin/main`.
-  PRs open and carrying this work: croft #39, discovery #89.
-- **Branch / worktree:** `claude/drystone-apply`, `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft`
-  (plan edits only; the build's own worktrees, `worktrees/release-path/croft` and
-  `worktrees/release-path/CroftC`, are created at M0.5a and M0.5e).
-- **Commit OK:** none standing. The main session commits plan edits; push and PR without asking,
-  ask before merging.
-- **Locked decisions:** parent decisions 7, 18, 19 (one new key in GitHub secret storage signs
-  both apps; this workflow signs social only on `croft-social-v*`; the calling app moves at
-  v0.6.0; names recorded, values never; one offline backup held by the owner).
-- **Open items:** Q1, Q2 (both before M0.5c), Q3, Q4, Q5 (in the owner walk as P1-1), Q6
-  (before M0.5b), Q7; D1–D4, with D2 now carrying six reviewer claims that were from memory.
-- **Risk targets for Pass 3 (quality gates), in order:** (1) TDD ordering in M0.5d: the script
-  test and its three fixtures exist and fail before `check-signer.sh` is written, and the names
-  check fails before the workflow reads the secrets; (2) can each wiring test fail: M0.5a's
-  loop, M0.5b's contains-the-library step, M0.5e2's two greps, M0.5g's two greps, and the three
-  refusal runs, each for the stated reason and not an earlier one; (3) mutation resistance of
-  `check-signer.sh` (a comparison that always passes, an empty digest file, an APK with two
-  signers); (4) the steps that are external writes (environment, secrets, ruleset, tags) each
-  have a stated read-back, and M0.5c's order (environment, key, backup, digest, secrets) cannot
-  be run out of order without a refusal; (5) the parts whose Done-when is only reachable after
-  merge (M0.5d, M0.5h) are honest about what the PR's own checks prove; (6) the three-file
-  limit after this pass's edits (M0.5b, M0.5d at three; M0.5e's atomic unit).
-- **Deliverable and done-when:** a `Pass 3: Quality Gates` entry in the Review Log, with every
-  gate answered from the plan text or turned into a change, and no BLOCKING question left
-  unwalked.
+- **Plan:** the path above. **Pass file:** `skills/phase-plan/execute.md`. All three planning
+  passes are in the Review Log; the newest entry is `Pass 3: Quality Gates — 2026-12-21`.
+- **Base:** croft `origin/main` `a5a154f`; re-check with
+  `git -C /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft rev-parse origin/main`
+  and, if it has moved, `git diff --stat a5a154f origin/main` over the files the Verified
+  Assumptions cite. The plan itself is carried by croft #39 (branch `claude/drystone-apply`).
+- **Branch / worktree for the build:** `claude/release-path` in
+  `/Users/cpettet/git/chasemp/CroftC/worktrees/release-path/croft`, and for the meta-repo part
+  `/Users/cpettet/git/chasemp/CroftC/worktrees/release-path/CroftC`. Neither exists; M0.5a and
+  M0.5e create them. Probe refs of M0.5d: `claude/release-path-probe`,
+  `croft-social-lockprobe-v0.0.0-rc.1`, both removed in that task.
+- **Commit OK:** none standing. Push and open pull requests without asking; ask before merging;
+  every external write (environment, rulesets, secrets, tags, probe refs, the phone) is stated
+  first and done with the owner present.
+- **Locked decisions:** parent decisions 7, 18, 19 (one new key in GitHub Actions secret storage
+  signs both apps; this workflow signs social only on `croft-social-v*`; the calling app moves
+  at v0.6.0; names recorded, values never; one offline backup held by the owner).
+- **Must be true before the first task starts:** the parent plan ACCEPTED (Q5, answered by the
+  owner 2026-12-21: this plan waits on it). Nothing else blocks the start.
+- **Must be answered before a named task:** Q6 before M0.5b (does the development build get its
+  own application id); Q1 before M0.5c (when the key is made, where the backup lives); Q2
+  before M0.5c (an approval click on every signing run or not, and who may create a release
+  tag). Advisory, no task waits: Q3, Q4, Q7.
+- **Order of the first tasks:** (1) claim files for landing on croft `main` and for the release
+  pins, `ListAgents` first; (2) M0.5a, which creates the worktree and lands the ignore rows;
+  (3) D3, the one discovery task left, in that worktree (it also records the unsigned verify
+  output M0.5d's test needs); (4) M0.5b, three watched pushes: red, red, green; (5) M0.5c with
+  the owner present; (6) M0.5d before merge (test alone and red, scripts, mutation step), then
+  PR 1 merges, then its after-merge half. M0.5e and M0.5e2 land in the meta-repo before
+  M0.5h's tags; M0.5f and M0.5g ride in PR 1.
+- **Risk targets for execution:** the two red runs of M0.5b each stop at the stated step and
+  not earlier; `SECRET PRESENT` or an accepted probe tag in M0.5d stops the task before the
+  real key is written; the digest file is in `apksigner` form; the manifest edit is on `main`
+  before M0.5h's first tag; no probe or dry ref remains when the real key goes in.
+- **Deliverable and done-when:** the Exit above, observed: a green dry run signed by the
+  recorded key, installed on the Samsung from the release page, seven refusals each watched on
+  both sides, run ids in the Execution Log.
