@@ -2,7 +2,11 @@
 
 date: 2026-12-21
 **Status: DRAFT.** Pass 1 and its gap-analysis step done 2026-12-21, and the owner's Pass 1 walk
-answers applied the same day. Pass 2 done 2026-12-21; next Pass 3. Nothing below is started. This is one plan of a family
+answers applied the same day. Pass 2 done 2026-12-21. Pass 3 done 2026-12-21: not confirmed
+ready as a whole, judged per task (PP.1a and PP.1b are specified and wait only on their named
+gates; PP.2 waits on Open Question 9, BLOCKING; PP.3 is not specified and cannot be executed
+until Open Questions 1 and 2 are answered). Next is execution, after the parent is ACCEPTED.
+Nothing below is started. This is one plan of a family
 of twelve (the parent, nine children, this plan and the persona-identity plan); it is new on
 2026-12-21, written at the owner's
 decision of that day (ledger item P1-2: *"I think 5 and that includes 4 potentially?"*): a new
@@ -190,7 +194,10 @@ was added at the re-read. Re-read at Pass 2, the same day: croft `origin/main` `
 worktree HEAD `5f4a25a` (`git diff --name-only a5a154f..HEAD` lists files under `plans/` only);
 discovery `origin/main` `1c3be6b`, worktree HEAD `2e7dbea`. Pull requests croft #39 and
 discovery #89 are open and carry this work. Rows 3, 6, 9, 13, 14 and 16 were corrected and rows
-17 to 21 added at Pass 2.
+17 to 21 added at Pass 2. Re-read at Pass 3, the same day: croft `origin/main` `a5a154f`,
+worktree HEAD `2a11b2b` (`git diff --name-only a5a154f..HEAD` still lists files under `plans/`
+only, so no cited code line moved); discovery `origin/main` `1c3be6b`, worktree HEAD `2e7dbea`.
+Rows 22 and 23 added at Pass 3.
 
 | # | Claim | Evidence |
 |---|---|---|
@@ -215,10 +222,12 @@ discovery #89 are open and carry this work. Rows 3, 6, 9, 13, 14 and 16 were cor
 | 19 | Pairing is not on the session, and the link holds no store | `grep -n 'pub fn' ffi/src/session.rs` → 17 functions, none for pairing. Pairing is `read_pairing_code` (`ffi/src/link.rs:269`), `GossipLink::add_peer` (`:139`) and a Kotlin field `pairedPeer` (`SocialSurface.kt:149`). `ffi/src/link.rs:4`: "The session owns MLS state and the store; the link owns a socket and a swarm". `grep -n 'redb\|store' ports/transport-iroh/Cargo.toml` → two comment lines, no dependency. A second handle on an open store is refused (`ffi/tests/session_pins.rs:409-412`, redb's exclusive lock) |
 | 20 | A table added later reads as empty on an older store, not as an error | `ports/store-redb/src/tables.rs:618-647`: `Db::open` runs `ensure_schema`, which opens every declared table in a write transaction |
 | 21 | The crate README has no module list; the module map is the doc comment in `lib.rs`. No test in `ffi/tests` goes through `ChatSession` | `core/social-tree-core/README.md` is 17 lines of prose; `core/social-tree-core/src/lib.rs:15-27` is the map. `grep -rln ChatSession ffi/tests` → 0; `ffi/tests/session_pins.rs:12` imports `croft_ffi::session::Session`. `ChatSession::open` is public (`ffi/src/lib.rs:464`) |
+| 22 | The FFI boundary logs with `tracing`, target `croft.ffi`: DEBUG for a crossing, WARN for a refusal, and a test pins that it does. The core crate has no logging dependency | `ffi/src/session.rs:131, :147, :199, :319` (`tracing::warn!` / `tracing::debug!` with `target: "croft.ffi"`); `ffi/tests/tracing_pins.rs:1-35` (a capture layer collecting level and target); `ffi/Cargo.toml:57, :69`; `core/social-tree-core/Cargo.toml` has `proptest` and `serde_json` as its only dev-dependencies and no `tracing` or `log` |
+| 23 | The mutation tool takes a per-file filter in this workspace, and listing builds nothing (PP-D4's command half, answered at Pass 3 by a read-only listing) | cargo-mutants 27.1.0 at `~/.cargo/bin/cargo-mutants`, run under the pinned 1.97.1 toolchain from the croft worktree: `cargo mutants --list -p social-tree-core` → 722 mutants over 12 files; `cargo mutants --list -p social-tree-core -f core/social-tree-core/src/admission.rs` → 17, the same count that file has in the full listing; `git status --porcelain` unchanged after and no `mutants.out` created. The count for `people.rs` is not known: the file does not exist |
 
 Not verified, carried as discovery: how M2.1 names the peer it persists, which call writes it
 and when, and what the removed set keys on (PP-D1; none of it is built). PP-D2 is answered
-(rows 17 and 18).
+(rows 17 and 18). PP-D4's command is answered (row 23); its mutant count is not.
 
 ## Documentation Impact
 
@@ -236,9 +245,13 @@ Reverse search for every name this plan adds is Verified Assumption 1 (0 hits ev
   module list and is not touched (Verified Assumption 21).
 - `CHANGELOG.md` `[Unreleased]` — an entry when the people read first reaches a consumer
   (PP.1b), and when the row gains how and when (PP.2b).
-- `TODO.md` — rows for PP opened when the plan starts; closed at PP.4.
-- The parent's family table (discovery) — a row for this plan; the State cell updated at
-  PP.4. The edit is the parent's, by a discovery pull request.
+- `TODO.md` — rows for PP opened in PP.1's opening commit (the commit that adds the worktree's
+  `FEATURE.md` note of the start, before PP.1a's first test; bookkeeping, in no part's
+  write-set); closed at PP.4.
+- `core/social-tree-core/MUTATION.md` — gains the per-module command (Verified Assumption 23)
+  and the triage summary; PP.1a's last step, its own commit after the green state is committed.
+- The parent's family table (discovery) — the row exists (row 11, read at Pass 3); the State
+  cell is updated at PP.4. The edit is the parent's, by a discovery pull request.
 - Sibling plans that say "the social-graph plan" (Verified Assumption 14) — reworded by their
   owners to name this plan; listed in the Review Log, not edited here.
 - This plan itself — its note on a second kind of connection (Approach item 4, Reasoning, Open
@@ -270,6 +283,20 @@ Reverse search for every name this plan adds is Verified Assumption 1 (0 hits ev
 - **Contested surfaces.** Landing on `main` needs a claim file in `.coordination/claims/`.
   `ffi/src/session.rs` and `ffi/src/lib.rs` are written by many family tasks; this plan's parts
   are small and rebased last.
+- **Logging.** The core module logs nothing: it is pure and the crate has no logging
+  dependency (Verified Assumption 22). The session logs at the boundary in the crate's existing
+  form, target `croft.ffi`: DEBUG for a people read that succeeded, carrying counts only (rows
+  returned, removed entries read, and from PP.2b rows with no pairing record); WARN for a read
+  that failed, carrying the store's error. No log line carries a key or any other value that
+  names a person; counts are enough to tell "the store held nobody" from "the read broke".
+- **Checkpoints (which step broke).** Each is a commit, in this order, and each has one
+  command that is green at it: (1) PP.1a tests and module: `cargo test -p social-tree-core
+  --test people_pins`, the wasm check and the clippy line; (2) PP.1a mutation triage recorded;
+  (3) PP.1b: `cargo test -p croft-ffi --test people_pins`, then `make gate`, then
+  `grep -rn 'fun people(' ffi/kotlin/build/generated/uniffi` finds the generated method (the
+  directory `env/gen-kotlin-bindings.sh:24` writes; zero hits means the export did not cross);
+  (4) and (5) the same pair for PP.2a and PP.2b. A red command names the part. Each part's
+  record goes in the Execution Log with the commit id.
 - **Calendar.** PP.1 cannot start before M2.1 and M2.7a are on main; PP.2 before M3.4a.
 - **Rollback.** Each pull request is one revert while it has no caller outside this plan.
   Once the social-app plan's A3 calls `people()`, reverting PP.1 alone breaks the Kotlin build
@@ -309,6 +336,16 @@ Verified Assumptions with evidence.
     5. Whether a stored value can fail to decode, so a failing read can be caused in a test.
     6. Second run only: whether the removed set's key joins to the pairing record's key, and
        whether an M2-written peer has a pairing record after the M3 update.
+    7. Second run only: the call a Rust test makes to pair by each of the three provenances
+       (PP.2b's test starts from it), and whether a pairing record can exist for a key that
+       has no persisted peer (for instance after a removal). If that state can be reached,
+       what the list does with it is asked of the owner as a new open question before PP.2a
+       starts; PP.2a does not pick an answer.
+  - **If item 2 finds no call a Rust test can make** (the peer is written only from Kotlin or
+    from the link, which holds no store, Verified Assumption 19): PP.1b does not start. The
+    finding goes to the delivery-engine plan as requirement 3 unmet. A test that writes the
+    peer table directly in place of the real writer is not a substitute: it would stay green
+    while the real writer used another key or encoding.
   - **Disposition:** throwaway (no code).
 - [x] **PP-D2: Before M3, can the session name a paired peer by persona key at all?**
   **Answered at Pass 2, 2026-12-21, by reading: yes** (Verified Assumptions 17 and 18).
@@ -325,13 +362,19 @@ Verified Assumptions with evidence.
   - **Success criteria:** "stored at T, read by C" or "still dropped". Feeds Open Question 4.
   - **Disposition:** throwaway.
 - [ ] **PP-D4: What does `cargo mutants` need for one new module in `social-tree-core`?**
-  - **Probe:** read `core/social-tree-core/MUTATION.md` and run the tool's listing mode for
-    the module's file only, in a detached scratch worktree with no shared target directory.
-  - **Success criteria:** the exact command PP.1a's last step runs, and its mutant count.
+  **Command half answered at Pass 3, 2026-12-21, by a read-only listing** (Verified Assumption
+  23): `cargo mutants -p social-tree-core -f core/social-tree-core/src/people.rs -j 4 --timeout 120`,
+  the crate's recipe with the file filter, which the tool accepts here. Still open, because the
+  file does not exist yet: the mutant count.
+  - **Probe (what is left):** once `people.rs` is committed green, the same command with
+    `--list`, in a detached scratch worktree with no shared target directory (parallel workers
+    sharing one target directory run each other's stale test binaries and report false
+    survivors).
+  - **Success criteria:** the mutant count, recorded with the command in `MUTATION.md`.
   - **Disposition:** keep-as-fixture (the command goes into `MUTATION.md` in PP.1a).
 
 **Done when:** PP-D1 is answered before PP.1 starts and again before PP.2, PP-D3 before PP.2,
-PP-D4 before PP.1a's last step. PP-D2 is answered.
+PP-D4's count before PP.1a's last step. PP-D2 is answered.
 
 ### PP.1 — The M2 list: who you have paired with (two parts)
 
@@ -354,8 +397,24 @@ PP-D4 before PP.1a's last step. PP-D2 is answered.
     the inputs PP-D1 item 4 finds (the function takes two sets and no order, so if M2.7a does
     not clear the entry, "removed" wins and the test says so in its name); the same inputs in
     any order give the same list (a property test over permutations); an empty input gives an
-    empty list, not an error; every row says it is connected by a pairing. Each is watched to
-    fail before the module exists.
+    empty list, not an error; every row says it is connected by a pairing.
+  - [ ] The edges, named so that a one-line change to the function fails a test: a key that
+    is in the removed set and was never paired adds no row and is not an error; every paired
+    peer removed gives an empty list; one paired peer and an empty removed set gives exactly
+    that one row; of two paired peers with one removed, the row left is the other one's (the
+    test compares the set of keys in the list with the expected set, never the length
+    alone); under the default order, three keys chosen so that their order by key differs
+    from the order they were handed in come out by key. The permutation test's expected list
+    is computed in the test from the inputs (paired keys minus removed keys, sorted), not by
+    a second call to the function.
+  - [ ] How each is watched to fail. The first test is red because the module is missing,
+    which shows only that it compiles against the planned names. Every later test is added
+    one at a time and seen to fail on its assertion against the code as it then stands,
+    before the line that satisfies it: "a removed peer is not listed" fails against a
+    function that lists every paired peer; "paired twice is one row" fails against one that
+    maps input entries to rows; the order test fails against one that keeps input order. A
+    test that is green the moment it is written is reworked or dropped, and the Execution
+    Log says which.
   - [ ] `core/social-tree-core/src/people.rs` with its `pub mod people;` line and its line in
     the module map in `lib.rs` (one unit): `ConnectionKind` (a closed set, one member today),
     `PersonRow`, `PeopleView`, `project_people`. No clock, no I/O, no atproto type. The order
@@ -371,16 +430,22 @@ PP-D4 before PP.1a's last step. PP-D2 is answered.
     listing Open Questions 1 to 9 by number, with the persona-identity plan's question number
     beside each of 6, 7 and 8. With it, the one-sentence note in ADR-0002 (same commit; two
     files, docs of the same unit).
-  - [ ] Last step: the mutation run PP-D4 names, survivors triaged as equivalent or real gap,
-    after the green state is committed.
+  - [ ] Last step, its own commit: the mutation run, `cargo mutants -p social-tree-core -f
+    core/social-tree-core/src/people.rs -j 4 --timeout 120` (PP-D4; Verified Assumption 23),
+    in a detached scratch worktree, after the green state is committed and with
+    `git status --porcelain` empty first. Each survivor is triaged as equivalent, with the
+    argument, or as a real gap, with the test that kills it; a timeout counts as a kill. The
+    command, the mutant count and the triage go into `core/social-tree-core/MUTATION.md`.
   **Call chain:** none on its own: the module's first caller is PP.1b. PP.1a and PP.1b land in
   one pull request so the module is never on main without a caller.
   **Wiring test:** PP.1b's. This part's own tests prove the function, not the wiring, and the
   part is not called done until PP.1b's wiring test is green.
   **Depends on:** PP-D1 (the input shapes); Open Questions 2 and 3 as PP.1's Gates line
-  says; PP-D4 before the last step.
+  says; PP-D4's count before the last step.
   **Write-set:** `core/social-tree-core/src/people.rs` with the `lib.rs` lines;
   `core/social-tree-core/tests/people_pins.rs`; `docs/PEOPLE.md` with the ADR-0002 sentence.
+  The mutation step is a separate commit that writes one file, `core/social-tree-core/MUTATION.md`,
+  plus any killer test it adds to `people_pins.rs`.
   **Risks:** if PP-D1 finds that M2.1a kept only the dial card, the row cannot be keyed by the
   principal without leaning on the S0 simplification; Open Question 5 is asked then and the
   type may change shape. "Shown as removed" (Open Question 2) also changes `PersonRow`.
@@ -389,7 +454,10 @@ PP-D4 before PP.1a's last step. PP-D2 is answered.
      computed by one function with no store and no clock.
   2. *Verification:* `cargo test -p social-tree-core --test people_pins`, then
      `cargo check -p social-tree-core --target wasm32-unknown-unknown` and the crate's
-     clippy line from the `core-purity` job. Both under the pinned toolchain.
+     clippy line from the `core-purity` job (`cargo clippy -p social-tree-core -- -D warnings
+     --force-warn missing_docs`). All under the pinned toolchain. These prove the function
+     and its purity, not that anything calls it: the box for PP.1a is ticked only when
+     PP.1b's verification is green too.
   **Validation:** narrow; `Verified (rung A, real types, no transport)` is not claimed, since
   nothing normative is asserted.
 
@@ -403,14 +471,28 @@ PP-D4 before PP.1a's last step. PP-D2 is answered.
     item 2 names (no pairing call exists on the session today, Verified Assumption 19, and a
     test cannot write to the store beside an open session); read `people()` and find the
     peer; remove the peer through M2.7a's call and find the list changed; close and reopen
-    the store and read the same list. RED at start.
+    the store and read the same list. RED at start. The test persists two peers and removes
+    one, and compares the set of keys `people()` returns with the expected set at each step
+    (both; then the one not removed; then the same one after reopening), so it fails against
+    each wrong build: a `people()` that returns nothing fails at the first read, one that
+    ignores the removed set fails at the second, one that answers from memory fails after
+    the reopen, and one that lists by the dial card's endpoint id fails where the expected
+    key is the principal from the key package (the fixture's two values are made to differ
+    if PP-D1 shows a test can make them differ; if it cannot before M3.1c, the Execution Log
+    says this case is not observed).
   - [ ] A second test for the failed read: a stored peer value that does not decode, written
     through `store_redb` before the session opens, makes `people()` return an error and not a
-    short list. If PP-D1 item 5 finds that no stored value can be malformed, this test is not
-    written and the claim in Risks below is struck in the same commit; it is not left
-    standing without a test.
+    short list, and a WARN on target `croft.ffi` is captured (the capture approach of
+    `ffi/tests/tracing_pins.rs`). If PP-D1 item 5 finds that no stored value can be
+    malformed, this test is not written, and in the same commit the claim in Risks below and
+    the second sentence of the `session.rs` item are struck and the pull request says in
+    words that the failed read was not observed; neither claim is left standing without a
+    test.
+  - [ ] A third assertion, in the wiring test: a successful `people()` emits one DEBUG on
+    target `croft.ffi` (Delivery shape, Logging).
   - [ ] `ffi/src/session.rs`: read M2.1's peers and M2.7a's removed set, call
-    `project_people`. A store read that fails is an error, never an empty list.
+    `project_people`, log as Delivery shape says. A store read that fails is an error, never
+    an empty list.
   - [ ] `ffi/src/lib.rs`: `ChatSession::people()` and the record types it returns, exported.
   **Call chain:** generated Kotlin `ChatSession.people()` → `ChatSession::people` in
   `ffi/src/lib.rs` → `Session` in `ffi/src/session.rs` → `store_redb::local` reads →
@@ -430,16 +512,25 @@ PP-D4 before PP.1a's last step. PP-D2 is answered.
   **Done when:**
   1. *Behavioural:* a caller of the bindings can ask who this phone has paired with, and
      the answer survives a restart and reflects a removal.
-  2. *Verification:* `cargo test -p croft-ffi --test people_pins`, then `make gate`.
-  **Validation:** moderate. Seen on screen when the social-app plan's A3 lands, and on two
-  phones in the delivery-engine plan's M2.7d and M2.6b runs.
+  2. *Verification:* `cargo test -p croft-ffi --test people_pins`, then `make gate`, then
+     the generated-binding check in Delivery shape, Checkpoints (3).
+  **Validation:** moderate. This plan writes no Kotlin, so the part of "moderate" that is
+  outside the test harness is not this task's to run: it is seen on screen when the
+  social-app plan's A3 lands, and on two phones in the delivery-engine plan's M2.7d and M2.6b
+  runs. Until then PP.1b's state is "built and merged", not "observed"; PP.4 records the run
+  that observed it.
 
 ### PP.2 — The M3 view: how and when, on each person (two parts)
 
 - [ ] **PP.2 The people view's facts for M3.** Each person's row gains how and when they were
   paired, from the pairing record, and nobody already in the list drops off it. Serves the
   social-app plan's A4 people part. *Gates:* M3.4a, PP-D1 (second run), PP-D3, Open Questions
-  3, 4 and 9.
+  3, 4 and 9. **Not ready (Pass 3):** Open Question 9 is BLOCKING for both parts and is not
+  answered. Neither part starts, and no test below is written, until it is. When it is
+  answered, the shape of PP.2b's second test that the answer rules out is deleted from this
+  text in place and the test is given its one name; if the answer is option (c), the row
+  gains a field ("paired before this version"), which is new work, so the gap-analysis step
+  and Pass 3 are run again on PP.2a and PP.2b before either starts.
 
 - [ ] **PP.2a The row gains how and when.**
   **Changes:** the projection's input becomes the persisted peers joined with the pairing
@@ -450,6 +541,14 @@ PP-D4 before PP.1a's last step. PP-D2 is answered.
   listed when it has a pairing record; a person with two pairing records shows the rule Open
   Question 3's answer gives (earliest, latest or all); provenance never changes whether a
   person is listed (plan decision 39: context, never a gate), asserted for all three values.
+  The edges: with two records for one person, the times in the fixture differ and the test
+  names which one the row carries, and a second case gives both records the same time and
+  different provenances, so that a rule that only compares times is caught; a peer with a
+  record and a peer without one in the same input each keep their own how and when (the row
+  for the one never borrows the other's); the PP.1a tests all still pass unchanged, which is
+  what shows the join did not replace the peers. The times are values the test passes in;
+  none is read from a clock and none is a fixed calendar date that a later rule could treat
+  as old. Each new test is seen to fail on its assertion first, as in PP.1a.
   Then `people.rs`. Then `docs/PEOPLE.md`, which gains what a row without how and when means
   and the answer to Open Question 9. If Open Question 4's answer puts "muted" on the row, that
   field and its test are specified then and this part is put through the gap-analysis step
@@ -465,13 +564,21 @@ PP-D4 before PP.1a's last step. PP-D2 is answered.
   its test are the guard, whichever way Open Question 9 is answered.
   **Done when:** 1. *Behavioural:* the list says, per person, how and when. 2. *Verification:*
   `cargo test -p social-tree-core --test people_pins` and the purity checks of PP.1a; the
-  mutation run again, since the logic changed.
+  mutation run again with PP.1a's command, since the logic changed, as its own commit after
+  the green state is committed, the new triage added to `MUTATION.md`. As in PP.1a, the box
+  is ticked only when PP.2b's verification is green.
   **Validation:** narrow.
 
 - [ ] **PP.2b The view across the FFI.**
   **Changes:** tests first in `ffi/tests/people_pins.rs`, through `ChatSession` as in PP.1b:
-  pair by each of the three provenances, read `people()`, find how and when on each row after
-  a restart, then remove one person and find them gone from the list. A second test opens a
+  pair by each of the three provenances through the call PP-D1's second run names (item 7;
+  if there is none a Rust test can make, this part does not start, as for PP.1b), read
+  `people()`, find how and when on each row after
+  a restart, then remove one person and find them gone from the list. The test compares, per
+  key, the provenance and the time it passed in at pairing with what the row carries, and the
+  set of keys before and after the removal; it fails against a `people()` that still returns
+  the PP.1 record, against one that reads how and when from memory, and against one that
+  drops the removed-set read while adding the records read. A second test opens a
   store written in the PP.1 shape (a persisted peer and no pairing record, written through
   `store_redb` before the session opens) and finds what Open Question 9's answer says: the
   peer listed with how and when absent and still removable, or, if the answer is that the
@@ -485,9 +592,20 @@ PP-D4 before PP.1a's last step. PP-D2 is answered.
   no surface method for the contact and leaves this read to PP.2b (its text as read at
   Pass 2).
   **Write-set:** `ffi/src/session.rs`; `ffi/src/lib.rs`; `ffi/tests/people_pins.rs`.
+  `CHANGELOG.md` `[Unreleased]` in the same commit, counted with the FFI surface as in PP.1b.
+  **Logging:** the DEBUG line of PP.1b gains the count of rows with no pairing record, so a
+  list that is all "not recorded" after an update can be told from the log; a failed read of
+  the records is a WARN and an error, never rows silently shown without how and when.
+  **Risks:** the record widens a type Kotlin already reads (A3), so this is a breaking change
+  to the generated binding and lands with, or just before, the social-app plan's A4 people
+  part; `session.rs` and `lib.rs` are shared with M3 tasks, rebase last. A failed read of the
+  pairing records could be mistaken for "no record": the two are different results and the
+  test for the failed read (as PP.1b's, same condition from PP-D1 item 5) keeps them apart.
   **Done when:** 1. *Behavioural:* the bindings hand the screen each person with how and
-  when. 2. *Verification:* `cargo test -p croft-ffi --test people_pins`, then `make gate`.
-  **Validation:** moderate; seen on phones in the identity-and-pairing plan's M3.3c run.
+  when. 2. *Verification:* `cargo test -p croft-ffi --test people_pins`, then `make gate`,
+  then the generated-binding check, here for the widened record's two optional fields.
+  **Validation:** moderate; seen on phones in the identity-and-pairing plan's M3.3c run, and
+  "observed" is recorded at PP.4 from that run, as for PP.1b.
 
 ### PP.3 — What a connection grants
 
@@ -507,9 +625,32 @@ PP-D4 before PP.1a's last step. PP-D2 is answered.
   one-sided and silent", the task is the table test and the page, and no behaviour changes. If
   an answer adds a refusal, it gains a row in the enforcement matrix (delivery-engine D10) with
   one fixture it must refuse and one it must pass.
+  **Not specified, and not executable (Pass 3).** This task has no Changes, no call chain, no
+  wiring test, no write-set and no verification command, and it fails the quality gates as
+  written. That is its true state and not an oversight: every one of those fields depends on
+  the owner's answers to Open Questions 1 and 2, and writing them now would be guessing a
+  product rule. Execution stops when it reaches PP.3 and does not improvise it. What is
+  already fixed for the day it is specified: tests first; a table test with one row per
+  kind of person (never paired, paired, removed, removed and paired again) and per capability
+  the answer names, each row's expected value taken from the owner's answer as quoted on the
+  rules page and not from the engine's behaviour; a wiring test that enters where a message
+  from another phone enters the session, since a table test alone would leave the rule
+  uncalled; and a mutation run, since it is a rules function.
+  **What depends on PP.3 (checked at Pass 3 by `grep -rn 'PP\.3'` over croft `plans/` and
+  discovery `alpha/plans`, this file excluded):** no sibling task waits on it. The social-app
+  plan's A3 and A4 wait on PP.1b and PP.2b only; the delivery-engine plan's M2.7a and M2.7b do
+  not cite it; the connections plan and the parent only list it. The persona-identity plan
+  says its question 17 gates PP.3, which this plan does not accept (Decided by agent,
+  Pass 2). Inside this plan two things wait on it, and both are stated so that neither waits
+  silently: PP.4 (the close-out rides PP.3's pull request), and the "Not decided yet" section
+  of `docs/PEOPLE.md`, which keeps Open Questions 1 and 2 listed until PP.3 lands. The first
+  release (M2.6) and the M3 people view do not need it: until then the engine's behaviour
+  stands, pinned by M2.7b's enforcement row, and the rules page says it is the behaviour
+  today and not yet a decided rule.
   **Depends on:** PP.2; Open Questions 1 and 2.
   **Risks:** writing a grant rule before calling exists in this app invites a rule for a
-  capability nobody can use; the task builds only what the answers name.
+  capability nobody can use; the task builds only what the answers name. A task that stays
+  unspecified can hold the close-out open with no end; PP.4 says what closes the plan then.
   **Done when:** 1. *Behavioural:* the rules page states what a connection grants, and a test
   fails if the engine does otherwise. 2. *Verification:* named when the task is specified.
   **Validation:** moderate.
@@ -520,7 +661,14 @@ PP-D4 before PP.1a's last step. PP-D2 is answered.
   updated (a discovery pull request); `TODO.md` rows closed; deferred work filed with ids (the
   second kind of connection and its dependence on E120 and on the persona-identity plan's IF.5;
   mute's home, with the connections plan's C6); the worktree removed; Discoveries, each answering "which pass should have caught
-  this?".
+  this?". The Outcome Summary names the run in which each read was observed on a phone
+  (M2.7d or M2.6b for PP.1b, M3.3c for PP.2b), by its runbook entry, or says it was not
+  observed. **Wiring check:** `grep -n 'PP\.' TODO.md` shows no open row, and the parent's
+  State cell for row 11 reads as closed on discovery `origin/main`; either can fail.
+  **Depends on:** PP.3. If PP.3 is still unspecified when PP.2 has landed, the plan is not
+  closed around it: the Status line says PP.1 and PP.2 are done and PP.3 is held on Open
+  Questions 1 and 2, and the close-out waits for the owner either to answer them or to say
+  in words that PP.3 is dropped or moved to another plan. That choice is the owner's.
 
 **Exit.** The People screen's list in M2 and its view in M3 are drawn from one projection
 with one rules page behind it; nothing normative is claimed and no A.9 tag is carried.
@@ -639,6 +787,22 @@ README is not touched, because the README has no module list; PP.1a's docs unit 
 Decided by agent (Pass 2): PP-D2 is recorded as answered from the review's reading, because
 the answer is in code that exists today and needed no build; this is not a start of the plan
 before ACCEPTED.
+Decided by agent (Pass 3): the people read logs counts and never a key, because a key names
+an install today and a person from M3, and counts are enough to tell an empty store from a
+broken read.
+Decided by agent (Pass 3): the FFI wiring tests must cause the peer to be persisted by the
+real writer, and a test that writes the peer table directly is not accepted in its place,
+because it would stay green while the writer and the reader disagreed on the key.
+Decided by agent (Pass 3): each mutation run is its own commit and writes
+`core/social-tree-core/MUTATION.md`, outside the three-file write-set of the part it follows,
+because the run must start from a committed green state and its record is not part of that
+state.
+Decided by agent (Pass 3): PP.3 stays a task and is marked not executable, and is not turned
+into an open question with a close-out line, because changing what the tasks are is a
+restructure and needs the owner's word; the report to the owner says so.
+Decided by agent (Pass 3): PP-D4's command is recorded as answered from a read-only listing,
+because listing builds nothing and writes nothing; as with PP-D2, this is not a start of the
+plan before ACCEPTED.
 
 ## Review Log
 
@@ -871,24 +1035,165 @@ HEAD `5f4a25a`; discovery `origin/main` `1c3be6b`, worktree HEAD `2e7dbea`; pull
 - Release-path plan: its checklist item 9 (does an in-place update keep app data) is a fact
   Open Question 9 needs.
 
+### Pass 3: Quality Gates — 2026-12-21
+
+Run by a fresh agent (general-purpose, model fable) that did not write the plan; edits re-checked and committed by the main session.
+Deliverable: one pure projection in `social-tree-core` and one read, `ChatSession::people()`,
+behind one rules page, observed by `cargo test -p croft-ffi --test people_pins` entering at
+`ChatSession` on a real store and then by `make gate`. Spot-check: croft `origin/main`
+`a5a154f`, worktree HEAD `2a11b2b`, the diff between them plan files only; discovery
+`origin/main` `1c3be6b`, worktree HEAD `2e7dbea`. Re-opened: `ffi/src/session.rs:137-138,
+:344-347` and its 17 public functions, `ports/keylayer-openmls/src/lib.rs:108-127`,
+`core/social-tree-core/src/lib.rs:29-36`, the test directories of both crates, `Makefile:73-77`,
+`rust-toolchain.toml` (1.97.1, installed), the `core-purity` job, `MUTATION.md`,
+`ffi/tests/tracing_pins.rs`, `env/gen-kotlin-bindings.sh`. All as cited. Sibling plans read
+for what they say of this one: delivery-engine M2.1a, M2.7a to M2.7d; identity-and-pairing;
+social-app; persona-identity; the parent. Five croft plan files had uncommitted edits by other
+sessions at the time, so those readings are of one moment.
+**TDD ordering:**
+- PP.1a: said how each test is watched to fail. The first is red only because the module is
+  missing; each later one is added alone and seen to fail on its assertion. Its verification
+  runs the module alone, so its box is ticked only when PP.1b's is green (same rule for PP.2a).
+- PP.1b and PP.2b: the wiring test must start from the real writer of the peer. If PP-D1
+  finds no call a Rust test can make, the part does not start; a directly written table is
+  not a substitute.
+- PP.2b's first test had no named way to pair; it now starts from a call PP-D1's second run
+  names (new item 7).
+- PP.3 has no test, call chain, wiring test, write-set or verification. Not fixable in this
+  pass: every field waits on Open Questions 1 and 2. Marked not executable in the task, with
+  what is fixed in advance for when it is specified.
+**Tests that can fail:**
+- PP.1a: edges named (removed and never paired; all removed; one and none; which of two is
+  left, by set of keys and not by length; order by key differing from input order). The
+  permutation test's expected list is computed in the test, not by the function.
+- PP.1b: the wiring test persists two peers and removes one, compares sets of keys at three
+  points, and the plan says which wrong build each point catches.
+- PP.2a: two records with different times, and with equal times and different provenances;
+  a peer with a record beside one without; times passed in, none a fixed date.
+- PP.2b: per-key comparison of what was passed in at pairing with what the row carries.
+- Risk target 2 (a test whose expected result waits on an answer): it is a gate, not a
+  placeholder, only because PP.2 does not start before Open Question 9 is answered; the plan
+  now says the ruled-out shape is deleted then, and that option (c) adds a field and sends
+  PP.2 back through gap analysis and this pass.
+- Risk target 3: the "error, never an empty list" claim stood in two places (the `session.rs`
+  item and Risks) and the strike rule covered one. It now covers both, and the pull request
+  says the failed read was not observed if the test cannot be written.
+- Mutation: PP.1a's last step names its command; PP.2a re-runs it. Both as separate commits.
+- Dry-run, read-only, under the pinned toolchain: Verified Assumption 1's reverse search (0
+  hits in code; this file only in markdown); `cargo mutants --list -p social-tree-core` (722)
+  and the same with `-f core/social-tree-core/src/admission.rs` (17), nothing written;
+  `rustup which cargo` (the 1.97.1 toolchain); `grep -rn 'social-graph plan'` (14 lines in
+  three files, as row 14); `grep -rn 'PP\.3'` over both plan trees. Not run: any `cargo test`,
+  `cargo check`, `cargo clippy` or `make gate` (they build; their targets for this plan do not
+  exist yet).
+**Observability:**
+- Added a Logging line to Delivery shape: the core logs nothing; the session logs a DEBUG
+  with counts on a people read and a WARN on a failed one, target `croft.ffi`, never a key.
+  PP.1b's tests assert both; PP.2b adds the count of rows with no pairing record.
+**Debugging readiness:**
+- Added Checkpoints to Delivery shape: five commits in order, each with the one command that
+  is green at it, including a check that the generated Kotlin has the method.
+- PP.1b and PP.2b are "built and merged" until a sibling's device run observes them; PP.4
+  records which run.
+**Validation calibration:**
+- PP.1a and PP.2a narrow, PP.1b and PP.2b moderate: kept. The outside-the-harness half of
+  "moderate" is the social-app plan's and the device runs', said in the task. No task writes
+  to an external system, a store of its own, or a server; the external-write tier does not
+  apply.
+- PP.4 gained a wiring check that can fail and a statement of what happens if PP.3 is never
+  specified.
+**Concurrency honesty:**
+- Map confirmed; sequential plan. No parallel candidate: each part reads the one before.
+**Discovery (if Phase 0 exists):**
+- PP-D1: stays, run at execution (nothing it reads is built). Gained item 7 and a rule for
+  the case where item 2 finds no callable writer. Disposition throwaway.
+- PP-D2: answered at Pass 2; re-opened lines agree.
+- PP-D3: stays; the answer today is "still dropped" (row 5) but the question is about the
+  day PP.2 starts. Disposition throwaway.
+- PP-D4: command half resolved now by a read-only listing (row 23). The mutant count stays,
+  since `people.rs` does not exist. Disposition keep-as-fixture.
+**Coherence:**
+- The plan still solves its stated problem and has not grown: no task was added.
+- Hedges: "the mutation run PP-D4 names" replaced by the command. "The type may change shape"
+  (PP.1a Risks) is tied to Open Question 5 and stays. The ADR sentence's "if the reviewer
+  judges it a new decision" is a stated rule with an outcome either way and stays.
+- Owner questions: none of 1 to 5 and 9 has been walked. This pass does not walk them and
+  decides none.
+- Risk target 7: the delivery-engine plan's M2.1a says "the key is chosen in this part and
+  stated in its PR" and M2.7a "what the set is keyed on is recorded for that plan's PP-D1".
+  Neither yet carries the five requirements in Reasoning (store the principal from the key
+  package; one key for both tables; name the writer; the moment of the write; pairing again
+  after removal). M2.1a's write-set still has no `ffi/` file while the transport has no
+  store, so who writes the peer is unnamed there. Still that plan's edit.
+- Risk target 8: task text and test names say "peer" for M2 and the rules page states that
+  a row is an install; no line found that calls an M2 row a person without saying so.
+- Still disagreeing: the persona-identity plan says its question 17 gates PP.1a and PP.3.
+**Documentation impact:**
+- `TODO.md` had no task; it is PP.1's opening commit. `MUTATION.md` was written by PP.1a but
+  listed nowhere; added. The parent's family row exists (row 11); only the State cell is
+  left, at PP.4. `CHANGELOG.md` was in Documentation Impact for PP.2b and missing from its
+  write-set; added.
+- No docs task at the end: each doc is written in the part that makes it true.
+**Confirmed ready:** no, as a whole. Per task:
+- PP.1a and PP.1b: ready. They start when the parent is ACCEPTED, the delivery-engine plan's
+  M2.1 and M2.7a are on main, PP-D1 has run, and Open Questions 2 (list half) and 3 (order
+  half) have been walked or deferred to the stated defaults.
+- PP.2a and PP.2b: not ready. BLOCKING: Open Question 9 (what happens to the people already
+  in the list at the update from the first release to the second). PHASE-GATED on PP.2 as
+  well: Open Question 3 (names), Open Question 4 (mute, block, remove).
+- PP.3: not ready and not specified. PHASE-GATED: Open Questions 1 (what a connection grants)
+  and 2 (what removal means). It returns to the gap-analysis step and Pass 3 when answered.
+- PP.4: waits on PP.3 or on the owner's word about it.
+- PHASE-GATED, conditional: Open Question 5 (PP.1), asked only if PP-D1 finds the principal
+  was not stored. ADVISORY: Open Questions 6, 7 and 8, walked in the persona-identity plan.
+- For the owner's override: the agent decision that no PP task waits on the persona-identity
+  plan.
+
 ## Execution Log
 
 (empty)
 
 ## Next pass
 
-Paste: `/phase-plan pass3 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-people.md`
+Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-people.md`
 
-- **Plan:** the path above. **Pass file:** `skills/phase-plan/pass3.md` in the installed
-  coding-agents checkout. A fresh session is recommended.
+- **Plan:** the path above. **Pass file:** `skills/phase-plan/execute.md` in the installed
+  coding-agents checkout. Pass 3 is done (2026-12-21); its Review Log entry is the start gate,
+  and it says "confirmed ready: no" for the plan as a whole and "ready" for PP.1 only.
 - **Base:** croft `origin/main` `a5a154f`, discovery `origin/main` `1c3be6b`; worktree HEADs at
-  Pass 2 croft `5f4a25a`, discovery `2e7dbea`; pull requests croft #39 and discovery #89 are
-  open and carry the family of twelve plans; re-check with
-  `git -C /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft rev-parse origin/main`.
-  **Branch and worktree:** `claude/drystone-apply`,
-  `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft`. The build worktree
-  `worktrees/people/croft` does not exist yet.
-- **Commit OK:** none standing for this plan; the main session commits plan edits.
+  Pass 3 croft `2a11b2b`, discovery `2e7dbea`; pull requests croft #39 and discovery #89 carry
+  the family of twelve plans. Execution will be on a later base: re-check with
+  `git -C /Users/cpettet/git/chasemp/CroftC/croft rev-parse origin/main`, and re-open every
+  line Verified Assumptions cites in `ffi/src/session.rs`, `ffi/src/lib.rs` and
+  `ports/store-redb/src/local.rs`, since M2.1 and M2.7a will have rewritten them.
+  **Branch and worktree for the build:** `claude/people`,
+  `/Users/cpettet/git/chasemp/CroftC/worktrees/people/croft`, created when PP.1 starts, with a
+  `FEATURE.md`. It does not exist today. (The plan text itself lives on
+  `claude/drystone-apply` until croft #39 lands.)
+- **Commit OK:** none standing for this plan. Ask before each commit; push and open the pull
+  request without asking; merge only on the owner's word.
+- **Before the first task starts, all of these:**
+  1. The parent plan is ACCEPTED (owner, ledger P1-1, *"12"*: nothing of this plan starts
+     before it, the discovery tasks included).
+  2. The delivery-engine plan's M2.1 and M2.7a are on croft `origin/main`.
+  3. PP-D1 has run (first run, items 1 to 5) and its answers are in Verified Assumptions. If
+     item 2 finds no call a Rust test can make to persist a peer, stop: PP.1b cannot start.
+     If item 1 is "cannot be", Open Question 5 is walked first.
+  4. Open Question 2 (the list half: is a removed peer absent or shown as removed) and Open
+     Question 3 (the order half) are walked with the owner, one per message, or the owner
+     defers them and PP.1a builds the stated defaults (absent; ordered by key).
+- **Order of the first tasks:** PP.1's opening commit (`FEATURE.md`, `TODO.md` rows) → PP.1a
+  tests, one at a time, each seen to fail → PP.1a module and rules page → PP-D4's count and
+  the mutation run, its own commit → PP.1b tests → PP.1b session and export → `make gate`,
+  named in the output → one pull request for PP.1a and PP.1b. Then stop: PP.2 is not ready.
+- **Not executable yet, and what unblocks each:**
+  - PP.2a, PP.2b: Open Question 9 (BLOCKING for these two parts), then Open Questions 3
+    (names) and 4, PP-D1's second run, PP-D3, and the identity-and-pairing plan's M3.4a on
+    main. If the answer to 9 is option (c), gap analysis and Pass 3 again on PP.2 first.
+  - PP.3: Open Questions 1 and 2. It has no call chain, wiring test, write-set or
+    verification, and is specified, then put through gap analysis and Pass 3, only after
+    both answers. Do not improvise it.
+  - PP.4: PP.3, or the owner's word that PP.3 is dropped or moved.
 - **Locked decisions (do not reopen):** a new people plan is the home of the graph, able to
   take in a follow later (owner, ledger P1-2); the connections plan stays parked; the
   social-app plan owns the screen (plan decision 50); a simple people list in M2 and the full
@@ -897,32 +1202,22 @@ Paste: `/phase-plan pass3 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-a
   of this plan starts before the parent is ACCEPTED (owner, ledger P1-1, *"12"*); the link
   between an account and a persona is designed in the persona-identity plan (owner, ledger
   P1-3, *"8"*).
-- **Open items:** Open Question 9 (BLOCKING for PP.2; the owner's, not walked); Open Questions
-  1 to 4 (the owner's, none walked; 2 and 3 before PP.1a); Open Question 5 (asked only if
-  PP-D1 says so); Open Questions 6 to 8, which wait on the persona-identity plan's walk;
-  PP-D1, PP-D3, PP-D4 (none run; PP-D2 answered); the agent decision that no PP task waits on
-  the persona-identity plan, for the owner's override; the items for other plans in the
-  Pass 2 entry, to be confirmed made by reading each sibling and the parent.
-- **Risk targets for the quality gates, in order:**
-  1. Wiring: PP.1b's test starts from a call that the delivery-engine plan has not yet named
-     (PP-D1 item 2). Is the task specified enough to pass the wiring gate, or does it stay
-     gated on that discovery.
-  2. PP.2's second test has two shapes that depend on Open Question 9. Is a test whose
-     expected result waits on an answer a test or a placeholder.
-  3. The failed-read test in PP.1b may turn out to be unwritable (PP-D1 item 5); the plan
-     says the claim is struck then. Check that no "error, never an empty list" claim is left
-     without a way to observe it.
-  4. PP.3 has no call chain, wiring test or write-set and reaches into M2.7a's check. Is it a
-     task, or an open question with a close-out line.
-  5. Write-sets: PP.1a counts `people.rs` with two `lib.rs` lines as one unit and
-     `docs/PEOPLE.md` with the ADR sentence as one; PP.1b counts `CHANGELOG.md` with the FFI
-     surface. Each is at three by that counting.
-  6. Mutation testing: PP-D4 has not run, so PP.1a's last step names no command yet.
-  7. The five requirements this plan hands to M2.1a and M2.7a exist only here until the
-     delivery-engine plan takes them; read that plan again.
-  8. Honesty of the row in M2: a row is an install keyed by a device key. Check that no task
-     text, test name or rules-page line calls it a person without saying so.
-- **Deliverable of Pass 3:** the quality gates answered per task, a `Pass 3` entry in the
-  Review Log, and "confirmed ready" stated yes or no with what blocks it. **Done when:** every
-  gate has an answer from the plan's text or a named discovery task or open question, and none
-  is a placeholder.
+- **Open items that are not this plan's to close:** the five requirements handed to the
+  delivery-engine plan's M2.1a and M2.7a are not in that plan's text yet (read at Pass 3);
+  the persona-identity plan still says its question 17 gates PP.1a and PP.3; the agent
+  decision that no PP task waits on that plan is for the owner's override; Open Questions 6
+  to 8 are walked in the persona-identity plan.
+- **Risk targets for execution, in order:**
+  1. The writer of the persisted peer. Nothing today names the object or the call, and the
+     transport crate has no store. PP-D1 item 2 is the first thing read.
+  2. A base that moved: `session.rs` and `lib.rs` are written by many family tasks. Rebase
+     last and re-read before editing.
+  3. A test that is green when written. The Execution Log records each test's observed
+     failure; a test with none is reworked.
+  4. The mutation run: commit green first, `git status --porcelain` empty, a detached scratch
+     worktree, no shared target directory.
+  5. Calling an M2 row a person. A row is an install keyed by a device key until M3.1c.
+- **Deliverable of execution's first stretch:** PP.1a and PP.1b in one pull request, green on
+  `make gate` and on CI. **Done when:** `cargo test -p croft-ffi --test people_pins` passes
+  from `ChatSession` on a real store, the generated Kotlin has `people()`, the mutation
+  triage is in `MUTATION.md`, and the Execution Log has each part's record.
