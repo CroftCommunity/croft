@@ -1,7 +1,7 @@
 # The social app — our own Android shell, built milestone by milestone
 
 date: 2026-12-21
-**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21, and the answers of the Pass 1 walk applied the same day; Pass 2 done 2026-12-21; next Pass 3. This is one plan of a family of twelve (the parent, nine children, the people plan and the persona-identity plan); it was written beside the split of
+**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21, and the answers of the Pass 1 walk applied the same day; Pass 2 done 2026-12-21; Pass 3 done 2026-12-21; next is execution, which waits on the parent ACCEPTED (§ Next pass). This is one plan of a family of twelve (the parent, nine children, the people plan and the persona-identity plan); it was written beside the split of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision.
 **Parent:** discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the scene, the standing principle, the scenario ladder
@@ -126,6 +126,9 @@ Re-read at the Pass 2 vetting, 2026-12-21: croft `origin/main` is still `a5a154f
 HEAD is `5f4a25a` (`9053ca0` is an ancestor), the same `git diff --stat 739c50a HEAD` over the
 same paths prints nothing, and `git log --oneline a5a154f..origin/main -- android/social ffi
 plans` prints nothing. Items 16 to 19 were added at that vetting.
+Re-read at Pass 3, 2026-12-21: croft `origin/main` is still `a5a154f`, the worktree HEAD is
+`4dd0435`, the same `git diff --stat 739c50a HEAD` over the same paths prints nothing, and the
+same `git log` over `android/social ffi plans` prints nothing. Items 20 to 24 were added then.
 Anything not listed here is unverified.
 
 1. **The module is ten Kotlin files, 2,073 lines: five source, five test.** `wc -l` over
@@ -227,6 +230,45 @@ Anything not listed here is unverified.
 19. **`design/` in croft** is named for "tokens and primitives" (`README.md:124`) and holds
     only `.gitkeep`. `CroftC/.claude/SHARED-CODE.md` rule 4: a copy of our own code is a
     register row plus a TODO.
+20. **What the module's build file already has, and lacks** (`android/social/build.gradle.kts`,
+    read in full at Pass 3). It applies `com.android.application` (`:19`) and has no
+    `buildTypes` block, no signing and no `applicationIdSuffix`; `versionName` is `0.1.0`
+    (`:36`). Unit tests already include Android resources (`:58`) and return default values
+    (`:59`). The test dependencies are JUnit 4.13.2, `kotlin("test")` and the plain JNA jar
+    (`:102,113,119`); there is no Robolectric and no Compose UI test artifact. `:app` has
+    Robolectric 4.14.1 (`android/app/build.gradle.kts:125`) and no Compose UI test artifact.
+    Every configuration is locked and the regenerate command is
+    `./gradlew :<module>:dependencies --write-locks` (`android/build.gradle.kts:18-22`).
+    Whether a release variant can be built today is not claimed from this reading; D1 runs it.
+21. **A skipped test task can report success.** The build file's own comment
+    (`android/social/build.gradle.kts:68-86`) records that Gradle skipped the test task when
+    only the native library changed and reported a pass, and declares the two inputs that
+    stop it. So a green exit code is read together with the test report, never alone.
+22. **How the module logs today.** `android.util.Log` with the tag `croft.social`
+    (`SocialActivity.kt:177`): a debug line after every action (`:154-160`) and after every
+    pump tick that handled something (`:139-144`), a warn line for a refusal (`:161`,
+    `SocialSurface.kt:115-118`). The `state:` line prints the draft text being typed
+    (`:160`). `make logcat` filters to `ing.croft.call` (`Makefile:53`) and does not show
+    this tag.
+23. **What the existing tests can already build without a screen.** Two real surfaces in one
+    JVM, paired by code, with an offered record accepted or declined and messages both ways
+    (`PairingJourneyTest.kt:36,101`; `GossipWiringTest.kt:76`); a refusal notice from a
+    mistyped code (`PairingJourneyTest.kt:129`). No test reaches a fork through a surface:
+    the fork banner is only built from a hand-written string
+    (`E116ObligationsTest.kt:30`, `RenderingTest.kt:93`). The composer's rule is
+    `enabled = state.forkBanner == null && state.groups.any { it.selected }`
+    (`SocialScreen.kt:113`).
+24. **The workspace rules a screen here is held to, read at Pass 3.** `MOBILE-FIRST.md:18-25`:
+    the three widths are 320, 360 and 390, and 320 is the one that breaks things;
+    its section "Provoke the failure": a fit check against tame content proves nothing, the
+    fixtures are built to provoke the failure. `ACCESSIBILITY.md`: live regions for
+    anything that changes without a navigation, reduced motion honoured, a name on every
+    icon-only control. `MOCKS.md` check 44 (`CroftC/.claude/bin/workspace-audit.sh:1219-1248`)
+    flags any `*.html` under a `mocks` directory without an integer `mock-version`, a
+    resolving `mock-baseline` and a `<title>` ending in the same `vN`; rule 6 wants the full
+    path on disk; P3 wants a decision that changes at build time written back into the mock.
+    The pinned Rust toolchain `1.97.1-aarch64-apple-darwin` is installed
+    (`~/.rustup/toolchains`), and `aapt2` is an executable at the path item 10 names.
 
 Not observed live, carried as risks: the current app has not been run by this pass; what the
 owner sees at MR.0 is that plan's evidence, not this one's.
@@ -268,6 +310,16 @@ Reverse search of every name this plan adds or changes is in the Review Log. By 
 - croft-pwa `docs/ACCESSIBILITY.md` § Non-web surfaces — says croft/android is one Compose
   screen with no gate. Stale once A1c-i adds a second surface; a follow-up line there is filed
   in `TODO.md` by A1d, not edited from this plan (another repo's canonical document).
+- `mocks/` (new directory in croft; `MOCKS.md` rule 5 names it) — created by A1d with
+  `mocks/snaps/shell/`; A2 adds `mocks/conversations.html`, its claims file and
+  `mocks/snaps/conversations/`. Searched at Pass 3: croft has no `mocks` directory, and the
+  README's list of top-level directories (`README.md:118-124`) has no line for one. That
+  line is written in A2's mock part, with the first mock page, and D3 counts it in that
+  part's write-set; A1d is already at three entries and adds captures only. The row for the conversations mock in `MOCKS.md` § "What is not met yet" is written in
+  A2's meta-repo PR.
+- `android/social/build.gradle.kts` and `gradle.lockfile` — the test artifacts D1 names,
+  in the harness commit before A1a, with the reason for each beside it as the file's other
+  dependencies have.
 - "Croft Social (dev)": 2 tracked files in croft (`AndroidManifest.xml:26`, `SocialScreen.kt:62`),
   0 in any markdown, 0 in discovery, 0 in `CroftC/.claude`. Both handled (A1b the label,
   A1c-ii the title line).
@@ -293,6 +345,80 @@ Reverse search of every name this plan adds or changes is in the Review Log. By 
   (Verified Assumption 16) and phones differ in font, font scale and density, A1c-ii and every
   later task with a phone run also take a screenshot on the phone; from A2 on it is laid
   beside the approved frame, and a mismatch reopens the mock.
+- **Test-first, in every part (Pass 3).** The order inside each part: (1) the tests the part
+  names are written and run before any production line, and each is seen to fail for the
+  reason its line gives ("RED because"); where the first failure is only "does not compile",
+  one assertion failure is also seen before the code is called written; (2) the code; (3)
+  `make gate`; (4) the test report is read, not the exit code alone
+  (`android/social/build/test-results/testDebugUnitTest/*.xml`: the new titles are present,
+  failures 0, skipped 0, and the module's total is today's 38 plus what this plan has added
+  so far), because a skipped test task can report a pass (Verified Assumption 21). Expected
+  values come from outside the code under test: colours from croft-pwa `tokens.css` at a
+  recorded sha, contrast floors checked against worked WCAG values, status words from the
+  M0.1 document, posture strings from `docs/PLATFORM-POSTURE.md`. A part whose code branches
+  (a mapping from a state to words, a row with three or four states) ends with a mutation
+  step before it is called done: there is no Kotlin mutation tool in this repository, so it
+  is three to five named mutants run by hand, each on a committed green state, each restored
+  with `git checkout HEAD -- <path>` only after `git status --porcelain <path>` shows the
+  mutant is the file's only change, the whole module suite re-run after each restore, and
+  every survivor written in the Execution Log as equivalent or a real gap (Decided by agent
+  23).
+- **The claim rule, tested in every part that shows a state (Pass 3).** croft's rule is that
+  a surface never claims a capability it has not confirmed and never reports an outcome it
+  did not observe. Each part that shows a state has at least one test built to fail when the
+  screen is optimistic: it puts the engine in the state where the thing did not happen (a
+  send with no neighbour, a "remove" the engine refuses, a failed read, a switch turned on
+  while the relay refuses, a signal not yet heard) and asserts the screen says that and does
+  not show the hoped-for words. Where they exist, three states are told apart: true, false,
+  and not yet known; not yet known shows neither sentence. A value the screen has no words
+  for fails loud: the mapping is an exhaustive `when` with no `else`, and a test compares
+  the set of words it can produce with the set in the M0.1 document (sets, not counts). No
+  test of a state passes by the test itself calling `state()`; the state reaches the screen
+  the way it does on a phone.
+- **Accessibility and fit, tested in every part that adds or moves a control (Pass 3).** One
+  test a screen, at the level D1 allows, over the stress population of D2 (the longest
+  persona name, the longest status word, an empty state): every node with a click action
+  has a text label or a `contentDescription` and touch bounds of at least 48dp each way
+  (Material's minimum, above the workspace floor of 44); no content text is set below 12sp;
+  whatever changes with nothing tapped (the refusal notice, a status word, the "no path"
+  sentence) is a polite live region; and at 320dp, 360dp and 390dp wide, at font scale 1.0
+  and at the largest the system offers, every control the screen owns is still displayed
+  and no two clickable nodes overlap. Its RED is a control built without a label or below
+  the size, seen to fail once. If D1's outcome is (c), the same facts are read on the
+  emulator from `adb shell uiautomator dump` by the capture script. No part adds an
+  animation of its own; one that does honours the system's animator scale and says so. This
+  is croft's first accessibility check in a gate (Verified Assumption 12).
+- **Phone checks for what the emulator cannot show (Pass 3).** In any part that adds or
+  moves a text field, a bottom-anchored control or a full-height screen, on the Samsung with
+  gesture navigation: (1) keyboard down, `adb shell uiautomator dump`: the lowest control's
+  bottom edge is above the navigation bar's top edge, both numbers written down (the rung 5
+  defect was recorded this way: Send at y 2199 to 2256, the bar from 2205); (2) keyboard up:
+  the focused field and its Send or confirm control are inside the visible window, by the
+  same dump and a screenshot; (3) the top bar's text is below the status bar's bottom edge;
+  (4) a cold start in dark mode, looked at for a light flash; (5) the same screen at the
+  largest font scale. A second phone in the run is checked in its own navigation mode,
+  which is recorded.
+- **Logging (Pass 3).** The module's pattern is kept (Verified Assumption 22). Each part
+  extends it: a debug line when the place in front changes (`place: <name>`), one when the
+  theme is applied (`theme: dark=<bool> source=device|stored`), and the `state:` line gains
+  the fields the new screen shows, as counts and state names only (a count per status word,
+  the people count, `noPath=true|false|unknown`, the posture asked for and the posture in
+  effect, the relay switch and whether it admitted). A failed read or a refused action is a
+  warn line with the engine's words and is also shown on screen, never one without the
+  other. No line this plan adds carries a message body, a draft, a persona name or a
+  pairing code (Decided by agent 26); the draft text in today's line is Open Question 11.
+  The log is read with `adb logcat -d -s croft.social`, since `make logcat` shows the
+  calling app only.
+- **Checkpoints (Pass 3).** One commit a part, each with a green gate, and before the next
+  part starts: the test totals from the report; `git show --stat HEAD` read in full against
+  the part's write-set (nothing outside it, and no file from another project's app); the
+  debug build launched on the emulator and its `place:` line read in the log. Each goes in
+  the Execution Log with the part id and the commit, and a phone run adds the device, its
+  navigation mode, the font scale and the screenshot paths. Phone screenshots are committed
+  under `mocks/snaps/<slug>/phone/` and listed in that set's manifest, beside the frame
+  they are compared with (Decided by agent 24). A break found later is located by the part
+  commits: `git bisect` over the task's branch with
+  `cd android && ./gradlew :social:testDebugUnitTest`.
 - **Contested surface.** `android/social/**` is also written by sibling tasks: the
   delivery-engine plan's M1.16, M2.7c and M4.3a; the identity-and-pairing plan's M3.1d, M3.2c,
   M3.3a, M3.3b, M3.4b, M3.5c and M3.7c; the test-rig plan's MH.8b; the helpers plan's M5.1d
@@ -377,6 +503,19 @@ early is the real-constraints plan's, not this one's). Each has a Success that c
     artifact, so there is no precedent in the repository); and whether `:social` already has
     a release variant before the release-path plan's M0.5b (`./gradlew :social:tasks --all`,
     read for `Release`), which decides whether A1b can test the release label itself.
+    *Third probe (Pass 3):* a test that launches the activity and finds a text node still
+    passes if the activity never applies the theme, so also find out how a drawn colour is
+    read through the activity: capture the root to an image under Robolectric's native
+    graphics mode and read the background pixel. Record whether that works, and whether
+    Robolectric 4.14.1 runs against the module's `compileSdk = 35` as it stands or needs an
+    SDK pinned for the tests. If no pixel can be read on the JVM, the theme's wiring proof
+    is the capture script's pixel check on the emulator (A1d) under every outcome below.
+    *What is promoted, and how.* The harness lands as its own commit before A1a with one
+    test of today's screen through the activity. That test describes code that already
+    works, so it cannot begin RED; it is seen to fail once with the asserted title text
+    changed to one the screen does not have, the output goes in the Execution Log, and it
+    lands asserting today's title. Each added artifact's lock lines land in the same commit
+    (`./gradlew :social:dependencies --write-locks`, Verified Assumption 20).
   - **Success criteria:** one of three recorded outcomes, with the dependency list and its
     reasons. (a) The activity launches under Robolectric: A1a's and A1c-i's wiring tests go
     through the activity. (b) Only a composable renders: tests at that level are kept as
@@ -404,6 +543,13 @@ early is the real-constraints plan's, not this one's). Each has a Success that c
     spec-proposals plan's M0.1 list (today `received on another of <persona>'s devices`), and
     an empty state. Record where a capture set lives: `mocks/snaps/<mock-slug>/` with its own
     manifest, one directory a mock (MOCKS rule 3).
+    *Added in Pass 3.* Also try, and record the result of, the checks the script will make
+    without a person looking: `adb shell uiautomator dump` read for a named text node and
+    for a control's bounds in dp, and one background pixel of a capture compared with a
+    known colour value. And record how the script will know it failed: no emulator
+    attached, an emulator that is not arm64, no native library under `jniLibs`, the app not
+    in front after launch, a capture of zero bytes. Each of those is a refusal with words
+    and a non-zero exit in A1d, never an empty or stale set.
   - **Success criteria:** two captures (light, dark) of the same seeded state taken twice with
     identical bytes or a named reason they differ; the frame mapping written down; the seeding
     mechanism named and shown to put a two-party state on screen, or a recorded reason it
@@ -428,6 +574,15 @@ early is the real-constraints plan's, not this one's). Each has a Success that c
     lost, a peer gone, a helper dropping) is not redrawn. Name the event that republishes it
     and which plan's part provides it; if none does, that is a finding for the sibling plan
     before the screen is built, not something the screen papers over.
+    *Added in Pass 3, for every run:* (3) for each state the task shows, write the title of
+    the test that fails when the screen is optimistic, and the engine state that test
+    builds (§ Delivery shape, the claim rule); if the sibling's surface cannot be put in
+    that state from a test (no way to withhold an acknowledgement, no way to make a read
+    fail, no way to make the relay refuse), that is a finding for the sibling plan, and the
+    task does not start on a fake that accepts everything; (4) name the task's accessibility
+    and fit test and its edits to the controls test; (5) say which of the five phone checks
+    apply to the screens the task adds; (6) list the branching code the task adds and the
+    hand mutants its mutation step will run.
   - **Success criteria:** the task's Call chain, Wiring test and Write-set name real files and
     test titles, each part within three files, with a Review Log entry; the controls table
     confirmed; for each state shown, the redraw trigger named, and at least one wiring test
@@ -469,8 +624,22 @@ the TESTBED line records it and it is removed when A5b-ii closes.
    app does, what we keep, what we change and why; the owner has read the chat-list and people
    sections (recorded in the Execution Log with the date).
 2. *Verification:* `grep -c '^## Flow [1-7]' docs/FLOW-STUDY.md` prints 7;
-   `grep -c 'FLOW-STUDY' README.md` prints 1 or more; no fenced code block in the file.
-**Validation:** narrow (a document). The owner's read is the gate.
+   `grep -c 'FLOW-STUDY' README.md` prints 1 or more; `grep -c '^```' docs/FLOW-STUDY.md`
+   prints 0 (no fenced block); every backticked path in the file that starts `android/`,
+   `docs/`, `plans/`, `ops/` or `env/` exists (a loop over them with `test -e`, printing
+   each one that does not; it must print nothing, and is first shown to print a line for a
+   made-up path); `git show --stat HEAD` lists `docs/FLOW-STUDY.md` and `README.md` and
+   nothing else. Dry-run at Pass 3, before the file exists: the first command fails with
+   "No such file" and exit 2, the second prints 0, and on a scratch file with two flow
+   headings and one fenced block the first and third print 2 and 2, so each can fail.
+**Order of work (Pass 3).** The checks above are written into the pull request description
+before the notes are, so the note is written against them. Each section ends with the same
+four headings (what their app does, what we keep, what we change, why), and a later task's
+re-study edits its section in that task's own landing, with the date.
+**Validation:** narrow (a document). The owner's read is the gate. The one outward act is
+the throwaway account on a public relay of theirs: made once, with a person watching,
+nothing of the owner's entered, its location (not its credentials) on the TESTBED line, and
+deleted at A6 if their app offers deletion, or recorded there as left behind.
 
 ### A1 Theme and shell (five parts)
 
@@ -503,6 +672,31 @@ Conversations place (§ "Today's controls and where each one lives").
   scheme and is not counted as the wiring test (there is no separate content function to
   render through, Verified Assumption 4). RED at start either way: there is no scheme of ours
   today.
+  **Tests first (Pass 3), in `CroftThemeTest`, each RED before `CroftTheme.kt` has a value:**
+  1. `every text and background pair meets its floor in light and in dark`: the eight pairs
+     of croft-pwa `brand-tokens.test.ts:40-48` (ink on bg, ink-muted on bg, ink on surface,
+     link on bg, accent-ink on accent, active-ink on active, danger-ink on danger at 4.5;
+     focus on bg at 3), read from the scheme's roles as the screens use them, sixteen
+     assertions, each named in its failure message.
+  2. `the contrast function agrees with worked values`: black on white is 21; `#767676` on
+     white passes 4.5 and `#777777` on white fails it. Without this the function could be
+     wrong in the direction that passes everything, and the floor could be `>` where it
+     should be `>=`.
+  3. `the colour values are the ones in croft-pwa tokens.css`: the thirteen values a theme,
+     compared by name as a set with a table typed into the test from `tokens.css` at a sha
+     the test's comment records. Two hand copies checking each other catch a slip in
+     either; they do not catch the web tokens moving later, which the register row says.
+  4. `the device's night mode picks the scheme, and there are only two`: light gives the
+     light values, night the dark ones.
+  5. The wiring test above, by the means D1's third probe found: the background pixel of
+     the launched activity equals our `bg` in each mode. It first asserts that our `bg`
+     differs from Material's default background in both modes, so it cannot pass by
+     coincidence, and it is the test that fails if `SocialActivity` does not call
+     `CroftTheme`.
+  **Mutation step:** by hand, on the committed green state: the floor comparison `>=` made
+  `>`; the light and dark tables swapped; one pair dropped from the list; the activity's
+  `CroftTheme` call removed. Each must turn a named test red.
+  **Logging:** `theme: dark=<bool> source=device`, once when the content is set.
   **Depends on:** A0's chat-list section; D1; Open Question 1 (type).
   **Write-set:** `android/social/src/main/java/ing/croft/social/CroftTheme.kt` (new),
   `android/social/src/test/java/ing/croft/social/CroftThemeTest.kt` (new),
@@ -537,6 +731,14 @@ Conversations place (§ "Today's controls and where each one lives").
   **Wiring test:** `the installed app is labelled "Croft (dev)" on a debug build` (reads the
   application's label through the platform, per D1's harness; without it, read from the built
   APK in the verification command below).
+  **Tests first (Pass 3):** the test asserts the whole string, `Croft (dev)`, and is RED
+  because the label today is `Croft Social (dev)` (Verified Assumption 2). A label typed
+  into the manifest as the literal `Croft (dev)` would pass that test and ship the wrong
+  name on a release build, so the release half is what catches it: where D1 finds a release
+  variant, `./gradlew :social:assembleRelease` and the same `aapt2 dump badging` on the
+  unsigned release APK must read `application-label:'Croft'`, seen wrong first (it reads
+  `Croft Social (dev)` today). Where D1 finds none, that catch is the M0.5h install, as
+  Depends on says, and the box is not ticked before it.
   **Depends on:** A1a; D1 (whether `:social` has a release variant today). The debug label
   waits on nothing else. The release label is this part's too, but where it is checked
   depends on D1: if a release variant exists today, `AppLabelTest` reads the release resource
@@ -590,6 +792,25 @@ Conversations place (§ "Today's controls and where each one lives").
   the list is not built yet` (through the activity if D1's outcome is (a); otherwise a pure
   shell-state test, which is a test of the shell and not the wiring proof, plus the A1d
   capture).
+  **Tests first (Pass 3), in `CroftShellTest`, each RED because there is no shell:**
+  1. The wiring test above.
+  2. `People says the list is not built yet, with and without paired peers`: the same exact
+     sentence when the peer count is 0 and when it is 1, and no count, no "nobody" and no
+     "no one" in the place. This is the test that fails if the place is optimistic about
+     an empty graph.
+  3. `every control of today's screen is reached and used from Conversations`: the controls
+     test (§ "Today's controls", rows 2 to 9). Rows 4 to 9 are driven on two real surfaces
+     as `PairingJourneyTest` builds them (Verified Assumption 23): create a group, read
+     this device's code, type the other's, see the peer count change, invite, accept on one
+     pair and decline on another, see the member, send, read the line. Row 3 is the
+     mistyped code's notice. Row 2 cannot be reached through a surface from Kotlin today,
+     so it is driven with a hand-built state, and it names the edges of the composer's
+     rule: Send is off with a fork and a selected group, off with no fork and no selected
+     group, on with no fork and a selected group. The test holds the nine row ids as a set
+     and fails if the set it exercised is not that set.
+  4. `switching to People and back keeps the draft and the selected group`.
+  5. The accessibility and fit test for the shell (§ Delivery shape).
+  **Logging:** `place: conversations|people` on every change of place.
   **Depends on:** A1b.
   **Write-set:** `android/social/src/main/java/ing/croft/social/CroftShell.kt` (new),
   `android/social/src/test/java/ing/croft/social/CroftShellTest.kt` (new),
@@ -615,6 +836,15 @@ Conversations place (§ "Today's controls and where each one lives").
   **Wiring test:** `the hosted screen draws no title of its own and the app name appears once`
   (RED at start: there are two; at the level D1 allows). What no JVM test and no emulator can
   see is the navigation-bar overlap, so the proof of the insets is the phone run below.
+  **Tests first (Pass 3):** the title test above, written and seen red before
+  `SocialScreen.kt` is touched; the controls test of A1c-i, which must stay green with no
+  row edited (this part moves padding and removes a title, and reaches no control
+  differently). On the Samsung, before the new build is installed, the `state:` log line of
+  the installed build is read for its group and timeline counts; after `install -r` the
+  same line must show the same counts, which is how "its existing group and its lines
+  still there" is checked and not only looked at. Then the five phone checks of § Delivery
+  shape, each with its numbers or its screenshot. Check 1 is the one the rung 5 defect
+  would fail; if the padding is lost in the move it fails here and nowhere earlier.
   **Depends on:** A1c-i.
   **Write-set:** `android/social/src/main/java/ing/croft/social/SocialScreen.kt`,
   `android/social/src/main/java/ing/croft/social/CroftShell.kt`,
@@ -643,6 +873,21 @@ Conversations place (§ "Today's controls and where each one lives").
   the installed debug build → PNG files and their manifest.
   **Wiring test:** the script itself, run twice on a clean tree, and refused once on a tree with
   an uncommitted UI file (the refusal is watched, not assumed).
+  **Tests first (Pass 3).** The script is enforcement code, so its fixtures come before its
+  captures, each watched through `bash env/social-snaps.sh` itself: (1) refused, with the
+  file named, on a tree with an uncommitted file under `android/social/src/main`; (2)
+  refused with words and a non-zero exit for each failure D2 recorded (no emulator, an
+  emulator that is not arm64, no native library, the app not in front, a capture of zero
+  bytes); (3) passes on a clean tree, twice, with the two sets compared as D2 found they
+  can be. It takes `--as current|proposed`, `--out <dir>` and `--tag <word>` from its first
+  version, because A2's mock needs Current and Proposed from one script (MOCKS rule 8), and
+  its manifest names a baseline sha and a population for each file and merges on a re-run.
+  Its checks of the running app, which are the wiring proof of A1a and A1c wherever D1 left
+  one to the emulator: the two place labels are present and the app name appears once
+  (from `uiautomator dump`), and the background pixel equals our `bg` in light and in
+  dark. Those checks are run first against a build of `origin/main` as it stands before
+  A1, where they must fail. The emulator is not in `make gate` or in CI, so this proof
+  exists only when the script is run; each run's output goes in the Execution Log.
   **Depends on:** A1c-ii; D2.
   **Write-set:** `env/social-snaps.sh` with `mocks/snaps/shell/manifest.json` and the PNGs it
   writes there (one unit: the script and its output; a capture set has its own directory and
@@ -656,8 +901,13 @@ Conversations place (§ "Today's controls and where each one lives").
   **Done when:**
   1. *Behavioural:* the owner is handed full paths to a light and a dark capture of the shell
      and has looked at them.
-  2. *Verification:* `bash env/social-snaps.sh` exits 0 and lists the files; `make gate` green.
-  **Validation:** moderate.
+  2. *Verification:* `bash env/social-snaps.sh` exits 0 and lists the files; each listed
+     file exists and is not empty, and the manifest names each with its sha and population;
+     the refusals above seen; `make gate` green. The Samsung screenshots of A1c-ii are
+     committed here under `mocks/snaps/shell/phone/` and listed in the manifest. The
+     changelog line follows `CroftC/.claude/CHANGELOGS.md` (`scope: sentence`).
+  **Validation:** moderate. The paths are printed in full and the files opened in Brave for
+  the owner (`open -a "Brave Browser" <path>`); a hosted page is not used.
 
 ### Today's controls and where each one lives, task by task
 
@@ -679,6 +929,21 @@ cite Verified Assumption 16. D3 to D6 confirm the table against the code before 
 | 7 | Invite (a button of the pairing panel, enabled when a group is selected) | in Conversations, unchanged | kept with the pairing panel, row 6 | kept | replaced | A4's invitation screens (on M3.7c) |
 | 8 | Members panel | in Conversations, unchanged | kept as the same composable, on the same plain screen as row 6, for the open conversation | kept | kept | not replaced in this plan (the one-stream plan's R5 calls from a member list) |
 | 9 | Timeline and composer | in Conversations, unchanged | the conversation view | kept | kept | the conversation view (A2) |
+
+**How the table is enforced (Pass 3).** By one test, not by this prose: the controls test,
+`every control of today's screen is reached and used`, written in A1c-i (its fields are
+there) and kept in `CroftShellTest.kt`. Every part from A1c-ii to A4 runs it and may edit a
+row only in the part the "Replaced by" column names, in the same commit that lands the
+replacement, by changing how that row's control is reached and never by deleting the row.
+The test holds the row ids as a set, so a row quietly dropped fails it. In a part that
+moves a control it is RED first: the row is rewritten for the new route before the screen
+is, and seen to fail because the route does not exist yet. A row whose control is retired
+(1 in A1c-ii; 4, 6 and 7 in A4) is replaced by a row for the thing that took its place, and
+the part's Review or Execution Log entry names both. If D1's outcome is (b), the test
+renders the shell with callbacks wired to real surfaces; if (c), the same walk is done on
+the emulator by the capture script's `uiautomator` checks and run in every part's
+Verification, and the part says in its Execution Log entry that the walk is not in the
+gate.
 
 What the table does not settle, and no task assumes: a designed first-run or onboarding flow.
 After A2 a fresh install opens on an empty chat list with create-group and the control that
@@ -704,6 +969,46 @@ test that, from a fresh store, creates a group, reaches the pairing panel, pairs
 invites, accepts the record and sends, each through the control the table above gives it. The
 status words are the spec-proposals plan's M0.1 list, used exactly and no other; they are
 written here pending M0.1's walk and are corrected to its result before A2 starts.
+**Tests first (Pass 3).** Final titles are D3's; the behaviours and their edges are fixed
+here, and each is RED before its screen exists:
+1. *Held is said when nothing has left.* A message sent with no neighbour reads `held` and
+   no other status word. A screen that shows a hopeful word for a new line fails this.
+2. *Delivery is said only on the engine's word.* With a neighbour present and the
+   recipient's acknowledgement withheld, the line reads whatever word M1.16 carries for
+   that state and never `delivered to <persona>`; when the acknowledgement arrives the line
+   changes with the screen being told, not asked. A screen that always says delivered
+   fails the first half and one that always says held fails the second. If M1.16's surface
+   gives a test no way to withhold the acknowledgement, D3 reports that before A2 starts.
+3. *No word when the engine gives none.* A line whose status the view does not carry shows
+   no status word, and the set of words the screen can produce equals the set in the M0.1
+   document.
+4. *A group shows a count.* If M1.16 carries the per-member count, 0 of n, 1 of n and n of
+   n each read as a count and never as a single delivered mark.
+5. *The chat list.* No conversation (the empty sentence, shown only when the read
+   succeeded), one, and many; the longest title; opening one shows its own lines.
+6. *The fork still blocks, and only where it is.* With a hand-built state: the forked
+   conversation's composer is off, another conversation's is on, and the three edges of
+   the composer's rule from A1c-i still hold.
+7. *The controls test,* with rows 5, 6, 8 and 9 rewritten for their new routes first
+   (wiring test 2 above is this test from a fresh store).
+8. *The accessibility and fit test* for each new screen, at 320dp with the longest persona
+   name and the longest status word, at both font scales.
+**Mutation step:** the status mapping is branching code. By hand: two words swapped; the
+"no status" case given a default word; the acknowledgement condition dropped; the fork
+check read from the wrong conversation. Each must turn a named test red.
+**Logging:** `place:` gains the conversation and the pairing screen; the `state:` line
+gains a count per status word for the open conversation.
+**Phone checks:** all five of § Delivery shape, for the conversation's composer, the
+create-group field and the typed-code field (a 569-character code with the keyboard up).
+**The mock, checked and not only made:** before the page is handed over,
+`grep -c 'name="mock-version"\|name="mock-baseline"\|name="mock-proposal"' mocks/conversations.html`
+prints 3, both shas resolve (`git cat-file -e <sha>`), the `<title>` ends in the same `vN`
+as the meta, and the Revisions block has a line for it (check 44 reads these once the page
+is on main; before that they are read by hand). The claims are matched by a loop over
+`mocks/conversations.claims.json` that searches `android/social/src/test` for each test
+title and prints every title it does not find; it must print nothing, and is first shown
+to print a line for a made-up title (Decided by agent 25). A decision the owner changes
+while looking is written back into the page's decisions table in the same landing (P3).
 **Depends on:** M1.16 (and through it M1.3, M1.15), M0.1, A1, D2 (the seeding mechanism), D3.
 M1.16 lands first: it owns the engine call, the FFI surface and the journey test for the
 status words; A2 follows with the layout, the composables and the wording on screen (the
@@ -764,6 +1069,31 @@ list, and the journey test shows their next offer refused with the reason M2.7 g
 the read fails (PP.1b raises an error and never returns an empty list for a failed read), the
 screen says the list could not be read and does not say there is nobody. The "not built yet"
 words of A1c-i go in this task.
+**Tests first (Pass 3).** Final titles are D4's; each is RED before the People screen
+exists:
+1. *The list is the read.* The names on screen, as a set, equal what the people read
+   returns: none missing, none extra (sets, not a count).
+2. *Empty and unreadable are different sentences.* A read that succeeds with nobody shows
+   the empty sentence; a read that fails shows that the list could not be read, logs the
+   engine's words at warn, and shows no empty sentence. One person and many are also drawn.
+3. *"Remove" is believed only when the engine says so.* When the engine refuses the
+   removal, the person stays in the list and the refusal's words are shown; when it
+   accepts, the person leaves only after the next read no longer returns them. A screen
+   that takes the row away on the tap fails the first half.
+4. *"Remove" asks first, and says what it is.* The confirmation says it is local and is not
+   removal from a shared group; cancelling changes nothing; removing the last person
+   leaves the empty sentence.
+5. *Nothing to tap after a restart.* Through the view model: with a group already in the
+   store, and with no call to select a group, a message from the peer appears in the
+   state. RED today, since the link starts on selection (Verified Assumption 17).
+6. *The controls test* with row 6's route from the people list added, and *the
+   accessibility and fit test* for the People screen.
+**Mutation step:** by hand: the failed-read branch made to return an empty list; the
+refused removal made to drop the row; the set comparison made a count.
+**Logging:** `place: people`; the `state:` line gains the people count and
+`peopleRead=ok|failed`; a refused removal is a warn line.
+**Phone checks:** 1, 3 and 5 of § Delivery shape for the list (its last row and "remove"
+above the navigation bar), and 2 for any field the screen has.
 **Depends on:** M2.1; the delivery-engine plan's M2.7a, M2.7b and M2.7c (the local act and its
 refusal, the enforcement row, the binding and the "remove" action), not all of M2.7; the people
 plan's PP.1b (who is in the list: a peer you paired with and have not removed, read across the
@@ -777,9 +1107,9 @@ local; it is not removal from a shared Group). A list of people keyed by a hex s
 people view; how a person is named and how the list is ordered are the people plan's open
 question 3 (the owner's, before PP.1a for order and PP.2a for names), not decided here: D4
 reads what PP.1b returns and A3 shows that. The delivery-engine plan's M2.1c builds the
-no-path state in this milestone and names "A3 and A5a" for its sentence; A3 draws no such
-sentence, because decision 10's table puts it in M4, so from M2.1c until A5a the state is in
-the view and nothing on screen reads it (reported to that plan). The pairing panel stays
+no-path state in this milestone; A3 draws no sentence for it, because decision 10's table
+puts it in M4 (that plan now says the same: "A3 does not draw it"), so from M2.1c until A5a
+the state is in the view and in that plan's log and nothing on screen reads it. The pairing panel stays
 where A2 put it and the people list links to it (controls table, row 6); typed pairing is
 how a person is added in the first release.
 **Done when:**
@@ -802,6 +1132,31 @@ how a person is added in the first release.
 were paired, invitations handled per M3.7's table, and backup and restore.
 **Call chain / Wiring test / Write-set:** traced by D5. This is five surfaces and will be at
 least five parts (A4a–A4e), named then.
+**Tests first (Pass 3).** D5 names the parts and the final titles; no part is accepted
+from D5 without these behaviours, each RED before its screen exists:
+- *Camera pairing.* A person appears only when the people read returns them, not when the
+  camera has read a code; a card the engine refuses shows the refusal's words and adds
+  nobody; camera permission denied says so and leaves whatever other way to pair the
+  identity-and-pairing plan keeps; the card drawn as a code is the engine's bytes, checked
+  by reading it back.
+- *The pairing record on a person.* Each of the provenance values that plan defines (scan,
+  typed, archive) has its own words; a person with no record shows no "how and when", and
+  never a default.
+- *Invitations.* An accept that folds nothing and an accept that folds are drawn
+  differently, from the count the engine returns; a decline is a shown outcome.
+- *Backup and restore.* "Backed up" is said only after the export returns and what it
+  wrote is read back; a cancelled export says nothing was written; a wrong or damaged file
+  is refused with words; what a restore brought back is read from the store, not assumed.
+- *The controls test:* rows 4, 6 and 7 rewritten in the part that replaces each.
+- *The accessibility and fit test* for every new screen; the scan screen's controls are
+  text-labelled.
+Each part with branching code ends with the mutation step, its mutants listed by D5.
+**Logging:** `place:` for each new screen; pairing, invitation, export and import outcomes
+as state names and counts, a refusal at warn. No card, code or name is logged.
+**Phone checks:** all five, and four things only a phone shows: the camera preview and the
+scan frame clear of the status bar, the cut-out and the navigation bar; a real camera
+reading a real screen in a dim room and a bright one; the system's permission dialog; the
+system's file chooser for the backup file.
 **Depends on:** by lettered part, not by whole task. A4 needs the identity-and-pairing plan's
 engine and FFI parts only: M3.2b (the card's chat section checked across the FFI), M3.3a and
 M3.3b (the card drawn as a code; the camera reads a card), M3.4a (the pairing record stored and
@@ -870,7 +1225,8 @@ and A5b-ii.
   **Call chain:** starts as Verified Assumption 4; from the shell on it depends on what M4.3a
   (the posture mechanism behind a setting) and the delivery-engine plan's M2.1c (the no-path
   state carried in the view when true) land. M4.4 lands no code: it is a measurement, the
-  Pixel on LTE with no helper, and it reads this part's sentence on the phone.
+  Pixel on LTE with no helper, read from the log; neither it nor this part waits on the
+  other, and its runbook also records what the screen showed if this part has landed.
   Traced by D6, first run.
   **Wiring test:** not nameable today (D6). Its shape: a journey test that changes the
   background choice on the settings screen and reads the mechanism's state back through the
@@ -879,15 +1235,44 @@ and A5b-ii.
   and not asked (Verified Assumption 17; D6 names the event that republishes on a path lost
   or found, and if no part provides one that is a finding for the delivery-engine plan before
   this part is built).
+  **Tests first (Pass 3).** Final titles are D6's; each is RED before its screen exists:
+  1. *"No path" has three states.* The view says there is no path: the sentence shows. The
+     view says there is one: it does not. The view has not said yet (a fresh launch, before
+     the first signal): it does not show, and nothing on screen implies a path either. A
+     sentence drawn from "no helper is on", or shown by default until a peer is heard,
+     fails one of the three.
+  2. *It comes and goes untouched.* Through the view model, the state flips with no action
+     from the test and the screen follows, in both directions.
+  3. *The background choice shows what is in effect, not what was picked.* With the choice
+     stored as on and the mechanism reporting that the service is not running or the
+     exemption was not granted, the screen says the choice is not in effect. With the
+     mechanism reporting it running, it says so. A row that reads the stored preference
+     fails the first.
+  4. *The theme choice.* Before any choice the device decides; a stored light or dark
+     overrides the device in both directions; there is no third stored value.
+  5. *The wording check (the last part).* The set of posture strings on screen equals the
+     set of product strings in `docs/PLATFORM-POSTURE.md`, read from that file by the
+     test; RED while the provisional strings stand, and nothing marked provisional remains.
+  6. *The controls test* with a route to the settings place, and *the accessibility and
+     fit test* for it; the "no path" sentence is a polite live region.
+  **Mutation step:** by hand: the unknown state folded into "no path"; the row made to read
+  the stored choice; the stored theme ignored; one posture string altered.
+  **Logging:** `place: settings`; the `state:` line gains `noPath=true|false|unknown` and
+  the posture asked for and in effect; the delivery-engine plan's M2.1c writes the same
+  state to its own log target, so the two lines can be read side by side on a phone.
+  **Phone checks:** 1, 3 and 5 for the settings place; the system's battery-exemption
+  dialog and the service's notification as each phone's maker draws them, which no
+  emulator shows.
   **Depends on:** the real-constraints plan's results, read from the Measured tables in
   `docs/PLATFORM-POSTURE.md`; the delivery-engine plan's M4.3a and M2.1c; A4; D6. Not M4.4:
-  before Pass 2 this part waited on M4.4 for the signal while M4.4's own Success needs this
-  part's sentence on the screen, each waiting on the other; the state is built by M2.1c, so
-  the dependency points there, and M4.4 depends on A5a (reported to that plan, whose M4.4
-  lists only M4.2). M4.3a owns
+  it is a measurement that builds nothing, the state is built by M2.1c, and the
+  delivery-engine plan now says the same from its side (read at Pass 3: M4.4 depends on
+  M4.2 and "nothing of the social-app plan's A5a", and its runbook records the screen if
+  A5a has landed). So the sentence is proven by this part's own tests and its own phone
+  run, below. M4.3a owns
   the mechanism, the FFI surface and the journey test for the setting; A5a owns the screen and
   its wording and follows it (the ownership rule in § Delivery shape). In the other direction:
-  M4.3b (the measurement on the built app), M4.4 (the no-helper cellular run) and M4.7
+  M4.3b (the measurement on the built app) and M4.7
   (`croft-social-v0.3.0`, "with the posture setting") depend on A5a. A5a depends on nothing in
   the helpers plan, and M4.7 no longer waits on M5.
   The order with M4.3b, stated once because the words used to circle (the screen must match
@@ -896,7 +1281,7 @@ and A5b-ii.
   provisional; then M4.3b measures on the built app and writes the strings into
   `docs/PLATFORM-POSTURE.md`; then A5a's last part, the wording check, sets the screen's
   strings to the measured ones and removes the provisional mark; then M4.7. M4.3b's
-  Depends-on names only M4.3a and MH.8 today (reported to that plan).
+  Depends-on names M4.3a, MH.8 and this part's screen (read at Pass 3).
   **Write-set:** traced by D6; expected to be three or four parts by screen (settings place
   and theme; background choice; the "no path" sentence; the wording check after M4.3b), each
   within three files. `CHANGELOG.md` is in it.
@@ -917,9 +1302,13 @@ and A5b-ii.
      screen equal to the product strings in `docs/PLATFORM-POSTURE.md` after M4.3b; phone
      screenshots beside the approved frame, as A2.
   **Validation:** broad, on both phones on Wi-Fi [device: android x2] (TESTBED claim and
-  device queue first). The run with the Pixel on LTE and no helper is the delivery-engine
-  plan's M4.4, which follows this part and reads its sentence; a wrong sentence seen there
-  reopens A5a. The LTE run with the relay on is the helpers plan's M5.1f, after A5b-i.
+  device queue first). The sentence's own run: with both apps open on a conversation, the
+  Samsung's Wi-Fi is turned off, the sentence appears on the other phone with nothing
+  tapped, the Wi-Fi is turned back on, and it goes; the `noPath` log line is read beside
+  each screenshot. The run with the Pixel on LTE and no helper is the delivery-engine
+  plan's M4.4, which does not wait on this part; if it records a screen that disagrees
+  with its log, that reopens A5a. The LTE run with the relay on is the helpers plan's
+  M5.1f, after A5b-i.
 - [ ] **A5b M5's surfaces: one setting per helper (two parts).** In the settings place A5a
   made, one switch per helper, each named for what it is. Re-study of flow 7 before A5b-i.
   The order across the two plans: the helpers plan's M5.1d, then A5b-i, then its M5.1e and
@@ -940,6 +1329,21 @@ and A5b-ii.
   not the stored switch; and one, through the view model, that shows no "no path" sentence
   while the relay gives a meeting point and shows it again when the relay is turned off, with
   the screen told to redraw and not asked (Verified Assumption 17).
+  **Tests first (Pass 3).** Final titles are D6's; each is RED before the row exists:
+  1. *The relay's row has four states and four wordings:* off; on and not yet answered; on
+     and admitted; on and refused, with the relay's words. A row that says the relay is
+     working because the switch is on fails the second and the fourth. If M5.1d's surface
+     gives a test no way to make the relay refuse or stay silent, D6 reports that first.
+  2. *Turning it off is also observed:* the row says off when the engine reports the relay
+     gone, not when the switch moves.
+  3. *"No path" with a relay:* absent while the relay gives a meeting point, back when it
+     is turned off, unknown still shows nothing; untouched, as A5a's test 2.
+  4. *The controls test* and *the accessibility and fit test* for the helper section; the
+     row's live line is a polite live region.
+  **Mutation step:** by hand: admitted read from the switch; the refused state folded into
+  "not yet answered"; the "no path" sentence tied to the switch.
+  **Logging:** the `state:` line gains the relay switch and `admitted=yes|no|refused|unknown`;
+  a refusal is a warn line with the relay's words.
   **Depends on:** the helpers plan's M5.1d; A5a; D6. Nothing later in that plan: not its
   M5.1e, M5.1f or anything of M5.2. In the other direction, the helpers plan's M5.1e (the
   phone run with the relay on) depends on A5b-i, and M5.1f follows M5.1e; M5.1e's Depends-on
@@ -960,7 +1364,9 @@ and A5b-ii.
      it admitted this device; "no path to this person right now" is absent while the relay
      gives a path and returns, with nothing tapped, when the relay is turned off.
   2. *Verification:* `make gate` green with D6's wiring tests for this part.
-  **Validation:** moderate: tests, then the emulator. The two phones with the relay on are
+  **Validation:** moderate: tests, then the emulator, then one look at the settings place
+  on the Samsung at the default and the largest font scale, with phone checks 1 and 5
+  (Decided by agent 27; it needs no relay and no second phone). The two phones with the relay on are
   the helpers plan's M5.1e run and the Pixel on LTE its M5.1f run, both after this part; a
   wrong row or a wrong sentence seen in either reopens A5b-i.
 - [ ] **A5b-ii The meer setting, and `held by <helper>`.**
@@ -977,6 +1383,22 @@ and A5b-ii.
   and off on the settings screen and reads its state back through the session; and one,
   through the view model, that shows a message as `held by <helper>` only while a helper
   holds it and never as delivered until the recipient's own device acknowledges.
+  **Tests first (Pass 3).** Final titles are D6's; each is RED before its screen exists:
+  1. *Custody is not delivery.* With a helper holding the message and the recipient's
+     acknowledgement withheld, the line reads `held by <helper>` and never
+     `delivered to <persona>`; when the acknowledgement arrives it changes, untouched.
+  2. *Only while held.* Before the helper takes it and after the helper no longer has it,
+     the line does not say `held by <helper>`; what it says after the window is whatever
+     state M5.2c carries, and nothing if it carries none.
+  3. *The meer's row* has the same four states as the relay's row, and the retention
+     window on it is the value M5.2c declares, read through the session, not typed into
+     the screen.
+  4. *The controls test,* *the accessibility and fit test,* and the word-set test of A2
+     again, now with `held by <helper>` in both sets.
+  **Mutation step:** by hand: custody mapped to delivered; the row's state read from the
+  switch; the window made a literal.
+  **Logging:** the `state:` line gains the meer switch, its live state and the count of
+  lines held by a helper.
   **Depends on:** the helpers plan's M5.2c (and through it M5.2b and M5.1e); A5b-i; D6. M5.2c
   owns the engine call, the FFI surface and the journey test; A5b-ii follows with the screen.
   In the other direction: the helpers plan's M5.2d (the phone run with the meer) and M5.4
@@ -994,8 +1416,9 @@ and A5b-ii.
   2. *Verification:* `make gate` green with D6's wiring tests for this part; phone
      screenshots beside the approved frame, as A2.
   **Validation:** broad: tests, the emulator, then both phones [device: android x2] (TESTBED
-  claim and device queue first), which may be the helpers plan's M5.2d run if the two
-  sessions agree it.
+  claim and device queue first). It is this part's own run unless the helpers plan's
+  session has agreed, in writing in both worktrees' `FEATURE.md`, to take these checks into
+  its M5.2d run; an agreement not written down means two runs.
 
 ### A6 Close-out
 
@@ -1003,13 +1426,21 @@ and A5b-ii.
   removed from the test phone and the TESTBED line with it; the worktree
   `worktrees/social-app` removed; the State cell of this plan's row in the parent's family table
   updated (a discovery PR); Discoveries, each answering "which pass should have caught this?".
+  *Checks (Pass 3), each of which can fail:* `git worktree list` shows no `social-app`;
+  `grep -c ArcaneChat` over `CroftC/.claude/TESTBED.md` prints 0 and
+  `adb shell pm list packages` on the Samsung shows no ArcaneChat package; the study
+  account is deleted or recorded as left; the controls test's row set is read once more
+  against the table; every mutation survivor recorded as a real gap has a test or a
+  `TODO.md` line; the `TODO.md` lines A1d filed (the copied colours, the `themes.xml`
+  comment, the croft-pwa accessibility paragraph) are each done or still listed; and every
+  box above is ticked from an Execution Log entry that names a commit, or says why not.
 
 ## Open Questions
 
 All five questions this plan opened with were answered in the walk (decisions 4–9). The Pass 1
 walk has since answered question 2 below, the start gate (header, walk item P1-1: "12") and the
-cellular-leg cycle A5a carried as a risk (walk item P1-6). Pass 2 added 8, 9 and 10. Open now:
-1, 3, 4, 5, 7, 8, 9 and 10; none is BLOCKING. One owner question in another plan bears on a
+cellular-leg cycle A5a carried as a risk (walk item P1-6). Pass 2 added 8, 9 and 10 and
+Pass 3 added 11. Open now: 1, 3, 4, 5, 7, 8, 9, 10 and 11; none is BLOCKING. One owner question in another plan bears on a
 task here: the release-path plan's Q6 (does the development build get its own application
 id), PHASE-GATED there before its M0.5b, which A1b cites.
 
@@ -1060,6 +1491,14 @@ id), PHASE-GATED there before its M0.5b, which A1b cites.
     runs from the app be "a social-app task added when M1.7 lands". No such task is here, and
     none is added until the delivery-engine plan's M1.7 lands and says what the command
     calls; recorded so the hand-off is not lost.
+11. **PHASE-GATED (before the first published build, M2.6), the owner's.** Today the app
+    writes the text being typed into the phone's debug log each time something is done
+    (`SocialActivity.kt:160`, Verified Assumption 22). That was harmless in a build only we
+    install; a published build would do the same on a stranger's phone. Options: take the
+    text out of that line when A2 replaces the composer (the reviewer's recommendation);
+    keep it in development builds only; keep it. No task changes that line until answered,
+    and no line this plan adds carries what a person wrote (Decided by agent 26). Found at
+    Pass 3; not yet walked.
 
 Decided by agent (the owner can override any of these):
 
@@ -1121,9 +1560,11 @@ Decided by agent (the owner can override any of these):
     tested in A1b if D1 finds a release variant today, and otherwise read at the release-path
     plan's M0.5h install; because "whichever lands second checks" named no one.
 19. Decided by agent: A5a depends on the delivery-engine plan's M2.1c for the no-path state,
-    not on M4.4, and M4.4 depends on A5a; because M4.4 is a measurement that needs the
-    sentence on screen and builds nothing. A5a's wording is provisional until M4.3b has
-    measured, and A5a's last part sets it to the measured strings.
+    not on M4.4, and M4.4 does not depend on A5a either (corrected at Pass 3 to agree with
+    that plan as it now reads); because M4.4 is a measurement read from the log that builds
+    nothing, and A5a proves its sentence in its own tests and its own phone run. A5a's
+    wording is provisional until M4.3b has measured, and A5a's last part sets it to the
+    measured strings.
 20. Decided by agent: A5b is two parts, A5b-i (the relay setting; after the helpers plan's
     M5.1d, before its M5.1e) and A5b-ii (the meer setting and `held by <helper>`; after its
     M5.2c), because as one task it waited on M5.2c, which waits through M5.2b on M5.1e, which
@@ -1132,6 +1573,27 @@ Decided by agent (the owner can override any of these):
     the default and the largest font scale, laid beside the approved frame, and a mismatch
     reopens the mock; because captures come from the emulator and the phones differ in font,
     scale, density and navigation.
+22. Decided by agent: the controls table is enforced by one test kept in `CroftShellTest.kt`
+    from A1c-i on, edited row by row only in the part that lands a row's replacement;
+    because a table in prose is checked by nobody, and a separate test file would have
+    been A1c-i's fourth.
+23. Decided by agent: the mutation step in a part with branching Kotlin is a short list of
+    named mutants run by hand under the commit-first rule, not a mutation tool; because
+    the repository has none for Kotlin and a new dependency for it is not this plan's to
+    add. The owner may ask for a tool instead.
+24. Decided by agent: phone screenshots are committed under `mocks/snaps/<slug>/phone/`
+    and listed in that set's manifest; because "kept with the run's record" named no
+    place, and they are compared with the frames in that directory.
+25. Decided by agent: a mock's claims are matched to test titles by a command run in the
+    task's Verification, not by a test in the gate; because `MOCKS.md` rule 7 is
+    provisional outside fun, and the command still fails on a missing title.
+26. Decided by agent: log lines this plan adds carry counts and state names only, never
+    what a person wrote, a name or a pairing code; because the first published build
+    comes from this module. The existing line that prints the draft is Open Question 11.
+27. Decided by agent: A5b-i has one look on the Samsung at two font scales in addition to
+    its tests and the emulator; because the helper rows are new controls at the bottom of
+    a scrolling place, and the phone runs that would otherwise show them belong to another
+    plan and come after this part is called done.
 
 ## Review Log
 
@@ -1495,58 +1957,137 @@ were being edited at the same time and were read as they stood.
 - Not verified, stated so: nothing was built or run on a device; D1 and D2 are unrun; the
   line numbers inside `ffi/src/session.rs` were taken from Pass 1 and lens C, not re-read.
 
+### Pass 3: Quality Gates — 2026-12-21
+
+Run by a fresh agent (general-purpose, model fable) that did not write the plan; edits re-checked and committed by the main session.
+
+Deliverable: the Android messaging app rebuilt in place, one milestone's screens at a time, and done is observed as `make gate` green with tests that reach each screen through the activity, a controls test that still reaches everything today's screen offers, and phone screenshots laid beside an owner-approved captured frame. Spot-check: croft `origin/main` `a5a154f`, worktree HEAD `4dd0435`; `git diff --stat 739c50a HEAD -- android ffi core Makefile docs README.md .github` prints nothing and `git log --oneline a5a154f..origin/main -- android/social ffi plans` prints nothing. Read in full: `SocialActivity.kt`, `android/social/build.gradle.kts`, the manifest, `SocialScreen.kt:36-120`, `SocialSurface.kt:255-290`, `Makefile:36-80`, the test titles of the three journey test files, `CroftC/.claude/MOCKS.md`, the non-web paragraph of croft-pwa `ACCESSIBILITY.md`, `MOBILE-FIRST.md` on widths and tap targets, `brand-tokens.test.ts:36-50`. Sibling plans were read as they stood (the delivery-engine plan had uncommitted edits) for every arrow this plan states. Only this file was edited. Nothing was built or run on a device.
+
+**TDD ordering:**
+- No part named an order of work. § Delivery shape now fixes it for every part: tests written and seen to fail for a stated reason, then code, then the gate, then the report read.
+- Each of A1a, A1b, A1c-i, A1c-ii and A1d gained a "Tests first" block naming the behaviours and their edges. A1a: sixteen pair assertions, worked contrast values at the 4.5 boundary, the colour set against a second hand copy, the two schemes, and a pixel read through the activity. A1c-i: the three edges of the composer's rule, the People sentence at peer counts 0 and 1.
+- A2, A3, A4, A5a, A5b-i and A5b-ii cannot name final titles before their discovery runs. Each gained the behaviours no title may omit, and D3 to D6 must now return the titles against that list.
+- The controls table was stated and enforced by one test in A2 only. It is now one test written in A1c-i, kept in `CroftShellTest.kt`, run in every part to A4, holding the row ids as a set, edited only in the part that lands a row's replacement (Decided by agent 22).
+- Every part whose Kotlin branches ends with a hand-run mutation step, its mutants named (Decided by agent 23).
+
+**Tests that can fail:**
+- The second pass's worry held on reading: a test that finds a text node through the activity still passes when the activity never applies the theme. D1 gained a third probe (read a drawn pixel through the activity), A1a's wiring test compares the background with our `bg` after asserting it differs from Material's default, and where D1 leaves the proof to the emulator the capture script makes the same check and is first run against a build that must fail it.
+- A capture a person looks at is not a proof. A1d's script now asserts what it captured (place labels present, the app name once, the background pixel) and refuses with words on five named failures.
+- The claim rule had a test in A5a and A5b-i only. Every part that shows a state now has a test built to fail when the screen is optimistic: a send with no neighbour, an acknowledgement withheld, a refused "remove", a failed read, a switch on while the relay refuses, a state not yet known. Where a sibling's surface cannot be put in that state from a test, the discovery run reports it and the task does not start on a fake that accepts everything.
+- A1b's debug test would pass with the label typed as a literal. The release build's label is the catch, by `aapt2` where a release variant exists and at M0.5h where it does not.
+- The harness test D1 promotes describes working code and cannot begin RED. It is seen to fail once with a changed title before it lands.
+- A green exit code is not read alone: the module's own build file records a skipped test task reported as a pass (Verified Assumption 21), so each part reads the test report and the running total.
+- Dry-run now: A0's three `grep -c` commands, on the missing file (exit 2, "No such file"), on `README.md` (0) and on a scratch file with two headings and a fenced block (2 and 2); `ls` of the pinned toolchain and of `aapt2` (both present); `which aapt aapt2` (neither on `PATH`, as the plan says). Not run: anything that builds.
+
+**Observability:**
+- The plan named no logging. § Delivery shape now states the module's existing pattern (Verified Assumption 22) and what each part adds: a `place:` line, a `theme:` line, and state names and counts on the `state:` line for whatever the new screen shows, with refusals and failed reads at warn. Each task names its fields.
+- No line this plan adds carries what a person wrote, a name or a pairing code (Decided by agent 26). Today's line prints the draft text; that is Open Question 11, the owner's.
+- `make logcat` does not show this module's tag; the command that does is written down.
+
+**Debugging readiness:**
+- A Checkpoints rule: one commit a part, the totals, the diff read against the write-set, a launch on the emulator with the `place:` line read, an Execution Log entry, and `git bisect` over the part commits.
+- A1c-ii checks an update over existing data by the group and timeline counts in the log before and after, not by looking.
+- Phone screenshots have a place, `mocks/snaps/<slug>/phone/`, in the set's manifest (Decided by agent 24).
+
+**Validation calibration:**
+- Five phone checks for what the emulator cannot show (the navigation bar by numbers, the keyboard, the status bar, a dark cold start, the largest font scale) are stated once and applied by name in A1c-ii, A2, A3, A4, A5a and A5b-i. A4 adds four that need a real camera and the system's own dialogs.
+- A5b-i was tests and the emulator only, with new controls at the bottom of a scrolling place; it gained one look on the Samsung (Decided by agent 27).
+- A0's one outward act, a throwaway account on a public relay, is stated as supervised, with nothing of the owner's entered, and undone or recorded at A6.
+- A5b-ii's "may be the helpers plan's run if the two sessions agree" became a rule: its own run unless the agreement is written in both worktrees.
+- A6 gained checks that can fail.
+
+**Concurrency honesty:**
+- Map confirmed; sequential plan. No write-set grew: the controls test lives in a file A1c-i already writes, and the README line for `mocks/` went to A2's mock part because A1d is at three entries.
+
+**Discovery (if Phase 0 exists):**
+- D1 `promote` into A1a, now with how the promoted test is seen to fail. D2 `promote` into A1d, now with the script's own checks and its failure cases. D3 to D6 `throwaway`, each run now also returning the optimism test, the accessibility test, the phone checks that apply and the mutants.
+- Resolved now by reading, moved to Verified Assumptions 20 to 24: what the build file has and lacks, the lock command, the skipped-test trap, the logging pattern, which states the existing tests can build without a screen (a fork is not one of them), and the workspace rules a screen is held to.
+- Not resolvable by reading, left to run: whether the activity launches under Robolectric with the native library, whether a pixel can be read, whether a release variant builds today, and how a two-party state is seeded on one emulator.
+
+**Coherence:**
+- One statement was wrong against a sibling as it now reads. This plan said the delivery-engine plan's M4.4 depends on A5a; that plan now says neither waits on the other and the no-path state is read from its log. A5a's Call chain, Depends on and Validation, and Decided by agent 19, were replaced in place, and A5a's sentence is proven by its own run (the Samsung's Wi-Fi off and on). Two notes marked "reported to that plan" were found already answered there (M4.3b names A5a; M2.1c says A3 does not draw the sentence) and now say so.
+- Accessibility and fit were cited as rules and tested nowhere. One test a screen now checks names, 48dp targets, 12sp, live regions, three widths and two font scales over the stress population.
+- The mock rules were followed in wording; A2 now has commands that check the page's three metas, its shas, its title, and each claim's test title (Decided by agent 25), and writes changed decisions back into the page.
+- Scope: nothing added serves anything but the deliverable. The plan still solves its stated problem.
+- Still open across plans, an engineering finding and not the owner's: no part of any plan is named as telling the screen to redraw when a state changes with no artifact arriving. D3 and D6 report it before A2 and A5a are built.
+
+**Documentation impact:**
+- Added: the `mocks/` directory and where its README line and `MOCKS.md` row are written; the build file and lockfile in the harness commit. Every listed file has a task. No end-of-plan documentation task exists.
+
+**Owner questions.** None BLOCKING. PHASE-GATED: 1, typefaces (A1a); 3, the fork and the composer (A2, through M0.3's walk); 9, a first-run screen (A2's mock, at the latest M2.6); 11, the draft text in the log (M2.6), new in this pass and not yet walked; 7, the fork screen's builder (the delivery-engine plan's M4.6); 8, the second-device screen's builder (the identity-and-pairing plan's M3.9). ADVISORY: 4, 5 and 10. In another plan, bearing on A1b: the release-path plan's Q6.
+
+**Confirmed ready:** yes, to begin at D1, D2 and A0 once the parent plan is ACCEPTED, which is the start gate the owner set and not an open question of this plan. Each later task starts only when its named sibling parts have landed and its discovery run has returned what this pass now requires of it.
+
 ## Execution Log
 
 Empty. Nothing is started.
 
 ## Next pass
 
-Paste: `/phase-plan pass3 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-social-app.md`
+Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-social-app.md`
 
-- **Plan:** the path above; in croft it is `plans/2026-12-21-plan-social-app.md`.
-- **Base:** croft `origin/main` `a5a154f`, worktree HEAD `5f4a25a` at the Pass 2 vetting;
-  discovery `origin/main` `1c3be6b`. The work rides croft PR 39 and discovery PR 89, both
-  open. The family is twelve plans. Re-check with
-  `git -C /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft rev-parse origin/main`
-  and read `git log --oneline a5a154f..origin/main -- android/social ffi plans`.
-- **Branch and worktree:** `claude/drystone-apply`,
-  `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft`.
-- **Pass file:** `/Users/cpettet/git/chasemp/coding-agents/skills/phase-plan/pass3.md`.
-- **Commit OK:** none standing; the main session commits plan edits.
-- **Locked decisions:** the owner's 1–3 and walked 4–10 in § Approach (parent decisions
-  45–51); the Pass 1 walk's answers: nothing in this plan starts before the parent is
-  ACCEPTED (P1-1, "12"); the people plan is the home of the people view's facts (P1-2, "I
-  think 5 and that includes 4 potentially?"); the relay leg of the cellular run is M5's
-  (P1-6, "Accept all as recommended"); the standing rules, above all that no file of
-  ArcaneChat, Delta Chat or Briar enters the tree. Decided by agent 1 to 21 are the
-  agent's and the owner may override any.
+- **Plan:** the path above; in croft it is `plans/2026-12-21-plan-social-app.md`. All three
+  planning passes are done (Review Log: `Pass 3: Quality Gates — 2026-12-21`).
+- **Base:** croft `origin/main` `a5a154f`, worktree HEAD `4dd0435` at Pass 3; discovery
+  `origin/main` `1c3be6b`. The plan rides croft PR 39 and discovery PR 89. The family is
+  twelve plans. Before the first task, re-check with
+  `git -C /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft rev-parse origin/main`,
+  read `git log --oneline a5a154f..origin/main -- android/social ffi plans`, and re-read
+  Verified Assumptions 1 to 24 against any file that log names.
+- **Branch and worktree for execution:** a new worktree
+  `/Users/cpettet/git/chasemp/CroftC/worktrees/social-app/croft`, branch `claude/social-app`,
+  with its `FEATURE.md` (§ Delivery shape). It does not exist yet. Until it does, the plan
+  file is edited on `claude/drystone-apply`.
+- **Pass file:** `/Users/cpettet/git/chasemp/coding-agents/skills/phase-plan/execute.md`.
+- **Commit OK:** none standing. Ask before the first commit; push and open pull requests
+  without asking; ask before merging.
+- **What must be true before the first task starts.**
+  (1) The parent plan is ACCEPTED by the owner. Nothing here starts before that, the
+  discovery tasks and A0 included (walk item P1-1, "12").
+  (2) No owner question is BLOCKING. Before A1a: Open Question 1 (do the two typefaces come
+  to Android now). Before A1b's release half and before a release build is put on a phone:
+  the release-path plan's Q6 (does the development build get its own application id).
+  (3) Any session holding a worktree on croft that writes `android/social` has been
+  messaged (§ Delivery shape, Contested surface).
+- **Order of the first tasks.** D1 and D2 (probes, in the new worktree; their results go to
+  Verified Assumptions and the Review Log before any part starts). A0 (the study; the
+  device part needs a `testbed--` claim and a seat in the device queue; the owner reads the
+  chat-list and people sections). Then A1 as one pull request of five commits, in order:
+  the harness commit if D1 adds dependencies, A1a, A1b, A1c-i, A1c-ii (one run on the
+  Samsung), A1d (captures handed over as full paths). Then A2 when the delivery-engine
+  plan's M1.16 and the spec-proposals plan's M0.1 have landed, starting with D3.
+- **Locked decisions:** the owner's 1 to 3 and walked 4 to 10 in § Approach (parent
+  decisions 45 to 51); the Pass 1 walk's answers (P1-1 "12"; P1-2 "I think 5 and that
+  includes 4 potentially?"; P1-6 "Accept all as recommended"); the standing rules, above
+  all that no file of ArcaneChat, Delta Chat or Briar enters the tree. Decided by agent 1
+  to 27 are the agent's and the owner may override any.
 - **Open items.**
-  Owner questions, none BLOCKING: 1 (typefaces, before A1a); 3 and 7 (the fork, through
-  M0.3's walk); 8 (the second-device screen, before M3.9); 9 (a first-run screen, before
-  A2's mock is approved); 4, 5 and 10 advisory. In another plan and bearing on A1b: the
-  release-path plan's Q6.
-  Unrun: D1 and D2, each widened in Pass 2.
-  Owed by sibling plans, reported and not written from here: the delivery-engine plan's
-  M4.4 to depend on A5a and to stop saying "the released app" (M4.7 comes after it), its
-  M4.3b to depend on A5a's screens, its M2.1c to drop "A3" as a home of the no-path
-  sentence, and M2.1c or M1.16 to say what makes the view republish when a state changes
-  with no artifact; the helpers plan's M5.1e to depend on A5b-i, its M5.2d and M5.4 on
-  A5b-ii, its M5.1f to say it records the screen and A5b-i does not wait on it, and its
-  mentions of "A5b" to name the part; the release-path plan's "A1b follows M0.5b" to read
-  "A1b's release-label check" and its M0.5h expectation to allow for "Croft"; the
-  identity-and-pairing plan's M3.9 to name its missing screen; the test-rig plan's MH.8b to
-  name A1c-i. Confirm each against the sibling as it then reads.
-- **Risk targets for the quality gates, in this order:** (1) the controls table: is every
-  row's home really reachable in every task, and does Decided by agent 14 invent anything
-  the app does not do today; (2) the redraw trigger: no part of any plan is yet named as
-  providing a republish on a path lost or found, and A5a, A5b-i and M4.4 all rest on it;
-  (3) D1's three outcomes: does outcome (b) or (c) leave A1a, A1c-i and A1c-ii each with a
-  proof that would fail if the activity did not call the theme or the shell; (4) the mock
-  rules on an Android surface: can D2's seeding put a two-party state on one emulator, and
-  if not, what the owner is shown; (5) A5a's four-step order with M4.3b and whether its
-  last part is small enough to be a part; (6) the A5b split against the helpers plan as it
-  reads after its own vetting; (7) the five-case rollback, above all after M2.6.
-- **Deliverable and done-when for Pass 3:** the quality gates of the pass file run on this
-  plan, each gate answered from the plan and the code or written as an open question or a
-  discovery item where it cannot be; a `Pass 3` entry in the Review Log; Status updated; and
-  this section rewritten for execution.
+  Owner questions, none BLOCKING. PHASE-GATED: 1 (typefaces, before A1a); 3 (the fork and
+  the composer, before A2, through M0.3's walk); 9 (a first-run screen, before A2's mock
+  is approved and at the latest before M2.6); 11 (the draft text in the debug log, before
+  M2.6; found at Pass 3 and not yet walked); 7 (the fork screen's builder, before the
+  delivery-engine plan's M4.6); 8 (the second-device screen's builder, before the
+  identity-and-pairing plan's M3.9). ADVISORY: 4, 5, 10.
+  Unrun: D1 and D2. D3 to D6 run at the start of their tasks.
+  Owed by sibling plans, read again at Pass 3. Still not written there: the release-path
+  plan says A1b as a whole follows its M0.5b, where only the release-label check does, and
+  its M0.5h tells the owner to expect "Croft Social (dev)" on the release build; the
+  test-rig plan's MH.8b depends on "the social-app plan's rebuild" and should name A1c-i;
+  and no plan names what makes the view republish when a state changes with no artifact
+  arriving (the delivery-engine plan's M2.1c or M1.16 is the likely home). Found already
+  written there: M4.4 and A5a do not wait on each other; M4.3b names A5a; M2.1c says A3
+  does not draw the no-path sentence; the helpers plan's M5.1e, M5.1f and M5.4 name the
+  A5b parts. Confirm each against the sibling as it then reads.
+- **Risk targets for execution, in this order:** (1) D1's outcome: if the activity does not
+  launch under Robolectric, the theme's and the shell's wiring proofs live in the capture
+  script on the emulator, outside the gate, and every part must run it; (2) the redraw
+  trigger, on which A2's second state, A5a and A5b-i rest; (3) D2's seeding of a two-party
+  state on one emulator, without which A2's Proposed frame cannot be captured as the mock
+  rules require and the owner is told before the mock is drawn; (4) the controls test: a
+  row edited outside the part that replaces it; (5) a sibling's surface that gives a test
+  no way to build the refused or not-yet-known state, which would leave an optimism test
+  unwritable; (6) the navigation-bar and keyboard checks, which only the Samsung run shows.
+- **Deliverable and done-when for the next step:** D1 and D2 run with their results in
+  Verified Assumptions, then A0 and A1 landed: the gate green with the theme, label and
+  shell tests and the controls test, the Samsung run of A1c-ii recorded with its numbers,
+  and the owner handed full paths to a light and a dark capture of the shell.
