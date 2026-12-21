@@ -439,11 +439,10 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     meer part of A5b (the meer setting and the status beside a message) depends on M5.2c, and
     is done before M5.2d's phone run and before M5.4. The split and its ids are the social-app
     plan's to write; that plan already expected A5b's write-set to be "two parts (the relay
-    setting; the meer setting and its status)". Its own Pass 2 vetting, running beside this
-    one, was writing the two parts as A5b-i and A5b-ii when this was written, with A5b-i the
-    relay part by its order line; the ids were read from uncommitted text and are confirmed by
-    the main session before this plan is committed. Until then this plan says "the relay part"
-    and "the meer part".
+    setting; the meer setting and its status)". Confirmed by the main session against the
+    social-app plan as committed (2026-12-21): the relay part is **A5b-i** (after M5.1d, before
+    M5.1e) and the meer part is **A5b-ii** (after M5.2c). Where this plan says "the relay part"
+    and "the meer part" of A5b, those are the ids.
     **Depends on:** M5.1b, M5.1c, M5.1g; the relay part of social-app A5b follows this part's
     wiring and both are done before M5.1e's phone run. **Risks:** a stored "relay on"
     rendered as "relay in use"; the screen must read a live signal (croft `CLAUDE.md`, the
@@ -500,8 +499,8 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     in M5.3. *Tier (plan decision 31):* phones only; not at T1 or T2, with the reason stated:
     the thing measured is one carrier's NAT, which no rig tier models.
     The same run also records what the screen says when no path is found with the relay on:
-    the social-app plan's A5b (its relay part) relies on this run to confirm its "no path"
-    sentence on LTE.
+    the social-app plan's A5b-i draws that sentence before this run, and this run is where it is
+    confirmed on LTE (the run depends on the screen; the screen does not wait on the run).
     *How each result is read.* The run sends a fixed number of messages each way and waits a
     fixed time for the path to become direct; both figures are written in the runbook entry
     before the run, not after. Five results are possible, and each has its row and its
