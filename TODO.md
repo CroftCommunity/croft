@@ -12,10 +12,16 @@ in `ops/RUNBOOK-*.md`; environment history in `ops/JOURNAL.md`.
 
 ## Open
 
-- [ ] **`security / deps` is red on main: 11 blocking advisories in the root `Cargo.lock`**
-  (rustls, tokio, hickory-resolver, crypto-bigint, ctutils, libcrux-kem, basic-toml, …).
-  Triaged in the workspace-wide advisory pass, croft-stack first: the handoff prompt is
-  croft-stack `TODO.md` § Open, "Advisory triage, workspace-wide" (filed 2026-10-27).
+- [x] **`security / deps` was red on main (11 blocking on 2026-10-27, 28 by 2026-12-21).**
+  Cleared 2026-12-21 for croft, ahead of the workspace-wide pass (croft-stack `TODO.md` § Open,
+  "Advisory triage, workspace-wide", which still owes the other repos): 15 packages fixed by
+  targeted `cargo update -p`, 18 advisories under re-verified exceptions in `osv-scanner.toml`
+  expiring **2027-03-21**. Two are compiled into the app and argued unreachable, not fixed:
+  crypto-bigint 0.5.5 (RUSTSEC-2026-0387) and curve25519-dalek 4.1.3 (RUSTSEC-2026-0620).
+  **They retire with openmls 0.10, NOT 0.9** (measured 2026-12-21, see the openmls item
+  below). Owner, 2026-12-21: leave the library for now; no release candidate in the MLS layer.
+- [ ] **Re-review `osv-scanner.toml` before 2027-03-21**, or the gate goes red again on that
+  date, as it did on 2026-11-29. The advisory feed moves daily; a green scan is a dated fact.
 - [x] **Phone-to-phone over our port on BOTH sides.** D3.3 (2026-09-21) was device-verified
   on the Pixel in both directions against `croft-arc` on the laptop (runbook §17); the
   Samsung was pattern-locked and carried the CI-signed v0.5.0, so putting the D3 build on
@@ -125,7 +131,17 @@ in `ops/RUNBOOK-*.md`; environment history in `ops/JOURNAL.md`.
   never proposable as work, this row is. Pairs with the E135(b) row above: the refresh
   that does die must then read as dead, not `Signed in`.
 
-- [ ] **Adopt openmls 0.9.0 / openmls_rust_crypto 0.6.0 — ordinary work, not urgent.** [device: android]
+- [ ] **Adopt openmls 0.10 / openmls_rust_crypto 0.7 WHEN FINAL — the target changed 2026-12-21.** [device: android]
+  Measured by resolving each line in a scratch project and scanning it: 0.9.2 / 0.6.0
+  still resolves p256 0.13.2 → crypto-bigint 0.5.5 and ed25519-dalek 2.2.0 →
+  curve25519-dalek 4.1.3, so it retires nine exception ids and leaves the two that are
+  compiled into the app. 0.10.0-rc.3 / 0.7.0-rc.3 resolves p256 0.14.0, crypto-bigint
+  0.7.12, curve25519-dalek 5.1.0 only, and scans with one unmaintained notice. The owner
+  chose not to run a release candidate in the MLS layer, and not to do 0.9 as a stepping
+  stone. Re-check crates.io for the final 0.10 at the 2027-03-21 exception review at the
+  latest. What follows is the original 0.9 entry, kept for its version chain and its
+  re-validation obligation, which applies to 0.10 unchanged.
+  *(Original title: Adopt openmls 0.9.0 / openmls_rust_crypto 0.6.0 — ordinary work, not urgent.)*
   Our pins are exact and deliberate (`=0.8.1`, `=0.5.1`, "the exact versions the
   experiments resolved"). The 0.9 line landed 2026-08-25 and brings `hpke-rs` 0.7.0,
   which pins `libcrux-sha3 =0.0.10` and retires most of `osv-scanner.toml`.

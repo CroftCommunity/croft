@@ -10,6 +10,19 @@ to the environment and why*.
 
 ## [Unreleased]
 
+### Security
+
+- **Dependency advisories cleared; `security / deps` is green again.** Eighteen transitive
+  crates move to patched versions in `Cargo.lock`, all semver-compatible: rustls 0.23.49,
+  rustls-webpki 0.103.17, webpki-roots and webpki-root-certs 1.0.12, tokio 1.54.2,
+  hickory-net / -proto / -resolver 0.26.4, quinn-proto 0.11.19, quinn-udp 0.5.16, rustix
+  1.1.6, serde_json 1.0.157, url 2.5.9, ctutils 0.4.9, curve25519-dalek 5.1.0 (iroh's copy),
+  with form_urlencoded, prefix-trie and system-configuration following them. No API or
+  behaviour change for either app. Eighteen advisories with no compatible fix are covered
+  by dated, reasoned entries in `osv-scanner.toml` (expiry 2027-03-21), each checked
+  against what is compiled and reached; the ones in the MLS key layer retire with openmls
+  0.10 when it is final (`TODO.md`).
+
 ### Changed
 
 - **android: the calling app runs on the shared Rust core (D3 of the

@@ -11,6 +11,19 @@
 # bugs, not key-compromise bugs, and the 8.2 headline says otherwise to anyone who
 # reads only the number.
 #
+# RE-REVIEWED 2026-12-21 (all ten expired on 2026-11-29 and the gate went red, as it
+# should). Each was re-checked against the tree as it is today, not re-dated on trust:
+# `cargo tree -e features -i hpke-rs` still shows {hazmat, serde, serialization, std,
+# tls_codec}, so hpke-rs-libcrux is still off; hpke-rs 0.6.1 still calls only the
+# one-shot `libcrux_sha3::shake256::<N>` (kem.rs:154,158; zero hits for Xof,
+# incremental or avx2); libcrux-traits 0.0.6 and libcrux-sha3 0.0.8 still have zero
+# Select/Swap call sites. Fifteen other flagged packages were FIXED the same day by
+# targeted `cargo update -p` (rustls, rustls-webpki, webpki-roots, webpki-root-certs,
+# tokio, hickory-net/-proto/-resolver, quinn-proto, quinn-udp, rustix, serde_json,
+# url, ctutils, curve25519-dalek 5.0.0 -> 5.1.0); what is left here has no
+# semver-compatible fix. New expiry 2027-03-21, three months, the same interval as
+# the first review.
+#
 # Re-review trigger: adopting openmls 0.9.0 / openmls_rust_crypto 0.6.0, which pulls
 # hpke-rs 0.7.0 and with it libcrux-sha3 0.0.10. That upgrade retires most of this
 # file. It is filed as ordinary planned work in TODO.md, deliberately not as an
@@ -19,7 +32,7 @@
 # ── libcrux-sha3 0.0.8 — COMPILED and in the shipped APK, affected functions NOT reached
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0207"
-ignoreUntil = 2026-11-29
+ignoreUntil = 2027-03-21
 reason = """Affects the INCREMENTAL SHAKE XOF API — Shake128Xof::squeeze and
 Shake256Xof::squeeze — when squeezing across multiple calls at lengths not divisible
 by RATE. Our only consumer is hpke-rs 0.6.1, which calls the ONE-SHOT const-generic
@@ -29,7 +42,7 @@ affected functions are not. Retire by: the openmls 0.9 upgrade (TODO.md)."""
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0208"
-ignoreUntil = 2026-11-29
+ignoreUntil = 2027-03-21
 reason = """Affects libcrux_sha3::avx2::x4::shake256 — an AVX2 path, which is x86-64
 only. The shipped APK carries arm64-v8a ONLY (ops/RUNBOOK-two-device-call-test.md
 "ABI note"; the devices report ro.product.cpu.abi = arm64-v8a). The affected code
@@ -40,7 +53,7 @@ re-check it before adding a target, not only before the expiry date."""
 # ── libcrux-secrets 0.0.5 — COMPILED, aarch64 IS our target, functions NOT reached
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0212"
-ignoreUntil = 2026-11-29
+ignoreUntil = 2027-03-21
 reason = """The one that needed real checking: it affects constant-time
 libcrux_secrets::Select::select and Swap::swap on aarch64, and aarch64 IS the shipped
 target. But those functions have ZERO call sites in either crate that pulls
@@ -62,35 +75,35 @@ for its type wrappers, not its constant-time primitives."""
 # resolution record, not a build manifest.
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0209"
-ignoreUntil = 2026-11-29
+ignoreUntil = 2027-03-21
 reason = "libcrux-aesgcm is an unenabled optional dependency — in Cargo.lock, in no resolved tree on any target, never compiled into the APK. See the block comment above."
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0210"
-ignoreUntil = 2026-11-29
+ignoreUntil = 2027-03-21
 reason = "libcrux-aesgcm is an unenabled optional dependency — in Cargo.lock, in no resolved tree on any target, never compiled into the APK. See the block comment above."
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0211"
-ignoreUntil = 2026-11-29
+ignoreUntil = 2027-03-21
 reason = "libcrux-aesgcm is an unenabled optional dependency — in Cargo.lock, in no resolved tree on any target, never compiled into the APK. See the block comment above."
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0124"
-ignoreUntil = 2026-11-29
+ignoreUntil = 2027-03-21
 reason = "libcrux-chacha20poly1305 is an unenabled optional dependency — in Cargo.lock, in no resolved tree on any target, never compiled into the APK. See the block comment above."
 
 # ── unmaintained-crate advisories (no vulnerability, no fix to apply)
 [[IgnoredVulns]]
 id = "RUSTSEC-2026-0173"
-ignoreUntil = 2026-11-29
+ignoreUntil = 2027-03-21
 reason = """proc-macro-error2 is unmaintained. It is a build-time proc macro: it runs
 on the build host and ships no code in the APK. Retires when the dependent crate moves
 off it; not actionable here."""
 
 [[IgnoredVulns]]
 id = "RUSTSEC-2024-0384"
-ignoreUntil = 2026-11-29
+ignoreUntil = 2027-03-21
 reason = """`instant` is unmaintained (superseded by web-time). Transitive; no
 vulnerability, no fix to apply from here. Retires when the dependent crate moves."""
 
@@ -101,7 +114,7 @@ vulnerability, no fix to apply from here. Retires when the dependent crate moves
 # a later expiry would be buying time nobody asked for.
 [[IgnoredVulns]]
 id = "RUSTSEC-2024-0436"
-ignoreUntil = 2026-11-29
+ignoreUntil = 2027-03-21
 reason = """`paste` is unmaintained (the author archived the repo; `pastey` is the
 suggested fork). Checked against the advisory's own metadata on osv.dev, not its
 headline: NO severity and an EMPTY affected-functions list — it is a maintenance
@@ -117,46 +130,91 @@ could not decide rung 2 mechanically and asked.
 Not fixable from here: it is transitive through iroh, and retiring it needs upstream
 to move to `pastey`. Retire by: that upstream move, or dropping the iroh dependency."""
 
-# ── rustls 0.23.45 — the licence is KNOWN and unchanged; the DATABASE is behind
+# ── Added 2026-12-21 — eight advisories with no semver-compatible fix
 #
-# THE FIRST per-package licence exception in this workspace. SUPPLY-CHAIN.md rule 7
-# recorded "zero per-package licence exceptions were needed anywhere" on 2026-08-29,
-# and that stayed true until a security bump outran the licence database.
-#
-# What happened: RUSTSEC-2026-0285 was issued 2026-09-14 and its only fix is
-# rustls >= 0.23.45. That version was hours old when we took it, and deps.dev had
-# no record for it at all, so osv-scanner read the licence as UNKNOWN and the gate
-# blocked — correctly, since UNKNOWN is not in LICENCE_ALLOWLIST.
-#
-# Why this is an override and not a widened allowlist: the licence is not unknown to
-# US. Read from the crate's own manifest in the local registry cache, both versions
-# are identical and already allowlisted:
-#
-#   rustls-0.23.43/Cargo.toml   license = "Apache-2.0 OR ISC OR MIT"
-#   rustls-0.23.45/Cargo.toml   license = "Apache-2.0 OR ISC OR MIT"
-#
-# and deps.dev serves exactly that for 0.23.43 (published 2026-07-29) while returning
-# no record for 0.23.45. This is a data-freshness artifact with a known expiry: it
-# resolves itself the moment deps.dev ingests the version. Widening the allowlist to
-# accept UNKNOWN would silence every future unknown licence permanently, which is the
-# thing rule 7 exists to prevent.
-#
-# Checked that this is an ASSERTION and not a silencer: with the override in place and
-# the allowlist deliberately narrowed to MIT alone, rustls is still reported as a
-# violation (Apache-2.0 and ISC are then disallowed). The override states the licence;
-# the gate still judges it. A blanket ignore would have cleared it under any allowlist.
-#
-# RETIRE THIS by deleting the block once `deps.dev/v3alpha/systems/cargo/packages/
-# rustls/versions/0.23.45` returns a licences field. If the date below passes and it
-# still does not, that is a finding about deps.dev, not a reason to extend.
-[[PackageOverrides]]
-name = "rustls"
-version = "0.23.45"
-ecosystem = "crates.io"
-license.override = ["Apache-2.0", "ISC", "MIT"]
-effectiveUntil = 2026-10-05
-reason = """deps.dev has no record for this version yet (published hours before we
-took it, to fix RUSTSEC-2026-0285), so the scanner reads UNKNOWN. The crate's own
-manifest declares Apache-2.0 OR ISC OR MIT, identical to 0.23.43, which deps.dev
-already serves and which is already allowlisted. Verified by reading both manifests,
-not inferred. Delete once deps.dev catches up."""
+# What an openmls upgrade does and does not retire, MEASURED 2026-12-21 by resolving
+# each line in a scratch project and scanning its lockfile (not inferred):
+#   openmls 0.9.2 / openmls_rust_crypto 0.6.0 (stable): retires the libcrux-sha3,
+#     libcrux-secrets, libcrux-aesgcm, libcrux-chacha20poly1305, instant and pin-utils
+#     entries. It does NOT retire crypto-bigint 0.5.5 or curve25519-dalek 4.1.3: that
+#     line still resolves p256 0.13.2 and ed25519-dalek 2.2.0.
+#   openmls 0.10.0-rc.3 / openmls_rust_crypto 0.7.0-rc.3 (a RELEASE CANDIDATE): resolves
+#     p256 0.14.0, crypto-bigint 0.7.12 and curve25519-dalek 5.1.0 only, and retires
+#     both. Its scan shows one finding, proc-macro-error2 (unmaintained).
+# Owner decision 2026-12-21: do not put a release candidate in the MLS layer; move to
+# 0.10 when it is final (TODO.md). Until then the two entries below stand on their
+# reasons.
+
+# crypto-bigint 0.5.5 — COMPILED and in the APK; no P-256 secret exists to leak
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0387"
+ignoreUntil = 2027-03-21
+reason = """Timing variability in operations meant to be constant-time (subtraction,
+zero counting, division, Montgomery multiplication). The advisory lists NO affected
+functions, so rule 5's fourth rung cannot be a call-site grep; it is argued from what
+secret could be exposed. crypto-bigint's only parent is elliptic-curve 0.13.8, whose
+only parent is p256 0.13.2 (`cargo tree -i crypto-bigint --edges normal`). p256 is
+reached only under HpkeKemType::DhKemP256 or SignatureScheme::ECDSA_SECP256R1_SHA256
+(openmls_rust_crypto-0.5.1/src/provider.rs:56,248,279,312; hpke-rs-rust-crypto-0.6.1
+/src/lib.rs:104,165; openmls_basic_credential-0.5.0/src/lib.rs:48,83). Our one
+ciphersuite is MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519
+(ports/keylayer-openmls/src/identity.rs:14): no P-256 private key is ever generated,
+held or used, so there is no secret for a timing channel to carry. If a peer could
+drive a P-256 signature VERIFY, that path handles public data only. This exception
+becomes INVALID the day a P-256 ciphersuite or signature scheme is enabled. Fixed
+upstream in 0.7.6, which needs elliptic-curve 0.14 and p256 0.14: openmls 0.10, not
+0.9 (see the block comment above)."""
+
+# curve25519-dalek 4.1.3 — COMPILED; the affected backend is never built
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0620"
+ignoreUntil = 2027-03-21
+reason = """Arithmetic bug in the AVX-512 backend only; the advisory's own metadata
+says arch = x86_64 and that serial, fiat and AVX2 are unaffected. Two independent
+reasons it cannot run here. (1) Target: the APK is arm64-v8a only and the macOS shell
+builds arm64-apple-macosx. (2) Toolchain: the crate's README states that "if compiled
+on a non-nightly compiler, curve25519-dalek will not include AVX512 code", and
+rust-toolchain.toml pins stable 1.97.1. The 5.0.0 copy (iroh's) was upgraded to 5.1.0
+today; this 4.1.3 copy is held by ed25519-dalek 2.2.0 under openmls 0.8.1, and still
+is under 0.9.2; openmls 0.10 moves to ed25519-dalek 3 and drops it. Like
+RUSTSEC-2026-0208, re-check before adding an x86_64 artifact or a nightly build."""
+
+# ── in the lockfile, in no resolved tree on any target (rule 5, rung 1)
+[[IgnoredVulns]]
+id = "GHSA-hc3c-63hc-2r9f"
+ignoreUntil = 2027-03-21
+reason = "The GHSA alias of RUSTSEC-2026-0124 (libcrux-chacha20poly1305), which the feed now reports under both ids. Same finding, same reason: an unenabled optional dependency, never compiled. See the libcrux-aead block above."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0330"
+ignoreUntil = 2027-03-21
+reason = "libcrux-kem 0.0.7: `cargo tree -i libcrux-kem --target all` prints \"nothing to print\" with normal edges and with all edges. It arrives through hpke-rs-libcrux, the same unenabled optional dependency as the libcrux-aead tree above, and is never compiled."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0331"
+ignoreUntil = 2027-03-21
+reason = "libcrux-kem 0.0.7, as RUSTSEC-2026-0330: in Cargo.lock, in no resolved tree on any target, never compiled."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0374"
+ignoreUntil = 2027-03-21
+reason = "basic-toml is unmaintained (no vulnerability, empty affected-functions list). `cargo tree -i basic-toml --target all` prints \"nothing to print\" with normal edges and with all edges: it is a lockfile record of an unenabled optional dependency and is never compiled."
+
+# ── unmaintained, and compiled only for targets we do not ship
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+ignoreUntil = 2027-03-21
+reason = """chrono is unmaintained (no vulnerability, empty affected-functions list).
+Its only parent is wmi 0.18.4 under netwatch, a Windows-only dependency: `cargo tree
+-i chrono --edges normal --target aarch64-linux-android` is empty, and it appears
+only with `--target all`. Not compiled for Android or for the macOS shell. Transitive
+through iroh; retires when netwatch moves off it, or INVALID if croft ships Windows."""
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0441"
+ignoreUntil = 2027-03-21
+reason = """pin-utils is unmaintained (no vulnerability, empty affected-functions
+list). Its only parent is fluvio-wasm-timer 0.2.5 under openmls 0.8.1, a wasm-only
+dependency, the same path as `instant` above: empty for `--target
+aarch64-linux-android`, present only with `--target all`. Not compiled for any target
+croft ships. Retires with the openmls upgrade, or INVALID if croft ships wasm."""
