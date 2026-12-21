@@ -1,7 +1,7 @@
 # The delivery engine — late messages, the offline queue, reconciliation, and finding the peer again
 
 date: 2026-12-21
-**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21, with a cross-plan re-check and the owner's walk answers applied the same day. Pass 2 done 2026-12-21; next Pass 3. This is one plan of a family; it was split out of
+**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21, with a cross-plan re-check and the owner's walk answers applied the same day. Pass 2 done 2026-12-21. Pass 3 done 2026-12-21: ready to execute once the parent plan is ACCEPTED, with the owner questions listed in § Next pass each gating a named part. This is one plan of a family; it was split out of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision. The family
 is twelve plans: the parent, nine children, the people plan and the persona-identity plan.
@@ -49,7 +49,10 @@ Checked 2026-12-21 against the croft worktree at `739c50a` (branch `claude/dryst
 Base refreshed the same day: croft `origin/main` is `a5a154f` and the worktree HEAD was `9053ca0`
 at Pass 1 and `5f4a25a` at Pass 2; `git diff --stat 97c41eb a5a154f`, `git diff --stat 739c50a HEAD`
 and (Pass 2) `git diff --stat a5a154f HEAD`, nine files, show changes under `plans/` only, so every
-cited code line stands. Discovery `origin/main` is still `1c3be6b`.
+cited code line stands. Discovery `origin/main` is still `1c3be6b`. Pass 3 re-read the base the
+same day: croft `origin/main` `a5a154f`, worktree HEAD `960d8f6` (the one commit since Pass 2
+is that pass's edit of this file; `git diff --stat origin/main HEAD -- . ':!plans'` prints
+nothing); discovery `origin/main` `1c3be6b`, worktree HEAD `0b2478b`.
 The family's plan work is carried by the open PRs croft #39 and discovery #89.
 Anything not listed here is unverified and is carried by a discovery task or an open question.
 
@@ -119,7 +122,7 @@ Anything not listed here is unverified and is carried by a discovery task or an 
    only: `KeyLayer::stage_commit` (`lib.rs:435`, trait at
    `core/social-tree-core/src/ports/keylayer.rs:67`) and `merge_staged_commit` (`lib.rs:505`).
    `Session::invite` returns only the Welcome (`ffi/src/session.rs:898`, `Ok(artifacts.welcome)`
-   at `:970`): the Add commit the key layer produced (`commit_wire`, `lib.rs:532`, declared at
+   at `:972`; Pass 2 wrote `:970`, corrected in Pass 3): the Add commit the key layer produced (`commit_wire`, `lib.rs:532`, declared at
    `core/social-tree-core/src/ports/keylayer.rs:102`) is dropped there, and `stage_commit`
    refuses a commit that carries no external-PSK proposal (`lib.rs:476-478`). So a member
    seated earlier never learns of a later Add: after a second invite the first joiner stays an
@@ -187,6 +190,68 @@ Anything not listed here is unverified and is carried by a discovery task or an 
     says that device-Group "moves **sealed bytes** among its leaves"; P2:824 names
     the reconciliation key space as "this linear `(device, lamport)` key space".
 
+Added in Pass 3 (2026-12-21), each read on the worktree at `960d8f6` or in the cargo registry:
+
+27. **One gossip instance carries several topics, and a second protocol is registered beside
+    gossip when the router is built** (D5, answered by reading; not observed live). iroh-gossip
+    0.101.0: `Gossip::subscribe(topic_id, bootstrap)` takes the topic per call
+    (`src/api.rs:157`) and the actor keeps `topics: HashMap<TopicId, TopicState>`
+    (`src/net.rs:293`). iroh 1.1.0: `RouterBuilder::accept(alpn, handler)`
+    (`src/protocol.rs:484`), which the transport calls once today for gossip
+    (`ports/transport-iroh/src/transport.rs:200-202`); `Endpoint::set_alpns` also exists
+    (`src/endpoint.rs:968`). M1.12b's and M1.13b's loopback tests are the live observation.
+28. **The governance log already carries what a governance-only mark needs.**
+    `FoldContext::governance_log` is `&[(Hash, AssertionEnvelope)]` (`update.rs:1316`), each
+    envelope with its `author_device` and `lamport`, and all five construction sites pass it
+    (the rebuild site at `fold_derived.rs:1158`). So the highest lamport among one device's
+    governance facts in a group can be computed inside `evaluate` with no new field. The rebuild
+    site passes `last_device_lamport: None` with the comment "admitted on arrival; replay
+    re-orders across devices" (`:1159`), so a mark computed from the log would be applied on
+    rebuild where no check is applied today; whether that refuses anything replay re-orders is
+    what is left of D12.
+29. **`seal` and `open` take no group, and the key-layer port has two more implementors.**
+    `OpenMlsKeyLayer::seal(&mut self, plaintext)` (`ports/keylayer-openmls/src/lib.rs:379`),
+    `open(&mut self, wire)` (`:398`). Their callers are `ffi/src/session.rs` (`seal` at `:544`, `open` at `:866`), `ffi/tests/session_pins.rs`, `ports/keylayer-openmls/tests/loopback_e2e.rs` and
+    `tests/restart_pins.rs`. The `KeyLayer` trait is implemented three times:
+    `OpenMlsKeyLayer` (`lib.rs:434`) and two in-memory test layers,
+    `core/social-tree-core/tests/keylayer_seam.rs:47` and `tests/invite_seam.rs:49`; a method
+    added to the trait without a default body stops both test files compiling. An MLS message
+    names its own group: openmls 0.8.1 `ProtocolMessage::group_id()`
+    (`src/framing/message_in.rs:196`).
+30. **How this code logs, and what a phone shows of it.** `ffi` logs through `tracing` with
+    `target: "croft.ffi"`: a success is `debug`, a refusal is `warn` (`ffi/src/session.rs:131,
+    199, 319, 843`), and `ffi/tests/tracing_pins.rs` pins both
+    (`a_successful_crossing_is_debug_and_never_warn`, `every_refusal_warns`). No tracing
+    subscriber is installed anywhere in `ffi/src` (0 hits for `tracing_subscriber`), and
+    `make logcat` filters to the calling app's tag only (`Makefile:52-53`,
+    `ing.croft.call:V`). So nothing this plan logs is readable on a phone until the test-rig
+    plan's MH.8b (the sink in the social app) and MH.8a-ii (the `logcat` target gains the
+    social tag) have landed; M2.6 already gates on MH.8.
+31. **The enforcement matrix is the calling client's** (D10, answered by reading).
+    `docs/ENFORCEMENT-SCENARIOS.md` is titled "the client half: what dials, what camps, what
+    the screen says"; its Kotlin walker reads pins under `android/app/src/test`, its Rust
+    walker (`core/call-core/tests/enforcement_matrix.rs`) reads `RUST:` pins relative to
+    `core/call-core` and asserts a count of Kotlin-only rows that may only shrink.
+32. **Smaller facts the phase fields lean on.** `chat-core` has no `tests/` directory; its
+    tests are inline (14 in `core/chat-core/src/update.rs`, 7 in `src/project.rs`).
+    `Session::perform` matches `Effect` exhaustively (`ffi/src/session.rs:324-348`), so a new
+    or renamed effect changes `session.rs` in the same commit. Every store table name ends
+    `_v1` and its value starts with a version byte (`ports/store-redb/src/tables.rs:96-215`);
+    `META` holds one key, `comparator_version` (`:192-197`). iroh 1.1.0's endpoint builder
+    has `bind_addr` (`src/endpoint.rs:363`); what it answers when the port is taken is not
+    read and stays with D9. `ffi/src/link.rs` has no inline tests; `ffi/tests/link_pins.rs`
+    holds the link's pins.
+33. **Commands dry-run in Pass 3.** The device-queue parser (`CroftC/.claude/bin/device_queue.py`,
+    its `scan_file` called read-only on this file, since the script skips `worktrees/`) reads
+    eight items: M2.6, M4.2, M4.8, M4.3, M4.5, M4.6 and M4.7 as `android×2` and M4.4 as
+    `android=pixel`, no FLAG; two UNTAGGED lines (the M4 Grounding "HAVE" bullet and a Review
+    Log line), which the parser reports as NOTE in a repository that has tagged items.
+    `cargo mutants --list` under the pinned toolchain: 318 mutants for
+    `-p social-tree-core -f core/social-tree-core/src/update.rs`, 32 with `-F evaluate`; 11
+    lines for `-p chat-core -f core/chat-core/src/update.rs`. M2.6a's search prints four lines
+    today; `grep -n 'does not survive a restart'` on the S2 runbook prints line 275; the two
+    `gh api` reads of Verified Assumptions 20 answer the same (404, `[]`).
+
 Not observed live: every failure behaviour of iroh-gossip, openmls and Android named in the
 Grounding blocks is taken from source, runbooks or the earlier review sweeps, not re-run here.
 
@@ -213,10 +278,13 @@ record offer); `PairingRecord` 0 / 1 / 1.
 - discovery `alpha/experiments/SPEC-DIVERGENCE-REGISTER.md` — the late-record divergence row,
   filed in M1.9a and closed in M1.9c-ii; a row for each departure D7 finds from P2:754 and
   P2:764 (M1.13a). Discovery PRs of their own.
-- `docs/ENFORCEMENT-SCENARIOS.md` — new rows for every refusal this plan adds: a full slot, a
-  queue at its bound (M1.3d), a removed peer (M2.7b). The file's walker today covers
-  `call-core` and the calling app only (`RUST:` pins are relative to `core/call-core`); whether
-  it widens or the social side gets its own matrix is D10.
+- `docs/ENFORCEMENT-SCENARIOS.md` — new rows for every refusal this plan adds: a full slot
+  (M1.9c-ii), a queue at its bound (M1.3d-i), a removed peer (M2.7b). The file's walker today covers
+  `call-core` and the calling app only (`RUST:` pins are relative to `core/call-core`). D10 was
+  answered in Pass 3 (Verified Assumptions 31): the social side gets its own matrix,
+  `docs/ENFORCEMENT-SCENARIOS-social.md`, walked by `ffi/tests/enforcement_matrix.rs`, both
+  created by M1.9c-ii with the first row (a different record for an occupied slot); M1.3d-i
+  and M2.7b add their rows to it. The calling matrix and its two walkers are not touched.
 - `docs/PLATFORM-POSTURE.md` — the posture strings and the measured table (M4.3b). This plan
   cites the file by section heading ("Android — first target, and more forgiving"; "The push
   dependency"), as the real-constraints plan asks, since that plan edits the file. The same
@@ -250,7 +318,8 @@ record offer); `PairingRecord` 0 / 1 / 1.
   family (the spec-proposals plan writes proposals and has no task that applies them; the parent
   names the pass). Not by this plan; M1.13d supplies the evidence line.
 - New files: an ADR for commit carriage (M1.11a-i), one for the two-party reconciliation protocol
-  (M1.13a), one for the peer driver (M1.3c). No number is named here: each takes the next free number at write time. `docs/adr` holds
+  (M1.13a), one for the peer driver (M1.3c-i); `docs/ENFORCEMENT-SCENARIOS-social.md` and
+  `ffi/tests/enforcement_matrix.rs` (M1.9c-ii). No number is named here: each takes the next free number at write time. `docs/adr` holds
   0001-0004 today and ADR-0005 belongs to the ACCEPTED session-state plan (`core/account-core`).
 - `.claude/DEPLOYED.md` (CroftC) — generated, never hand-edited; regenerated at M2.6 and M4.7.
 - `.claude/SHARED-CODE.md` (CroftC) — a register row and a TODO if M1.13a ports the reconciler
@@ -287,8 +356,14 @@ record offer); `PairingRecord` 0 / 1 / 1.
   laptop is Homebrew's). CI: `core-purity`, `ports-and-ffi`, `shell-apple`, `gate`,
   `security / deps`, `security / secrets`, plus the test-rig plan's all-helpers-off gate once
   MH.6 lands. A new dependency (an mDNS crate at M2.1b) goes through `SUPPLY-CHAIN.md` first.
-- **Mutation audits** (M1.9c-ii, M1.3e-ii) run in a detached scratch worktree with no shared
-  `CARGO_TARGET_DIR`, after the green state is committed.
+- **Mutation audits** run in a detached scratch worktree with no shared `CARGO_TARGET_DIR`,
+  after the green state is committed, each scoped to the file (and with `-F` to the function)
+  the part changed: M1.9c-ii (the acceptance rule, the store's slot lookup, the session's
+  three outcomes), M1.11d (the drain), M1.13a (the reconciler), M1.3c-i (the offer schedule),
+  M1.3e-ii (the queue), M1.4a-i and M1.15c-i (the status derivation), M2.1c-i (the no-path
+  state), M2.4a (the seen-set), M2.7a (the removed-peer check). Each survivor is triaged in
+  the Execution Log as equivalent or a real gap, and a real gap gets a test before the part
+  is called done. A timeout counts as a kill.
 - **Device runs** (M2.6b, M2.6c, all of M4): a `testbed--<resource>` claim, then
   `bash .claude/bin/device-queue.sh --have samsung`; re-sign-in is step 0; never
   `adb install -r` over a released APK. The Pixel is borrowed and is the only cellular device.
@@ -299,7 +374,21 @@ record offer); `PairingRecord` 0 / 1 / 1.
   the real tag pushed, because a real tag can never be deleted and re-pushed; then the APK's
   certificate digest is read back before anyone installs it. A red rung on the dry-run build
   costs a fix on `main` and the next N, and nothing public. The dry tag and its pre-release
-  are deleted after the run, as the release-path plan requires.
+  are deleted after the run, as the release-path plan requires. "The run that needed them"
+  is the whole device run: for M4 the dry-run build is installed through M4.3b and M4.6,
+  which take days, and its tag stays until M4.7's real tag is read back. Nothing in the
+  release-path plan's text shortens that (its Delivery shape, "always deleted after the run
+  that needed them"; the dry form is outside its tag-lock ruleset and its changelog and
+  register checks). The steps of the external-write tier, the same for every tag this plan
+  pushes: (1) before the push, print what will be written (the tag name, the commit it names
+  by `git rev-parse`, and `git ls-remote --tags origin '<tag>'` printing nothing, since a
+  tag is not re-pushed); (2) push one tag and watch its one workflow run to the end, the run
+  id recorded; (3) read every write back (`gh release view <tag> --repo CroftCommunity/croft
+  --json tagName,isPrerelease,targetCommitish,assets`, and the APK's certificate digest
+  against the recorded one) before any phone installs; (4) a release task is ticked only at
+  observed, which is the phones running the build, never at merged or published. Deleting
+  dry tags is a write too: the list is printed first, only names matching
+  `croft-social-dry-v<this version>-rc.*` are deleted, and the list is read again after.
 - **Calendar.** M4.5's real-time run needs dates the owner agrees. M4.4 needs the borrowed
   Pixel; its relay leg is no longer in this plan (Open Questions 4).
 - **Unattended jobs.** The scale sweep (M1.6) runs on the scheduled trigger MH.6 adds, in CI.
@@ -315,7 +404,10 @@ record offer); `PairingRecord` 0 / 1 / 1.
 
 All tasks sequential: each task reads what the one before it wrote, and `ffi/src/session.rs` is
 in the write-set of most parts of M1 and M2. The one qualified exception is M1.10, which writes a single
-new test file and may be done at any point before M1.11b.
+new test file and touches nothing another part writes. It runs before M1.9b-iii (Pass 3:
+that step's wiring test opens message 5 after message 6, which is the out-of-order row of
+M1.10's table and is a library default nobody here has run), and so the order is M1.9a,
+M1.10, M1.9b-i onward. No parallel set is declared; none is proposed.
 
 ## Phases
 
@@ -325,6 +417,47 @@ a *Phase fields* block added in Pass 1. Scenario names are fixed here; where a s
 path and command depend on the harness the test-rig plan builds, the field cites D1.
 Discovery tasks D1-D13 here are this plan's; another plan's are cited with its name ("test-rig
 D3").
+
+**Rules every part below follows** (added in Pass 3, stated once so no part restates them).
+1. *The test comes first and is watched to fail.* Each part's first step writes its named
+   test and runs it before any production edit; the failing output (test name and message)
+   is pasted into the Execution Log. Where the test can be written against today's code it
+   must fail on an assertion, and the field says what it fails with ("RED today: ..."). Where
+   the test has to name something that does not exist yet (a new call, a new type), the
+   first run is the compiler naming the missing item; that run is recorded, and the first
+   assertion failure is recorded too, with the item added and its behaviour still absent.
+   A part whose test passed on its first run stops: the test is not testing the change.
+2. *A scenario-only part is RED through its inverted twin.* A scenario with no production
+   code may pass the first time it runs. Its proof is the twin: the twin is written with
+   the scenario, and is watched to fail for the reason the scenario names, at each tier,
+   before the part is called done. A twin that passes, or fails for another reason, is a
+   defect in the scenario.
+3. *`make gate` ends every part that changes a tracked file*, run with the pinned toolchain
+   on PATH (Delivery shape), whether or not the part's Verification line repeats it. The
+   narrower command a part names is run first for a fast answer and is never the last word.
+4. *Tiers.* A scenario runs at T1 and T2 or gives its reason (plan decision 31). A test
+   that is not a scenario (a crate test, a JVM test, a probe) runs at neither rig tier: it
+   runs under `cargo test --workspace` or `./gradlew testDebugUnitTest` inside `make gate`,
+   and the part says so only where a reader could take it for a scenario (M1.10, M1.8).
+5. *Logging.* Everything a part adds to the session, the link or the driver logs through
+   `tracing` with `target: "croft.ffi"`, in the existing convention (Verified Assumptions
+   30): `debug` for a thing that happened, `warn` for a refusal, fields not sentences
+   (group, device, lamport, epoch, counts), and never message text, key material or a
+   pairing code. A new refusal that crosses the FFI joins `ffi/tests/tracing_pins.rs`
+   `every_refusal_warns`: in the part that adds it when that part has room for the file,
+   otherwise in the last code part of the same task, and the Execution Log says which. The
+   lines each part owes are named in its fields.
+6. *What a part records, so a later failure can be placed.* One Execution Log entry per
+   part: the RED output, the commands run green, the commit, the mutation summary where
+   one is owed, and anything that differed from these fields. A part is one commit and one
+   PR, so `git bisect` over merge commits names the part that broke a later test.
+7. *Checkpoints.* After each task (M1.9, M1.11, M1.12, M1.13, M1.3, M1.14, M1.15, M2.1,
+   M2.7), before the next starts: `make gate` on `main` after the merge, the whole scenario
+   library at both tiers once the rig runs it (D1's command), and a re-read of this plan's
+   next task against what the last one actually built.
+8. *Logic-heavy parts name their edges and end with a mutation run* (Delivery shape,
+   "Mutation audits"). The edges are in each part's fields as *Boundary cases*; a test list
+   with one happy-path point for a branching rule is a plan defect.
 
 **Scenario events the rig cannot yet execute.** The test-rig plan's rule is that a missing
 event executor is built by the task that first needs it. This plan owns the executors its own
@@ -386,8 +519,10 @@ tasks that cite it re-read before they start.
   scenario (`both-refresh-while-apart`; `returning-after-refresh-then-push`); the
   retention-duty question stays out of scope as the plan says. *Disposition:* promote (the
   design becomes M1.11d).
-- [ ] **D5: Can one iroh endpoint carry several gossip topics, and one stream protocol beside
-  gossip?** *When:* before M1.12b. *Probe:* read iroh-gossip 0.101 and iroh 1.1 source in the
+- [x] **D5: Can one iroh endpoint carry several gossip topics, and one stream protocol beside
+  gossip?** *Answered in Pass 3 by reading (Verified Assumptions 27): yes to both, with
+  file:line; not observed live, so M1.12b's two-topic loopback test and M1.13b's stream test
+  are the observation, and a failure of either reopens this.* *When:* before M1.12b. *Probe:* read iroh-gossip 0.101 and iroh 1.1 source in the
   cargo registry for multi-topic subscribe and for adding an ALPN to a running endpoint; a
   loopback test if the source is not conclusive. *Success:* yes or no for each, with file:line.
   *Disposition:* keep-as-fixture if a test is written.
@@ -425,10 +560,20 @@ tasks that cite it re-read before they start.
   what happens when it is taken; evaluate a Rust mDNS crate against Android's own NSD (which
   needs a shell-side port and a multicast permission), using D3's background finding.
   *Success:* the bind call named; the announcement mechanism chosen with its reason and, if a
-  crate, its `SUPPLY-CHAIN.md` check. *Disposition:* throwaway.
-- [ ] **D10: Where do the social side's refusals get pinned?** *When:* before M1.3d. *Probe:*
-  read `docs/ENFORCEMENT-SCENARIOS.md` and its two walkers. *Success:* either the matrix widens
-  with a third pin kind or a social matrix file is named. *Disposition:* throwaway.
+  crate, its `SUPPLY-CHAIN.md` check; and whether `GossipLink::start`'s FFI signature changes
+  to carry the port, with the Kotlin callers named if it does (M2.1a's write-set follows).
+  Read in Pass 3: the builder has `bind_addr` (Verified Assumptions 32); what it answers when
+  the port is taken, and the announcement choice, are still this task's.
+  *Disposition:* throwaway.
+- [x] **D10: Where do the social side's refusals get pinned?** *Answered in Pass 3 by reading
+  (Verified Assumptions 31).* The existing matrix is the calling client's posture and both
+  walkers are rooted in the calling code. *Decided by agent, for override:* a social matrix
+  of its own, `docs/ENFORCEMENT-SCENARIOS-social.md`, with one walker,
+  `ffi/tests/enforcement_matrix.rs`, reading `RUST:<path>::<fn>` pins relative to `ffi/`
+  and failing on a pin that names no `#[test] fn` in that file; because widening the calling
+  matrix means changing two walkers and a pinned count for rows that are not about
+  admission to a relay, and the workspace rule is one matrix per enforcing surface
+  (`CroftC/.claude/ENFORCEMENT.md`). M1.9c-ii creates both. *Disposition:* throwaway.
 - [ ] **D11: What does `android/social` look like when M1.16 starts?** *When:* before M1.11c-ii
   (the first part of this plan to edit the module; moved earlier in Pass 2) and re-read before
   M1.16. *Probe:* read the module as the social-app plan's A1 left it (or did not). *Success:*
@@ -442,7 +587,15 @@ tasks that cite it re-read before they start.
   never carries governance. Read how the governance log is keyed and what it records of the
   author's device and lamport (`group_governance_log`, `fold_derived.rs`; `update.rs:1373`
   onward), and whether a mark over the device's governance facts alone can be computed at the
-  five `FoldContext` sites. *Success:* the mark named, with the pin
+  five `FoldContext` sites. *Read in Pass 3 (Verified Assumptions 28):* the log each site
+  already passes carries every governance envelope with its device and lamport, so a
+  governance-only mark for a device in a group can be computed inside `evaluate` with no new
+  field. What is left for this task: (a) confirm that mark is the one to use (the candidate:
+  a governance fact is refused when its lamport is not above the highest lamport among the
+  same device's facts already in this group's governance log); (b) the rebuild site, which
+  applies no lamport check today, would then apply this one on replay: read `merge_cmp` and
+  say whether replay can present one device's governance facts out of lamport order, and if
+  it can, how the rule is kept off the rebuild path without a second rule. *Success:* the mark named, with the pin
   `a_governance_fact_that_arrives_after_a_later_chat_record_of_its_device_is_judged_on_governance_order`;
   or, if only the all-records mark is workable, the loss stated in the ADR with the path by
   which the governance fact is recovered. *Disposition:* promote (into M1.9b-ii).
@@ -452,7 +605,8 @@ tasks that cite it re-read before they start.
   version task (the key of M1.9b-iii, the group map of M1.12a, the persisted peers of M2.1a,
   the removed set of M2.7a, the seen-set of M2.4a if it is stored), and the one
   stamp found in the store today is the comparator version (`ports/store-redb/src/tables.rs:192`;
-  whether any other exists is part of this probe). List every table and its stamp as the first release
+  Pass 3 read the rest of that file: every table name ends `_v1`, every value starts with a
+  version byte, and `META` holds that one key, Verified Assumptions 32). List every table and its stamp as the first release
   ships them. *Success:* a table of layouts with a version for each, in `WIRE-REGISTER.md`;
   each later layout change names its version step. *Disposition:* promote (the fixture store
   of M2.6c).
@@ -538,9 +692,19 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
       `core/social-tree-core/tests/common/mod.rs`,
       `ports/keylayer-openmls/tests/fold_harness/mod.rs`. It is over three files and is allowed
       only because it is one field added with one value and no logic; a reviewer who finds
-      logic in this PR sends it back. **Risks:** a behaviour change smuggled into the
-      mechanical step. **Done when:** the tree builds and nothing else differs; verification:
-      `make gate`. **Validation:** narrow.
+      logic in this PR sends it back. Pass 3 judged the exception and keeps it: `FoldContext`
+      has no default and every site builds it with a struct literal (Verified Assumptions 2),
+      so a field cannot be added in fewer files and still compile, and a three-file cut
+      would leave `make gate` red between PRs, which is the worse fault. What makes the
+      exception safe is that the PR can be checked mechanically, below. **Risks:** a behaviour change smuggled into the
+      mechanical step. **Done when:** the tree builds and nothing else differs; verification,
+      each a check that can fail: `git diff --stat origin/main` lists exactly the five files;
+      `git diff -U0 origin/main -- core/social-tree-core/src/update.rs` shows added lines
+      inside the `FoldContext` struct only (the field and its doc comment) and no line of
+      `evaluate`; each of the other four diffs is one added line per construction site,
+      naming the "not known" value; then `make gate`, in which `adversarial_lamport_collision`
+      and every other existing test pass unedited. No test file gains or loses a test in
+      this step. **Validation:** narrow.
     - **M1.9b-ii The rule in the core.** **Changes:** the lamport check
       (`update.rs:1422-1431`) becomes: a governance fact is judged against the mark D12 names;
       a dataplane record below the mark is admitted when its slot is known to be empty, and
@@ -551,7 +715,18 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
       `a_late_dataplane_record_is_admitted_into_an_empty_slot` (RED today:
       `LamportViolation`), `a_second_record_for_an_occupied_slot_is_refused`, and D12's pin
       for governance. These prove the rule, not its wiring; the wiring test is M1.9b-iii's.
-      **Depends on:** M1.9b-i; D12. **Write-set:** `core/social-tree-core/src/update.rs`;
+      *Boundary cases, each its own pin in `fold_pins.rs`, written before the rule:* with a
+      device's mark at 6, a dataplane record at lamport 7 is admitted as today (above the
+      mark, slot not consulted); at 6 with a different hash it is refused (the slot at the
+      mark is by definition occupied); at 5 with the slot known empty it is admitted; at 5
+      with the slot known occupied it is refused; at 5 with the slot "not known" it is
+      refused, which is today's behaviour and is what the store still passes after this
+      step; a device with no mark at all admits its first record at any lamport, 0 included;
+      a late record with a bad signature is refused for the signature, not admitted for the
+      empty slot; a governance fact at 5 with an empty slot is still refused (the empty-slot
+      rule is for dataplane types only, and the pin names each dataplane assertion type the
+      rule covers so a type added later is not admitted by default). Expected values come
+      from decision 14's sentence, not from running the code. **Depends on:** M1.9b-i; D12. **Write-set:** `core/social-tree-core/src/update.rs`;
       `core/social-tree-core/tests/fold_pins.rs`; `core/social-tree-core/tests/common/mod.rs`.
       *Decided by agent:* the key layer's harness (`fold_harness/mod.rs`) keeps "not known",
       because no test there sends a late record; the first that does changes it, in its own
@@ -575,7 +750,19 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
       `false`), which goes green on this step with `session.rs` untouched (Pass 2, Lens C);
       in the store, `adversarial_lamport_collision` restated as "a different record for an
       occupied slot is refused" and `a_late_dataplane_record_is_admitted_into_an_empty_slot`
-      through the store's public ingest. **Depends on:** M1.9b-ii. **Write-set:**
+      through the store's public ingest. *Boundary cases at the store:* the lookup is
+      exact on `(device, lamport)`: with records 4 and 6 held, 5 is empty and 4 and 6 are
+      occupied; a slot held by another device at the same lamport does not occupy this
+      device's; a record this device sent to another group at lamport 5 does occupy it under
+      today's key (Verified Assumptions 3), and the pin says so in its name, so the key
+      decision is made with that case on the table. *Log:* the admitted late record is one
+      `debug` line (`device`, `lamport`, `mark`, "admitted below the mark"); the refusal
+      keeps the `warn` at `session.rs:843`. **Depends on:** M1.9b-ii; M1.10, whose table
+      must show that a message opens after its successor has been opened (the wiring test
+      below hands the session sealed message 6 and then 5; if M1.10 finds that MLS refuses
+      that order, this test is written with the two records carried by `accept_record`'s
+      path or by reconciliation's, and the Execution Log says so before the step starts).
+      **Write-set:**
       `ports/store-redb/src/fold_derived.rs` with `ports/store-redb/src/tests_stage7.rs` (the
       store and its inline pins, one unit); `ffi/tests/sealed_timeline_pins.rs`;
       `core/social-tree-core/WIRE-REGISTER.md` for the key decision. If the key becomes
@@ -605,7 +792,14 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
       `ffi/tests/sealed_timeline_pins.rs`
       `the_same_record_twice_is_a_repeat_and_a_different_record_for_its_slot_is_refused`
       (RED today: the repeat reads as accepted, and no sentence exists for the collision).
-      **Depends on:** M1.9b-iii. **Write-set:** `ffi/src/session.rs` (with the doc comment at
+      *Boundary cases:* a record seen for the first time is new, and the timeline grows by
+      one; the same sealed bytes again are a repeat, and the timeline is unchanged; the same
+      record sealed a second time (different bytes, same envelope) is a repeat; a different
+      record for the slot is refused with the sentence, the timeline is unchanged, and the
+      first record is still there; a repeat arriving after a restart of the receiver is
+      still a repeat (the store's hash check, not memory). *Log:* new is `debug`; a repeat is
+      `debug` with `device` and `lamport`, never `warn` (a repeat is ordinary);  a refusal
+      is the existing `warn`, with `device`, `lamport` and the reason. **Depends on:** M1.9b-iii. **Write-set:** `ffi/src/session.rs` (with the doc comment at
       `:812-822`); `ffi/src/lib.rs`; `ffi/tests/sealed_timeline_pins.rs`. *Decided by agent:*
       the value crossing the FFI stays a boolean, true only for a new record, because the
       Kotlin callers (`SocialSurface.kt:204`, `GossipWiringTest.kt:134`) read a boolean and a
@@ -616,15 +810,28 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
       the sort on re-read (`ports/store-redb/src/read.rs:122`), not appended; verification:
       `cargo test -p croft-ffi --test sealed_timeline_pins`, then `make gate`.
       **Validation:** narrow.
-    - **M1.9c-ii The scenario, the audit, the row closed.** **Wiring test:** scenario
-      `late-record` at T1 and T2 with its inverted twin (path per D1). **Depends on:**
-      M1.9c-i; D1. **Write-set:** the scenario file (D1); the discovery register row, closed
-      in the discovery PR that records the result. **Risks:** a late record changes a
+    - **M1.9c-ii The scenario, the enforcement row, the audit, the row closed.** **Wiring
+      test:** scenario `late-record` at T1 and T2 with its inverted twin (path per D1; the
+      twin sends a different record for slot 5 and must end with one timeline short). The
+      refusal M1.9 added (a different record for an occupied slot) is enforcement, so it
+      gets its row and the row gets a walker (D10, answered): `docs/ENFORCEMENT-SCENARIOS-social.md`
+      with that one row, pinned to M1.9c-i's test, and `ffi/tests/enforcement_matrix.rs`,
+      which fails when a row's pin names a test that does not exist. The walker is watched
+      both ways through the thing that runs it: `make gate` red with the pin misspelt, green
+      with it right, both outputs in the Execution Log, and the misspelling never committed.
+      **Depends on:**
+      M1.9c-i; D1. **Write-set:** the scenario file (D1); the social matrix; its walker; and,
+      in discovery, the register row, closed in the discovery PR that records the result. **Risks:** a late record changes a
       timeline a person has already read. **Done when:** two peers exchange 6 then 5 and both
       timelines show both, in order, at both tiers, and the twin fails; verification: the D1
-      command for `late-record` at both tiers;
-      `cargo mutants -p social-tree-core -f core/social-tree-core/src/update.rs` in a scratch
-      worktree with every survivor triaged in the Execution Log. **Validation:** moderate.
+      command for `late-record` at both tiers; then three mutation runs in a scratch
+      worktree, each scoped to what M1.9 changed, every survivor triaged in the Execution
+      Log: `cargo mutants -p social-tree-core -f core/social-tree-core/src/update.rs -F evaluate`
+      (32 mutants today, Verified Assumptions 33; the whole file is 318 and is not this
+      task's to audit); `cargo mutants -p store-redb -f ports/store-redb/src/fold_derived.rs -F <the slot lookup's function>`;
+      `cargo mutants -p croft-ffi -f ffi/src/session.rs -F receive_sealed`. A surviving
+      mutant of `<=` to `<` at the mark, or of the occupied test, is a real gap by
+      definition, since M1.9b-ii names those edges. **Validation:** moderate.
 - [ ] **M1.10 The MLS probe.** *Probe:* one test before `Hold` is shaped: seal, advance the epoch
   and the ratchet, open late and out of order; record what opens. This turns "the epoch window"
   from a library default the review saw reported (out-of-order tolerance 5, forward distance
@@ -637,12 +844,25 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
   bump that changes the window fails. What catches the result being unconnected: M1.3 and M1.14
   cite the table by row. The same probe answers test-rig D3 ("what does a stale seal look like
   to the session"): one test file and one table serve both plans, whichever starts first writes
-  it, and the other cites it. **Depends on:** nothing in code; the parent ACCEPTED (Open Questions 15, answered: a probe
+  it, and the other cites it. *Order of work (Pass 3):* the expected rows are written first,
+  from the library's own source (the sender-ratchet defaults and the past-epoch setting in
+  the openmls 0.8.1 crate, cited by file and line in the test's comments), so the expected
+  values do not come from running the test; then the test is run, and a row that differs
+  from the source reading is the finding, kept as observed with a note. *Rows, at the
+  edges:* a message opened after its successor (one skipped); the fifth and the sixth
+  skipped (either side of the reported tolerance of 5); generation 1000 and 1001 ahead
+  (either side of the reported forward distance); a message sealed one epoch back, opened
+  after the epoch advanced (the reported 0 past epochs); a message opened twice. *Tier
+  (the question two passes left open, decided here):* this is a crate test of one library
+  through the key layer, not a scenario; it runs at neither rig tier and inside `make gate`
+  (`cargo test --workspace`), and that sentence is the statement plan decision 31 asks
+  for. **Depends on:** nothing in code; the parent ACCEPTED (Open Questions 15, answered: a probe
   test is building, and building waits). **Write-set:**
   `ports/keylayer-openmls/tests/epoch_window_probe.rs` (new). **Risks:** the numbers the review
   reported are library defaults read from source, not run. **Done when:** the table (messages
   skipped, generations ahead, epochs back: opens or refuses) is in Verified Assumptions and the
-  Execution Log; verification: `cargo test -p keylayer-openmls --test epoch_window_probe`.
+  Execution Log; verification: `cargo test -p keylayer-openmls --test epoch_window_probe`,
+  then `make gate`. Runs before M1.9b-iii (Concurrency Map).
   **Validation:** narrow. Decided by agent: the table goes to the Execution Log and Verified
   Assumptions, because the Review Log holds only the passes; the task's "Review Log" wording is
   read that way. *Disposition:* keep-as-fixture.
@@ -678,10 +898,19 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     test:** `ports/transport-iroh/tests/frame_pins.rs` round trip for the new kind, written
     against the byte the ADR names (RED today: `decode` answers `UnknownKind` for that byte;
     a test naming the new variant would not compile, which is not a RED), and a pin that the
-    old three kinds keep their bytes. **Depends on:** M1.11a-i. **Write-set:**
+    old three kinds keep their bytes; the byte after the new one still answers
+    `UnknownKind`, so the kind space did not open by accident. The skip arm is production
+    code and gets its own failing test first (Pass 3): the kind-to-box mapping inside
+    `next_artifact` is lifted into one small function in `link.rs` that answers "no box"
+    for the new kind, with an inline test `a_commit_kind_has_no_box_until_the_shell_can_take_one`
+    and one for each of the three kinds that have a box (`link.rs` has no inline tests today;
+    this adds the first, and no fourth file). `next_artifact` keeps waiting, inside its
+    timeout, when it skips: it does not return early with nothing, which a shell would read
+    as an empty swarm. *Log:* the skip is one `warn` (`kind`, `len`), since after M1.11c-ii a
+    skipped frame would mean a build mismatch. **Depends on:** M1.11a-i. **Write-set:**
     `ports/transport-iroh/src/frame.rs`; `ports/transport-iroh/tests/frame_pins.rs`;
     `ffi/src/link.rs`. **Risks:** the skip arm outliving M1.11c-ii; that part's Done-when
-    removes it by name. **Done when:** a commit frame round-trips; verification:
+    removes it by name, with its inline test restated for the box. **Done when:** a commit frame round-trips; verification:
     `cargo test -p transport-iroh --test frame_pins`, then `make gate` (the Kotlin half
     included). **Validation:** narrow.
   - **M1.11b The key layer makes and takes ordinary commits.** **Call chain:**
@@ -692,7 +921,20 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     `a_key_refresh_by_one_member_is_applied_by_the_other_and_traffic_still_opens`.
     **Depends on:** M1.11a-ii. **Write-set:** `ports/keylayer-openmls/src/lib.rs`;
     `ports/keylayer-openmls/tests/loopback_e2e.rs`;
-    `core/social-tree-core/src/ports/keylayer.rs` if the port grows. **Risks:** commit order is
+    `core/social-tree-core/src/ports/keylayer.rs` if the port grows. *Decided by agent, for
+    override (Pass 3):* the new calls are methods of `OpenMlsKeyLayer` itself, like `seal`
+    and `open`, and the port trait does not grow in this part, because the trait has two
+    in-memory implementors in test files (Verified Assumptions 29) that a new trait method
+    would stop compiling, taking the part to five files; if a later part needs the calls
+    behind the trait, it adds them with both test layers in its own write-set. This part is
+    built and unwired for one PR: nothing calls the new methods until M1.11c-i, whose test
+    is the entry-point proof, and the two land in consecutive PRs. *Boundary cases in
+    `loopback_e2e.rs`:* a refresh applied once advances the epoch by exactly one on both
+    sides; the same commit applied twice is refused the second time and the epoch does not
+    move; a commit for an epoch the receiver has already left is refused with words; a
+    commit from a key that is not a member is refused; traffic sealed before the refresh
+    opens or does not exactly as M1.10's table says for one epoch back; an admission commit
+    still goes through `stage_commit` unchanged (the existing tests, unedited). **Risks:** commit order is
     required (§11.9, line 2354) where history order is not. **Done when:** two key layers
     advance an epoch by a refresh and both open new traffic; verification:
     `cargo test -p keylayer-openmls --test loopback_e2e`, then `make gate`. **Validation:**
@@ -704,6 +946,10 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     two sessions handing the bytes to each other directly. **Depends on:** M1.11b.
     **Write-set:** `ffi/src/session.rs`; `ffi/src/lib.rs`; `ffi/tests/session_pins.rs`. New
     FFI methods only, so the generated Kotlin gains functions and no existing call changes.
+    The test also hands the second session the same commit twice and a commit of garbage
+    bytes: each is refused with a sentence and the session still opens the next message.
+    *Log:* a commit made and a commit applied are each one `debug` with the epoch before and
+    after; a commit refused is a `warn` with the epoch and the reason.
     **Risks:** built and unwired until M1.11c-ii, which lands in the next PR. **Done when:**
     as the test name says; verification: `cargo test -p croft-ffi --test session_pins`, then
     `make gate`. **Validation:** narrow.
@@ -722,7 +968,20 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     verification: `make bindings`, then `make gate`. **Validation:** moderate.
   - **M1.11d The returning client drains what it missed; the 24 h cadence.** **Call chain,
     Write-set:** not answerable from today's code; D4 writes the design and this part's fields
-    are filled from it before it starts. The cadence is data computed from a clock parameter
+    are filled from it before it starts. So that the part is RED-first below the rig (Pass
+    3), D4's ADR also names, and this part writes first: one `ffi/tests/session_pins.rs`
+    pin for the drain (two sessions, the second absent across three refreshes, handed the
+    missed commits in order and then out of order: in order it reads new traffic, out of
+    order it refuses with words and reads again once handed the right one), and the edges
+    of N: absent across zero refreshes (nothing to drain, nothing asked), one, and more
+    than the retention D4 sets (the returning client is told it cannot catch up by commits,
+    in words, and is not left silently unable to read). Who calls the drain before the peer
+    driver exists (M1.3c) is the session's caller, as in M1.13c, and the driver takes it
+    over at M1.3c-ii. The cadence half is a pure function of a time passed in: due at
+    exactly the interval, not due one tick before, and due once, not once per tick, after a
+    long absence. *Log:* the drain logs how many commits it asked for and applied, and the
+    epoch before and after; the cadence logs each refresh it makes. The part ends with a
+    mutation run on the file D4's design puts the drain and the cadence in. The cadence is data computed from a clock parameter
     (the test-rig plan's M1.2), never a timer in a core; which clock that is, and whether 24
     hours is declared on the profile, is the spec-proposals plan's M0.2 (true-up item 39,
     held open) and M0.4, and this part does not start its cadence half before M0.2 is
@@ -735,7 +994,7 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     and two members who each refreshed while apart end on one epoch with both able to read;
     verification: the D1 commands. **Validation:** moderate.
   - **M1.11e-i The Add commit is kept and handed on.** **Changes:** `Session::invite` stops
-    dropping `commit_wire` (`ffi/src/session.rs:970`): the Welcome is returned as today and
+    dropping `commit_wire` (`ffi/src/session.rs:972`): the Welcome is returned as today and
     the commit is held for the caller to take, by a new call, so the existing FFI signature
     of `invite` does not change. Earlier members take it through the call of M1.11c-i, which
     this part widens to commits that carry an Add. **Call chain:** `ChatSession::invite`
@@ -748,7 +1007,15 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     `ports/keylayer-openmls/src/lib.rs` beyond M1.11b's (the RED step shows). **Risks:** the
     governance record already tells earlier members of the Add; the MLS commit and the folded
     fact must agree on who was added, and a commit naming someone the record never admitted
-    is refused. **Done when:** as the test name says, at three and at four members;
+    is refused, and that refusal has its own test,
+    `an_add_commit_naming_someone_the_record_never_admitted_is_refused`, the commit built
+    by a member driving a bare key layer in the test, as `loopback_e2e.rs` drives one; if
+    the RED step finds such a commit cannot be built from outside a session, the Execution
+    Log says why and the pin is written at the key layer in the same part. The held commit
+    is taken once: a second take returns nothing, and an invite made before the first
+    commit was taken does not overwrite it (the test invites twice before taking). *Log:*
+    `debug` when the Add commit is held, taken and applied, each with the epoch.
+    **Done when:** as the test name says, at three and at four members;
     verification: `cargo test -p croft-ffi --test session_pins`, then `make gate`.
     **Validation:** narrow.
   - **M1.11e-ii The shell sends it.** **Call chain:** `SocialSurface` invite
@@ -791,13 +1058,29 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
   - **M1.12a Several MLS groups in one key layer.** **Call chain:** `Session::open`
     (`ffi/src/session.rs:127`) → `OpenMlsKeyLayer::load_group` (`lib.rs:596`), which today takes
     the first stored id; `group: Option<MlsGroup>` (`lib.rs:64-71`) becomes a map keyed by group
-    id, and `seal`/`open` take the group. **Wiring test:**
+    id. Pass 3 found the first cut, "`seal`/`open` take the group", changes every caller in
+    one commit: `ffi/src/session.rs`, `ffi/tests/session_pins.rs` and two key-layer test
+    files beside this part's own (Verified Assumptions 29), six files and no green gate in
+    between. *Decided by agent, for override:* `open` keeps its signature and finds its group
+    from the MLS message, which names it (openmls `ProtocolMessage::group_id()`), refusing
+    with words a message for a group this layer does not hold; a group-addressed seal is
+    added beside `seal`, and `seal` itself keeps working while exactly one group is held
+    and refuses with words when several are, never picking one. M1.12c moves the session to
+    the group-addressed seal and deletes the old `seal` in that part, so no alias outlives
+    the task. **Wiring test:**
     `ports/keylayer-openmls/tests/restart_pins.rs`
     `three_groups_survive_a_restart_and_each_opens_its_own_traffic`. **Depends on:** M1.9.
     **Write-set:** `ports/keylayer-openmls/src/lib.rs`; `tests/restart_pins.rs`;
     `core/social-tree-core/src/ports/keylayer.rs` if the port's signatures change. **Risks:**
-    every caller of `seal`/`open` changes; the compiler lists them. **Done when:** as the test
-    name says; verification: `cargo test -p keylayer-openmls --test restart_pins`.
+    `seal` with several groups held must refuse and not guess; a test holds three groups
+    and asserts the refusal's sentence. *Boundary cases:* zero groups stored (opens as
+    today, nothing loaded); one (today's behaviour, every existing test unedited); three,
+    each sealing and opening only its own traffic after a restart; a message for a fourth
+    group that was never joined is refused with words; group ids that share a prefix are
+    not confused. Built and reached by the session only at M1.12c; until then the entry
+    point exercises the one-group path, which the existing `ffi` tests keep green. **Done when:** as the test
+    name says; verification: `cargo test -p keylayer-openmls --test restart_pins`, then
+    `make gate`.
     **Validation:** narrow.
   - **M1.12b Several topics on one endpoint.** **Call chain:** `GossipLink::start`
     (`ffi/src/link.rs:91-113`) → `GossipTransport::start` (`transport.rs:112-195`), one topic
@@ -814,6 +1097,17 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     `ffi/tests/session_pins.rs` `one_session_in_three_groups_keeps_three_timelines`; scenario
     `three-groups` at T2 (D1); T2 only, the stated reason plan decision 31 asks for being that
     several topics on one endpoint is transport behaviour the in-process tier does not model.
+    The session moves to the group-addressed seal here and the old `seal` is deleted
+    (M1.12a's decision); deleting it touches the key layer and its two test files, so this
+    part is two steps: **M1.12c-i** the session routes by group (`ffi/src/session.rs`;
+    `ffi/tests/session_pins.rs`; the scenario file), then **M1.12c-ii** the old `seal` is
+    removed with its last callers (`ports/keylayer-openmls/src/lib.rs`;
+    `tests/loopback_e2e.rs`; `tests/restart_pins.rs`), verified by `make gate` and by
+    `grep -rn '\.seal(' ffi ports --include='*.rs'` printing only group-addressed calls.
+    *Boundary cases for the session pin:* a sealed message for group B arriving while group
+    A is selected lands in B's timeline and not A's; a message for a group this session
+    left is refused with words; three groups each keep their own count. *Log:* the
+    existing lines gain the `group` field.
     **Depends on:** M1.12a, M1.12b; D1. **Write-set:**
     `ffi/src/session.rs`; `ffi/tests/session_pins.rs`; the scenario file. **Risks:** the frame
     carries no group id today; if routing needs one, the frame changes and M1.11a-i's register
@@ -833,6 +1127,9 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     (`session.rs:423-478`) → `chat_core::project` → `ChatView`; `Standing::Seated` (`:463`) and
     `fork: None` (`:476`) are replaced by what the fold's projection reports. **Wiring test:**
     `ffi/tests/session_pins.rs` `a_mutual_expulsion_reaches_the_view_as_contested`.
+    (RED today: the view says `Seated` and no fork whatever the fold holds, since both are
+    constants), with its opposite, `a_group_with_no_contest_reaches_the_view_as_seated_with_no_fork`,
+    so the constants are not swapped for the other constant.
     **Depends on:** M1.12c. **Write-set:** `ffi/src/session.rs`;
     `core/chat-core/src/project.rs`; `ffi/tests/session_pins.rs`. **Risks:** the Android
     renderer (`Rendering.kt`) has never drawn a fork, and no task in the family draws one
@@ -857,9 +1154,21 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     pure module with property tests (two sets, any divergence, converge shipping only the
     difference), and M1.13c's test is what proves it is called. **Depends on:** M1.9, M1.12; D7.
     **Write-set:** the reconciler module and its test, at the path D7 names; the ADR.
+    *Boundary cases, as named example tests beside the property test:* both sides empty
+    (no rounds past the first, nothing shipped); one side empty; identical sets (nothing
+    shipped, and the byte count of the exchange is asserted, not only the result); one
+    record missing at the lowest key, at the highest key, and in the middle; each side
+    holding a record the other lacks; a key range with gaps (the lamport gaps M1.9's key
+    leaves, Verified Assumptions 3) that must not read as loss; two records that differ
+    only in hash at one key (the fingerprints differ, and the reconciler reports the key
+    and does not choose). What is shipped is compared as a set of record hashes against the
+    set difference computed independently in the test, never as a count. The seeds of any
+    failing property case are committed, as `fold_pins` does.
     **Risks:** built and unwired if M1.13c slips; the two parts land in consecutive PRs.
-    **Done when:** the property test passes and fails when the fingerprint is weakened;
-    verification: the test command D7 names. **Validation:** narrow.
+    **Done when:** the property test and the named cases pass; verification: the test
+    command D7 names, `make gate`, then `cargo mutants` scoped to the reconciler's file in
+    a scratch worktree with survivors triaged (this replaces the first cut's "fails when
+    the fingerprint is weakened", which was one mutation tried by hand). **Validation:** narrow.
   - **M1.13b The two-party carriage and its protection.** **Call chain:** `GossipTransport`
     (`transport.rs`) gains a stream beside gossip on the same endpoint (per D5), under the
     test-rig plan's transport seam (MH.3). **Wiring test:**
@@ -871,8 +1180,16 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     unprotected stream leaks which records each side holds, and P2:766 has a persona's
     devices move sealed bytes. "A stranger" is anyone the fold does not hold as a current
     member (D7 (c)); the test offers a stream from a removed member as well as from an
-    unknown key. **Done when:** rounds cross between two endpoints, and a stream from a
-    non-member is refused; verification: `cargo test -p transport-iroh`.
+    unknown key. The transport does not know who is a member; the fold does. So the refusal is
+    tested at the layer D7 (c) puts the check: if the transport is handed the member set,
+    here, as `a_stream_from_a_removed_member_or_an_unknown_key_is_refused_before_any_round`;
+    if the session decides, that test is M1.13c's and this part's Done-when is the round
+    exchange and a refusal of a malformed first round only. D7's ADR says which before this
+    part starts. *Log:* a stream opened, each round's byte count, and the close are `debug`
+    with the peer's endpoint id shortened as the transport already shortens it; a refused
+    stream is a `warn`. **Done when:** rounds cross between two endpoints, and a stream from a
+    non-member is refused at the layer named; verification: `cargo test -p transport-iroh`,
+    then `make gate`.
     **Validation:** moderate.
   - **M1.13c Reconcile on connect and on `NeighborUp`; accept on signature and fold only.**
     **Call chain:** `Event::NeighborUp` (`transport.rs:253`) → the peer driver (M1.3c's decision;
@@ -880,12 +1197,22 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     `fold.ingest` exactly as a swarm record. **Wiring test:** `ffi/tests/session_pins.rs`
     `a_sibling_a_week_behind_catches_up_and_a_tampered_record_is_refused`. **Depends on:**
     M1.13b. **Write-set:** `ffi/src/session.rs`; `ffi/src/link.rs`; `ffi/tests/session_pins.rs`.
+    The one test name carries too much to fail usefully, so it is three (Pass 3):
+    `a_sibling_a_week_behind_catches_up_shipping_only_what_it_lacks` (the records received
+    are compared as a set with the set the sibling lacked),
+    `a_tampered_record_offered_in_reconciliation_is_refused_and_the_rest_still_land`, and
+    `a_governance_fact_offered_through_reconciliation_is_refused`. RED today: no
+    reconciliation call exists; the first assertion failure is "the sibling is still
+    behind". *Log:* one `debug` at the start (peer, the range offered) and one at the end
+    (records received, admitted, repeats, refused, bytes each way, milliseconds); each
+    refused record is a `warn` with device and lamport. The end line is what the timing
+    below is read from.
     **Risks:** governance must never ride this path (history only); the test offers a governance
     fact and asserts refusal. Whether a client reconciles with every member it meets or only
     with those who opted in is D7 (a) and, where it needs a setting, Open Questions 19; this
     part builds what D7's ADR says and nothing wider. A round cut short must leave nothing
     half-applied: each record is accepted alone on its signature and fold, and no status
-    moves on a session that did not finish (pinned in M1.13d). **Done when:** as the test name says, and the real pull is timed
+    moves on a session that did not finish (pinned in M1.13d). **Done when:** as the three test names say, and the real pull is timed
     against the connect-and-sync window the real-constraints plan's MR.2 measured with a
     stand-in (one artifact each way): the time of a real reconciliation of a small range is
     recorded beside MR.2's number (D3), and if it does not fit the window the offer session's
@@ -938,8 +1265,20 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     (`update.rs:50`): `Intent::SendMessage` yields a held line and a hold effect in place of the
     bare `Effect::Send`. **Wiring test:** `ffi/tests/session_pins.rs`
     `a_send_with_no_peer_shows_held_not_sent` (RED today: no status exists). **Depends on:**
-    M1.9, M1.10; D2. **Write-set:** `core/chat-core/src/model.rs`; `core/chat-core/src/update.rs`;
-    `core/chat-core/src/view.rs`. **Risks:** the status type must be D2's closed list exactly;
+    M1.9, M1.10; D2. **Write-set:** the first cut named `model.rs`, `update.rs` and `view.rs`
+    and left out `project.rs`, which builds the view, and the wiring test's own file. Two
+    steps (Pass 3). **M1.3a-i, the status in the pond:** `core/chat-core/src/model.rs` and
+    `core/chat-core/src/update.rs`, with inline tests in `update.rs` (where the pond's tests
+    live, Verified Assumptions 32): `a_send_marks_its_line_held`, and
+    `a_line_from_someone_else_carries_no_send_status`. `Effect::Send` keeps its name and
+    shape here, so `Session::perform` compiles unchanged (*decided by agent, for override:*
+    the effect is not renamed, because performing a send is what becomes "author and
+    hold", in M1.3b-ii, and a renamed variant would pull `ffi/src/session.rs` into a
+    pond-only step). **M1.3a-ii, the status reaches the view:** `core/chat-core/src/view.rs`;
+    `core/chat-core/src/project.rs` (inline test `a_held_line_projects_as_held`);
+    `ffi/tests/session_pins.rs` with the wiring test above, which goes green here.
+    The status type is one closed enum matched with no wildcard arm, so a word added to
+    D2's list later fails to compile until every reader handles it. **Risks:** the status type must be D2's closed list exactly;
     a status with no evidence behind it is the defect this plan exists to remove. **Done
     when:** the view of a fresh send reads `held`; verification:
     `cargo test -p chat-core` and `cargo test -p croft-ffi --test session_pins held`.
@@ -955,22 +1294,69 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     envelope in its own transaction (Verified Assumptions 5) and the Hold is written after it
     from `perform`, so a kill between the two leaves a line on the author's screen with no
     status that is never offered, and no invariant over held messages can see it. This part
-    closes it in its RED step, one of two ways, chosen there and recorded: the envelope and
-    its Hold in one transaction, or a sweep at open for own chat records that have neither a
-    Hold nor a resting status. The sweep must not re-hold history written before this build,
-    which has no Hold rows at all; the fixture for that is a store from today's build.
-    **Done when:** as the test name says, and
-    `a_kill_between_authoring_and_the_hold_write_leaves_no_line_without_a_status` passes
-    (if the chosen fix touches `ffi/src/session.rs`, that file joins and the part splits as
-    M1.3b-i, the table, and M1.3b-ii, the join); verification:
-    `cargo test -p store-redb --test db_pins`, then `make gate`. **Validation:** narrow.
+    closes it. Two ways were open: the envelope and its Hold in one transaction, or a sweep
+    at open for own chat records that have neither a Hold nor a resting status. *Decided by
+    agent in Pass 3, for override:* the sweep, because one transaction means the store's
+    fold taking a second write inside its own commit (`fold_derived.rs`, a fourth file and
+    a change to the one path every record takes), while the sweep is local truth beside
+    the table. The sweep must not re-hold history written before this build, which has no
+    Hold rows at all: the first open by a build that has the table writes one marker to
+    local truth, the device's next lamport at that moment, and the sweep looks only at own
+    chat records at or above it (the marker is a stored fact and joins D13's table); the
+    fixture for that is a store from today's build. If the RED step shows the sweep cannot
+    be made sound, execution stops and this field is rewritten before any code, as the
+    skill requires.
+    Pass 3 makes the split unconditional, because the Hold is written from
+    `Session::perform` whichever fix is chosen, so `ffi/src/session.rs` is always in it,
+    and a test in `db_pins.rs` alone proves a table and not that anything writes to it.
+    **M1.3b-i, the table:** the write-set above; store-level pins in `db_pins.rs`: the
+    named one; a hold is read back with every field it was written with; two holds for one
+    peer come back in the order written; a hold removed is gone after reopen; a row with an
+    unknown version byte is refused with words and never read as empty (the byte and its
+    refusal are written here, so M1.8 has something to register). Built and unwired for one
+    PR. **M1.3b-ii, the session writes it:** `ffi/src/session.rs`;
+    `ffi/tests/session_pins.rs` (`a_send_with_no_peer_leaves_a_hold_that_survives_reopen`,
+    RED: no Hold row exists after a send; and the kill-between test below);
+    `ports/store-redb/src/local.rs` (the sweep and its marker). The kill-between test goes
+    through `Session`: a store holding an own chat record at or above the marker with
+    neither a Hold nor a resting status (built by authoring through the store's public
+    ingest with no Hold written, which is exactly what a kill leaves) is opened by
+    `Session::open` and its line reads held and is offered; an own record one below the
+    marker gains no Hold; a store written by today's build (committed as a fixture, no
+    marker) is opened, gains the marker and no Hold; a second open sweeps nothing new. *Log:* `debug` for a Hold written and removed
+    (`device`, `lamport`, never the text); `warn` for a line found with no status at open.
+    **Done when:** both session tests and the store pins pass, and
+    `a_kill_between_authoring_and_the_hold_write_leaves_no_line_without_a_status` passes;
+    verification:
+    `cargo test -p store-redb --test db_pins`, `cargo test -p croft-ffi --test session_pins hold`,
+    then `make gate`. **Validation:** narrow.
   - **M1.3c The offer loop, written once.** **Call chain:** shell tick (time passed in) → peer
     driver → `Session` (what is due, from disk) → `GossipLink` (offer) → status change.
     **Wiring test:** `a_held_message_is_offered_when_a_neighbour_appears_and_not_before`, in the
     driver's own test file. **Depends on:** M1.3b; test-rig M2.2 (the binary it moves); D3 for the window.
-    **Write-set:** the driver crate (manifest and source, one unit); `ffi/src/lib.rs` (its
-    export) with `croft-peer`'s main moved onto the driver (the two callers of the driver, one
-    unit; split as M1.3c-ii if the move is not mechanical); its test. *Decided by
+    **Write-set:** the first cut put the crate, the FFI export, the binary's move and the
+    test in one part and called the two callers "one unit"; they compile apart, so they are
+    not one. Two steps, then the fixture (Pass 3). **M1.3c-i, the driver:** the new crate
+    (the workspace manifest's member line, the crate's manifest and its source: one unit,
+    since a crate cannot build in pieces); its test file; the ADR. The wiring test above is
+    here, with the driver holding a real `Session` and a real `GossipLink` pair on loopback.
+    **M1.3c-ii, the callers:** `ffi/src/lib.rs` (the export, with `ffi`'s manifest line);
+    `croft-peer`'s main moved onto the driver; and one test through the peer binary, in the
+    file the test-rig plan's M2.2 keeps its binary tests in (D1):
+    `two_peer_processes_deliver_a_message_held_while_one_was_down`, which is this task's
+    proof that the phone and the binary run one loop. From here the driver, not the
+    session's caller, runs the commit drain (M1.11d) and reconciliation on `NeighborUp`
+    (M1.13c), in D4 (b)'s order, and the driver's test asserts that order.
+    *Boundary cases for the schedule, in the driver's test with time passed in:* nothing is
+    offered before a neighbour appears, however much time passes; a held message is offered
+    once when one appears, not once per tick; with the last exchange at T and a step of S,
+    the next offer is due at exactly T+S, not at T+S-1; a restart in between changes
+    nothing, since the time is read from disk; a last-exchange time equal to now, one tick
+    ahead of now, and a year ahead of now (the clock went backward) each give a next offer
+    no later than now+S and no more than one offer per step. *Log:* each offer is a `debug`
+    (`device`, `lamport`, attempt number, the neighbour count read); a clock found behind
+    the stored time is a `warn`, once per open. M1.3c-i ends with a mutation run on the
+    driver's schedule file. *Decided by
     agent:* the loop lives in a Rust-side driver that owns both the session and the link, on the
     pattern of `ports/call-session`, because the two are joined only in Kotlin today (Verified
     Assumptions 7) and the loop would otherwise be written once per shell; recorded as an ADR.
@@ -993,18 +1379,39 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     computed from the persisted last-exchange time after a restart, and
     `a_last_exchange_time_in_the_future_does_not_stall_or_storm_the_offer_loop` passing (the
     next offer is due no later than one schedule step after the present time passed in);
-    verification: the driver's `cargo test`, then `make gate`. **Validation:** moderate.
+    verification: the driver's `cargo test`, the peer-binary test of M1.3c-ii, then
+    `make gate`. **Validation:** moderate.
   - **M1.3d Bounds, the refusal at a bound, and `lapsed`.** **Call chain:**
     `chat_core::update` on `SendMessage` at a bound → a refusal the view words; on window end →
     `lapsed` on the author's line. **Wiring test:** `ffi/tests/session_pins.rs`
     `a_full_queue_refuses_with_the_stated_reason_and_drops_nothing`. **Depends on:** M1.3c; the
-    owner's default bounds (Open Questions 1); D10; D2, which waits on the spec-proposals
+    owner's default bounds (Open Questions 1); D10 (answered); D2, which waits on the spec-proposals
     plan's M0.1 and through it on M0.2 (true-up item 39): the hold window is measured on a
     clock, and whose clock is that item. The bounds half may land first if item 39 is still
-    held; the `lapsed` half does not, and no stand-in window is written. **Write-set:** `core/chat-core/src/update.rs`;
-    `ffi/tests/session_pins.rs`; the enforcement matrix file D10 names. **Risks:** a silent drop
+    held; the `lapsed` half does not, and no stand-in window is written. Pass 3 makes the two
+    halves two steps, since they wait on different things. **M1.3d-i, the bounds:** a
+    refusal is enforcement, so it has a fixture it must refuse and one it must pass, at each
+    bound: with a depth bound of N, send N succeeds and reads held, send N+1 is refused
+    with the stated reason, and after one held message is delivered or lapses the next send
+    succeeds; the same three points for the byte bound (a message that fits exactly; one
+    byte over) and the per-peer rate (the Nth in the window; the N+1th; the first after
+    the window moves, time passed in). In every refused case the test lists the holds
+    before and after and compares them as a set: nothing was dropped to make room. The
+    refusal reaches the author's view as words, is a `warn` in the log (which bound, the
+    count and the limit, never the text), and is a row in
+    `docs/ENFORCEMENT-SCENARIOS-social.md` pinned to the test (the walker of M1.9c-ii
+    checks the pin). The bound values are read from one place the owner's answer is
+    written to (Open Questions 1), never repeated as literals in tests: the tests set small
+    bounds of their own. **M1.3d-ii, `lapsed`:** at the window's end, with time passed in:
+    one tick before the end the line reads held; at the end it reads `lapsed`; a message
+    delivered one tick before the end never reads `lapsed` afterward. **Write-set:** `core/chat-core/src/update.rs`
+    (inline tests) and `ffi/tests/session_pins.rs` in both steps; the social matrix in
+    M1.3d-i; and, if the counts the bound needs reach the pond through the session,
+    `ffi/src/session.rs` in M1.3d-i, which is then at four files and lands its matrix row
+    as M1.3d-i's second PR, docs only. **Risks:** a silent drop
     at a bound. **Done when:** as the test name says, and a message past its hold window reads
-    `lapsed`; verification: `cargo test -p croft-ffi --test session_pins`. **Validation:** narrow.
+    `lapsed`; verification: `cargo test -p chat-core`, `cargo test -p croft-ffi --test session_pins`,
+    `cargo test -p croft-ffi --test enforcement_matrix`, then `make gate`. **Validation:** narrow.
   - **M1.3e B+1 on the rig; the queue's invariants; mutation audit.** Two steps, in order.
     - **M1.3e-i The invariants about the queue join the rig's checker** (the owner's answer of
       2026-12-21, Open Questions 16: the task that builds the code an invariant checks adds the
@@ -1034,7 +1441,10 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
       T2 (D1). **Depends on:** M1.3e-i; D1, D3. **Write-set:** the scenario files (three; if
       D1's layout makes them more, split). **Done when:** all pass and all twins fail, under
       the checker of M1.3e-i; verification: the D1 commands, and
-      `cargo mutants -p chat-core -f core/chat-core/src/update.rs` with survivors triaged.
+      `cargo mutants -p chat-core -f core/chat-core/src/update.rs` (the whole file: it is the
+      queue's state machine) with survivors triaged in the Execution Log; a surviving
+      mutant at a bound comparison or at the window's end is a real gap, since M1.3d names
+      those edges.
       **Validation:** moderate; delivery `Verified (rung A, loopback)` from T2, the year
       `Modeled`.
 - [ ] **M1.14 The re-sealed push.** *Probe:* a second delivery technique beside reconciliation:
@@ -1050,7 +1460,19 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
   `a_held_record_sealed_before_an_epoch_change_is_pushed_under_the_new_epoch_and_delivered_once`;
   scenario `push-then-reconcile` (D1). **Depends on:** M1.3; M1.10's table; M1.13 for the
   exactly-once half; D1. **Write-set (M1.14a, the code):** the driver source; `ffi/src/session.rs`;
-  `ffi/tests/sealed_timeline_pins.rs`. **M1.14b, the scenarios:** `push-then-reconcile`, and the
+  `ffi/tests/sealed_timeline_pins.rs`. The session test above proves the re-seal and not
+  that anything pushes on `NeighborUp`, so the driver gets its own test and M1.14a is two
+  steps (Pass 3): **M1.14a-i** the session re-seals a held record under the current epoch
+  (`ffi/src/session.rs`; `ffi/tests/sealed_timeline_pins.rs`); **M1.14a-ii** the driver
+  pushes (the driver source and its test:
+  `on_neighbour_up_a_held_record_is_pushed_once_and_only_after_the_commit_drain`).
+  *Boundary cases:* a record held with no epoch change in between is pushed under the same
+  epoch and delivered once; held across one epoch change and across three; a neighbour
+  that appears, goes and appears again gets one push per appearance and the receiver still
+  shows one line (the second is a repeat); nothing is pushed to a neighbour when nothing is
+  held; a record that reached a resting state is never pushed again. *Log:* each push is a
+  `debug` with `device`, `lamport`, the epoch it was first sealed under and the epoch it
+  is pushed under; that pair is what a device run reads to tell a re-seal from a resend. **M1.14b, the scenarios:** `push-then-reconcile`, and the
   test-rig plan's MH.1 stale-seal scenario re-pointed, not deleted: before this task it asserts
   "a stale seal is an undelivered message"; after it, a record held across an epoch change is
   re-sealed and delivered, and a seal that really is stale is still refused. This plan owns that
@@ -1092,7 +1514,22 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     `receive_sealed` → an acknowledgement record → author's fold → `chat_core::project` → status.
     **Wiring test:** `ffi/tests/session_pins.rs`
     `only_the_authors_own_tablet_has_it_never_reads_delivered` and
-    `only_the_recipients_tablet_has_it_reads_received_on_another_device`. **Depends on:** M1.15a.
+    `only_the_recipients_tablet_has_it_reads_received_on_another_device` (RED today: no
+    acknowledgement exists and no line has a status beyond M1.3's). Each word is tested on
+    both sides of its evidence (croft's rule that a surface never reports what it did not
+    observe): with the evidence the word shows; with the evidence removed and everything
+    else the same, the weaker word shows. So: no acknowledgement at all reads the M1.3
+    word; an acknowledgement from a device that is not the recipient's (the author's own
+    tablet, a stranger's key, a member since removed) changes nothing; an acknowledgement
+    from the recipient's non-primary device reads the weaker of the two words; the same
+    acknowledgement arriving twice changes nothing the second time; an acknowledgement for
+    message 6 says nothing about message 5; an acknowledgement that arrives before the
+    primary-device fact it depends on reads the weaker word until the fact arrives, and is
+    not lost. Evidence is kept and compared as a set of (message, device), never as a
+    count. `a_lost_acknowledgement_leaves_the_weaker_word_and_the_next_push_repairs_it`
+    names the degrade rule in the Risks below. *Log:* an acknowledgement sent and one
+    folded are each a `debug` (`device`, `lamport` of the message, the acknowledging
+    device); one refused is a `warn`. **Depends on:** M1.15a.
     **Write-set:** `core/chat-core/src/project.rs`; `ffi/src/session.rs`;
     `ffi/tests/session_pins.rs` (with the doc comment at `session.rs:766-777`, false once an
     acknowledgement exists); the acknowledgement's own type joins per D2 and splits this
@@ -1118,6 +1555,17 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     per member. **Wiring test:** scenarios `seven-two-absent-count`,
     `primary-returns-implicit-ack` and `primary-has-a-later-message-and-a-gap` (the primary
     holds 6 and not 5: 6 reads `delivered to <persona>`, 5 does not) at T1 and T2 (D1).
+    *Boundary cases for the count, in `session_pins.rs` and in `project.rs`'s inline
+    tests:* seven members, none acknowledged, reads zero of six others (or of seven, as D2
+    words it; the test takes the denominator from D2 and not from the code); five
+    acknowledged; all acknowledged; two acknowledgements from two devices of one member
+    count once; an acknowledgement from a member removed since does not count and the
+    denominator follows the membership the message was sent to, as D2 says; the count
+    never exceeds the denominator. The expected numbers are written from the membership
+    the test set up, as sets of members, before the code runs. M1.15c-i ends with
+    `cargo mutants -p chat-core -f core/chat-core/src/project.rs` in a scratch worktree,
+    survivors triaged; a surviving mutant that turns a weaker word into a stronger one is
+    a real gap whatever its line.
     **Depends on:** M1.15b; D1; D2 (a), which is the spec-proposals plan's M0.1 walked and
     applied. **Write-set (M1.15c-i, the code):** `ffi/src/session.rs`;
     `core/chat-core/src/project.rs`; `ffi/tests/session_pins.rs`
@@ -1161,7 +1609,16 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
   `with_zero_neighbours_a_held_message_never_reads_offered`; scenario `zero-neighbours` (D1).
   **Depends on:** M1.3; D2 (c), the spec-proposals plan's answer on what the sender sees for
   a swarm-empty send (its Open Question 11, which says this task needs it). **Write-set (M1.4a, the code):** `core/chat-core/src/model.rs`;
-  `core/chat-core/src/update.rs`; the driver's test. **M1.4b, the scenario and the
+  `core/chat-core/src/update.rs`; the driver's test. The driver has to pass the count, so
+  its source is a fourth file the first cut left out; two steps (Pass 3). **M1.4a-i, the
+  pond:** `model.rs` and `update.rs` with inline tests at the edge: a count of 0 never
+  reads `offered`; a count of 1 does; a line that read `offered` at 1 and then sees 0 reads
+  what D2 (c) says it reads, which the test takes from D2 and this plan does not guess; a
+  count is an input on every tick, never remembered (the claim is derived from the live
+  signal, not from the last one seen). Ends with the mutation run of M1.3e-ii repeated on
+  `update.rs`. **M1.4a-ii, the driver:** the driver source and its test, the wiring test
+  named above, RED: the driver passes no count. *Log:* the count the driver read goes on
+  the existing offer line (M1.3c). **M1.4b, the scenario and the
   invariant:** the `zero-neighbours` scenario file (named above but in no write-set until
   now), and the `offered` case of "no status without its evidence" with its must-catch fixture
   in the rig's checker (one unit, as in M1.3e-i; the owner's answer, Open Questions 16): a view
@@ -1181,8 +1638,17 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
   `ChatSession::view` (`ffi/src/lib.rs:485`) → the status on each line → `Rendering.kt`.
   **Wiring test:** `android/social/src/test/java/ing/croft/social/SocialJourneyTest.kt`
   `` `a message reads held, then delivered` ``, RED until the binding carries the status.
+  The journey is also run the other way (Pass 3, the must-catch for "never shown without
+  evidence" at the screen): `` `a message nobody acknowledged never reads delivered` ``,
+  in which the peer session is never started and the line still reads `held` at the end.
+  Every status D2 lists has one string, in one Kotlin `when` with no `else`, so a status
+  added later fails to compile until it has words; the test asserts each string against
+  D2's list, read from one place.
   **Depends on:** M1.3, M1.15; D11. **Write-set:** `ffi/src/lib.rs` (the view type);
-  `Rendering.kt` with `SocialSurface.kt` (per D11); `SocialJourneyTest.kt`. **Risks:** the
+  `Rendering.kt` with `SocialSurface.kt` (per D11); `SocialJourneyTest.kt`; and the
+  `CHANGELOG.md` line. That is four or five files: D11 says whether `Rendering.kt` and
+  `SocialSurface.kt` must change together, and if they need not, the binding with its
+  journey test is M1.16a and the rendering with the changelog line M1.16b, in that order. **Risks:** the
   social-app plan rebuilds this module in place (its A1) and its A2 draws the same words. By
   the ownership rule in § Phases, M1.16 owns the binding, the status reaching `SocialSurface`
   and the journey test, and lands first; A2 owns how the words are laid out and follows (Open
@@ -1260,15 +1726,25 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     `ports/store-redb/src/fold_derived.rs` gains a non-destructive check that re-folds into a
     scratch copy and reports the first derived row that differs, with its pin in
     `ports/store-redb/src/tests_stage7.rs` (`a_tampered_derived_row_is_reported_and_the_live_store_is_unchanged`);
-    two files; **Depends on:** M1.3; verification: `cargo test -p store-redb`, then
+    two files; *cases:* an untampered store reports nothing (the must-pass); a tampered
+    row in the first derived table and one in the last are each reported; a derived row
+    deleted and a derived row added are each reported; after every case the live store's
+    tables are byte-for-byte what they were (compared by the store's own read, not by file
+    size); **Depends on:** M1.3; verification: `cargo test -p store-redb`, then
     `make gate`. The fields below are M1.7a-ii, which depends on M1.7a-i. **Wiring test:** `ffi/tests/session_pins.rs`
     `verify_integrity_reports_a_derived_table_that_was_tampered_with`. **Depends on:** M1.3;
     test-rig M2.2, whose binary gains this subcommand here (the test-rig plan builds the binary
     without it). **Write-set:** `ffi/src/session.rs`; the `croft-peer` command file (path per
     M2.2);
     `ffi/tests/session_pins.rs`. **Risks:** an export holds private message text; it is written
-    only where the person points it and the doc says so. **Done when:** as the test name says;
-    verification: `cargo test -p croft-ffi --test session_pins verify_integrity`.
+    only where the person points it and the doc says so. The subcommand itself is first run by a test in M1.7b (the round trip exports
+    through it) and M1.7c (the rig calls it after every scenario); until M1.7b lands, the
+    next PR, it is reachable by hand only, and this part says so in its PR. *Log:* the
+    export logs the path it wrote and the counts of what it wrote, never any text.
+    **Done when:** as the test name says, with its opposite
+    (`verify_integrity_reports_nothing_for_an_untouched_store`);
+    verification: `cargo test -p croft-ffi --test session_pins verify_integrity`, then
+    `make gate`.
     **Validation:** narrow.
   - **M1.7c The integrity replay joins the rig's checker** (added in Pass 2; the test-rig
     plan's MH.2 says the replay "joins this checker when that task lands, by that task", and
@@ -1303,8 +1779,19 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
   version step of their own yet (D13 lists them), and parent decision 6 item 3 asks for a
   fixture store per released version: the first is committed by M2.6c from the build that is
   released, the next by M4.7.
-  **Done when:** the fixture opens on the current build and a store stamped one version ahead is
-  refused with a sentence; verification: `cargo test -p store-redb --test db_pins fixture`.
+  *The edges, each a named pin (Pass 3):* the committed fixture (version 1) opens and its
+  holds read back (`the_committed_v1_fixture_store_opens_and_its_holds_read_back`, RED until
+  the fixture is committed: the file is missing); a copy of it with the version byte set
+  one ahead is refused with a sentence that names both versions
+  (`a_hold_table_one_version_ahead_is_refused_with_words_and_never_read_as_empty`); a copy
+  with the byte set to 0 is refused the same way; a store with no `Hold` table at all, as
+  today's build writes, opens with no holds and is not refused. The refusal is the one
+  M1.3b-i wrote; this task registers the layout and pins it against a committed file.
+  *Tier (decided in Pass 3):* these are crate tests of the store, not scenarios; they run
+  at neither rig tier and inside `make gate`, and that is the statement plan decision 31
+  asks for.
+  **Done when:** the four pins pass; verification:
+  `cargo test -p store-redb --test db_pins`, then `make gate`.
   **Validation:** narrow.
 
 **What we expect to learn or settle.** How far "inside the epoch window" reaches in practice.
@@ -1385,8 +1872,18 @@ faults; peers survive a restart and find each other again; the first social APK 
     the refusal is worded and the fallback is a new port announced, never a silent bind. The
     people plan's PP.1b reads the persisted peers this part writes, and its PP-D1 records how
     a peer is keyed here; the key is chosen in this part and stated in its PR.
+    *Cases:* a first start with no stored port binds, stores the port and announces it; a
+    restart binds the same port; a restart with the port taken by another process is
+    refused with words, then binds a new port, stores it and logs the change at `warn`
+    (what the library answers for a taken port is D9's, not read yet); a stored card for a
+    peer that is not there fails to dial with words and does not stall the start. The test
+    takes a port the operating system handed out and then frees it, never a fixed number,
+    so two runs on one host do not collide. This part's test stops at the transport; the
+    entry-point proof that a restarted client is found again is M2.1c-i's first driver
+    test, and if D9 finds `GossipLink::start` must carry the port across the FFI, `link.rs`
+    and its Kotlin callers join and the part splits before it starts.
     **Done when:** as the test name says; verification:
-    `cargo test -p transport-iroh --test loopback_gossip`. **Validation:** narrow.
+    `cargo test -p transport-iroh --test loopback_gossip`, then `make gate`. **Validation:** narrow.
   - **M2.1b Local announcement.** **Call chain, Write-set:** decided by D9 (a Rust crate under
     the transport, or Android NSD in the shell with a Rust-side seam for `croft-peer`).
     **Wiring test:** two processes on one host find each other with no card exchanged after
@@ -1408,21 +1905,32 @@ faults; peers survive a restart and find each other again; the first social APK 
       sentence a person reads is drawn by the social-app plan's A5a, which waits on this
       step (not on M4.4, which builds nothing) and is not restated here. A3 does not draw it.
       The state is also written to the `croft.ffi` log target, so a phone run can read it in
-      `make logcat` before any screen draws it. **Wiring test:** driver tests
+      `make logcat` before any screen draws it (the line is a `debug` each time the state
+      changes, with what it was derived from: stored cards tried, cards that answered,
+      announcements heard; reading it on a phone needs the test-rig plan's MH.8, Verified
+      Assumptions 30, which M2.6 already gates on). **Wiring test:** driver tests
       `after_both_restart_the_held_message_is_delivered_without_re_pairing` and
       `the_view_reports_no_path_only_while_no_stored_card_answers_and_no_announcement_is_heard`
       (true with the peer unreachable, false again the moment a neighbour appears: the claim
       is read from a live signal, never from a stored flag, as croft `CLAUDE.md` requires).
       **Depends on:** M2.1b. **Write-set:** the driver source; its test; the view type that
       carries the state (`core/chat-core/src/view.rs`, or the file the driver ADR names).
-      **Done when:** as the two test names say; verification: the driver's `cargo test`,
-      then `make gate`. **Validation:** moderate.
+      *Boundary cases for the state:* no stored card at all (a client that never paired
+      does not say "no path", it has nobody to have a path to); one card that answers; one
+      that does not and no announcement; one that does not and an announcement heard; a
+      neighbour that appears and leaves (true, false, true again, each from the signal at
+      that moment). **Done when:** as the two test names say; verification: the driver's
+      `cargo test`, `make gate`, then a mutation run on the function that derives the
+      state, survivors triaged. **Validation:** moderate.
     - **M2.1c-ii The documents this makes false.** **Write-set:**
       `ops/RUNBOOK-s2-two-device-sealed-chat.md` (lines 275-278, "the swarm does not survive
       a restart"); croft `CLAUDE.md` and `README.md` (the sentence that sealed chat needs a
       pairing code exchanged again after a restart). **Wiring test:** none; documents. The
-      check is a search: `grep -n 'does not survive a restart' ops/RUNBOOK-s2-two-device-sealed-chat.md`
-      prints nothing new-dated, and each changed sentence cites the test of M2.1c-i.
+      check is a search that can fail: `grep -n 'does not survive a restart' ops/RUNBOOK-s2-two-device-sealed-chat.md`
+      prints line 275 today (run in Pass 3) and prints nothing after this step, because the
+      sentence is rewritten in the past tense with the date it stopped being true; and
+      `grep -n 'M2.1c-i\|after_both_restart' ops/RUNBOOK-s2-two-device-sealed-chat.md CLAUDE.md README.md`
+      prints one line per changed sentence, each citing the test of M2.1c-i.
       **Depends on:** M2.1c-i, in the same PR. **Validation:** narrow.
   - **M2.1d The scenarios.** `kill-both-restart`, `address-change-mid-conversation`, at T2 (D1),
     with inverted twins. T2 only, the stated reason plan decision 31 asks for: a process kill, a
@@ -1441,12 +1949,21 @@ faults; peers survive a restart and find each other again; the first social APK 
     `the_same_sealed_bytes_twice_are_dropped_before_mls_and_reported_as_a_repeat`, with the
     duplicate handed to the session directly so gossip's own dedup cannot be what catches it.
     **Depends on:** M1.5. **Write-set:** `ffi/src/session.rs`;
-    `ffi/tests/sealed_timeline_pins.rs`; `ports/store-redb/src/local.rs` if the seen-set must
-    survive a restart (decide in the RED step and say why; a stored seen-set is a new layout
-    and takes a version, D13). "Reported as a repeat" is the repeat outcome M1.9c-i already
+    `ffi/tests/sealed_timeline_pins.rs`. *Decided by agent in Pass 3, for override:* the
+    seen-set lives in memory and is not stored, because after a restart the store's hash
+    check still catches every repeat (Verified Assumptions 5), so a stored set would buy
+    only the skipped MLS open and would cost a new layout with a version (D13). "Reported as a repeat" is the repeat outcome M1.9c-i already
     gives a record the store holds; this part adds the earlier, cheaper check on sealed
-    bytes, and a re-sealed copy of a held record still reaches the store's check. **Done when:** as the test name
-    says; verification: `cargo test -p croft-ffi --test sealed_timeline_pins`.
+    bytes, and a re-sealed copy of a held record still reaches the store's check. *Boundary cases:* the same bytes twice (the second never reaches MLS: the
+    test asserts the key layer's epoch and ratchet did not move, not only the outcome);
+    bytes that differ in one bit are not a repeat and go on to MLS; the same record sealed
+    twice (M1.14's re-seal) is not caught here and is still a repeat at the store; the
+    seen-set has a declared size, and the pin fills it past that size and shows that a
+    forgotten entry is still a repeat at the store, so forgetting costs work and never
+    shows a line twice. RED today: the second copy reaches `open_sealed`. *Log:* a repeat
+    dropped here is a `debug` with the length and a short hash of the bytes. **Done when:** as the test name
+    says; verification: `cargo test -p croft-ffi --test sealed_timeline_pins`, `make gate`,
+    then `cargo mutants -p croft-ffi -f ffi/src/session.rs -F receive_sealed`.
     **Validation:** narrow.
   - **M2.4b B0 to B+5 at N=2 under each fault alone and combined.** Scenarios only (D1), using
     the test-rig plan's faults. **Depends on:** M2.4a; MH exit. **Write-set:** the fault
@@ -1489,6 +2006,21 @@ faults; peers survive a restart and find each other again; the first social APK 
     can be undone are the owner's (Open Questions 20), and this part does not start before
     that answer. **Wiring test:** `ffi/tests/session_pins.rs`
     `after_take_back_the_removed_peers_offer_and_reconciliation_are_refused_with_a_reason`.
+    This is enforcement, so it is proven both ways and at every door (Pass 3). Must refuse,
+    each its own pin: a sealed message from the removed peer (refused after MLS opens it
+    and before the fold: the timeline and the store are unchanged, compared as sets of
+    record hashes); a reconciliation start from them (refused before the first round); a
+    push or an offer to them (the driver sends nothing: the link's sent count does not
+    move). Must pass: a peer who was never removed is accepted exactly as before, in the
+    same test, so the check cannot pass by refusing everyone; a second person in the same
+    group is unaffected by the removal of the first; the removal survives a restart (the
+    set is read from disk, not from memory). What an undo does is asserted only as Open
+    Questions 20 is answered. *Log:* a refusal is a `warn` that names the door (sealed,
+    reconciliation, offer) and a shortened peer id, never the message; the removal itself
+    is a `debug`. The part ends with a mutation run scoped to the removed-peer check
+    (`cargo mutants -p croft-ffi -f ffi/src/session.rs -F <the check's function>`); a
+    survivor that turns the check into "never removed" is the gap this part exists to
+    close.
     **Depends on:** M2.1 (the persisted peer it removes); Open Questions 20. **Write-set:** `ffi/src/session.rs`;
     `ports/store-redb/src/local.rs`; `ffi/tests/session_pins.rs`. **Risks:** two people in one
     MLS group: local take-back stops acceptance but the removed peer can still open traffic
@@ -1497,18 +2029,28 @@ faults; peers survive a restart and find each other again; the first social APK 
     the list of people (that plan is the home of the social graph for messaging, by the
     owner's answer of 2026-12-21; the connections plan stays parked as the calling-side
     rule). What the set is keyed on is recorded for that plan's PP-D1. **Done when:** as the
-    test name says; verification: `cargo test -p croft-ffi --test session_pins take_back`.
+    test name says, with the must-pass cases; verification:
+    `cargo test -p croft-ffi --test session_pins take_back`, then `make gate`.
     **Validation:** narrow.
-  - **M2.7b The enforcement row.** **Write-set:** the matrix file D10 names, with its walker.
-    **Wiring test:** the walker fails when the row's pin names a test that does not exist.
-    **Depends on:** M2.7a; D10. **Done when:** the walker is green and goes red with the pin
-    renamed. **Validation:** narrow.
+  - **M2.7b The enforcement row.** **Write-set:** `docs/ENFORCEMENT-SCENARIOS-social.md` (D10,
+    answered; the walker `ffi/tests/enforcement_matrix.rs` exists since M1.9c-ii and is not
+    edited). One row per door of M2.7a, each pinned to its test.
+    **Wiring test:** the walker fails when a row's pin names a test that does not exist.
+    **Depends on:** M2.7a. **Done when:** `make gate` is green with the rows, and was
+    watched red once with one pin misspelt (the output kept in the Execution Log, the
+    misspelling never committed); verification:
+    `cargo test -p croft-ffi --test enforcement_matrix`, then `make gate`.
+    **Validation:** narrow.
   - **M2.7c The binding and the "remove" action.** **Call chain:** `SocialSurface` → binding →
     M2.7a. By the ownership rule in § Phases this part lands the engine call and the journey
     test first; the people plan's PP.1b supplies the list of people across the FFI, and the
     social-app plan's A3 then draws that list and its "remove" on it. **Wiring test:** a JVM journey
     `` `removing a paired person stops their messages` ``. **Depends on:** M2.7a; D11.
     **Write-set:** `ffi/src/lib.rs`; the Kotlin surface file and journey test D11 names.
+    The journey has its opposite in the same file: with nobody removed, the other
+    session's next message does appear. Verification: `make bindings`,
+    `cd android && ./gradlew :social:testDebugUnitTest --tests '*SocialJourneyTest*'`,
+    then `make gate`; `CHANGELOG.md` `[Unreleased]` in the same PR.
   - **M2.7d The scenario, on the laptop.** `take-back` at T1 and T2 (D1), with its inverted
     twin: after take-back the removed peer's offers and reconciliation attempts are refused,
     and nothing held for them is pushed. **Depends on:** M2.7c; D1. **Write-set:** the
@@ -1535,7 +2077,9 @@ faults; peers survive a restart and find each other again; the first social APK 
     `android/social/build.gradle.kts` `versionName` confirmed equal to the tag (it reads
     `0.1.0` today; the release-path plan's workflow refuses a tag that differs) and its line-1
     "DEV-ONLY" comment corrected, with `android/settings.gradle.kts:25` (the two Gradle files,
-    one unit); croft `CLAUDE.md:74` and `README.md:87` (one doc unit); `CHANGELOG.md`. The
+    one unit); croft `CLAUDE.md:74` and `README.md:87` (one doc unit); `CHANGELOG.md`, where
+    `[Unreleased]`'s social entries move under `## [croft-social 0.1.0] — <date>` (the split
+    rule is the release-path plan's M0.5f) and a fresh `[Unreleased]` stays above. The
     release-path plan hands this wording over because this release is what makes it false.
     **Call chain / Wiring test:** none in code; the check is the release workflow's version
     refusal on M2.6b's dry-run tag (`croft-social-dry-v0.1.0-rc.<N>`). **Depends on:** M0.5; M2.7c. **Done when:** no file calls
@@ -1560,7 +2104,19 @@ faults; peers survive a restart and find each other again; the first social APK 
     an uninstall, which wipes app data; said before the run. The three-day absence is by
     date change; the hour is real. A red rung: the fix lands on `main`, the next N is
     tagged, and the whole ladder is run again on that build, never only the rung that
-    failed. **Done when:** both phones, on one dry-run build, run B0, B+1 (an hour off;
+    failed. *The external-write steps (Delivery shape), for this tag:* before the
+    push, the runbook entry records the tag name, the commit (`git rev-parse HEAD` on an
+    up-to-date `main`, with `git status --porcelain` empty) and
+    `git ls-remote --tags origin 'croft-social-dry-v0.1.0-rc.<N>'` printing nothing; the
+    tag is pushed alone and its run watched to the end; the pre-release is read back with
+    `gh release view` (pre-release true, the commit, one APK) and the APK's certificate
+    digest matches the one the release-path plan recorded, before either phone installs
+    it. *What is read on each rung:* the screen, and in `make logcat` the lines the M1 and
+    M2 parts added (the Hold written, each offer with its attempt number, the push with
+    both epochs, the reconciliation end line with its counts, the no-path state, the
+    take-back refusal with its door), so a rung that fails says where. Each rung's entry
+    quotes the lines. A rung whose screen is right and whose log is missing the line is
+    recorded as not verified. **Done when:** both phones, on one dry-run build, run B0, B+1 (an hour off;
     three days by date change), restart-and-recover with no re-pairing, and local take-back
     (after "remove" the other phone's next message does not appear), each state readable on
     screen and in `make logcat`; verification: the runbook entries and the workflow run id.
@@ -1572,13 +2128,30 @@ faults; peers survive a restart and find each other again; the first social APK 
     certificate digest read back from the published APK, and a short confirming pass on the
     phones: B0, and a message held before the update is delivered after it. **Depends on:**
     M2.6b green on the same commit; the release-path plan's M0.5. **Write-set:**
-    `CHANGELOG.md` (the release section, headed `## [croft-social 0.1.0] — <date>`);
     `ops/RUNBOOK-s2-two-device-sealed-chat.md`; a fixture store captured from the released
     build, committed for later versions' tests (parent decision 6 item 3; D13 names its
     path, beside M1.8's). `.claude/DEPLOYED.md` is regenerated by its script, not edited.
     The dry-run tags and pre-releases of M2.6b are deleted here, as the release-path plan
-    requires. **Risks:** a commit landing on `main` between the green run and the real tag;
-    the tag names the tested commit, not the tip. A defect found after this point is fixed
+    requires, by Delivery shape's rule: list, delete only `croft-social-dry-v0.1.0-rc.*`,
+    list again. **Risks:** a commit landing on `main` between the green run and the real tag;
+    the tag names the tested commit, not the tip. That is checked, not trusted: the tag
+    is made locally on the commit hash M2.6b's runbook entry recorded,
+    `git rev-list -n1 croft-social-v0.1.0` is compared with that hash before the push,
+    `git ls-remote --tags origin croft-social-v0.1.0` prints nothing before the push (a
+    real tag is pushed once), and after it
+    `gh api repos/CroftCommunity/croft/git/ref/tags/croft-social-v0.1.0` is read back
+    against the same hash. Because the tag must name the tested commit, nothing may land
+    between the green run and the tag. The workspace rule wants the release section in the
+    release commit, and its check wants a section for every tag (`CHANGELOGS.md` rule 5;
+    `changelog-shape.sh`), so the section `## [croft-social 0.1.0] — <date>` is written in
+    M2.6a, whose write-set already holds `CHANGELOG.md`, before the dry-run build: the
+    tested commit is then the release commit. While the dry runs go on, that heading has no
+    tag yet, which the workspace check reports as a NOTE and not a FLAG (read in Pass 3);
+    if the date slips, it is corrected on `main` and the next N is run, never after the
+    tag. The runbook entry and the fixture store land after the tag, in this part's PR,
+    and are not part of the release. (The first cut had the section in this part, after
+    the green run, which either moves the tag off the tested commit or tags a commit with
+    no section.) A defect found after this point is fixed
     by a patch release (`versionName` `0.1.1`, its own dry-run on the phones, then
     `croft-social-v0.1.1`); `croft-social-v0.1.0` stays as published. **Done when:** both
     phones run the APK from the release page, its digest matches the recorded one, and the
@@ -1642,7 +2215,12 @@ M4.8, M4.4 and M4.5 run the newest published social release at the time of the r
 service is not in any release before M4.7, and a debug build cannot go over a released APK
 without wiping the app's identity, so M4.3b and M4.6 run a dry-run pre-release build
 (`croft-social-dry-v0.3.0-rc.<N>`, signed by the real key, installed over the released
-app), which is also M4.7's dry run.
+app), which is also M4.7's dry run. That build stays on the phones for the days M4.3b and
+M4.6 take, and its tag and pre-release stay until M4.7's real tag is read back (Delivery
+shape; the release-path plan's rule is "after the run that needed them" and sets no
+shorter limit). Each runbook entry names the N it ran on; if a fix lands mid-way, the next
+N is installed over it and the rungs already run on the older N are run again before
+M4.7, since the real tag follows one green build.
 - [ ] **M4.2 Rung ladder on two phones, one Wi-Fi.** [device: android x2] *Probe:* B0; B+1 with the far phone
   force-stopped for an hour, then in real airplane mode for an hour, then powered off and
   restarted; the held message delivered on return via M2.1 and M1.13. *Success:* S2 runbook
@@ -1678,7 +2256,15 @@ app), which is also M4.7's dry run.
     owns the screen; by the ownership rule in § Phases the service, its wiring and its test land
     here first) → a service declared in `android/social/src/main/AndroidManifest.xml` →
     the peer driver kept alive. **Wiring test:** a JVM test that the setting off starts no
-    service and requests no exemption; on, it does. **Depends on:** M2.6; the owner's word
+    service and requests no exemption; on, it does; and turned off again, the service
+    stops (three points, so the test cannot pass with the service always on or always
+    off). The setting's default is off, asserted on a fresh install's state. The posture
+    line the app shows is read from whether the service is running, not from the stored
+    setting (croft's rule on claiming), with a test in which the setting is on and the
+    service was refused by the system: the line does not claim it. *Log:* service start,
+    stop and a refused start, on the `croft.ffi` target or the shell's own tag as MH.8b
+    names it. Verification: `cd android && ./gradlew :social:testDebugUnitTest`, then
+    `make gate`; `CHANGELOG.md` `[Unreleased]` in the same PR. **Depends on:** M2.6; the owner's word
     (Open Questions 2); D11. **Write-set:** the manifest; the service class; its test (names per
     D11). **Risks:** a `foregroundServiceType` and a permission the published app must justify;
     `docs/PLATFORM-POSTURE.md` leaves this as an owner's question today.
@@ -1751,14 +2337,21 @@ app), which is also M4.7's dry run.
   helpers plan's release and is not needed here); the
   identity-and-pairing plan's `croft-social-v0.2.0` (M3.6) published first, since the tags are in order.
   The dry-run tag `croft-social-dry-v0.3.0-rc.<N>` goes first, in the release-path plan's form.
-  **Write-set:** `CHANGELOG.md` (headed `## [croft-social 0.3.0] — <date>`);
+  **Write-set:** `CHANGELOG.md` (headed `## [croft-social 0.3.0] — <date>`) and
   `android/social/build.gradle.kts` (`versionName` to `0.3.0`,
-  which the release workflow checks against the tag; this edit lands before the dry-run
-  build of M4.3b); the runbook; a fixture store from this release joins M2.6c's (D13) and
+  which the release workflow checks against the tag): both land in one commit before the
+  dry-run build of M4.3b, as M2.6a's did, so the commit the phones test is the commit
+  the real tag names; the runbook; a fixture store from this release joins M2.6c's (D13) and
   splits the task if it passes three files. `.claude/DEPLOYED.md` is
-  regenerated, not edited. **Done when:**
-  both phones run the published v0.3.0 with the posture setting; verification: the workflow run
-  id and the runbook entry. **Validation:** external write and broad.
+  regenerated, not edited. The external-write steps are M2.6b's and M2.6c's, with this version: the pre-push print
+  and `ls-remote` check, one tag, the run watched, the read-back of the release and the
+  digest, the real tag made on the recorded commit and compared before and after the push,
+  the release section written ahead of the last dry-run build, and the dry tags listed,
+  deleted and listed again. **Done when:**
+  both phones run the published v0.3.0 with the posture setting, updated in place over
+  v0.2.0 data with the held message delivered after the update; verification: the workflow run
+  id, the read-backs and the runbook entry. **Validation:** external write and broad;
+  ticked at observed (the phones running it), not at published.
 
 **What we expect to learn or settle.** How long a held message waits on a phone with no helper
 under each posture, by OEM. How often the no-helper cellular leg finds no path (expected:
@@ -1966,6 +2559,41 @@ Decided by agent (listed for override):
 - M2.6 is split into M2.6a (version and "dev-only" wording) and M2.6b (release and run),
   because the hand-overs from the release-path plan took its write-set past three files.
 - The build's worktree is `worktrees/delivery-engine`, because none was named.
+- (Pass 3, each for override.) M1.10 runs before M1.9b-iii, because that step's wiring test
+  opens message 5 after message 6 and M1.10 is what shows MLS allows it.
+- M1.10 and M1.8 state their tier in one sentence each (crate tests, neither rig tier, inside
+  `make gate`), because plan decision 31 speaks of rungs and a reader could take either for
+  one; the same sentence is rule 4 of § Phases for every test that is not a scenario.
+- The social side's refusals get their own matrix, `docs/ENFORCEMENT-SCENARIOS-social.md`,
+  walked by `ffi/tests/enforcement_matrix.rs`, both created in M1.9c-ii (D10), because the
+  existing matrix and both its walkers are rooted in the calling client.
+- The key layer's new commit calls stay off the `KeyLayer` trait in M1.11b, because two test
+  files implement the trait.
+- In M1.12a `open` finds its group from the MLS message and a group-addressed seal is added
+  beside `seal`, which refuses when several groups are held; the old `seal` is deleted in
+  M1.12c-ii; because "seal and open take the group" was six files in one commit.
+- The skip arm of M1.11a-ii is a small function with inline tests in `link.rs`, because an
+  arm no test reaches is production code written without a failing test.
+- `Effect::Send` keeps its name; performing it becomes "author and hold" in M1.3b-ii, because
+  a renamed effect pulls the session into a pond-only step.
+- The kill between authoring and the Hold write is closed by a sweep at open with a marker
+  (M1.3b-ii), not by one transaction, because one transaction changes the store's fold path.
+- M2.4a's seen-set is in memory only, because the store's hash check already survives a
+  restart.
+- Steps added inside existing parts, ids kept: M1.3a-i/ii, M1.3b-i/ii, M1.3c-i/ii (beside
+  the existing M1.3c-iii), M1.3d-i/ii, M1.4a-i/ii, M1.12c-i/ii, M1.14a-i/ii, each because
+  the part's honest write-set was over three files or its test did not reach the entry
+  point. M1.16 splits into a and b only if D11 finds its two Kotlin files need not change
+  together.
+- The release section of `CHANGELOG.md` is written in M2.6a (and for v0.3.0 with the
+  `versionName` edit), before the dry-run build, because the real tag must name the tested
+  commit and the workspace check wants a section for every tag.
+- A dry-run tag for M4 stays until M4.7's real tag is read back, because M4.3b and M4.6 run
+  on that build for days and the release-path plan's rule is "after the run that needed
+  them".
+- Mutation runs are added to M1.11d, M1.13a, M1.3c-i, M1.4a-i, M1.15c-i, M2.1c-i, M2.4a and
+  M2.7a, and M1.9c-ii's is scoped to three functions, because each of those parts builds a
+  rule, a reconciler, a schedule or a status derivation.
 
 ## Review Log
 
@@ -2340,55 +2968,112 @@ M1.5b, M1.5c, M1.3c-iii, M1.7c) and the report lists the other side. The device-
 generator was not run against the moved tags. Whether "T1 and T2 or a stated reason" is owed
 by scenario-free tasks (M1.10, M1.8) is still open, for Pass 3.
 
+### Pass 3: Quality Gates — 2026-12-21
+
+Run by a fresh agent (general-purpose, model fable) that did not write the plan; edits re-checked and committed by the main session.
+
+Deliverable: a client that takes late messages, holds what it cannot deliver within owner-set bounds, reconciles, re-seals, and shows a status word only on evidence, observed as the M1 exit scenarios green with their twins red at both rig tiers, then the first social release running B0, B+1, restart-and-recover and take-back on two phones. Spot-check: croft `origin/main` `a5a154f`, worktree HEAD `960d8f6` (one commit since Pass 2, this file only; no file outside `plans/` differs from `origin/main`); discovery `origin/main` `1c3be6b`. Opened: `update.rs:1296-1326,1373-1433`; `fold_derived.rs:285-330,1120-1170`; `session.rs:324-348,736-750,834-858,964-973,1009-1078`; `link.rs:45-60,214-228`; `frame.rs`; `transport.rs:112-215`; `tables.rs`; `Makefile:48-77`; `ci.yml`; the twenty test and source files the phase fields name (all exist); the device-queue parser; `changelog-shape.sh`; the release-path, test-rig and social-app plans where they name this one; iroh 1.1.0, iroh-gossip 0.101.0 and openmls 0.8.1 in the cargo registry.
+
+**TDD ordering:**
+- Eight standing rules added to § Phases, so every part writes its test first, records the failing run, ends on `make gate`, and a scenario-only part (M1.5, M2.4b-c) is RED through its inverted twin.
+- Write-sets that could not leave the gate green, or whose test stopped short of the entry point, were cut into numbered steps with ids kept: M1.3a (left out `project.rs` and the test's file), M1.3b (the Hold is written from the session, so a store-only pin proved a table nobody wrote to), M1.3c (crate, FFI export and binary move called "one unit"; now a test through the peer binary), M1.3d (bounds and `lapsed` wait on different things), M1.4a (the driver source was missing), M1.14a (no test showed the driver pushing), M1.12c (deleting the old `seal`).
+- M1.12a as written changed `seal`/`open` for every caller, six files in one commit (Verified Assumptions 29). Replaced: `open` reads the group from the MLS message, a group-addressed seal is added, the old one refuses when several groups are held and is deleted in M1.12c-ii.
+- M1.11b: the port trait has two test implementors, so the new calls stay off the trait. M1.11a-ii: the log-and-skip arm had no test; it is now a small function with inline tests, and must not return early from `next_artifact`.
+- M1.9b-iii now depends on M1.10: its wiring test opens message 5 after 6, which only M1.10 shows MLS allows. Order is M1.9a, M1.10, M1.9b-i onward.
+- M1.9b-i, the one write-set over three files, judged and kept: a field cannot be added to a struct built by literal in five files in fewer files. Its "nothing else differs" is now four checks that can fail.
+- M1.11d and the parts filled by discovery keep their dependence, but D4's ADR must name a session-level pin so M1.11d is RED-first below the rig. M1.15c-i still builds nothing before D2 (a).
+- Entry-point statements added where verification stopped at a crate (M1.11b, M1.12a, M1.12b by rule 3, M2.1a, M1.7a-i, M1.7a-ii).
+
+**Tests that can fail:**
+- Boundary cases named for the fold rule (M1.9b-ii, ten points round the mark and the slot), the store's slot lookup, the three outcomes, the frame byte, ordinary commits, the drain and cadence, several groups, the reconciler, the Hold table, the offer schedule, each bound at N, N+1 and after release, the window's end, the re-sealed push, acknowledgement and the count, `offered` at 0 and 1, the integrity check, the version byte, the stable port, the no-path state, the seen-set, take-back.
+- Status words: each is tested on both sides of its evidence (M1.15b), evidence is compared as sets of (message, device), the count's expected values come from the membership the test set up, the journey has a must-catch at the screen (M1.16), and the status enum and its Kotlin `when` have no wildcard.
+- Enforcement: the full-slot refusal, each queue bound and each door of take-back has a must-refuse and a must-pass; the social matrix and its walker are created in M1.9c-ii and watched red through `make gate` with a misspelt pin.
+- M1.10's expected rows are written from the library source before the test runs. M1.13a's hand mutation is replaced by named cases and a mutation run. M1.8's edges are four named pins.
+- Mutation runs added or scoped: M1.9c-ii (three functions; 32 mutants in `evaluate` today), M1.11d, M1.13a, M1.3c-i, M1.3e-ii, M1.4a-i, M1.15c-i, M2.1c-i, M2.4a, M2.7a.
+- Dry-run now: the device-queue parser on this file (eight items, no FLAG, two NOTE-level untagged lines); `cargo mutants --version` and `--list` for both named scopes; M2.6a's `grep -rni 'dev-only'` (four lines today, as the plan says); M2.1c-ii's search (line 275); both `gh api` reads (404 and `[]`); `git diff --stat origin/main HEAD`. Not run: any test, build, gradle or device command.
+
+**Observability:**
+- The logging convention is recorded (Verified Assumptions 30) and each runtime part names its lines: `debug` for events, `warn` for refusals, fields only, never message text.
+- Found: nothing logged from Rust reaches a phone today (no subscriber in `ffi`, and `make logcat` filters to the calling app). M2.1c-i and M2.6b now say their log reading depends on the test-rig plan's MH.8; M2.6b lists the lines each rung quotes, and a rung with a right screen and a missing line is not verified.
+
+**Debugging readiness:**
+- One Execution Log entry per part (RED output, green commands, commit, mutation summary); one part is one commit and one PR; checkpoints after each task.
+
+**Validation calibration:**
+- Releases (M2.6b, M2.6c, M4.7): the external-write steps are written out: print what will be written, `ls-remote` shows the tag absent, one tag, the run watched, read-back of the release and the digest before install, ticked only at observed; dry-tag deletion is list, delete by pattern, list again.
+- The real tag naming the tested commit is now checked before and after the push. The first cut wrote the changelog release section after the green run, which moves the tag off the tested commit or tags a commit with no section; the section now lands in M2.6a (and with the version edit for v0.3.0).
+- Risk target 8: the release-path plan sets no limit shorter than "after the run that needed them", so the M4 dry-run build may stay installed for days; the plan now says so and what happens if a fix lands mid-way.
+- Tier statements for M1.10 and M1.8 decided: crate tests, neither rig tier, inside `make gate`.
+
+**Concurrency honesty:**
+- Map confirmed; sequential plan. The M1.10 exception is narrowed to "before M1.9b-iii". No parallel set proposed: `ffi/src/session.rs` is in most write-sets.
+
+**Discovery (if Phase 0 exists):**
+- Resolved now by reading: D5 (several topics, a second protocol; Verified Assumptions 27, not observed live) and D10 (own social matrix; 31).
+- Narrowed by reading: D12 (the governance log already carries a governance-only mark; what is left is the rebuild path), D9 (`bind_addr` exists), D13 (today's tables and stamps).
+- Unchanged, each with question, probe, success and disposition: D1, D2, D3, D4, D6, D7, D8, D11. D6 needs a run and D2, D3, D8, D11 wait on other plans, so none could be answered now. D4, D7 and D12 are `promote`, each into a named part with test-first steps.
+
+**Coherence:**
+- Hedges: no "consider", "may need" or "TBD" in the plan. Two choices left "to the RED step" are decided, for override: the sweep with a marker (M1.3b-ii) and the in-memory seen-set (M2.4a).
+- Superseded text replaced in place: `session.rs:970` is `:972`; D10's "the file D10 names"; M1.3b's conditional split; M1.13a's Done-when; M2.1c-ii's check ("prints nothing new-dated" could not fail).
+- Scope: nothing added that the deliverable does not need. The plan still solves its stated problem.
+- Every open question carries a tag. None is BLOCKING.
+
+**Documentation impact:**
+- Present and non-empty. Added: the social enforcement matrix and its walker (new files, M1.9c-ii), with rows in M1.3d-i and M2.7b; the `CHANGELOG.md` release section moved to M2.6a. Each listed document has a part that edits it, in the part that makes it false; there is no closing docs phase.
+
+**Not settled here, for the main session:** (1) the test-rig plan names this plan's hand-over parts by the ids used here (M1.11, M1.3e-i, M1.15d, M1.4b, M1.13d, M1.3c-iii, M1.7c; read at its lines 82, 792-794, 855-856, 1105), but it does not yet know the steps this pass added (M1.3c-i and -ii take over what it calls M1.3c); (2) the two NOTE-level untagged lines the device-queue parser reports (the M4 Grounding "HAVE" bullet, and a Review Log line) are left as they are; (3) the steps added in this pass are inside existing parts, but there are fourteen of them, and whether that count is a restructure is the owner's to say.
+
+**Confirmed ready:** yes, for execution in the order § Next pass gives, once the parent plan is ACCEPTED (the owner's answer "12": building waits) and the test rig has exited. No BLOCKING owner question is open. PHASE-GATED, each stopping only the part named: 1 (queue bounds, M1.3d-i); 2 (foreground service, M4.3a); 3 (the ring before M3.1, M1.15a and M1.5a, walked in the persona-identity plan); 6 (Pixel dates, M4.5); 7 (held message to a forked group, M1.5d); 17 (follow rules and fork screen, M1.5d and M4.6); 19 (reconciling between different people, M1.13c and M1.5b); 20 (what take-back tells the other person, M2.7a). ADVISORY: 8, 9, 10, 11, 18.
+
 ## Execution Log
 
 Empty. Nothing is started.
 
 ## Next pass
 
-Paste: `/phase-plan pass3 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-delivery-engine.md`
+Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-delivery-engine.md`
 
-- **Plan:** the path above. **Pass file:** `skills/phase-plan/pass3.md`.
+- **Plan:** the path above. **Pass file:** `skills/phase-plan/execute.md`. All three planning
+  passes are done (Pass 3 on 2026-12-21, about 5:30 PM UTC-6).
 - **Base:** croft `origin/main` `a5a154f` (re-check: `git -C <croft worktree> rev-parse
-  origin/main`); discovery `origin/main` `1c3be6b`. **Branch / worktree:**
-  `claude/drystone-apply`, `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft`
-  (HEAD `5f4a25a` at Pass 2, plans only ahead of main). The plan work is on the open PRs croft
-  #39 and discovery #89. The family is twelve plans.
-- **Commit OK:** none standing. The main session commits; push and PR without asking; merge on
-  the owner's word.
-- **Locked decisions:** parent plan decisions 14-17, 20, 24, 25, 29, 30, 32 (the acceptance
-  rule; signed plaintext in the queue; two techniques; the status words and the primary-device
-  default; two cellular legs; the prerequisites first; stable port plus local announcement; the
-  hotspot rung; take-back before the first release; bounds). Task ids are kept; parts are
-  lettered, and steps inside a part are numbered (-i, -ii). The owner's walk answers of
-  2026-12-21: building waits on the parent ACCEPTED ("12"); the people plan is the home of
-  the graph; M1 ends at B+6 plus the departure-against-ban half of B+7; the relay cellular
-  leg is run in M5; the rig exits with the invariants checkable today and each M1 task that
-  builds the code adds the invariant and its must-catch (now also M1.11f, M1.3c-iii, M1.7c).
-- **Open items:** owner questions 1-3, 6-11, 17 and the three Pass 2 added: 18 (branch
-  protection, family-wide, asked by the main session), 19 (reconciling between different
-  people, before M1.13c) and 20 (what take-back tells the other person, before M2.7a).
-  Answered: 4, 5, 15, 16; settled: 12-14. Discovery D1-D13. Waiting on other plans' walks:
-  the spec-proposals plan's M0.1 (status words and the `delivered` evidence rule, D2) and
-  M0.2 (true-up item 39: `lapsed`, the hold window, the cadence's clock); M0.3 (follow
-  rules); the persona-identity plan's IF.4 (question 3).
-- **Risk targets for the quality gates, in order:** (1) M1.9b-i, the one write-set over three
-  files: is "one field, one value, no logic" a real atomic unit, and does M1.9b-ii leave the
-  store's behaviour unchanged as claimed; (2) D12: governance facts behind later chat
-  records, and whether M1.9 may start before it is answered; (3) the re-cut M1.11: does each
-  of the nine parts leave `make gate` green, is the log-and-skip arm reachable by a test,
-  and does M1.11e-i's test go RED for the stated reason; (4) every part whose fields are
-  "decided by" a discovery task (M1.11d, M1.13a-c, M1.15a, M2.1b): is the wiring test nameable
-  enough to be RED-first; (5) M1.15c-i: nothing built before D2 (a), no stand-in evidence
-  rule; (6) M1.3b's kill-between case and M1.3c's clock-backward pin: do the tests go through
-  the entry point; (7) M2.6b and M2.6c as external writes: dry run, supervised run, read-back,
-  and the tag naming the tested commit; (8) the four parts that run device work on a dry-run
-  build (M2.6b, M4.3b, M4.6, M4.7): does the release-path plan's workflow allow a dry-run
-  build to stay installed for a multi-day task before its tag is deleted; (9) TDD order and
-  wiring tests for the scenario-only parts (M1.5, M2.4b-c), and whether M1.10 and M1.8 owe a
-  T1/T2 statement; (10) verification commands that stop at a crate test where an entry-point
-  test exists (M1.11b, M1.12a, M1.12b, M2.1a, M1.7a-i).
-- **Pass 3 deliverable:** the quality gates applied to every part, findings folded in, and a
-  `Pass 3: Quality Gates` entry. **Done when:** every part has a RED-first wiring test or a
-  stated reason it has none, no write-set is over three files except M1.9b-i with its
-  reason, and no BLOCKING question is open.
+  origin/main`; if it moved, re-read Verified Assumptions 1 to 9 against the new lines before
+  M1.9b-i); discovery `origin/main` `1c3be6b`. Planning worktree
+  `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft`, branch
+  `claude/drystone-apply`, HEAD `960d8f6` before this pass's edit is committed; the plan work
+  is on the open PRs croft #39 and discovery #89.
+- **Branch / worktree for the build:** `worktrees/delivery-engine/croft` on
+  `claude/delivery-engine`, created when M1.9a starts (Delivery shape), with a `FEATURE.md`
+  and, for the discovery register row, `worktrees/delivery-engine/discovery`.
+- **Commit OK:** none standing. One commit and one PR per part; push and open the PR without
+  asking; merge on the owner's word; no merge while a required check is red or running
+  (croft `main` has no branch protection, Open Questions 18).
+- **Before the first task starts, all of:** (1) the parent plan is ACCEPTED by the owner (the
+  walk answer "12": building waits; this covers M1.9a and M1.10 too); (2) the test rig has
+  exited (MH, with the invariants checkable today), for M1.9b-i onward; (3) D12's remaining
+  half is answered, before M1.9b-ii; (4) D1 is answered, before M1.9c-ii. No owner question
+  blocks the start. The PHASE-GATED questions and the part each stops are in the Pass 3
+  entry's last paragraph; the other plans' walks this plan waits on are the spec-proposals
+  plan's M0.1 (status words and the `delivered` evidence rule, D2: before M1.3a and
+  M1.15c-i), M0.2 (true-up item 39: before M1.3d-ii and the cadence half of M1.11d) and
+  M0.3 (follow rules: before M1.5d), and the persona-identity plan's IF.4 (before M1.15a).
+- **Order of the first tasks:** M1.9a (the divergence row, a discovery PR); M1.10 (the MLS
+  probe, expected rows written from the library source first); M1.9b-i (the five-file
+  mechanical step, checked by its four diffs); D12; M1.9b-ii (the rule, ten boundary pins);
+  M1.9b-iii (the store answers the slot question; the first wiring test through the
+  session); M1.9c-i (three outcomes); D1; M1.9c-ii (the scenario, the social enforcement
+  matrix and its walker, three mutation runs). Then M1.11a-i onward in the listed order.
+- **Locked decisions:** parent plan decisions 14-17, 20, 24, 25, 29, 30, 32, and the owner's
+  walk answers of 2026-12-21, as the Pass 2 entry lists them. Task ids are kept; parts are
+  lettered, steps numbered. The "Decided by agent" list in § Open Questions is for the
+  owner to override, and its Pass 3 lines are the newest.
+- **Risk targets for execution, in order:** (1) M1.9b-iii's wiring test rests on M1.10's
+  out-of-order row; (2) D12's rebuild half, since a mark applied on replay could refuse what
+  was admitted live; (3) M1.3b-ii's sweep and its marker, decided by agent without a run;
+  (4) M1.12a's `open` routing by the message's group id, read from the library and not run;
+  (5) every part whose fields a discovery task fills (M1.11d, M1.13a-c, M1.15a, M2.1b):
+  re-read against rule 1 of § Phases before it starts; (6) nothing logged from Rust is
+  readable on a phone until the test-rig plan's MH.8.
+- **Next deliverable:** M1.9 complete. **Done when:** two peers exchange message 6 then 5
+  and both timelines show both at T1 and T2, the twin fails, the social matrix's walker has
+  been watched red and green, and the three mutation runs are triaged in the Execution Log.
