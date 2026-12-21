@@ -3,8 +3,20 @@
 **Status:** DRAFT, PARKED 2026-10-27 (owner) — landed as the plan of record so it is not an
 open PR; the owner's attention is on the Drystone protocol docs first. Pass 1 (croftc-06).
 The three framing decisions are the owner's, made 2026-10-07 (see *Decisions*); nothing
-below them is reviewed. **Before Phase 0:** an owner review pass and answers to the five
+below them is reviewed. **Before Phase 0:** an owner review pass and answers to the seven
 *Open Questions*. **No code before review.**
+**Pass 1 and its gap-analysis step done 2026-12-21** (the skill's structure added and every
+fact re-checked against today's code; see the Review Log); next Pass 2. Still PARKED: the
+re-check restarts nothing.
+
+**Family (2026-12-21):** the messaging plans name this file as their social-graph member:
+discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` (the family table and
+decisions 43, 50, 51) and `plans/2026-12-21-plan-social-app.md` (its decision 9). What they
+expect of it is wider than what it holds; that widening is an owner walk, recorded as Open
+Question 6 and not designed here.
+
+**Paths:** admit files are written short below; `croft-relay-admit/…` means croft-stack
+`relay/source/crates/croft-relay-admit/…`.
 
 **Naming note:** no `-N` ordinal, per `CroftC/.claude/TRACKING.md` § Plan files.
 
@@ -55,7 +67,8 @@ the Android app and the macOS window alike — and a mute that calls honour too.
 - **Why the mutuals rule first, not mute (owner, D2).** It is live in production,
   triplicated, and already has a server-side enforcement row to grade against
   (croft-stack `docs/ENFORCEMENT-SCENARIOS.md:45`: *Mutuals grant, actual mutual — MUST
-  ADMIT (one-way follower MUST REFUSE)*, `PIN:mint.rs::a_mutual_mints_and_a_one_way_follower_does_not`).
+  ADMIT (one-way follower MUST REFUSE)*, `PIN:mint.rs::a_mutual_mints_and_a_one_way_follower_does_not`, the
+  integration test at `croft-relay-admit/tests/mint.rs:435`).
   Mute exists, works, and has no production consumer; moving it is cheap once the module
   exists, so it is phase C6 of this plan rather than a plan of its own.
 - **Why edges carry their source (owner, D1).** The core must not care whether a follow
@@ -112,50 +125,183 @@ two refused drifts: no contacts-as-a-group-of-two, no annotation in group govern
   CISS today: `croft-relay-admit/Cargo.toml:45`). Recommended alternative was two copies
   plus a shared truth table; the owner chose the dependency.
 
-## Verified Assumptions (checked 2026-10-07; re-check before relying)
+## Verified Assumptions (re-checked 2026-12-21 against the bases in the Review Log; the 2026-10-07 list is superseded by this one)
 
-- Toolchains differ: croft `rust-toolchain.toml` = **1.97.1**; croft-stack = **1.94.1**.
-  `social-tree-core` and `call-core` are `edition = "2021"`; neither declares a
-  `rust-version`. Whether they build on 1.94.1 is **unverified** — Phase 0, P0.1.
-- admit's matcher is already pure with the network deferred: `MatcherVerdict::CheckMutuals`
-  (`caps.rs:110–118`), resolved in `mint.rs:430–441`. It is the best-shaped of the three
-  and is the port source.
-- `call-core` today holds dial-side proof selection only (`dial.rs`: ticket / grant rkey),
-  not the matcher.
-- `chat-core`'s mute: `model.rs:101–103` (`muted: BTreeSet<PrincipalId>`), toggled in
-  `update.rs:78–79`, seeded and persisted by the shell (`model.rs:142,165`).
-- `PrincipalId` is `[u8; 32]` (`social-tree-core/src/model.rs:62`) — a persona-key
-  identity, not a DID.
+Anything not listed here is unverified. croft paths are relative to croft; admit paths are
+under croft-stack `relay/source/crates/croft-relay-admit/`.
+
+1. **Toolchains differ.** croft `rust-toolchain.toml` pins `channel = "1.97.1"`; croft-stack
+   `relay/source/rust-toolchain.toml:5` pins `1.94.1` (its `broker/` pins `1.86.0`, not
+   involved). croft-stack's relay workspace declares `rust-version = "1.85"`
+   (`relay/source/Cargo.toml:13`); `core/social-tree-core/Cargo.toml:4` and
+   `core/call-core/Cargo.toml:8` are `edition = "2021"` and declare no `rust-version`
+   (`grep -nE 'edition|rust-version'`, 2 hits, both edition). Whether the two cores build under
+   1.94.1 is **not verified**: P0.1.
+2. **The cores' dependencies are small.** `social-tree-core`: `blake3`, `thiserror`, optional
+   `ed25519-dalek`; `call-core`: none (`[dependencies]` is empty). Read from the two
+   `Cargo.toml` files.
+3. **admit's matcher is pure with the network deferred.** `MatcherVerdict { Admit, Deny,
+   CheckMutuals }` at `src/caps.rs:110–119`; the mutuals arm at `src/caps.rs:334`; the
+   malformed-date divergence stated in the header (`src/caps.rs:14`) and at `:340`. It is
+   resolved in `src/mint.rs:430–441` by `self.resolver.mutuals(&proven.did, callee_did)`
+   (`src/resolver.rs:168`, `-> Result<bool, ResolveError>`); a failed lookup maps to
+   `MintRefusal::Unavailable` at `src/mint.rs:435`.
+4. **The server-side enforcement row and its pin exist.** croft-stack
+   `docs/ENFORCEMENT-SCENARIOS.md:45`; the pinned test is
+   `tests/mint.rs:435` `a_mutual_mints_and_a_one_way_follower_does_not` (an integration test,
+   not in `src/`). `tests/caps.rs` holds 28 tests, `tests/mint.rs` 18 (`grep -c`).
+5. **croft-stack already pins one of our repos by git rev.** `Cargo.toml:45–46`: `ciss` and
+   `ciss-cli` from `https://github.com/CroftCommunity/CISS.git` at one `rev`. No dependency on
+   croft exists today (`grep 'social-tree-core\|call-core\|CroftCommunity/croft'` over the two
+   manifests: 0 hits).
+6. **Android's check.** `android/app/src/main/java/ing/croft/call/caps/Callability.kt`:
+   `areMutuals` at `:86–95`, a missing relationship returns `false` at `:91–92`; `State` is
+   `NotListed | MayNotPermit | Callable` (`:21–30`), so there is no arm today that can say "I
+   could not ask". It is reached from `MainViewModel.kt:44,54,155` (`resolveCallability`).
+   Existing tests: `caps/CallabilityTest.kt`, `caps/CallabilityStatusTest.kt`,
+   `caps/CallabilityCacheTest.kt`, `workflow/CallabilityJourneyTest.kt`.
+7. **connect's engine.** `connect/web/resolver.js:269–297` reads `getRelationships` on the
+   public AppView; `connect/docs/contract.md` exists. connect HEAD `00855fa`.
+8. **`call-core` holds camp and dial decisions only.** `core/call-core/src/`: `camp.rs`,
+   `dial.rs`, `lib.rs`, `model.rs`; `dial.rs` exports `plan`, `action`, `rebind`. No `grant`
+   module. It crosses the FFI in `ffi/src/rules.rs` (`camp_plan:163`, `dial_plan:328`,
+   `dial_action:354`, `dial_rebind:370`); Android calls it at `DialAdmission.kt:59–60`.
+9. **`social-tree-core` has no connections module.** `core/social-tree-core/src/`:
+   `admission.rs`, `charter.rs`, `lib.rs`, `metrics.rs`, `model.rs`, `ports/`, `project/`,
+   `update.rs`, `wire.rs`. `grep -rn 'mod connections\|mod grant\|SubjectId'` over `core`,
+   `ports`, `ffi/src`: 0 hits.
+10. **`chat-core`'s mute.** `core/chat-core/src/model.rs:101–103` (`muted:
+    BTreeSet<PrincipalId>`), intents `ToggleMute` / `SetMuted` at `:141–142`, the persist effect
+    at `:164–165`, toggled in `update.rs:78–85`. It reaches the screen through
+    `ffi/src/lib.rs:246,308,421,436` and `android/social` (`Rendering.kt:66,110`,
+    `SocialScreen.kt:174`, `SocialSurface.kt:403`). The calling app reads none of it.
+11. **`PrincipalId` is `[u8; 32]`** (`core/social-tree-core/src/model.rs:62`): a persona-key
+    identity, not a DID. Calling identifies people by DID. Nothing in the repo relates the two
+    (E120 is unbuilt). See Open Question 7.
+12. **The macOS shell has no callability surface.** `grep -rl 'allab' shell/apple`: 0 hits; its
+    sources are `CroftCallApp.swift`, `ContentView.swift`, `CallController.swift`,
+    `CroftFFI/Module.swift`. See P0.5.
+13. **CI.** croft `ci.yml` jobs `gate`, `core-purity`, `ports-and-ffi`, `shell-apple`;
+    `core-purity` checks `social-tree-core`, `chat-core` and `call-core` for wasm32 and lints
+    the first and third. `make gate` = `verify`, `cargo test --workspace`, the Kotlin bindings
+    test, `./gradlew testDebugUnitTest` (`Makefile:73–77`).
+14. **Neighbours.** `core/account-core` does not exist yet (session-state is ACCEPTED, its
+    build unstarted). connect #10 is MERGED; its seven questions are roadmap E161, still open.
+    forage `js/substrates/pds-graph.js` exists. Roadmap rows E134 (`alpha/ROADMAP_TODO.md:265`)
+    and E146 (`:278`) exist as cited.
+15. **Workspace rules cited.** `TRACKING.md:120–126` (no `-N`), `SHARED-CODE.md:74` ("a copy
+    is debt with a name"), `SHARED-CODE.md:136` (check 47c), `DEPLOYMENT.md:46` (staging
+    rehearses the next artifact), `COORDINATION.md:385` (claim file naming).
+
+**Not observed live, carried as risks:** what `getRelationships` returns for blocked,
+deactivated and not-found actors (P0.4); a croft-stack CI fetch of a croft git dependency
+(P0.2); either core under 1.94.1 (P0.1).
+
+## Delivery shape
+
+- **PRs.** Three repositories, so not one PR. croft: one PR per phase (C1a, C1b, C2a, C2b,
+  C4a–C4d, C5, C6a–C6c), each a merge commit with a `land:` subject, opened without asking,
+  merged on the owner's word. croft-stack: one PR for C3a+C3b. The workspace layer
+  (`CroftC/.claude/`) and connect each take one small PR in the phase that names them.
+- **Merge order.** C1a → C1b → C2a → C2b on croft `main` first; C3a pins the croft rev that
+  contains C2b; C3c deploys; only then C4 (server first: a matcher change reaches admit before
+  any client relies on it).
+- **Gates.** croft: `make gate` with the pinned toolchain resolved explicitly
+  (`PATH="$HOME/.rustup/toolchains/1.97.1-aarch64-apple-darwin/bin:$PATH"`), and CI's `gate`,
+  `core-purity`, `ports-and-ffi`, `shell-apple`, `security / deps`, `security / secrets`.
+  croft-stack: its `gate.yml` (`cargo test --locked`, `cargo clippy --all-targets --locked`,
+  `bats relay/tests`) under 1.94.1, run from `relay/source`.
+- **Manual steps.** C3c is a deploy: Ansible out of croft-stack, staging listener first,
+  production only on the owner's authorization (`DEPLOYMENT.md` rule 4), with a claim file
+  `croft-stack--admit-pin`.
+- **Device runs.** C4d needs a `testbed--<resource>` claim, the device queue
+  (`bash .claude/bin/device-queue.sh --have samsung`), and re-sign-in as step 0.
+- **Calendar.** None. The plan is PARKED; it restarts only on the owner's word and after the
+  walk Open Question 6 asks for.
+- **Rollback.** C1–C2 are additive and revert by reverting the merge. C3 reverts by pinning
+  the previous admit release and converging, staging first; the exact rollback
+  command is read from croft-stack's deploy docs when C3c is planned in detail, not assumed here. C4 reverts by reverting the merge; no release is cut by this plan.
 
 ## Concurrency Map
 
+All phases sequential: each phase consumes what the one before it added (C2 reads C1's
+`Verdict`, C3 pins the rev C2 produced, C4 exposes what C3 has already put in production, C6
+extends C1's module), and C3–C4 cross a deploy boundary that must not be raced.
+
+Neighbours, re-read 2026-12-21:
+
 - **session-state** — ~~leans to a `call-core::session` module, colliding with C2's
   `call-core::grant`~~ **Resolved 2026-10-26:** that plan was ACCEPTED with D1(b), a new
-  `core/account-core`, so it does not write into `call-core`. C2 and the session-state build
-  share no module; only `croft-ffi` is touched by both (C4 and its Phase 3) — coordinate
-  there if both are in flight.
-- croft-stack: C3 touches `croft-relay-admit` and the deploy pins — a **claim**
+  `core/account-core`, so it does not write into `call-core`. Its build has still not started
+  (no `core/account-core` on `main`). Only `croft-ffi` is touched by both (C4a and its
+  Phase 3): coordinate there if both are in flight.
+- **The messaging family (2026-12-21).** `plans/2026-12-21-plan-identity-and-pairing.md` task
+  M3.4 adds a `PairingRecord` in `ports/store-redb/src/local.rs`, and
+  `plans/2026-12-21-plan-delivery-engine.md` task M2.7 adds local take-back; neither writes
+  into `social-tree-core::connections` or `call-core` as written today. Whether they should is
+  Open Question 6. `plans/2026-12-21-plan-social-app.md` owns `android/social`; C6b's only
+  touch there is none (the FFI shape of `muted` is kept).
+- croft-stack: C3 touches `croft-relay-admit` and the deploy pins: a **claim**
   (`croft-stack--admit-pin`) and the staging-first rule (`DEPLOYMENT.md`).
-- connect: C4 touches nothing in connect beyond a SHARED-CODE register row.
+- connect: C4d touches nothing in connect beyond a `TODO.md` line; the register row is in the
+  workspace layer.
 
 ## Phases
 
+Every phase is RED first. Verification commands for croft assume
+`cd /…/croft` and the pinned toolchain on `PATH`; for admit, `cd croft-stack/relay/source`.
+
 ### Phase 0 — Discovery (no production code)
 
-- **P0.1** Do `social-tree-core` and `call-core` build and pass under **1.94.1**? Run in a
-  scratch worktree with that toolchain explicitly (`rustup run 1.94.1 cargo test -p …`).
-  Outcome decides C3's shape: declare `rust-version` and add a CI leg, or bump croft-stack.
-- **P0.2** Can croft-stack's CI fetch a git dependency on `CroftCommunity/croft` the way it
-  fetches CISS (public repo, same mechanism)? One throwaway branch, read the gate log.
-- **P0.3** **The truth table.** Walk all three matchers (`caps.rs`, `Callability.kt`,
-  `resolver.js`) against one table of cases — mutual / one-way each direction / neither /
-  blocked-either-way / deactivated / lookup unreachable / malformed `expires.at` /
-  unknown matcher / unknown rule / empty device scope — and record each engine's answer.
-  Every divergence becomes an Open Question for the owner, not a silent pick.
-- **P0.4** Probe what `getRelationships` actually returns for blocked, deactivated and
-  not-found actors (a probe script printing raw responses — CLAUDE.md § External APIs).
-  The Kotlin and admit code read only `following`/`followedBy`; what else is there decides
-  whether `Verdict` needs a `Blocked` arm.
+- [ ] **P0.1 Do `social-tree-core` and `call-core` build and pass under 1.94.1?**
+  - **Probe:** in a detached scratch worktree of croft, `rustup run 1.94.1 cargo test -p
+    social-tree-core -p call-core`.
+  - **Success criteria:** both test suites green under 1.94.1, or the first compiler error
+    naming the feature that needs a newer compiler.
+  - **Disposition:** throwaway. Outcome decides C3a's shape: declare `rust-version` and add a
+    CI leg in croft, or bump croft-stack's pin.
+- [ ] **P0.2 Can croft-stack's CI fetch a git dependency on `CroftCommunity/croft`?**
+  - **Probe:** one throwaway croft-stack branch adding the dependency the way `Cargo.toml:45`
+    adds CISS; open a draft PR; read the `gate.yml` log.
+  - **Success criteria:** the fetch and `cargo test --locked` step succeed, or the exact
+    refusal is recorded. (croft is public, as CISS is; not verified for croft.)
+  - **Disposition:** throwaway; the branch and draft PR are closed.
+- [ ] **P0.3 The truth table.**
+  - **Probe:** walk all three matchers (`caps.rs`, `Callability.kt`, `resolver.js`) against
+    one table of cases: mutual / one-way each direction / neither / blocked-either-way /
+    deactivated / lookup unreachable / malformed `expires.at` / unknown matcher / unknown rule
+    / empty device scope, recording each engine's answer with file:line.
+  - **Success criteria:** a complete table with no empty cell. Every divergence becomes an
+    Open Question for the owner, not a silent pick.
+  - **Disposition:** keep-as-fixture; the table is committed with C1a as the test's rows.
+- [ ] **P0.4 What does `getRelationships` return for blocked, deactivated and not-found
+  actors?**
+  - **Probe:** a read-only probe script printing raw responses (CLAUDE.md § External APIs),
+    run with the croft test account, no private account named in any request beyond the test
+    accounts in `TESTBED.md`.
+  - **Success criteria:** raw response bodies for each case, committed as fixtures; a yes/no
+    on whether `Verdict` needs a `Blocked` arm.
+  - **Disposition:** keep-as-fixture.
+- [ ] **P0.5 What does "the macOS shell uses the same" mean, given it has no callability
+  surface today?** (Verified Assumption 12.)
+  - **Probe:** read `shell/apple/Sources/CroftCallKit/CallController.swift` and
+    `ContentView.swift` for how a callee is entered and whether anything is asked before dial.
+  - **Success criteria:** a named call site where the verdict would be read, or the statement
+    that there is none and C4c is dropped or becomes "add the pre-check" (then an owner
+    question).
+  - **Disposition:** throwaway.
+- [ ] **P0.6 Where do the Rust source ports live?** The diagram shows an AppView source
+  (C1) and a PDS source (C5), but the only Rust AppView lookup today is admit's own
+  `resolver.rs:168`, and Android's is Kotlin.
+  - **Probe:** read `ports/` in croft and `resolver.rs` in admit; list which consumer would
+    call a shared Rust port and whether it would need async and a HTTP client the core
+    workspace does not carry.
+  - **Success criteria:** one of: a new croft `ports/` crate named and its consumers listed,
+    or "each consumer keeps its own source and only produces `Edge`s".
+  - **Disposition:** throwaway. Decides C5's write-set.
+
+**Done when:** P0.1–P0.6 each have a recorded answer in Verified Assumptions, and every
+divergence found by P0.3 is either answered by the owner or listed as an Open Question.
 
 ### C1 — `social-tree-core::connections`: edges and the mutual verdict
 
@@ -165,12 +311,76 @@ Pure, RED first, wasm32-clean (`core-purity`). `SubjectId` (opaque), `Edge`,
 honesty invariant: "I could not ask" never reads as "no". Rows pinned from P0.3's table.
 Mutation round after green (`cargo mutants`, detached scratch worktree).
 
+**C1a — the module.**
+- **Call chain:** none in production yet. `social_tree_core::connections::mutual` is first
+  called by `call_core::grant::admits` in C2a. C1a lands a tested module with no caller; the
+  gap closes in C2a and is named here so it is not mistaken for wired.
+- **Wiring test:** none of its own (see Call chain). Its table test is
+  `core/social-tree-core/tests/connections_table.rs`, RED before the module exists. The wiring
+  test that proves it is reached is C2a's.
+- **Depends on:** P0.3, P0.4 (rows and the `Blocked` question); Open Question 3 (`SubjectId`).
+- **Write-set:** `core/social-tree-core/src/connections.rs` (new),
+  `core/social-tree-core/src/lib.rs` (the `pub mod` line),
+  `core/social-tree-core/tests/connections_table.rs` (new, with P0.3's rows).
+- **Risks:** an orphan module if C2a slips; `Unknown` collapsing into `Neither` under a
+  refactor (the mutation round is the check).
+- **Done when:** (behavioural) given a set of edges, the module answers Mutual, OneWay with
+  its direction, Neither, or Unknown with a reason, and never answers Neither when a lookup
+  was not possible; (verification) `cargo test -p social-tree-core --test connections_table`
+  and `cargo check -p social-tree-core --target wasm32-unknown-unknown`.
+- **Validation:** narrow. Table test plus a `cargo mutants` round with survivors triaged.
+
+**C1b — the record.**
+- **Call chain:** not code.
+- **Wiring test:** not code; the check that the text is connected is `docs/adr/0002-core-layering.md`
+  naming the module path that exists after C1a.
+- **Depends on:** C1a.
+- **Write-set:** `docs/adr/0002-core-layering.md` (connections has an occupant),
+  `CHANGELOG.md` (`[Unreleased]`).
+- **Risks:** none beyond drift if C1a is renamed in review.
+- **Done when:** (behavioural) a reader of ADR-0002 finds where the connections aspect lives;
+  (verification) `grep -n 'connections.rs' docs/adr/0002-core-layering.md` prints a line.
+- **Validation:** narrow.
+
 ### C2 — `call-core::grant`: the contract matcher, ported from admit
 
 Port `caps.rs`'s matcher and rules (its fail-closed choices intact, unless P0.3's owner
 answers change one) into `call-core`, consuming C1's `Verdict` for `Mutuals`. Dual-graded:
 the P0.3 table plus admit's existing tests re-pointed at the ported code. ENFORCEMENT
 matrix rows for the client half added with `RUST:` pins.
+
+**C2a — the matcher.**
+- **Call chain:** none in production until C3a (admit's `mint.rs`) and C4a (`ffi/src/rules.rs`).
+  Within the cores: `call_core::grant::admits` → `social_tree_core::connections::mutual`.
+- **Wiring test:** `core/call-core/tests/grant_rows.rs`, a row "mutuals grant, edges both ways
+  → Admit; one way → Refuse; lookup failed → Refuse(Unavailable) or the owner's answer to Open
+  Question 1", driven through `call_core::grant::admits` so that it fails if `grant` does not
+  call `connections::mutual`. RED before `grant.rs` exists.
+- **Depends on:** C1a; Open Questions 1, 2, 5.
+- **Write-set:** `core/call-core/src/grant.rs` (new), `core/call-core/src/lib.rs` and
+  `core/call-core/Cargo.toml` (the module line and the `social-tree-core` dependency, one
+  unit), `core/call-core/tests/grant_rows.rs` (new).
+- **Risks:** `call-core` gains its first dependency (today it has none) and must stay
+  wasm32-clean; a port that "improves" a fail-closed choice.
+- **Done when:** (behavioural) one Rust function answers "may this proof use this grant" for
+  every row of the P0.3 table, with the same answers admit gives today; (verification)
+  `cargo test -p call-core --test grant_rows` and
+  `cargo check -p call-core --target wasm32-unknown-unknown`.
+- **Validation:** narrow, plus a `cargo mutants` round.
+
+**C2b — the matrix.**
+- **Call chain:** `core/call-core/tests/enforcement_matrix.rs` walks
+  `docs/ENFORCEMENT-SCENARIOS.md` and fails on a row without a pin.
+- **Wiring test:** `enforcement_matrix.rs` itself: RED when the new rows are added to the
+  document without `RUST:` pins, GREEN when the pins name tests in `grant_rows.rs`.
+- **Depends on:** C2a.
+- **Write-set:** `docs/ENFORCEMENT-SCENARIOS.md`, `core/call-core/tests/enforcement_matrix.rs`
+  (only if its walker needs the new section named), `CHANGELOG.md`.
+- **Risks:** croft's matrix has no mutuals row today (`grep -i mutual`: 0 hits), so these are
+  new rows, not edits.
+- **Done when:** (behavioural) the client half of the mutuals rule is a pinned, meta-gated
+  row; (verification) `cargo test -p call-core --test enforcement_matrix`.
+- **Validation:** narrow.
 
 ### C3 — admit depends on the core
 
@@ -183,6 +393,50 @@ already reminds), and **a matcher semantics change ships to admit before any cli
 on it** (server-first, as the contract's own ordering). Deploy: staging first — staging
 rehearses the next artifact — then production, owner-authorized.
 
+**C3a — the pin and the call.**
+- **Call chain:** HTTP `/grantCall` → `mint.rs` (the block now at `:428–443`) →
+  `call_core::grant::admits` → `social_tree_core::connections::mutual`, with admit's
+  `resolver.mutuals` (`resolver.rs:168`) producing the edges.
+- **Wiring test:** the existing `tests/mint.rs::a_mutual_mints_and_a_one_way_follower_does_not`
+  (the pinned row), unchanged, which must go RED when `caps.rs`'s matcher is deleted and
+  GREEN only when `mint.rs` calls the core.
+- **Depends on:** C2b on croft `main`; P0.1, P0.2; claim `croft-stack--admit-pin`.
+- **Write-set:** `relay/source/crates/croft-relay-admit/Cargo.toml` with `Cargo.lock` (one
+  unit), `src/caps.rs`, `src/mint.rs`. `tests/caps.rs` (28 tests) is re-pointed or retired
+  here too; if that makes a fourth file, it becomes C3a-2 before the deletion.
+- **Risks:** any enforcement row changing; the two toolchains; the larger dependency surface
+  in a production server.
+- **Done when:** (behavioural) a mutual is minted a call token and a one-way follower is
+  refused, decided by the shared core; (verification) from `relay/source`,
+  `cargo test --locked -p croft-relay-admit --test mint` and the full `cargo test --locked`.
+- **Validation:** moderate: tests, then the staging listener in C3c.
+
+**C3b — the declared edge and the bump rule.**
+- **Call chain:** not code.
+- **Wiring test:** `bash .claude/bin/workspace-audit.sh`: check 47c must list the new pin.
+- **Depends on:** C3a.
+- **Write-set:** `CroftC/.claude/ARCHITECTURE.md` (the croft → croft-stack build-time edge),
+  `CroftC/.claude/SHARED-CODE.md` (the pin's row and the server-first bump rule), croft-stack
+  `CHANGELOG.md`.
+- **Risks:** the workspace layer is a separate repo and PR.
+- **Done when:** (behavioural) the architecture card names the edge and the audit reports the
+  pin; (verification) `bash .claude/bin/workspace-audit.sh` shows check 47c naming croft.
+- **Validation:** narrow.
+
+**C3c — the deploy.**
+- **Call chain:** release-admit workflow → staging listener → production.
+- **Wiring test:** not a unit test: a production-minted token for a real mutual, and a refusal
+  for a one-way follower, read from the journal.
+- **Depends on:** C3a, C3b merged; the owner's authorization for production.
+- **Write-set:** croft-stack deploy pins (the version file the release reads) and a
+  `sessions/` record; `CroftC/.claude/DEPLOYED.md` is generated, never hand-edited.
+- **Risks:** a refusal that used to be an admit on the live call path.
+- **Done when:** (behavioural) production admit decides mutuals with the shared core;
+  (verification) the staging and production journals show one admit and one refusal for the
+  two test accounts.
+- **Validation:** external write: staging rehearsal, then a supervised production converge
+  with read-back. States: built → merged → deployed → observed.
+
 ### C4 — the clients adopt it
 
 `croft-ffi` exposes `call-core::grant`; Android's `Callability.kt` keeps only its port (the
@@ -191,6 +445,57 @@ AppView lookup, now producing `Edge`s) and renders the core's verdict, including
 verification on both phones (claim `testbed--*`; TESTBED.md step 0 re-sign-in). connect's
 `resolver.js` stays JS: a SHARED-CODE register row + TODO.
 
+**C4a — across the FFI.**
+- **Call chain:** generated Kotlin/Swift `grantAdmits(...)` → `ffi/src/rules.rs` (beside
+  `dial_plan:328`) → `call_core::grant::admits`.
+- **Wiring test:** a new case in `ffi/tests/call_pins.rs` and one in the Kotlin JVM bindings
+  test that `make bindings` runs, both calling the exported function. RED before the export.
+- **Depends on:** C3c observed (server first).
+- **Write-set:** `ffi/src/rules.rs`, `ffi/tests/call_pins.rs`, `ffi/kotlin/src/test/kotlin/WiringTest.kt` (the
+  test `make bindings` runs).
+- **Risks:** a uniffi enum with a fieldless variant crosses with an empty message (the S1
+  lesson): every variant carries a `reason`.
+- **Done when:** (behavioural) Kotlin and Swift can ask the core "may this proof use this
+  grant" and read the reason; (verification) `make bindings` and
+  `cargo test -p croft-ffi --test call_pins`.
+- **Validation:** narrow.
+
+**C4b — Android.**
+- **Call chain:** `MainViewModel.resolveCallability` (`:54`) → `Callability.resolve` → the
+  AppView lookup (kept, now producing edges) → `uniffi.croft_ffi` grant function → the screen
+  via `CallabilityStatus`.
+- **Wiring test:** a new journey in `workflow/CallabilityJourneyTest.kt`: "the lookup fails →
+  the card says it could not check, and does not say not callable", over the real ports
+  against `FixtureExchange`. RED today (the lookup failure returns `false`, Verified
+  Assumption 6).
+- **Depends on:** C4a; Open Question 1.
+- **Write-set:** `caps/Callability.kt`, `caps/CallabilityStatus.kt`,
+  `workflow/CallabilityJourneyTest.kt`.
+- **Risks:** `Callability.State` gains an arm; every `when` over it must be exhaustive.
+  `caps/CallabilityTest.kt` may need rows moved; if so that is a fourth file and splits.
+- **Done when:** (behavioural) with the AppView unreachable, the callee card says it could not
+  check; with it reachable, the answer matches the server's; (verification)
+  `cd android && ./gradlew testDebugUnitTest --tests '*CallabilityJourneyTest*'`, then
+  `make gate`.
+- **Validation:** moderate: tests, then C4d on hardware.
+
+**C4c — macOS.** Fields wait on **P0.5**: the shell has no callability surface today
+(Verified Assumption 12), so its call chain and wiring test cannot be written from code that
+exists. If P0.5 finds no call site, this part is dropped with the reason recorded, or becomes
+an owner question.
+
+**C4d — the copy registered, and the phones.**
+- **Call chain:** not code.
+- **Wiring test:** the device run: both phones, one mutual pair and one one-way pair, the
+  callee card read on each.
+- **Depends on:** C4b; a `testbed--<resource>` claim and the device queue.
+- **Write-set:** `CroftC/.claude/SHARED-CODE.md` (the `resolver.js` row), connect `TODO.md`
+  (the retire-or-replace item), `ops/RUNBOOK-two-device-call-test.md` (the run's section).
+- **Risks:** OAuth dies after about six days idle (step 0); a reinstall clears identity.
+- **Done when:** (behavioural) on both phones the card's answer agrees with what the server
+  then does at dial; (verification) the runbook section, with the journal lines.
+- **Validation:** broad: real devices against production.
+
 ### C5 — the PDS-direct source, measured
 
 A `Pds` source port reading `app.bsky.graph.follow` via `listRecords` (forage
@@ -198,25 +503,113 @@ A `Pds` source port reading `app.bsky.graph.follow` via `listRecords` (forage
 latency for real accounts (median 337 / p90 1,530 follows per E146's crawl) with and
 without a cache; the default flips only on the owner's call against the numbers.
 
+- **Call chain, Wiring test, Write-set:** wait on **P0.6** (where the source ports live);
+  not writable from code that exists today.
+- **Depends on:** C4 complete; P0.6.
+- **Risks:** a paged `listRecords` walk on the live call path; the E146 lesson.
+- **Done when:** (behavioural) a verdict can be computed from the two people's own follow
+  records, each edge marked `Pds`, and a table of measured latencies exists for the owner;
+  (verification) named when P0.6 fixes the crate.
+- **Validation:** broad: measured on real accounts; the default does not change in this phase.
+
 ### C6 — mute moves to connections
 
 The mute set leaves `chat-core` for `social-tree-core::connections` as a local annotation
 (never folded, never sent; a duration may be wall-clock locally, per E134). Chat keeps
 honouring it; calling starts to. What a muted caller *experiences* is an Open Question.
 
+**C6a — the annotation.**
+- **Call chain:** none until C6b.
+- **Wiring test:** C6b's.
+- **Depends on:** C1a.
+- **Write-set:** `core/social-tree-core/src/connections.rs`,
+  `core/social-tree-core/tests/connections_table.rs`.
+- **Risks:** the annotation drifting toward the fold (ADR-0002's refused drift).
+- **Done when:** (behavioural) the connections module holds a mute set and answers "is this
+  subject muted"; (verification) `cargo test -p social-tree-core --test connections_table`.
+- **Validation:** narrow.
+
+**C6b — chat reads it from there.**
+- **Call chain:** `ChatSession` (ffi) → `chat_core::update` (`ToggleMute`, `SetMuted`,
+  `update.rs:78–85`) → the connections annotation → projection → `ffi/src/lib.rs:421,436` →
+  `android/social` rendering.
+- **Wiring test:** `ffi/kotlin/src/test/kotlin/WiringTest.kt` extended: toggle mute through the
+  generated bindings, project, and read `muted == true` on the member and the line. It must
+  fail if `chat-core` keeps its own set.
+- **Depends on:** C6a.
+- **Write-set:** `core/chat-core/src/model.rs`, `core/chat-core/src/update.rs`,
+  `ffi/src/lib.rs` (only if the projection's source changes shape).
+- **Risks:** the persisted mute set's stored form (the shell owns durability,
+  `model.rs:164–165`); pre-1.0, no migration layer unless asked.
+- **Done when:** (behavioural) muting a person in the social app still marks their lines and
+  their member row, with the set held by connections; (verification) `make bindings`, then
+  `make gate`.
+- **Validation:** moderate.
+
+**C6c — calling honours it.** Not writable today: the mute set is keyed by `PrincipalId`
+(a persona key) and a caller is known by DID, and nothing relates the two (Verified
+Assumption 11). Waits on Open Questions 4 and 7.
+
+### C7 — Close-out
+
+Outcome Summary; Status; deferred work filed (E120's binding, the PDS default, radius beyond
+one hop); the E134 roadmap row in discovery updated (retire-by partially met after C1/C6);
+the claim file removed; the worktree removed; Discoveries, each answering "which pass should
+have caught this?".
+
 ## Open Questions
 
-1. **The failed-lookup divergence:** admit refuses `Unavailable`, Android says *not
-   mutual*. Recommended: `Unknown` everywhere, rendered as words — but it is the owner's.
-2. **`expires.at` malformed:** admit denies, the reference engine admits. Which is the
-   contract? (Likely a connect contract clarification — v2.1 or v3.)
-3. **`SubjectId`:** a fresh opaque newtype over a hashed DID, or reuse `PrincipalId`? The
-   E120 binding (later plan) is what eventually relates the two; reusing now would
-   pre-empt it. Recommended: a fresh newtype.
-4. **A muted caller (C6):** does the call fail, ring silently, or go unanswered with no
-   signal? Each says something different to Alice.
-5. **The lexicon questions from connect #10** (`type` vs `$type`, datetime format, rkey
-   kinds) touch the same records; settle them before C2 freezes a parser.
+Owner-owned unless marked. Tags are proposed.
+
+1. **The failed-lookup divergence** — **PHASE-GATED (C2a, C4b):** it fixes a row of the
+   table. admit refuses `Unavailable`, Android says *not mutual*. Recommended: `Unknown`
+   everywhere, rendered as words — but it is the owner's.
+2. **`expires.at` malformed** — **PHASE-GATED (C2a):** admit denies, the reference engine
+   admits. Which is the contract? (Likely a connect contract clarification — v2.1 or v3.)
+3. **`SubjectId`** — **PHASE-GATED (C1a):** a fresh opaque newtype over a hashed DID, or reuse
+   `PrincipalId`? The E120 binding (later plan) is what eventually relates the two; reusing
+   now would pre-empt it. Recommended: a fresh newtype.
+4. **A muted caller (C6c)** — **PHASE-GATED (C6c):** does the call fail, ring silently, or go
+   unanswered with no signal? Each says something different to Alice.
+5. **The lexicon questions from connect #10** — **PHASE-GATED (C2a):** connect #10 is merged;
+   its seven questions are roadmap E161 and still open (`type` vs `$type`, datetime format,
+   rkey kinds). They touch the same records; settle them before C2a freezes a parser.
+6. **The widening the messaging family owes this plan** — **BLOCKING:** the plan cannot be
+   revived as written, because the family now names it as the home of something it does not
+   contain. Not designed here; it is an owner walk. The facts the owner will need:
+   - What the family says. Parent plan decision 43 (owner, 2026-12-21): *"when yo uare signing
+     to exchange w/ a person you are really adding them to your own social graph, we want that
+     view as well"*; the parent's family table lists this file as its social-graph member
+     ("pairing as adding a person to your graph; the people view"). Parent decision 50 and the
+     social-app plan's decision 9: this plan owns the facts and rules (what a person in your
+     graph is, how they are added and removed, what each relationship grants); the social-app
+     plan owns the screen and its wording. Parent decision 51: a simple people list (paired
+     people, each with "remove") arrives in the app in M2 and grows into the full people view
+     in M3. The social-app plan's first open item waits on this walk.
+   - What this plan holds today. One kind of edge, an atproto follow, between DIDs, learned
+     from the AppView or a PDS, used for one question: may this person call me. Plus a mute
+     set. It has no notion of a person you paired with.
+   - What already exists elsewhere in the family. A pairing is recorded by the
+     identity-and-pairing plan (M3.4, a `PairingRecord` in the local store: whose root, which
+     client, when, how; never folded) and removed by the delivery-engine plan (M2.7, local
+     take-back). Those people are known by persona key (`PrincipalId`), not by DID.
+   - The decisions a walk would have to reach: whether a pairing is a second kind of edge in
+     this module beside a follow, or stays a store record this module reads; whether
+     `SubjectId` (question 3) must now cover both a DID and a persona key; what each
+     relationship grants (messaging, calling, both) and whether a follow and a pairing can
+     disagree; whether "remove" in the people list is this module's rule or M2.7's; and
+     whether the M2 people list can ship before this plan restarts (it is scheduled before M3,
+     while this plan is PARKED).
+7. **Muting across the two identities** — **PHASE-GATED (C6c):** you mute a person by their
+   persona key in chat; a call arrives from a DID. Until something relates the two (E120, out
+   of scope here), "a muted person cannot ring you" cannot be built. Either C6c waits for
+   E120, or calling keeps its own mute keyed by DID. This overlaps question 6.
+
+Decided by agent: tasks keep their ids and are split with letters (C1a/C1b, C2a/C2b, C3a–C3c,
+C4a–C4d, C6a–C6c), because four of the six phases had an honest write-set above three files.
+Decided by agent: the close-out is numbered C7, because the plan's phases are C-numbered.
+Decided by agent: where the Rust source ports live is a discovery task (P0.6), not an owner
+question, because it is an engineering-internal placement.
 
 ## Adjacent, explicitly OUT of scope
 
@@ -226,9 +619,28 @@ question 1); R5–R8 of the one-stream plan; publishing `ing.croft.*` lexicons (
 
 ## Documentation Impact
 
-ADR-0002 (connections now has an occupant), croft-stack ARCHITECTURE card + DEPLOYMENT
-pins, both ENFORCEMENT-SCENARIOS files, SHARED-CODE register (`resolver.js`), E134's
-roadmap row (retire-by partially met after C1/C6), croft `CHANGELOG.md` per phase.
+Each update sits in the phase that makes its reference stale.
+
+- `core/social-tree-core/src/connections.rs`, `core/call-core/src/grant.rs` (new files) —
+  searched `mod connections`, `mod grant`, `SubjectId`, `connections.rs`, `grant.rs` across
+  croft `core`, `ports`, `ffi/src`, `docs`: 0 code hits; ADR-0002 names the aspect, not a path.
+- croft `docs/adr/0002-core-layering.md` — connections has an occupant: **C1b**.
+- croft `docs/ENFORCEMENT-SCENARIOS.md` — new client-half rows with `RUST:` pins: **C2b**.
+- croft-stack `docs/ENFORCEMENT-SCENARIOS.md:45` — the row stays; its `PIN:` keeps naming
+  `tests/mint.rs`: **C3a** confirms unchanged.
+- `CroftC/.claude/ARCHITECTURE.md` (croft-stack card and the edges diagram) — the new
+  build-time edge: **C3b**.
+- `CroftC/.claude/SHARED-CODE.md` — the croft pin row and bump rule: **C3b**; the
+  `resolver.js` copy row: **C4d** (`grep resolver.js`: 0 hits today, so the row is new).
+- croft-stack deploy pins and `sessions/` — **C3c**; `CroftC/.claude/DEPLOYED.md` regenerates.
+- croft `CHANGELOG.md` `[Unreleased]` — **C1b, C2b, C4b, C6b**; croft-stack `CHANGELOG.md` —
+  **C3b**.
+- croft `ops/RUNBOOK-two-device-call-test.md` — the device run: **C4d**.
+- connect `TODO.md` — **C4d**.
+- discovery `alpha/ROADMAP_TODO.md` E134 row — **C7**.
+- The family's references to this file (parent plan family table and decisions 43, 50; the
+  social-app plan decision 9 and its first open item; identity-and-pairing M3.4's naming
+  note) — no edit from this plan; they change in the walk of Open Question 6.
 
 ## Review Log
 
@@ -237,3 +649,76 @@ roadmap row (retire-by partially met after C1/C6), croft `CHANGELOG.md` per phas
 - 2026-10-27 — PARKED and landed as a draft (croftc-1b, owner). The session-state
   collision in the Concurrency Map is resolved (account-core). Nothing else re-read; the
   *Verified Assumptions* are from 2026-10-07 and say to re-check before relying.
+
+### Pass 1: Gap-analysis step — 2026-12-21
+Run in the session that wrote this plan's family, after compaction; not a fresh context
+(owner's choice, flow item 3). This plan itself was written by croftc-06; the entries above
+have no gap-analysis entry, so the skill's Compatibility rule required this step.
+Reverse search terms: `mod connections`, `mod grant`, `SubjectId` (croft `core`, `ports`,
+`ffi/src`: 0 hits); `connections-core` and `connections` (the nine sibling plans: parent 4
+lines, social-app, identity-and-pairing 1 line; the other six: 0); `allab` (croft
+`shell/apple`: 0; `android/app` main: 5 files; `ffi`, `core`, `ports`: 0); `muted|ToggleMute|SetMuted`
+(`ffi/src` 6 lines, `android/social` 4 files); `mutual` (croft `docs/ENFORCEMENT-SCENARIOS.md`:
+0); `resolver.js` (`CroftC/.claude/SHARED-CODE.md`: 0); `social-tree-core|call-core|CroftCommunity/croft`
+(croft-stack relay manifests: 0); `croft-stack--admit-pin` (`.coordination/claims/`: no such
+file; only `arecipe--landing-on-main.md`). Base: croft `origin/main` `97c41eb`, worktree HEAD
+`739c50a` (croft #38, plans only); croft-stack `e53538e`; connect `00855fa`.
+**Found:**
+- The plan's admit paths omitted `relay/source/crates/`; the pinned test is in
+  `tests/mint.rs`, not `src/mint.rs`; `MatcherVerdict` ends at `caps.rs:119`, not `:118`.
+- The macOS shell has no callability surface, so "the macOS shell uses the same" had no call
+  site (P0.5, C4c).
+- The diagram's Rust source ports have no home; the only Rust AppView lookup is admit's own
+  (P0.6, C5).
+- Mute is keyed by persona key and calls arrive by DID; C6's "calling starts to" cannot be
+  built without relating them (Open Question 7, C6c).
+- Android's `State` has no arm for "could not ask"; C4b adds one.
+- `call-core` has no dependencies today; C2a gives it its first.
+- croft's enforcement matrix has no mutuals row; C2b's rows are new.
+- connect #10 has merged since October; its questions live on as E161.
+- The messaging family now names this plan as the home of the people view's facts and rules,
+  which it does not contain (Open Question 6, BLOCKING).
+- C1a and C2a land with no production caller until C3a; stated in their Call chain fields.
+**Concurrency:**
+- One-line sequential map added. Neighbours re-read: session-state still unbuilt; the
+  family's M3.4 and M2.7 recorded as neighbours.
+**Changed:**
+- Added: Delivery shape, the sequential line, per-phase fields, P0.5 and P0.6, C7 close-out,
+  Open Questions 6 and 7 with tags on all seven, Execution Log, Next pass.
+- Split by letter: C1 (a, b), C2 (a, b), C3 (a, b, c), C4 (a, b, c, d), C6 (a, b, c).
+- Verified Assumptions rewritten and re-dated; Documentation Impact expanded to named files
+  and phases; path and line corrections in the Problem Statement table and D3.
+- Phase 0 tasks given Probe / Success criteria / Disposition.
+**Confirmed:**
+- The three engines, their divergence on a failed lookup and on a malformed date, the
+  enforcement row and its pin, the CISS pin as precedent, the two toolchain pins, `PrincipalId`,
+  the mute set's location, the session-state resolution, and every workspace rule cited.
+- The owner's decisions D1–D3 are untouched.
+
+## Execution Log
+
+(empty; nothing has started)
+
+## Next pass
+
+Paste: `/phase-plan pass2 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-10-07-plan-connections-core.md`
+
+- **Plan:** croft `plans/2026-10-07-plan-connections-core.md`. Status PARKED.
+- **Base:** croft `origin/main` `97c41eb` (re-check: `git -C <croft worktree> rev-parse
+  origin/main`); croft-stack `e53538e`; connect `00855fa`.
+- **Branch / worktree:** `claude/drystone-apply`,
+  `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft` (plans only; the build,
+  when it starts, takes its own worktree).
+- **Pass file:** `skills/phase-plan/pass2.md`.
+- **Commit OK:** none standing; the main session commits plan edits.
+- **Locked decisions:** D1 (both sources, AppView default), D2 (mutuals rule, then mute), D3
+  (admit depends on the core); parent decisions 43, 50, 51 on who owns the people view.
+- **Open items:** Open Questions 1–7; question 6 is BLOCKING and is an owner walk.
+- **Risk targets for Pass 2, in order:** (1) the gap between this plan and what the family
+  says it owns (question 6); (2) C1a and C2a as tested code with no caller until C3a; (3) the
+  server taking a client repo as a dependency across two toolchains (P0.1, P0.2, C3a); (4) the
+  two identities, persona key and DID (questions 3 and 7); (5) the Android `State` change and
+  its exhaustive `when`s; (6) C3a's write-set if `tests/caps.rs` must move.
+- **Next deliverable:** a `### Pass 2: Independent review — <date>` entry with every reviewer
+  claim re-checked. **Done when:** each finding is folded in or answered, and the owner-owned
+  ones are walked.
