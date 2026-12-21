@@ -83,8 +83,8 @@ and `.jks` (this plan and the parent only), `release.yml` (croft 0), `apksigner`
 | I4 | `docs/VERSIONING.md` | croft is a two-artifact repository; how `versionCode` is derived in CI | M0.5f |
 | I5 | `ops/JOURNAL.md:844`, `ops/RUNBOOK-two-device-call-test.md:950,980,1221`, `TODO.md:27` | the "CI-signed" sentences gain a dated correction | M0.5g |
 | I6 | `CroftC/.claude/VERSIONING.md:48`, `.claude/bin/deployed-versions.sh` with its test and the regenerated `DEPLOYED.md`, `CroftC/.claude/CLAUDE.md:75` | second artifact; a social row; the sixth sentence. A different repository (the `CroftC` meta-repo), so its own PR | M0.5e |
-| I7 | `CLAUDE.md` (croft, `:74` "dev-only module"), `README.md:87`, `android/settings.gradle.kts:25`, `android/social/build.gradle.kts:1` | "dev-only" stops being true when the first social release is published. That release is the delivery-engine plan's M2.6, not this plan; the dry run here publishes a pre-release only. Recorded so M2.6 carries it | not this plan; reported to the parent |
-| I8 | discovery `alpha/plans/2026-09-14-plan-workspace-triage-queue.md:35` | a supersession note pointing at parent decision 18 | not in any write-set here (a fourth repository); reported to the parent for M0.7 |
+| I7 | `CLAUDE.md` (croft, `:74` "dev-only module"), `README.md:87`, `android/settings.gradle.kts:25`, `android/social/build.gradle.kts:1` | "dev-only" stops being true when the first social release is published. That release is the delivery-engine plan's M2.6, not this plan; the dry run here publishes a pre-release only. Handed to the delivery-engine plan's M2.6, which carries the wording fix with the first real release | not this plan; delivery-engine M2.6 |
+| I8 | discovery `alpha/plans/2026-09-14-plan-workspace-triage-queue.md:35` | a supersession note pointing at parent decision 18 | not in any write-set here (a fourth repository); handed to the parent's M0.7 |
 | I9 | `CroftC/.claude/TESTBED.md:51` (a reinstall resets identity) | re-worded only if M0.5h names the cause | M0.5h, PHASE-GATED on its result |
 
 ## Delivery shape
@@ -438,8 +438,9 @@ digest in `android/social/release-signer.sha256`; the run record in `ops/RELEASI
 ### M0.5i — Close-out
 
 Outcome Summary; Status; the pre-release and dry-run tags pruned or kept (stated); deferred work
-(the calling app's move to this key at v0.6.0, the triage queue's supersession note, the
-"dev-only" wording at M2.6); removal of `worktrees/release-path`; Discoveries, each answering
+(the calling app's move to this key at v0.6.0, the triage queue's supersession note at the
+parent's M0.7, the "dev-only" wording at the delivery-engine plan's M2.6); the State cell of this
+plan's row in the parent's table of the family updated; removal of `worktrees/release-path`; Discoveries, each answering
 "which pass should have caught this?".
 
 **Exit.** A dry-run tag produces a signed social APK whose certificate digest matches the
@@ -464,7 +465,26 @@ six sentences are corrected. Not a normative claim; carries no A.9 tag.
   and is not covered by decision 19, which names items 1–8. Keep it in this plan? *Why advisory:*
   it costs one extra install on the Samsung and guards the first real release.
 
+- **Q5 (owner; BLOCKING for the start, walked as P1-1).** This plan's header says it waits on the
+  parent being ACCEPTED. The family disagrees about which plans do (the real-constraints and
+  spec-proposals plans leave it open; the test-rig, social-app and identity plans wait). The
+  owner is being asked what may start before ACCEPTED; until answered, this plan waits, as its
+  header says. *Why blocking:* M0.5a's "Depends on" is that gate.
+
 Decided by agent:
+- One ownership rule for `android/social`, stated identically in every plan that writes it: "The
+  social-app plan owns layout, wording and composables. The sibling task owns the engine call,
+  the FFI surface and the journey test. Where both touch one Kotlin file, the sibling's wiring
+  lands first and the social-app task follows." This plan writes the module's build file, its
+  manifest and one digest file (M0.5b, M0.5c, M0.5h) and no Kotlin, because the release
+  configuration is the release path's; the social-app plan's A1b (the name "Croft" on a release
+  build) needs the `release` build type M0.5b creates, so A1b follows M0.5b.
+- Every later release task bumps the social `versionName` to its tag in the same change, because
+  the workflow refuses a tag that differs from it (M0.5d): delivery-engine M2.6 (v0.1.0) and
+  M4.7 (v0.3.0), identity-and-pairing M3.6 (v0.2.0), helpers M5.4 (v0.4.0). The version file is
+  `android/social/build.gradle.kts`; those tasks name it in their own write-sets.
+- No ADR is planned here; if one is written it takes the next free number at write time (ADR-0005
+  belongs to the accepted session-state plan).
 - The dry run uses its own tag pattern, `croft-social-dry-v*`, because the checklist requires a
   tag the version register ignores and a refusal watched through a pushed tag; a
   `croft-social-v…-rc` tag would be read by the register as a release.
@@ -522,6 +542,32 @@ Base: croft `origin/main` `97c41eb`; worktree HEAD `739c50a`.
   the missing keystore ignore rows; the missing `allowBackup`; VERSIONING.md listing croft as
   single-artifact; parent decisions 7, 18, 19 as cited.
 
+### Pass 1: Gap-analysis step, cross-plan re-check — 2026-12-21
+Input: the fresh agent's cross-plan agreement check (worktree grounding `review-2/K`), findings
+that name this plan re-read against this file. Same session as the entry above; not a fresh
+context.
+**Found:**
+- Finding 6 (waiting on ACCEPTED): confirmed. This plan states the wait (header, M0.5a); the
+  family does not agree on it. Left for the owner (walk item P1-1); recorded as Q5.
+- Finding 17 (one-sided hand-offs): confirmed for both rows. I7 ("dev-only" wording) and I8 (the
+  triage queue's supersession note) said "reported to the parent" and named no receiving task.
+- Finding 20 (version bump): confirmed. M0.5d refuses a tag that differs from the social
+  `versionName`; this plan did not say which later tasks must therefore bump it.
+- Finding 25 (checklist step 9 has no decision row): confirmed; it was already Q4. No change.
+- Not in the check, found while re-reading: the social-app plan's A1b needs the `release` build
+  type that M0.5b creates, and neither plan ordered the two.
+**Changed:**
+- I7 now hands to delivery-engine M2.6 and I8 to the parent's M0.7, by task id; the close-out
+  names both and gains the parent's State-cell update.
+- Agent decisions added: the family's one ownership rule for `android/social` and what this plan
+  writes there; the version-bump hand-off to M2.6, M3.6, M4.7, M5.4; no numbered ADR; A1b after
+  M0.5b.
+- Q5 added.
+**Confirmed:**
+- No finding refuted. This plan names no ADR number, cites no sibling plan by line number, and
+  uses none of the status words; release tags v0.1.0 to v0.4.0 and `croft-social-dry-v*` agree
+  with the family (check item 30).
+
 ## Execution Log
 
 (empty)
@@ -540,7 +586,7 @@ Paste: `/phase-plan pass2 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-a
 - **Locked decisions:** parent decisions 7, 18, 19 (one new key in GitHub secret storage signs
   both apps; this workflow signs social only on `croft-social-v*`; the calling app moves at
   v0.6.0; names recorded, values never; one offline backup held by the owner).
-- **Open items:** Q1–Q4; D1–D4.
+- **Open items:** Q1–Q5 (Q5 is in the owner walk now as P1-1); D1–D4.
 - **Risk targets for Pass 2, in order:** (1) M0.5d's claim that the refusals hold when a tag
   points at a branch that edited the workflow itself; (2) whether environment and ruleset
   protections exist on this plan tier (D2) and whether "an unprotected ref is refused" is

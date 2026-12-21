@@ -7,7 +7,7 @@ how the plans are laid out and linked"), moving text without changing any decisi
 **Parent:** discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the scene, the standing principle, the scenario ladder
 (B0…B+8), the milestone order, the Decision log ("plan decision N" below means a row of the
 parent's log), the open questions and the learnings. Read it first.
-**Serves:** every parent milestone that has a screen: MR.0, M1.16, M2.6, M2.7, M3.3, M3.4, M3.5, M3.7, M4.3, M4.4, M5.
+**Serves:** every parent milestone that has a screen: MR.0, M1.16, M2.6, M2.7, M3.3, M3.4, M3.5, M3.7, M4.3, M4.4, M4.7, M5.
 **Waits on:** the parent plan ACCEPTED, before any task below starts. This plan was walked with the owner on 2026-12-21, six items, one per message; the answers are parent plan decisions 45–51 and are quoted in § Approach. It stays DRAFT until the owner accepts it.
 **Standing principle (first line of every milestone):** all with local authority, REQUIRING no
 central authority or processing, BUT able to leverage it when desired.
@@ -182,15 +182,15 @@ Reverse search of every name this plan adds or changes is in the Review Log. By 
   sections in the same landing.
 - `README.md` — a row for `docs/FLOW-STUDY.md` in the documents table; A0.
 - `CHANGELOG.md` `[Unreleased]` — the app is named "Croft", themed and shelled (A1d); one entry
-  per later task that changes what a person sees (A2–A5), written on the branch.
+  per later task that changes what a person sees (A2, A3, A4, A5a, A5b), written on the branch.
 - `CLAUDE.md` (croft) — it describes `android/social` as a dev-only surface driven to a single
   screen. The sentence goes stale when A2 replaces that screen; A2 updates it (rule G2: the
   claim ships with the thing that made it true).
 - `ops/RUNBOOK-s2-two-device-sealed-chat.md` — its rungs describe the current single screen.
   A2 changes what those steps look like; A2 adds a dated note at the top naming the commit the
   rungs were run at, and does not rewrite recorded results.
-- `docs/PLATFORM-POSTURE.md` — owned by M4.3 (delivery-engine); A5's wording must match it and
-  A5 edits nothing there.
+- `docs/PLATFORM-POSTURE.md` — owned by M4.3 (delivery-engine); A5a's wording must match it and
+  A5a edits nothing there.
 - `CroftC/.claude/MOCKS.md` (meta-repo, its own PR) — a croft row in the per-repo table, in the
   landing that adds the first capture script (A1d).
 - `CroftC/.claude/TESTBED.md` (meta-repo) — one line that ArcaneChat is installed on a named
@@ -219,9 +219,14 @@ Reverse search of every name this plan adds or changes is in the Review Log. By 
 - **Device and emulator runs.** Any run on a phone claims `testbed--<device>` and seats the
   queue (`bash .claude/bin/device-queue.sh --have samsung`) first. Captures come from the arm64
   emulator, not a phone.
-- **Contested surface.** `android/social/**` is also written by the engine plans (M1.16, M2.7,
-  M3.3 and others). While any of them holds a worktree on croft, the two sessions message each
-  other before either edits the module (COORDINATION rule 3).
+- **Contested surface.** `android/social/**` is also written by sibling tasks: the
+  delivery-engine plan's M1.16, M2.7c and M4.3a; the identity-and-pairing plan's M3.1d, M3.2c,
+  M3.3a, M3.3b, M3.4b, M3.5c and M3.7c; the test-rig plan's MH.8b. The ownership rule, stated
+  the same way in every plan that writes the module: "The social-app plan owns layout, wording
+  and composables. The sibling task owns the engine call, the FFI surface and the journey test.
+  Where both touch one Kotlin file, the sibling's wiring lands first and the social-app task
+  follows." While any sibling holds a worktree on croft, the two sessions message each other
+  before either edits the module (COORDINATION rule 3).
 - **Other repositories.** The `MOCKS.md` and `TESTBED.md` lines are PRs to the CroftC meta-repo.
 - **Release.** This plan cuts no release. The first published build is M2.6 through the
   release-path plan's workflow.
@@ -233,8 +238,8 @@ Reverse search of every name this plan adds or changes is in the Review Log. By 
 ## Concurrency Map
 
 All tasks sequential: each one edits the files the one before it left (`SocialActivity.kt`, the
-shell, the screens), A1 needs A0's chat-list note, and A2–A5 each wait on a different sibling
-plan's tasks. A0 alone could run beside sibling plans' work, since it writes only documents.
+shell, the screens), A1 needs A0's chat-list note, and A2, A3, A4, A5a and A5b each wait on a
+different sibling plan's parts. A0 alone could run beside sibling plans' work, since it writes only documents.
 
 ## Phases
 
@@ -267,7 +272,8 @@ a Success that can be checked.
   - **Success criteria:** two captures (light, dark) of the same seeded state taken twice with
     identical bytes or a named reason they differ; the frame mapping written down.
   - **Disposition:** `promote` — the script lands in A1d.
-- [ ] **D3–D6: per-milestone surface tracing (run at the start of A2, A3, A4, A5, not now).**
+- [ ] **D3–D6: per-milestone surface tracing (run at the start of A2, A3, A4, and A5a and A5b,
+  not now; D6 is run twice, once for each part of A5).**
   The engine surfaces those tasks draw do not exist yet (no status field crosses `ffi` today,
   Verified Assumption 5; no people list, no `PairingRecord`, no setting). For each task:
   - **Probe:** read the `ffi` surface and the journey tests the gating sibling tasks landed;
@@ -287,7 +293,7 @@ a Success that can be checked.
 
 **Goal:** the lessons we are leaning on are written down before any screen is drawn.
 **Call chain:** none; this task produces a document and no code. What keeps it connected: the
-README's documents table lists it, and A1c, A2, A3, A4 and A5 each cite the section they build
+README's documents table lists it, and A1c, A2, A3, A4, A5a and A5b each cite the section they build
 from and revise it in their own landing.
 **Wiring test:** none (no code). The check that it is not orphaned is the README row plus the
 citations above; the broken-reference habit applies (every path in it resolves).
@@ -300,7 +306,7 @@ CroftC meta-repo, by its own PR: `.claude/TESTBED.md` (one line).
 steps and reasons in our words, no file of theirs open while writing. Their app's account
 creation uses a public relay of theirs; no name, address or other detail of the owner's goes
 into it. ArcaneChat left installed on a test phone changes that phone's state for other runs;
-the TESTBED line records it and it is removed when A5 closes.
+the TESTBED line records it and it is removed when A5b closes.
 **Done when:**
 1. *Behavioural:* a person can open one file and read, for each of the seven flows, what their
    app does, what we keep, what we change and why; the owner has read the chat-list and people
@@ -357,7 +363,8 @@ launching and the existing 38 tests green.
   **Wiring test:** `the installed app is labelled "Croft (dev)" on a debug build` (reads the
   application's label through the platform, per D1's harness; without it, read from the built
   APK with `aapt dump badging` in the verification command).
-  **Depends on:** A1a.
+  **Depends on:** A1a. The release label is only checkable once the release-path plan's M0.5b
+  has created the `release` build type; the debug label does not wait on it.
   **Write-set:** `android/social/src/main/AndroidManifest.xml`; the string pair
   `android/social/src/main/res/values/strings.xml` and
   `android/social/src/debug/res/values/strings.xml` (new, one unit);
@@ -423,18 +430,25 @@ which of the status words is true of it.
 **Call chain:** starts as Verified Assumption 4; from `SocialSurface.state()` on it depends on
 what M1.16 lands. Traced by D3.
 **Wiring test:** not nameable today (D3). Its shape: a journey test through `SocialSurface` and
-the rendered conversation that shows a message as `held` and then `delivered`, in M0.1's words.
-**Depends on:** M1.16 (and through it M1.3, M1.15), M0.1, A1, D3. The first mock under
+the rendered conversation that shows a message as `held` and then `delivered to <persona>`. The
+status words are the spec-proposals plan's M0.1 list, used exactly and no other; they are
+written here pending M0.1's walk and are corrected to its result before A2 starts.
+**Depends on:** M1.16 (and through it M1.3, M1.15), M0.1, A1, D3. M1.16 lands first: it owns
+the engine call, the FFI surface and the journey test for the status words; A2 follows with
+the layout, the composables and the wording on screen (the ownership rule in § Delivery shape).
+The first mock under
 `MOCKS.md` is this task's: Current beside Proposed, captured by A1d's script, approved by the
 owner before the screens are built.
 **Write-set:** traced by D3; expected to split by screen (list, conversation, status line).
 `CLAUDE.md` and the S2 runbook note are in it (Documentation Impact).
 **Risks:** the status words may not fit beside a message at phone width in both themes (Open
-Question 4; the mock answers it). Two plans write the status words on this surface (Decided by
-agent 3). The composer is blocked on a fork today (Open Question 3).
+Question 4; the mock answers it). Two plans write the status words on this surface (the
+ownership rule; Decided by agent 3). The composer is blocked on a fork today and nothing builds
+the fork screen until M0.3 is walked (Open Questions 3 and 7).
 **Done when:**
 1. *Behavioural:* on the emulator and on both phones, a message sent while the other phone is
-   off reads `held`, and reads `delivered` after the other phone returns, with nothing tapped.
+   off reads `held`, and reads `delivered to <persona>` after the other phone returns, with
+   nothing tapped (words pending M0.1's walk).
 2. *Verification:* `make gate` green with the wiring test D3 names; the owner-approved mock's
    claims each matched to a test title.
 **Validation:** broad: tests, emulator captures, then the two phones (TESTBED claim).
@@ -442,14 +456,19 @@ agent 3). The composer is blocked on a fork today (Open Question 3).
 ### A3 M2's surface
 
 - [ ] **A3 M2's surface.** The simple people list with "remove" (M2.7); nothing to tap after a
-  restart (M2.1). A smaller re-study of flow 5 first. *Gates:* M2.1, M2.7.
+  restart (M2.1). A smaller re-study of flow 5 first. *Gates:* M2.1, M2.7 (its parts a to c; see
+  Depends on).
 
 **Goal:** People lists everyone paired with, each with "remove", and the app needs no tap to
 find a peer again after a restart.
 **Call chain / Wiring test / Write-set:** traced by D4 against what M2.1 and M2.7 land. Shape
 of the wiring test: remove a person on the People screen, and the journey test shows their next
 offer refused with the reason M2.7 gives.
-**Depends on:** M2.1, M2.7, A2, D4. A3 must be on main before M2.6 cuts the first release.
+**Depends on:** M2.1; the delivery-engine plan's M2.7a, M2.7b and M2.7c (the local act and its
+refusal, the enforcement row, the binding and the "remove" action), not all of M2.7; A2; D4.
+In the other direction: M2.7d (the scenario and the run on both phones) depends on A3, and M2.6
+(the first release) depends on A3 and M2.7d. M2.7c's wiring lands first and A3 follows with the
+screen (the ownership rule in § Delivery shape).
 **Risks:** "remove" is destructive; the wording says what it does and what it does not (it is
 local; it is not removal from a shared Group). A list of people keyed by a hex string is not a
 people view; what names a person here before M3 is an item for D4.
@@ -464,14 +483,29 @@ people view; what names a person here before M3 is an item for D4.
 
 - [ ] **A4 M3's surface.** Camera pairing, the full people view, the pairing record on a
   person, invitation screens, backup and restore. Re-study of flows 3, 5 and 6. *Gates:* the
-  identity-and-pairing plan's tasks and the social-graph plan, walked.
+  identity-and-pairing plan's engine and FFI parts (listed in Depends on) and the social-graph
+  plan, walked.
 
 **Goal:** pairing by camera, a people view that shows who each person is and how and when they
 were paired, invitations handled per M3.7's table, and backup and restore.
 **Call chain / Wiring test / Write-set:** traced by D5. This is five surfaces and will be at
 least five parts (A4a–A4e), named then.
-**Depends on:** M3.3, M3.4, M3.5, M3.7; the social-graph plan walked and accepted (Open
-Question 2); A3; D5.
+**Depends on:** by lettered part, not by whole task. A4 needs the identity-and-pairing plan's
+engine and FFI parts only: M3.2b (the card's chat section checked across the FFI), M3.3a and
+M3.3b (the card drawn as a code; the camera reads a card), M3.4a (the pairing record stored and
+read back), M3.5b (export and import through the session), M3.7c (the session applies the
+invitation decision). Also A3 and D5. In the other direction, that plan's parts that put words
+on a screen or run on phones depend on A4: M3.3c, M3.5d, and M3.6 (the
+`croft-social-v0.2.0` release). That plan's M3.2c, M3.4b and M3.5c write wiring into the module
+and land before A4, which depends on them (reconciled with that plan's own Depends-on lines
+by the main session, 2026-12-21). So neither plan waits on the other whole: engine parts, then
+A4's parts, then the on-phone parts and the release. Where an engine part and an A4 part touch
+one Kotlin file, the engine part's wiring lands first (the ownership rule in § Delivery shape).
+D5 confirms this part list against that plan as it then reads.
+A4's part that draws the full people view also depends on the social-graph plan walked and
+accepted (Open Question 2; the owner's, in the walk now as P1-2 of the worktree ledger, not
+resolved here). Whether the other A4 parts, and so `croft-social-v0.2.0`, may go ahead of that
+walk is part of the same question.
 **Risks:** a camera permission and a scanner dependency arrive with M3.3; the manifest's
 comment says a permission we cannot justify is not added, so the justification is written
 there. The people view's facts belong to the social-graph plan; a screen drawn before that
@@ -483,31 +517,79 @@ plan is walked would invent them.
 2. *Verification:* `make gate` green with D5's wiring tests, one per part.
 **Validation:** broad, on both phones.
 
-### A5 M4's and M5's surfaces
+### A5 M4's and M5's surfaces (two parts)
 
 - [ ] **A5 M4's and M5's surfaces.** The background setting, the "no path" wording, one setting
   per helper. Re-study of flows 4 and 7. *Gates:* MR's numbers; M4.3; the helpers plan.
 
-**Goal:** a settings place with the background choice worded plainly, a theme choice, one
-switch per helper named for what it is, and "no path to this person right now" shown only when
-true.
-**Call chain / Wiring test / Write-set:** traced by D6; at least three parts.
-**Depends on:** MR's results, M4.3, M4.4, the helpers plan's tasks, A4, D6.
-**Risks:** the croft rule that a surface never claims a capability it has not confirmed: every
-string here reads a live signal, not a stored setting. The wording must match
-`docs/PLATFORM-POSTURE.md` as M4.3 leaves it.
-**Done when:**
-1. *Behavioural:* each background choice says what it costs and what it gets; "no path" appears
-   when and only when there is none; each helper can be turned on and off and says what it is.
-2. *Verification:* `make gate` green with D6's wiring tests.
-**Validation:** broad, on both phones, on Wi-Fi and with the Pixel on LTE.
+Split after the cross-plan check (finding 2): as one task it needed both M4's and the helpers
+plan's work while the M4 release (M4.7) needed it and the helpers plan waits on M4.7, which is a
+circle. The M4 surfaces and the helper surfaces are separate parts with separate gates.
+
+- [ ] **A5a M4's surfaces: the settings place, the background choice, "no path".**
+  **Goal:** a settings place with the background choice worded plainly and a theme choice, and
+  "no path to this person right now" shown only when true.
+  **Changes:** a settings place reached from the shell; the background (posture) choice, each
+  option saying what it costs and what it gets; the stored theme choice (Decided by agent 4);
+  the "no path" sentence on a conversation. Re-study of flow 4 first.
+  **Call chain:** starts as Verified Assumption 4; from the shell on it depends on what M4.3a
+  (the posture mechanism behind a setting) and M4.4 (the signal that there is no path) land.
+  Traced by D6, first run.
+  **Wiring test:** not nameable today (D6). Its shape: a journey test that changes the
+  background choice on the settings screen and reads the mechanism's state back through the
+  session, and one that shows the "no path" sentence when the engine reports none and not
+  otherwise.
+  **Depends on:** MR's results; the delivery-engine plan's M4.3a and M4.4; A4; D6. M4.3a owns
+  the mechanism, the FFI surface and the journey test for the setting; A5a owns the screen and
+  its wording and follows it (the ownership rule in § Delivery shape). In the other direction:
+  M4.3b (the measurement on the built app) and M4.7 (`croft-social-v0.3.0`, "with the posture
+  setting") depend on A5a. A5a depends on nothing in the helpers plan.
+  **Write-set:** traced by D6; expected to be two or three parts by screen (settings place and
+  theme; background choice; the "no path" sentence), each within three files. `CHANGELOG.md` is
+  in it.
+  **Risks:** the croft rule that a surface never claims a capability it has not confirmed: every
+  string here reads a live signal, not a stored setting. The wording must match
+  `docs/PLATFORM-POSTURE.md` as M4.3 leaves it. M4.4's second cellular leg may need relay code
+  from the helpers plan (an owner question in the walk, P1-6); if the "no path" signal turns out
+  to depend on that leg, D6 says so and the sentence moves to A5b.
+  **Done when:**
+  1. *Behavioural:* each background choice says what it costs and what it gets, and choosing one
+     changes what the phone does; "no path to this person right now" appears when and only when
+     there is none.
+  2. *Verification:* `make gate` green with D6's wiring tests for this part.
+  **Validation:** broad, on both phones, on Wi-Fi and with the Pixel on LTE (TESTBED claim).
+- [ ] **A5b M5's surfaces: one setting per helper.**
+  **Goal:** in the settings place A5a made, one switch per helper, each named for what it is,
+  and the helper-held status words drawn where a message shows its status.
+  **Changes:** a helper section in settings; the layout and wording of each helper's setting and
+  of `held by <helper>` beside a message. Re-study of flow 7 first.
+  **Call chain:** the settings place (A5a) → the helper setting → what the helpers plan's M5.1d
+  (the relay setting crossing the FFI) and M5.2c (the meer status and its screen wiring) land.
+  Traced by D6, second run.
+  **Wiring test:** not nameable today (D6). Its shape: a journey test that turns a helper on and
+  off on the settings screen and reads the helper's state back through the session; and one
+  that shows a message as `held by <helper>` only while a helper holds it.
+  **Depends on:** the helpers plan's M5.1d and M5.2c; A5a; D6. Those parts own the engine call,
+  the FFI surface and the journey test; A5b follows with the screen (the ownership rule in
+  § Delivery shape). In the other direction: M5.4 (`croft-social-v0.4.0`) depends on A5b.
+  **Write-set:** traced by D6; expected to be two parts (the relay setting; the meer setting and
+  its status), each within three files. `CHANGELOG.md` is in it.
+  **Risks:** a helper named by its mechanism and not by what it does for the person; the
+  settings-copy rule is plain product nouns. A switch that reads its stored value and not
+  whether the helper is in fact reachable would break the claim rule above. Whether a discovery
+  helper has a row at all is the helpers plan's open question, not settled here.
+  **Done when:**
+  1. *Behavioural:* each helper can be turned on and off and says what it is; a message a helper
+     holds says so, and stops saying so when it is delivered.
+  2. *Verification:* `make gate` green with D6's wiring tests for this part.
+  **Validation:** broad, on both phones.
 
 ### A6 Close-out
 
 - [ ] **A6 Close-out.** Outcome summary; Status; work deferred and where it is filed; ArcaneChat
   removed from the test phone and the TESTBED line with it; the worktree
-  `worktrees/social-app` removed; Discoveries, each answering "which pass should have caught
-  this?".
+  `worktrees/social-app` removed; the State cell of this plan's row in the parent's family table
+  updated (a discovery PR); Discoveries, each answering "which pass should have caught this?".
 
 ## Open Questions
 
@@ -517,8 +599,11 @@ All five questions this plan opened with were answered in the walk (decisions 4�
    in A1, or does the app use the phone's own font for now? Decision 7 named the palette, the
    contrast ratios and the copy rules; `DESIGN.md` also fixes the two typefaces, and carrying
    them means shipping font files in the app.
-2. **PHASE-GATED (A4), the owner's.** The people view's content beyond a name, a date and
-   "remove" waits on the social-graph plan's walk.
+2. **PHASE-GATED (A4), the owner's; in the walk now (ledger P1-2).** The people view's content
+   beyond a name, a date and "remove" waits on the social-graph plan's walk. That plan is
+   PARKED and its own blocking question is the widening the family asks of it, so as written
+   A4's people view, and anything that waits on all of A4, sits behind a walk that has not
+   happened. Not resolved here.
 3. **PHASE-GATED (A2), the owner's, through the spec-proposals plan's M0.3 walk.** Today a fork
    blocks the composer entirely. Does the new conversation view keep that until the follow rules
    are decided, or change it? The Problem Statement lists it and no task changes it.
@@ -526,9 +611,16 @@ All five questions this plan opened with were answered in the walk (decisions 4�
    answered by A2's mock, not here.
 5. **ADVISORY, the owner's, later.** Which app identity survives when calling folds in
    (decision 5) is decided at the one-stream plan's R5.
-6. **ADVISORY, for the cross-plan check.** Three sibling tasks are themselves Android screen
-   work in the same module (M1.16 status strings, M2.7 take-back on the phones, M3.3 camera
-   scan). This plan's reading is in Decided by agent 3; the siblings do not say it.
+6. **Closed by the cross-plan check (finding 9).** Sibling tasks that write `android/social`
+   are listed in § Delivery shape with one ownership rule (Decided by agent 9). One part of it
+   stays the owner's: whether the test-rig plan's MH.8b puts its tracing call into today's
+   module or waits for the rebuilt app is that plan's own open question (its Q6).
+7. **PHASE-GATED (before the delivery-engine plan's M4.6), the owner's, through the
+   spec-proposals plan's M0.3 walk.** The follow rules and the fork screen have no builder.
+   M0.3 hands them to the delivery-engine plan's M1.5 and to "the social-app plan's fork
+   surface"; no task here builds a fork surface, and M4.6 needs both on screen. After the M0.3
+   walk, the delivery-engine plan gains the rule task and this plan gains the screen task. No
+   task is invented now. Question 3 is the near half of the same gap.
 
 Decided by agent (the owner can override any of these):
 
@@ -540,9 +632,9 @@ Decided by agent (the owner can override any of these):
 3. Decided by agent: where a sibling task and a task here touch the same screen, the sibling
    owns the engine call, the words' meaning and the journey test that proves them; this plan
    owns layout, wording on screen and the capture. The sibling lands first.
-4. Decided by agent: the theme follows the device until A5 adds the stored choice, because
+4. Decided by agent: the theme follows the device until A5a adds the stored choice, because
    `DESIGN.md` says the default comes from the device and the choice from the person, and there
-   is no settings place before A5.
+   is no settings place before A5a.
 5. Decided by agent: A1 hands over captures; the first full mock page (Current beside Proposed)
    is A2's, because A1 proposes no layout for the owner to choose between.
 6. Decided by agent: the task ids A0–A5 stay, although "A1"…"A5" are used for unrelated things
@@ -552,6 +644,20 @@ Decided by agent (the owner can override any of these):
    default, with no detail of the owner's entered.
 8. Decided by agent: tabs are text-labelled and every control keeps the platform's minimum
    interactive size, which is the Android reading of the 44px floor.
+9. Decided by agent: one ownership rule for `android/social`, in the same words in every plan
+   that writes it (§ Delivery shape), because two plans each said the other should say who owns
+   the Kotlin. It replaces the looser wording of item 3 above where they differ.
+10. Decided by agent: dependencies between this plan and the identity-and-pairing plan are by
+    lettered part (engine and FFI parts, then A4, then the on-phone parts and M3.6), because as
+    whole tasks each plan waited on the other.
+11. Decided by agent: A5 is split into A5a (M4's surfaces, gating M4.7) and A5b (the helper
+    surfaces, depending on M5.1d and M5.2c, gating M5.4), because one task needed both
+    milestones while the first one's release needed the task.
+12. Decided by agent: A3 depends on M2.7a to c; M2.7d depends on A3; M2.6 depends on A3 and
+    M2.7d, because M2.7's phone run starts at A3's screen.
+13. Decided by agent: the status words are the spec-proposals plan's M0.1 list, used exactly;
+    sentences on screen that are not status words ("no path to this person right now", empty
+    states, what "remove" does) are this plan's, and a sibling cites this plan for them.
 
 ## Review Log
 
@@ -617,6 +723,59 @@ croft are `croft-deps` (dependency scan, landed) and `drystone-apply`; no worktr
   test; the 44 floor; R5's wording; every sibling task id cited, each in exactly one plan;
   parent decisions 45–51 match decisions 4–10 here.
 
+### Pass 1: Gap-analysis step, cross-plan re-check — 2026-12-21
+
+Run in the session that wrote this plan (a fork of it), not a fresh context. Input: the
+cross-plan agreement check by a fresh agent (worktree note
+`grounding/review-2/K-cross-plan-agreement-check.md`), each finding that names this plan opened
+on both sides before acting. Siblings are cited by task id, since their files were being edited
+at the same time.
+
+**Found:**
+- Finding 1, confirmed. A4 depended on M3.3, M3.4, M3.5 and M3.7 whole, while the
+  identity-and-pairing plan's M3.2c, M3.4b and M3.5c depend on A4. A4 also waits on the parked
+  social-graph plan, which that plan's release (M3.6) never named.
+- Finding 2, confirmed. A5 depended on M4.3, M4.4 and "the helpers plan's tasks"; M4.7 ships
+  "with the posture setting" whose screen was A5; the helpers plan waits on M4.7.
+- Finding 8, confirmed. A3 depended on all of M2.7; M2.7c starts at A3's screen and M2.7d runs
+  on phones.
+- Finding 9, confirmed. This plan said "the sibling lands first" while the delivery-engine plan
+  said one of the two must own the Kotlin; MH.8b, M3.1d and M4.3a also write the module and were
+  not listed here.
+- Finding 11, confirmed for this plan in one place: A2 wrote a bare `delivered` where M0.1's
+  word is `delivered to <persona>`. "No path to this person right now" is a screen sentence,
+  not a status word, and is this plan's.
+- Finding 12, confirmed. No task here builds a fork surface, and Open Question 3 said so only
+  for A2.
+- Finding 28, confirmed. The close-out did not update the parent's State cell.
+- Finding 26 (discovery-task ids repeat across plans), checked: this plan cites only its own D1
+  to D6, and cites no sibling's. Nothing to change.
+- Finding 18's "the social-app plan exists" and finding 6's list are the parent's and the
+  owner's; this plan's header already says it waits on the parent ACCEPTED.
+
+**Concurrency:**
+- Map still sequential; reworded to name A5a and A5b. The contested-surface line now lists every
+  sibling part that writes `android/social` and carries the ownership rule.
+
+**Changed:**
+- A3, A4: Depends on rewritten by lettered part, with the reverse dependencies stated (rulings
+  R1, R5).
+- A5 split into A5a and A5b, each with full fields (R2). D6 runs once for each.
+- § Delivery shape: the ownership rule and the list of sibling parts (R6). Open Question 6
+  closed into it; MH.8b's placement left as the test-rig plan's owner question.
+- A2: status words written exactly as M0.1's, marked pending its walk (R8).
+- Open Question 7 added for the fork surface, PHASE-GATED before M4.6 (R9); Open Question 2
+  restated with the fact that the social-graph plan is parked, and left for the owner.
+- A6 updates the parent's State cell.
+- Decided by agent 9 to 13 added.
+
+**Confirmed:**
+- Fixed here: findings 1, 2, 8, 9, 11, 12, 28. Left for the owner: the social-graph half of
+  finding 1 (ledger P1-2), the ACCEPTED gate (finding 6, P1-1; this plan's header is on the
+  "waits" side), MH.8b's placement. Refuted: none. Every sibling part id cited above exists in
+  its plan today (M2.7a to d, M4.3a, M4.3b, M3.1d, M3.2b, M3.2c, M3.3a to c, M3.4a, M3.4b,
+  M3.5b to d, M3.7c, M5.1d, M5.2c, MH.8b).
+
 ## Execution Log
 
 Empty. Nothing is started.
@@ -636,11 +795,14 @@ Paste: `/phase-plan pass2 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-a
 - **Locked decisions:** the owner's 1–3 and walked 4–10 in § Approach (parent decisions
   45–51); the standing rules, above all that no file of ArcaneChat, Delta Chat or Briar enters
   the tree.
-- **Open items:** Open Questions 1–3 are the owner's and not yet walked; 6 is for the
-  cross-plan check; D1 and D2 are unrun.
+- **Open items:** Open Questions 1–3 and 7 are the owner's and not yet walked (2 is in the walk
+  now as ledger P1-2); D1 and D2 are unrun. The part-level dependencies of A3, A4, A5a and A5b
+  were written while the sibling plans were being edited; confirm each cited part id and its
+  reverse dependency against the siblings as they now read.
 - **Risk targets for Pass 2, in this order:** (1) the A1 split and whether D1's two outcomes
-  really leave every part with a wiring proof; (2) Decided by agent 2 and 3, which read the
-  owner's "empty shell" and the sibling tasks in a particular way; (3) A2–A5 resting on D3–D6:
+  really leave every part with a wiring proof; (2) Decided by agent 2, 3 and 9 to 13, which read the
+  owner's "empty shell" and the sibling tasks in a particular way and re-cut the dependencies
+  with three sibling plans; (3) A2–A5 resting on D3–D6:
   is anything knowable today left untraced; (4) the mock rules as applied to an Android
   surface; (5) Verified Assumptions 5 and 8, on which D1 and the status-word work stand.
 - **Deliverable and done-when for Pass 2:** three lens reviews (outcome and failure walk,

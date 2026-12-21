@@ -349,9 +349,10 @@ still kept to three files per part, and the one piece whose error would become a
   **Call chain:** the owner's thumbs → `SocialActivity` → `SocialSurface.pairWith`
   (`SocialSurface.kt:147`) and `send` (:85) → `GossipLink.broadcastSealed` (`ffi/src/link.rs:197`)
   → the far phone's `pumpFor` (`SocialSurface.kt:188`). No code changes.
-  **Wiring check:** no sibling task cites this baseline yet, so the entry would be unconnected.
-  The delivery-engine plan's first two-phone run (M2.6) is the natural reader: it should name
-  this entry as the "before". Reported to the main session (Open Question 5).
+  **Wiring check:** the delivery-engine plan's first release run on two phones (M2.6) names
+  this entry as its "before" (the hand-off was one-sided until the cross-plan re-check of
+  2026-12-21 made it two-sided; if M2.6 does not cite the entry when this task starts, the
+  entry is unconnected and that is a defect to raise, not to work around).
   **Depends on:** the owner's time; a claim on both phones. Nothing in this plan. Whether it may
   run before the parent is ACCEPTED is Open Question 1.
   **Write-set:** `ops/RUNBOOK-s2-two-device-sealed-chat.md`.
@@ -540,7 +541,9 @@ multi-day hold stays after the queue exists (M4.5).
   and its `README.md` line) in its own pull request; `ing.croft.probe` uninstalled from both
   phones and every changed setting restored and journalled; the worktree removed; deferred work
   listed (reboot reconnection, handed to M2.1; hotspot client-to-client; anything a run could
-  not reach); and Discoveries, each answering "which pass should have caught this?".
+  not reach); the parent's family table has this plan's State cell updated (a discovery pull
+  request, since the parent lives there); and Discoveries, each answering "which pass should
+  have caught this?".
   **Depends on:** MR.0–MR.8. **Write-set:** this plan, the module skeleton unit (deleted),
   `README.md`. **Done when:** *Behavioural:* `main` carries the numbers and their logs and no
   probe code. *Verification:* `make gate` green after the removal; `grep -rn 'ing.croft.probe'`
@@ -574,8 +577,9 @@ Owner-owned, to be walked by the main session one per message:
    the result as the direction and repeat once after the queue exists (M4.5 already holds
    real days).
 5. **ADVISORY — Sibling plans cite line ranges of `docs/PLATFORM-POSTURE.md` that this plan's
-   tables will move, and no sibling task yet cites MR.0's baseline entry.** Not an owner
-   decision; listed so the main session fixes the siblings (see the report).
+   tables will move.** Not an owner decision; the delivery-engine and helpers plans should cite
+   that file by section heading. (The other half of this item, that no sibling cited MR.0's
+   baseline, was settled in the cross-plan re-check: delivery-engine M2.6 is the reader.)
 
 Decided by agent (override any of these):
 
@@ -599,6 +603,13 @@ Decided by agent (override any of these):
     a charging phone does not doze; D1 confirms or corrects this.
 12. Decided by agent: the task ids MR.Pa–MR.Pd, D1–D4 and MR.9 are new; MR.0–MR.8 keep their ids
     and their text.
+13. Decided by agent (main session's ruling R11, cross-plan re-check): every hand-off this plan
+    names is stated on both sides by task id — MR.0 to delivery-engine M2.6, MR.2 to
+    delivery-engine M1.13 (which re-times the real pull), the wake numbers to test-rig M1.1 and
+    M1.2 — because a hand-off written on one side only is a promise nobody has accepted. This
+    plan cites siblings by task id and plan name, never by line number.
+14. Decided by agent (ruling R3): whether this plan waits on the parent's ACCEPTED is not
+    settled here; it stays Open Question 1 and is in the owner's walk.
 
 ## Review Log
 
@@ -662,6 +673,34 @@ showed no other session named for croft or phone work.
   included.
 - The Reasoning holds: nothing found argues for measuring after the queue is shaped.
 
+### Pass 1: Gap-analysis step, cross-plan re-check — 2026-12-21
+Run in the session that wrote this plan; not a fresh context. Input: the fresh agent's
+cross-plan agreement check of the ten plans (the feature's grounding sweep K); each finding
+that names this plan was opened here and on the other side before acting.
+**Found:**
+- Finding 6 (waiting on ACCEPTED), confirmed: the header says the work itself waits on nothing
+  and Open Question 1 asks whether it may start before ACCEPTED; the release-path, test-rig,
+  social-app and identity plans say they wait. Left for the owner (Open Question 1).
+- Finding 17, three hand-offs stated only on this side, confirmed on this side: MR.2 says
+  delivery-engine M1.13 re-times the real pull; MR.0 named M2.6 as the natural reader of the
+  baseline; MR.1 says test-rig M1.1 cites the wake table. The receiving plans add their half.
+- Finding 26 (the test-rig plan still said this plan hands the wake model to "MH.2"),
+  confirmed as the test-rig plan's to fix: this plan's Exit already names M1.1 and M1.2.
+- Finding 28 (only three children update the parent's State cell at close-out), confirmed:
+  MR.9 did not.
+- Findings 1 to 5, 7 to 16 and 18 to 25 do not name this plan; none of rulings R1, R2 and R4
+  to R10 changes anything here (this plan names no ADR, no status word and writes nothing in
+  `android/social`).
+**Changed:**
+- MR.0's wiring check now states the hand-off to delivery-engine M2.6 as made, and says what
+  to do if it is found unmade.
+- MR.9 updates the parent's State cell.
+- Open Question 5 is narrowed to the line-range cites; agent decisions 13 and 14 added.
+**Confirmed:**
+- No sibling is cited by line number in this plan; the line numbers it does cite are of
+  `docs/PLATFORM-POSTURE.md` and the S2 runbook, which are not plans.
+- No discovery task of another plan is cited here, so none needed a plan name.
+
 ## Execution Log
 
 (empty)
@@ -681,8 +720,8 @@ Paste: `/phase-plan pass2 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-a
    variant plus one real-time confirmation), 40 (MR beside MH), 41 (the owner-witnessed
    baseline gates nothing); the owner's (b) moving push to M5.5 and the multi-day hold to M4.5.
    MR.0–MR.8 keep their ids and text.
-5. **Open items:** Open Questions 1–4 (owner), 5 (siblings); agent decisions 6–12 open to
-   override; D1–D4 unanswered.
+5. **Open items:** Open Questions 1–4 (owner; 1 is in the owner's walk now), 5 (siblings'
+   line-range cites); agent decisions 6–14 open to override; D1–D4 unanswered.
 6. **Risk targets for Pass 2 to attack first:** (a) agent decision 10: is declining to measure
    reboot reconnection right, or does it leave M2.1 without its input; (b) the probe as
    throwaway code that still lands on `main` and passes through the gate twice; (c) whether a

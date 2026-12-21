@@ -8,7 +8,7 @@ how the plans are laid out and linked"), moving text without changing any decisi
 (B0…B+8), the milestone order, the Decision log ("plan decision N" below means a row of the
 parent's log), the open questions and the learnings. Read it first.
 **Serves:** parent milestone M5.
-**Waits on:** M4.7; an ADR for relay in the social transport; the camping-pass prerequisite; the CISS meer plan and its croft-stack items.
+**Waits on:** M4.7; an ADR for relay in the social transport; the camping-pass prerequisite; the CISS meer plan and its croft-stack items. One of these is circular as the family stands and is the owner's to settle (open question 7): the delivery-engine plan's M4.4 leg 2 needs the relay path M5.1c builds, M4.7 depends on M4.4, and M5.1 gates on M4.7.
 **Standing principle (first line of every milestone):** all with local authority, REQUIRING no
 central authority or processing, BUT able to leverage it when desired.
 **Evidence:** every Success and Exit states `tag (fidelity rung, stand-ins)` in the spec's A.9
@@ -47,7 +47,7 @@ Anything not listed here is unverified and is carried by a discovery task or an 
 | V4 | The social app starts its transport through one FFI call | `ffi/src/link.rs:108` `GossipTransport::start(&signing_key, TopicKey::from_group_id(&group), &cards)` |
 | V5 | The camping pass is requested with an atproto service-auth proof and planned from a signed-in flag | `ports/call-session/src/admit.rs:21` `camp_request(endpoint_id, service_auth_jwt)`; `ffi/src/rules.rs:163` `camp_plan(signed_in, cached, now_ms)` |
 | V6 | The social app has no sign-in of any kind today | `grep -rlE 'oauth|OAuth|atproto|provenDid|campToken' android/social` returns 0 files; `android/social/src/main/java/ing/croft/social/` holds five files (`FfiRefusal.kt`, `Rendering.kt`, `SocialActivity.kt`, `SocialScreen.kt`, `SocialSurface.kt`) and none is a settings screen |
-| V7 | The next free ADR number in croft is 0005 | `ls docs/adr` lists 0001 to 0004 |
+| V7 | `docs/adr` holds 0001 to 0004, and the number 0005 is already taken by a plan that has not written its ADR yet | `ls docs/adr` lists 0001 to 0004; `plans/2026-09-28-plan-session-state.md` (ACCEPTED 2026-10-26) records `core/account-core`, ADR-0005, at its decision of 2026-10-26 (`grep -n 0005` on that file: three lines). So no free number can be named today |
 | V8 | The meer plan in CISS is a DRAFT design record with two owner questions unresolved | `CISS/docs/plans/2026-08-24-1-plan-meer-custodian-queue.md:3-7` and its "Open questions" (who mints the custodian grant; meter retention policy) |
 | V9 | What CISS and croft-stack lack for a meer, as the true-up lists it | discovery `beta/drystone-spec/proposed-changes-2026-10-implementation-trueup.md:1240` (croft-stack: no meer service in the converge, T-C-1) and `:1241` (CISS: custodial write refused 403; no object DELETE or retention; no queue kind; no `GroupInfo` channel; history-convergence consumer not started). CISS `src/server.rs:435,441` has DELETE for assertions only; `grep -rn '"queue"' CISS/src` returns 0 |
 | V10 | The meer is measured at Rung A only | discovery `alpha/experiments/meer-queue/STATE-AND-NEXT.md:8-15` ("Both are now measured at Rung A. Two capabilities are missing, both in CISS") |
@@ -61,11 +61,14 @@ meer erasing at its window; FCM downgrading a high-priority message.
 
 ## Documentation Impact
 
-Reverse search 2026-12-21 for each file or name this plan adds: `0005` under `docs/adr` (0 files),
+Reverse search 2026-12-21 for each file or name this plan adds: `0005` under `docs/adr` (0 files;
+the number is reserved by the session-state plan, V7),
 `HARNESS.md` (0 files in croft outside `plans/`; named by three plans), `WIRE-REGISTER.md` (0
 files outside `plans/`), `croft-social-v0.4.0` (2 hits, both this file).
 
-- `docs/adr/0005-relay-in-the-social-transport.md` — NEW. Task M5.1a.
+- `docs/adr/<next free number at write time>-relay-in-the-social-transport.md` — NEW. Task
+  M5.1a. No number is named here: 0005 belongs to the session-state plan, and the delivery-engine
+  and test-rig plans add ADRs before this one.
 - `ports/transport-iroh/Cargo.toml:50-54` — the "nothing in src/" comment becomes wrong the
   moment a relay-attaching path exists; rewritten to state the new rule in M5.1c.
 - `ports/call-transport-iroh/src/lib.rs:16` — its doc comment describes the social transport as
@@ -165,13 +168,18 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
   - **Disposition:** throwaway. Feeds open question 1.
 - [ ] **D3: Where do a helper setting, a helper-on scenario and a helper status land in the code
   as built at M5 start?**
-  - **Probe:** read, as built: the settings surface from the social-app plan (task A5), the
+  - **Probe:** read, as built: the settings surface from the social-app plan (task A5b, the
+    helper surfaces; A5a is the M4 half), the
     scenario library and the helpers-off job from the test-rig plan (MH.6), `croft-peer` (M2.2),
     the FFI object the app calls to start a transport (today `ffi/src/link.rs:108`), and croft
     `HARNESS.md`.
   - **Success criteria:** for M5.1d, M5.1e, M5.2b, M5.2c and M5.2d, a write-set of named files,
     three at most each, and the name of each wiring test; a task whose honest write-set is
-    larger is split again.
+    larger is split again. Also, for M5.1e and M5.2d: how the rig as built gives two T2 peers
+    no direct path to each other while a relay stays reachable (the test-rig plan's T2 is
+    several copies on one host, and its partition block is MH.4, which waits on that plan's own
+    open question about a root command), which relay a T2 run attaches to (never production
+    from CI), and whether the scenario language can express a modelled holder for a meer at T1.
   - **Disposition:** throwaway.
 - [ ] **D4: Is every piece the meer needs outside croft built and tested?**
   - **Probe:** read CISS `docs/plans/2026-08-24-1-plan-meer-custodian-queue.md` (status, and its
@@ -207,7 +215,8 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     **Call chain:** none (a decision record). **Wiring test:** none; the check that the record
     is connected is that M5.1c's code comment and commit cite it by number.
     **Depends on:** M4.7; D1; open question 2. **Write-set:**
-    `docs/adr/0005-relay-in-the-social-transport.md`. **Risks:** the ADR is written to permit
+    one new file under `docs/adr/`, `relay-in-the-social-transport`, taking the next free number
+    at write time (V7). **Risks:** the ADR is written to permit
     the change it precedes; it must state what the default path still guarantees and which test
     proves it. **Done when:** behavioural: a reader can say which code may construct a
     relay-attaching endpoint and which may not; verification: the file is on main, accepted by
@@ -237,15 +246,26 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     D1, run under `make gate`. **Validation:** moderate.
   - [ ] **M5.1d The setting.** One setting, named for what it is, off by default, crossing the
     FFI to M5.1c. **Call chain / Wiring test / Write-set:** D3 (no settings surface exists
-    today, V6). **Depends on:** M5.1b, M5.1c, social-app task A5. **Risks:** a stored "relay on"
+    today, V6). *Who writes `android/social`:* the social-app plan owns layout, wording and
+    composables. The sibling task owns the engine call, the FFI surface and the journey test.
+    Where both touch one Kotlin file, the sibling's wiring lands first and the social-app task
+    follows. Here the sibling is this part and the social-app task is A5b.
+    **Depends on:** M5.1b, M5.1c; social-app task A5b follows this part's wiring and both are
+    done before M5.1e's phone run. **Risks:** a stored "relay on"
     rendered as "relay in use"; the screen must read a live signal (croft `CLAUDE.md`, the
     claiming rule). **Done when:** behavioural: a person turns the relay on and the screen says
     whether the relay admitted this device, and turns it off and the device stops attaching;
     verification: named by D3, through the app's entry point. **Validation:** moderate (on the
     emulator, then one phone).
   - [ ] **M5.1e Helper-on variants and the phone run.** B0 and B+1 across two networks with the
-    relay on, at T2, added beside the helpers-off library; then on the two phones.
-    **Call chain / Wiring test / Write-set:** D3. **Depends on:** M5.1d, MH.6. **Risks:** the
+    relay on, at T2, added beside the helpers-off library; then on the two phones. "Across two
+    networks" is a fact of the phone run only: the test-rig plan's T2 is several copies on one
+    host and provides no second network, so the T2 variant is "two peers with the direct path
+    blocked and the relay reachable", which needs that plan's MH.4 block (D3 says how).
+    *Tier (plan decision 31):* T2 and phones; not at T1, with the reason stated: T1 runs the
+    session over a scripted link with no endpoint, so nothing can attach to a relay there, and
+    a relayed link at T1 is indistinguishable from a link that is up.
+    **Call chain / Wiring test / Write-set:** D3. **Depends on:** M5.1d, MH.6, MH.4. **Risks:** the
     variant replaces a helpers-off scenario instead of joining it; a relayed pass hides a broken
     direct path. **Done when:** behavioural: both variants pass and the helpers-off job is green
     on the same commit; verification: the rig command D3 names, plus a pushed PR in which the
@@ -275,13 +295,22 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     is taken by the meer and pulled on return; with none declared the path is unchanged;
     verification: named by D5. **Validation:** broad.
   - [ ] **M5.2c The status and the screen.** `held by <helper>` on the author's screen, the
-    declared retention window and the missed-mail service level shown. **Call chain / Wiring
-    test / Write-set:** D3 and D5. **Depends on:** M5.2b, M0.1's vocabulary as landed.
+    declared retention window and the missed-mail service level shown. The status word is the
+    spec-proposals plan's (M0.1 is the authority for the status words); `held by <helper>` is
+    written here pending M0.1's walk and is replaced by whatever M0.1 lands. The same
+    `android/social` rule as M5.1d applies: this part owns the engine call, the FFI surface and
+    the journey test, and social-app A5b owns the screen. **Call chain / Wiring
+    test / Write-set:** D3 and D5. **Depends on:** M5.2b, M0.1's vocabulary as landed; social-app
+    A5b follows.
     **Risks:** helper custody rendered as delivery. **Done when:** behavioural: the author sees
     `held by` and the helper's name, never "delivered", until the recipient's own device
     acknowledges; verification: named by D3. **Validation:** moderate.
   - [ ] **M5.2d B+8 at T2 and on the phones, and the window.** One member uses the meer, others
     do not; a message held past the window is gone, checked in the meer's storage.
+    *Tier (plan decision 31):* T2 and phones as written; at T1 only if the rig's scenario
+    language can express a modelled holder (D3 answers; if it cannot, the stated reason is that
+    a meer is a deployed service T1 has no actor for, and the need is handed to the test-rig
+    plan as a named gap, not waved away).
     **Call chain / Wiring test / Write-set:** D3. **Depends on:** M5.2c. **Risks:** "gone" read
     from the client and not from storage; a window too long to wait for (the wake-model clock of
     the rig, and a short declared window on the phones). **Done when:** behavioural: as the
@@ -291,7 +320,10 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
   needed, what the no-helper floor is. *Gates:* M5.2. Produces a document and no code.
   **Call chain:** none. **Wiring test:** discovery's build + broken-ref gate; the rows are
   connected when the social app's helper settings name the same helpers the profile lists (a
-  check D3 may find or may have to add). **Depends on:** M5.2d; D6; open question 4.
+  check D3 may find or may have to add). The profile rows that the delivery-engine plan's two
+  cellular legs (M4.4) point at are written here, with M4.4's measured results as their
+  evidence; they are not the spec-proposals plan's. **Depends on:** M5.2d; D6; open question 4;
+  delivery-engine M4.4's recorded results.
   **Write-set:** discovery `beta/drystone-spec/implementation-profile.md` and its changelog.
   **Risks:** a row for a helper nothing offers. **Done when:** behavioural: a reader finds, per
   helper, what it gives, when it is needed and the floor without it; verification: discovery's
@@ -311,14 +343,15 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
   *Disposition:* throwaway.
 - [ ] **M5.4 Release** `croft-social-v0.4.0`. **Call chain:** a pushed tag → the release path's
   workflow (M0.5). **Wiring test:** the workflow's certificate-digest gate on the pushed tag.
-  **Depends on:** M5.3; M5.5 only if it ran. **Write-set:** `CHANGELOG.md`, the version file the
+  **Depends on:** M5.3; social-app A5b (the helper screens are in the release); M5.5 only if it ran. **Write-set:** `CHANGELOG.md`, the version file the
   release path names, `ops/RELEASING.md` if a step changed. **Risks:** a release that turns a
   helper on by default. **Done when:** behavioural: `croft-social-v0.4.0` installs from the
   release page on both phones over v0.3.0 with app data kept and every helper off; verification:
   the workflow run and the digest match. **Validation:** broad.
 - [ ] **M5.6 Close-out.** Outcome Summary; Status; deferred work filed where it belongs; the
   worktree removed; Discoveries, each answering "which pass should have caught this?".
-  **Write-set:** this plan file; croft `TODO.md`; the parent's family table (a discovery PR).
+  **Write-set:** this plan file; croft `TODO.md`; the parent's family table, where this plan's
+  State cell is updated (a discovery PR).
 
 **What we expect to learn or settle.** Whether the selector can be declared without the user
 reading a protocol. What the meer's service level A–D looks like on a screen.
@@ -351,14 +384,32 @@ has a helpers-off run that passes on every change; `croft-social-v0.4.0`. iOS: t
    task. Rationale: it adds a large-provider dependency, even for a probe.
 6. **ADVISORY.** The parent's open question 7 (push-to-wake and the principle) stays with the
    parent; this plan only measures.
+7. **PHASE-GATED (before M5.1 starts and before delivery-engine M4.4), owner; in the main
+   session's walk as P1-6.** A cycle: M5.1 gates on M4.7; M4.7 depends on M4.2 to M4.6; M4.4's
+   second cellular leg needs a relay as a meeting point, which is the code M5.1c builds (not
+   only M5.1a's ADR). Either leg 2 moves into this milestone, or M5.1a to M5.1c come forward
+   ahead of M4.4. Rationale: as written neither plan can finish first. Not resolved here.
 
 Decided by agent: M5.1 and M5.2 are split into lettered parts under their own ids, because each
 one's write-set is larger than three files; no id was renamed.
 Decided by agent: a Close-out task M5.6 is added as the last task; the release keeps its id M5.4.
-Decided by agent: the ADR is numbered 0005, because 0001 to 0004 are taken (V7); if another ADR
-lands first, it takes the next free number.
+Decided by agent: the ADR names no number and no numbered filename; it takes the next free
+number at write time, because ADR-0005 belongs to the ACCEPTED session-state plan (V7) and two
+sibling plans add ADRs before this one. (Replaces this plan's earlier "numbered 0005".)
 Decided by agent: M5.5 is not a condition of `croft-social-v0.4.0`; it produces a number, not a
 feature.
+Decided by agent: this plan cites social-app A5b (the helper surfaces), not A5, because A5 as
+one task bundled M4's and M5's screens and made M4.7 and this milestone wait on each other; A5a
+gates M4.7 and A5b gates M5.4.
+Decided by agent: one ownership rule for `android/social`, worded the same in every plan that
+writes the module (stated in M5.1d), because two plans each claiming the Kotlin leaves nobody
+owning it.
+Decided by agent: the status words are the spec-proposals plan's (M0.1); `held by <helper>`
+stands here pending M0.1's walk, because one authority for the words stops three plans drifting.
+Decided by agent: the profile rows for the cellular legs are written by M5.3, because this plan
+owns "profile rows per helper" and the spec-proposals plan lists none.
+Decided by agent: M5.1e is not run at T1, with the reason stated in the task; M5.2d's T1 run
+depends on D3. Plan decision 31 asks for every rung at T1 and T2 or a stated reason.
 
 ## Review Log
 
@@ -405,6 +456,40 @@ and worktree HEAD `1c3be6b`.
   the sibling plans under those ids; the release tags run v0.1.0 (M2.6), v0.2.0 (M3.6), v0.3.0
   (M4.7), v0.4.0 (here) with no gap or reuse.
 
+### Pass 1: Gap-analysis step, cross-plan re-check — 2026-12-21
+Run in the session that wrote this plan, not a fresh context. Input: the fresh agent's
+cross-plan agreement check (the feature's grounding sweep K), each finding that names this plan
+re-opened here and in the sibling it cites. Siblings are cited by task id, because their line
+numbers were moving under the same re-check.
+**Found:**
+- Finding 2, confirmed. This plan waited on M4.7 while M5.1d depended on social-app A5, and A5
+  held both M4's and M5's screens, with M4.7 shipping "the posture setting".
+- Finding 3, confirmed. M5.1 "Gates: M4.7"; the delivery-engine plan's M4.4 leg 2 needs M5.1's
+  relay path, and its own open question says the code, not only the ADR. This plan said nothing.
+- Finding 7, confirmed. V7, Documentation Impact, M5.1a and a decided-by-agent line all named
+  ADR 0005; the session-state plan (ACCEPTED) holds that number for `core/account-core`.
+- Finding 15, confirmed on this side: M5.3 is "Profile rows per helper" and named no hand-off
+  from M4.4.
+- Finding 24, confirmed. M5.1e and M5.2d ran at T2 and phones with no reason for skipping T1
+  (plan decision 31), and "across two networks, at T2" is not something the test-rig plan
+  provides: its T2 is several copies on one host.
+- Finding 26, checked: this plan cites no other plan's discovery task by bare number; its D1 to
+  D6 are its own.
+- Finding 28, refuted for this plan: M5.6 already wrote "the parent's family table".
+**Concurrency:**
+- no changes — still one line, sequential.
+**Changed:**
+- V7, Documentation Impact, M5.1a's write-set and the agent decision: no ADR number is named.
+- D3 probe and M5.1d, M5.2c, M5.4: A5 became A5b; the `android/social` ownership rule added.
+- M5.1e: the two-networks wording corrected, MH.4 added to Depends on, the T1 reason stated.
+  M5.2d: T1 made conditional on D3. D3's success criteria extended to cover both.
+- M5.2c: the status word marked pending M0.1's walk.
+- M5.3: the cellular-leg rows and the dependence on M4.4's results.
+- M5.6: the State cell named. Header "Waits on" and open question 7: the M4.4 cycle stated.
+**Confirmed:**
+- Left for the owner, not resolved: finding 3 (open question 7; the walk's P1-6).
+- The release tags, MH.6, M4.7 and MR.8 ids still match the siblings.
+
 ## Execution Log
 
 (empty)
@@ -423,12 +508,14 @@ Paste: `/phase-plan pass2 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-a
 - **Locked decisions:** parent decisions 1, 15, 23, 34; the true-up's owner decision 27; the
   CISS decision of 2026-08-07; helper status is `held by <helper>`, never delivered; every
   helper is off by default and removable.
-- **Open items:** open questions 1 to 5 (owner); D1 to D6 (run at M5 start).
+- **Open items:** open questions 1 to 5 and 7 (owner; 7 is in the walk as P1-6); D1 to D6 (run
+  at M5 start).
 - **Risk targets for Pass 2, in order:** (1) whether deferring five parts to D3 and D5 hides a
   missing task in an earlier plan (who builds the settings surface, the helper status value, the
   place a meer offer plugs in); (2) open question 1, since an identity added for the relay could
   leak into the base case; (3) M5.2d's "gone, storage checked" against what CISS can show;
-  (4) the discovery helper in M5.3; (5) whether "T2 across two networks" is something the rig
-  plan actually provides.
+  (4) the discovery helper in M5.3; (5) whether the rig can give two T2 peers a blocked direct
+  path with a relay still reachable, and whether a meer can be modelled at T1 (both now in D3;
+  neither is a task of the test-rig plan today).
 - **Next deliverable and done-when:** Pass 2's three reviewers return graded findings, each
   re-checked, folded in, and logged as `### Pass 2: Independent review — [date]`.

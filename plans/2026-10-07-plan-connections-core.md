@@ -13,7 +13,8 @@ re-check restarts nothing.
 discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` (the family table and
 decisions 43, 50, 51) and `plans/2026-12-21-plan-social-app.md` (its decision 9). What they
 expect of it is wider than what it holds; that widening is an owner walk, recorded as Open
-Question 6 and not designed here.
+Question 6 and not designed here. The social-app plan's people view (its task A4) waits on
+that walk by name; nothing in this plan waits on the social-app plan.
 
 **Paths:** admit files are written short below; `croft-relay-admit/…` means croft-stack
 `relay/source/crates/croft-relay-admit/…`.
@@ -239,8 +240,12 @@ Neighbours, re-read 2026-12-21:
   M3.4 adds a `PairingRecord` in `ports/store-redb/src/local.rs`, and
   `plans/2026-12-21-plan-delivery-engine.md` task M2.7 adds local take-back; neither writes
   into `social-tree-core::connections` or `call-core` as written today. Whether they should is
-  Open Question 6. `plans/2026-12-21-plan-social-app.md` owns `android/social`; C6b's only
-  touch there is none (the FFI shape of `muted` is kept).
+  Open Question 6. For `android/social` the family's one ownership rule applies: the social-app
+  plan owns layout, wording and composables. The sibling task owns the engine call, the FFI
+  surface and the journey test. Where both touch one Kotlin file, the sibling's wiring lands
+  first and the social-app task follows. Under that rule this plan is a sibling: C6b owns the
+  engine call and the bindings test and writes no Kotlin in `android/social` (the FFI shape of
+  `muted` is kept).
 - croft-stack: C3 touches `croft-relay-admit` and the deploy pins: a **claim**
   (`croft-stack--admit-pin`) and the staging-first rule (`DEPLOYMENT.md`).
 - connect: C4d touches nothing in connect beyond a `TODO.md` line; the register row is in the
@@ -554,6 +559,7 @@ Assumption 11). Waits on Open Questions 4 and 7.
 
 Outcome Summary; Status; deferred work filed (E120's binding, the PDS default, radius beyond
 one hop); the E134 roadmap row in discovery updated (retire-by partially met after C1/C6);
+the State cell of this plan's row in the parent plan's family table updated (a discovery PR);
 the claim file removed; the worktree removed; Discoveries, each answering "which pass should
 have caught this?".
 
@@ -608,6 +614,12 @@ Owner-owned unless marked. Tags are proposed.
 Decided by agent: tasks keep their ids and are split with letters (C1a/C1b, C2a/C2b, C3a–C3c,
 C4a–C4d, C6a–C6c), because four of the six phases had an honest write-set above three files.
 Decided by agent: the close-out is numbered C7, because the plan's phases are C-numbered.
+Decided by agent: in `android/social` this plan follows the family's ownership rule (the
+social-app plan owns layout, wording and composables; the sibling task owns the engine call,
+the FFI surface and the journey test; the sibling's wiring lands first), because every plan
+that writes the module states the same rule (cross-plan check, finding 9).
+Decided by agent: the close-out updates the parent's State cell for this plan, because only
+three of the nine children did (cross-plan check, finding 28).
 Decided by agent: where the Rust source ports live is a discovery task (P0.6), not an owner
 question, because it is an engineering-internal placement.
 
@@ -695,6 +707,31 @@ file; only `arecipe--landing-on-main.md`). Base: croft `origin/main` `97c41eb`, 
   the mute set's location, the session-state resolution, and every workspace rule cited.
 - The owner's decisions D1–D3 are untouched.
 
+### Pass 1: Gap-analysis step, cross-plan re-check — 2026-12-21
+Input: the cross-plan agreement check of the ten-plan family (a fresh agent, read-only;
+`worktrees/drystone-apply/grounding/review-2/K-cross-plan-agreement-check.md`). Four of its 28
+findings name this plan (1, 18, 27, 28); the ownership ruling for finding 9 also applies.
+**Found:**
+- Finding 28, confirmed: C7 did not update the parent's State cell for this plan.
+- Finding 9, by ruling: this file said the social-app plan "owns `android/social`" without the
+  family's shared rule for who owns what inside the module.
+- Finding 1, confirmed on this side: the social-app plan's A4 depends on this plan being walked
+  and accepted, and this plan is PARKED and blocked on Open Question 6. Not stated here before.
+**Changed:**
+- C7 gains the State-cell update.
+- The neighbour note and a `Decided by agent` line state the ownership rule in the family's
+  words; C6b is named as a sibling under it (engine call and bindings test, no Kotlin).
+- The family note says A4 waits on the Open Question 6 walk by name.
+**Confirmed:**
+- Finding 1's dependency of A4 on this plan is left for the owner (it is the Open Question 6
+  walk, P1-2 in the feature's ledger); nothing is resolved here.
+- Findings 18 and 27 are the parent's to fix (Open Question 6 missing from the parent's open
+  questions; the parent calling this plan "untouched"); this file's side is accurate: question
+  6 is tagged BLOCKING and the Status line records today's Pass 1.
+- Finding 36 (checked and consistent): this plan cites parent decisions 43, 50 and 51 correctly.
+- No ADR number is claimed here (the only ADR named is the existing 0002), no sibling plan is
+  cited by line number, and no discovery task of another plan is cited. Status stays PARKED.
+
 ## Execution Log
 
 (empty; nothing has started)
@@ -713,7 +750,8 @@ Paste: `/phase-plan pass2 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-a
 - **Commit OK:** none standing; the main session commits plan edits.
 - **Locked decisions:** D1 (both sources, AppView default), D2 (mutuals rule, then mute), D3
   (admit depends on the core); parent decisions 43, 50, 51 on who owns the people view.
-- **Open items:** Open Questions 1–7; question 6 is BLOCKING and is an owner walk.
+- **Open items:** Open Questions 1–7; question 6 is BLOCKING and is an owner walk (the
+  social-app plan's A4 waits on it).
 - **Risk targets for Pass 2, in order:** (1) the gap between this plan and what the family
   says it owns (question 6); (2) C1a and C2a as tested code with no caller until C3a; (3) the
   server taking a client repo as a dependency across two toolchains (P0.1, P0.2, C3a); (4) the

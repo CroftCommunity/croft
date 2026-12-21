@@ -8,7 +8,7 @@ how the plans are laid out and linked"), moving text without changing any decisi
 (B0…B+8), the milestone order, the Decision log ("plan decision N" below means a row of the
 parent's log), the open questions and the learnings. Read it first.
 **Serves:** parent milestone M3.
-**Waits on:** the delivery engine through M2; the rename of `DeviceId` to the spec's "client", which true-up item 10 files as croft work and which no plan or TODO carries yet (open question 2). This plan is the client half of what the true-up calls "identity flows from the persona" (items 10, 12, 13, 42); the spec half is applied by the application pass in discovery.
+**Waits on:** the parent plan ACCEPTED (M0.6; which work of the family may start earlier is an owner question in the walk, and nothing in this plan is a candidate); the delivery engine through M2; the rename of `DeviceId` to the spec's "client", which true-up item 10 files as croft work and which no plan or TODO carries yet (open question 2). This plan is the client half of what the true-up calls "identity flows from the persona" (items 10, 12, 13, 42); the spec half is applied by the application pass in discovery.
 **Standing principle (first line of every milestone):** all with local authority, REQUIRING no
 central authority or processing, BUT able to leverage it when desired.
 **Evidence:** every Success and Exit states `tag (fidelity rung, stand-ins)` in the spec's A.9
@@ -57,7 +57,7 @@ question below.
 | V7 | The social app's identity is 32 random bytes in a plain file, `social/device.key` under the app's files directory | `android/social/src/main/java/ing/croft/social/SocialActivity.kt:190-195` |
 | V8 | `PairingBlob` version 2 is {dial card, key package, group id}; base32 without padding; a 4-byte blake3 checksum with the domain string `croft/s2/pairing-blob/v1` | `ports/transport-iroh/src/pairing.rs:39` (version), `:62-71` (struct), `:16-19` (base32), `:21-26, 93, 128, 260-265` (checksum); pins in `ports/transport-iroh/tests/pairing_pins.rs` (226 lines) |
 | V9 | The transport crate treats the key package as opaque and states it must know nothing about MLS | `ports/transport-iroh/src/pairing.rs:28-30` |
-| V10 | The FFI pairing entry points are `Link::pairing_code` and `read_pairing_code` | `ffi/src/link.rs:148, 269`; pins `ffi/tests/link_pins.rs:83, 102` |
+| V10 | The FFI pairing entry points are `GossipLink::pairing_code` and `read_pairing_code` | `ffi/src/link.rs:148, 269`; pins `ffi/tests/link_pins.rs:83, 102` |
 | V11 | The app holds the paired peer in memory only and shows the code as selectable text | `SocialSurface.kt:44, 131-132, 148-149`; `SocialScreen.kt:321-322` (the "569-character" comment) |
 | V12 | The social manifest asks for INTERNET and ACCESS_NETWORK_STATE only; no CAMERA | `android/social/src/main/AndroidManifest.xml` (read in full) |
 | V13 | croft has no QR, barcode, argon2 or BIP39 dependency | `grep -cE 'name = "(argon2\|bip39\|qrcode)"' Cargo.lock` → 0; `grep -rnE 'zxing\|mlkit\|barcode'` over croft → 0 hits |
@@ -97,6 +97,9 @@ in the task that makes the reference stale.
 - `CHANGELOG.md` — `[Unreleased]` entries written on the branch by each task a person can
   observe (M3.1d, M3.2b, M3.3b, M3.4a, M3.5c, M3.7c); collected at M3.6.
 - `ops/RELEASING.md` — the `croft-social-v0.2.0` cut (M3.6).
+- `core/social-tree-core/WIRE-REGISTER.md` — gains the pairing blob row, versions 2 and 3
+  (M3.2a; parent decision 6, item 3). The archive (M3.5a) and the invitation package (M3.7a)
+  are a stored format and a wire format; each adds its row in its own part (agent decision 8).
 - `TODO.md` (croft) — the items this plan defers (revocation, rotation, the published record)
   are filed at M3.10.
 - `android/social/src/main/AndroidManifest.xml` — the comment listing what is deliberately not
@@ -104,8 +107,8 @@ in the task that makes the reference stale.
   reviewer reads.
 - discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the family table's
   State cell for this plan (M3.10, by PR to discovery).
-- Sibling plans that cite this plan's ids (`2026-12-21-plan-delivery-engine.md:11, 244, 332`;
-  `2026-12-21-plan-social-app.md:10, 73, 141`): no id is renamed, so none goes stale. Lettered
+- Sibling plans that cite this plan's ids (the delivery-engine plan and the social-app plan;
+  cited by task id, since their line numbers move): no id is renamed, so none goes stale. Lettered
   parts (M3.1a…) are additions under the same id.
 - New files this plan adds have no references yet: grepped `PairingRecord` (2 hits, this plan
   and the parent), `allow unsigned invitations` (4 hits, this plan, the parent, the review),
@@ -127,7 +130,7 @@ in the task that makes the reference stale.
 - **Device runs.** M3.3c, M3.5d and M3.9 need a `testbed--<resource>` claim and a seat in the
   device queue (`bash .claude/bin/device-queue.sh --have samsung`). Locations only, never values.
 - **Calendar and external dependencies.** The delivery-engine plan through M2; the test rig
-  (MH); the application pass in discovery for the `DeviceId` rename; the release path (M0.5) for
+  (MH); the `DeviceId` rename, which has no owner today (open question 2); the release path (M0.5) for
   M3.6. None has a date.
 - **Manual steps.** The release tag for M3.6 is pushed by hand through the release path's
   workflow; the owner holds the signing backup.
@@ -196,6 +199,16 @@ gate for every merge. File names under `android/social/` are today's files: the 
 rebuilds that module in place before M3 starts, so every Android write-set is re-read by D4
 before its task begins.
 
+**Who owns what in `android/social` (one rule, stated the same in every plan of the family that
+writes the module).** The social-app plan owns layout, wording and composables. The sibling task
+owns the engine call, the FFI surface and the journey test. Where both touch one Kotlin file,
+the sibling's wiring lands first and the social-app task follows. For this plan that means:
+M3.1d, M3.2c, M3.3a, M3.3b, M3.4b, M3.5c and M3.7c land the surface method, the permission or
+library, and the journey test, with whatever words a test needs marked provisional; the
+social-app plan's A4 then draws the screens and settles the words; this plan's runs on phones
+(M3.3c, M3.5d, M3.9) and its release (M3.6) come after A4. The dependency between the two
+plans is by lettered part, never whole task to whole task.
+
 #### Phase 0 — Discovery (no production code)
 
 Run D1, D2, D3, D5, D6 and D7 before M3.1a. Run D4 when the delivery engine reaches M2 and the
@@ -218,7 +231,7 @@ Assumptions; if a finding changes a task, the task is changed here and the chang
   - **Disposition:** throwaway.
 - [ ] **D2: Does the card fit one QR code at a usable error-correction level?**
   - **Probe:** from `ports/transport-iroh/tests/pairing_pins.rs:58` and a host code produced by
-    `Link::pairing_code` in a JVM test, record today's length (the code comment says 569
+    `GossipLink::pairing_code` in a JVM test, record today's length (the code comment says 569
     characters); add the D1 proof length and a section header; compare with the QR alphanumeric
     capacities at levels L, M and Q for the version a phone camera focuses at arm's length.
   - **Success criteria:** a table of length against capacity, and the chosen level, or the
@@ -235,7 +248,7 @@ Assumptions; if a finding changes a task, the task is changed here and the chang
   - **Disposition:** throwaway.
 - [ ] **D4: What did M1, M2 and MH actually build?**
   - **Probe:** read the merged code for: the scenario library's entry point and its command at
-    T1 and T2 (test rig MH.5); `bin/croft-peer` and its command line (M2.2); the reconciliation
+    T1 and T2 (the test-rig plan's MH.6 for the library and its gate, MH.5 for the two-tier comparison); `bin/croft-peer` and its command line (M2.2); the reconciliation
     entry point (M1.13); the diagnostics export and its format (M1.7); the format-versioning
     test (M1.8); where the local take-back stores a removed peer (M2.7); and the Android file
     layout after the social-app plan's A1–A3.
@@ -263,6 +276,9 @@ Assumptions; if a finding changes a task, the task is changed here and the chang
   - **Probe:** read `core/call-core/tests/enforcement_matrix.rs` in full and
     `docs/ENFORCEMENT-SCENARIOS.md`; confirm whether the walker accepts rows whose pin is in
     another crate, and how the delivery engine's M2.7 row (the first chat refusal) was added.
+    The delivery-engine plan's D10 asks where social refusals are pinned and the parent's M0.7
+    names a social section of the matrix; read both findings first and do not decide it a
+    third time.
   - **Success criteria:** the exact row format and walker for an invitation refusal, or the
     finding that a second walker is needed, with its crate.
   - **Disposition:** throwaway.
@@ -285,6 +301,9 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   "The credential-validation hook" is the spec's phrase (§6.6.5). croft has no such hook today:
   credentials are read at three call sites that check length only (V2). D1 names the call sites
   that must check descent. The task is five parts.
+  The gate above names "the application pass" for the `DeviceId` rename; true-up item 10 files
+  that rename as croft work and no plan or TODO carries it, so the gate as written cannot be
+  met by the application pass (open question 2).
 
 - [ ] **M3.1a The root, the client credential and the descent check, as code with no caller
   yet in the app.**
@@ -306,7 +325,7 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   through `OpenMlsKeyLayer::principal_in_key_package`, the entry the host calls when it invites.
   RED at start (today any 32 bytes pass).
   **Depends on:** D1. The gates stated in M3.1 (the sibling plan as a DRAFT; the application
-  pass for the rename) — see open questions 1 and 2.
+  pass for the rename) cannot be met as written — see open questions 1 and 2.
   **Write-set:** `ports/keylayer-openmls/src/identity.rs`; `ports/keylayer-openmls/Cargo.toml`
   with `Cargo.lock` (one unit); `ports/keylayer-openmls/tests/descent_pins.rs`.
   **Risks:** D1 may find that identity bytes cannot carry the proof, which changes this task to
@@ -367,7 +386,7 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   → the fold's `CredentialResolver::resolve` (`core/social-tree-core/src/ports/mod.rs:100`).
   **Wiring test:** `session_pins.rs::two_clients_of_one_root_are_one_principal_and_two_devices`.
   RED at start.
-  **Depends on:** M3.1b; the application pass for the `DeviceId` rename (open question 2).
+  **Depends on:** M3.1b; the `DeviceId` rename, which has no owner today (open question 2).
   **Write-set:** `ffi/src/session.rs`; `ffi/tests/session_pins.rs`; `CLAUDE.md`.
   **Risks:** V6: two `DeviceId` types. The per-device lamport rule in the fold keys on device
   id; splitting device from principal is the first time two devices author for one principal in
@@ -444,7 +463,11 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   - [ ] `ports/transport-iroh/tests/pairing_pins.rs`: round trip; corruption; a version 2 blob
     refused; a chat-only card and a card with an unknown section both read; encoded length at
     or under the D2 figure.
-  **Call chain:** `Link::pairing_code` (`ffi/src/link.rs:148`) → `encode_blob`
+  - [ ] `core/social-tree-core/WIRE-REGISTER.md`: the card joins the register as the pairing
+    blob's version 3 (parent decision 6, item 3). The register has no pairing row today
+    (`grep -n pairing core/social-tree-core/WIRE-REGISTER.md`, 0 hits, 2026-12-21), so this adds
+    the row with versions 2 and 3.
+  **Call chain:** `GossipLink::pairing_code` (`ffi/src/link.rs:148`) → `encode_blob`
   (`pairing.rs`) → the card encoder; `read_pairing_code` (`link.rs:269`) → the card decoder.
   **Wiring test:** `ffi/tests/link_pins.rs::a_pairing_code_round_trips_through_the_boundary_types`
   (`:83`) goes RED when the format changes and GREEN when the FFI reads the card; it is in
@@ -453,7 +476,7 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   called wired until M3.2b.
   **Depends on:** M3.1a (the proof's length), D2. Open question 5 (who owns the card format).
   **Write-set:** `ports/transport-iroh/src/pairing.rs`;
-  `ports/transport-iroh/tests/pairing_pins.rs`.
+  `ports/transport-iroh/tests/pairing_pins.rs`; `core/social-tree-core/WIRE-REGISTER.md`.
   **Risks:** the calling section is the connect contract's ground (`docs/CONTRACT.md`; the
   crate's own comment at `pairing.rs:7-12` says reusing the contract's encoding would make this
   app a contract consumer). This part writes the envelope and the chat section only.
@@ -473,7 +496,7 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   - [ ] `ffi/tests/link_pins.rs`: a card whose signature does not cover its dial card is
     refused; the sections are reported.
   - [ ] `CLAUDE.md` (croft): the pairing sentences.
-  **Call chain:** the app's "show my code" → `Link::pairing_code` → session proof → card
+  **Call chain:** the app's "show my code" → `GossipLink::pairing_code` → session proof → card
   encoder; the app's "read a code" → `read_pairing_code` → verify → `PairingCode`.
   **Wiring test:** `link_pins.rs::a_card_whose_signature_does_not_cover_its_dial_card_is_refused`.
   RED at start.
@@ -492,14 +515,15 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
 - [ ] **M3.2c The app says what a card grants before it shows it.**
   **Goal:** before a code is on screen the person has read which capabilities it carries.
   **Changes:** per D4, three files: the surface method that produces the card, the pairing
-  screen, the pairing journey test. Wording and layout are the social-app plan's task A4.
-  **Call chain:** the pairing screen → the surface's `pairingCode()` → `Link::pairing_code`.
+  screen's state (the fact "the grant line has been shown"), the pairing journey test. The
+  composable, its wording and its layout are the social-app plan's task A4, which follows.
+  **Call chain:** the pairing screen → the surface's `pairingCode()` → `GossipLink::pairing_code`.
   **Wiring test:** a journey test, named per D4, that fails if the code is produced before the
   grant line has been shown.
-  **Depends on:** M3.2b; D4; the social-app plan's A4 for the words.
+  **Depends on:** M3.2b; D4. Not A4: this part lands first and A4 depends on it.
   **Write-set:** per D4.
-  **Risks:** this is the "grants must be named" rule of the 2026-09-08 decision (V20); if A4 is
-  not walked when this starts, the words here are provisional and say so.
+  **Risks:** this is the "grants must be named" rule of the 2026-09-08 decision (V20); the
+  words this part's test needs are provisional and marked so until A4 settles them.
   **Done when:**
   1. *Behavioural:* on the emulator, the pairing screen names "chat" as what the card shares
      before any code is drawn.
@@ -521,7 +545,8 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
 - [ ] **M3.3a The card drawn as a QR code.**
   **Goal:** the card from M3.2 is on screen as a code a camera can read.
   **Changes:** the QR library from D3 in `android/social/build.gradle.kts` (with the lockfile
-  or verification metadata the module keeps, one unit); the composable that draws it; a JVM
+  or verification metadata the module keeps, one unit); the function that turns a card into a
+  code matrix and the plainest composable that shows it (its look is A4's to change); a JVM
   test that decodes the drawn matrix back to the same card text.
   **Call chain:** the pairing screen → the surface's `pairingCode()` → the drawing composable.
   **Wiring test:** per D4, a test that renders the pairing screen's state and decodes the
@@ -563,7 +588,8 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   **Call chain:** none added; this run exercises M3.1d through M3.3b on hardware.
   **Wiring test:** none (a device run). The check that the output is connected is the runbook
   entry with date, build and both serials' roles, cited from this plan's Execution Log.
-  **Depends on:** M3.3b; a TESTBED claim and the device queue.
+  **Depends on:** M3.3b; the social-app plan's A4 (the pairing screens a person uses on the
+  phones); a TESTBED claim and the device queue.
   **Write-set:** `ops/RUNBOOK-s2-two-device-sealed-chat.md`.
   **Risks:** the six S2 defects were all invisible below hardware; expect more.
   **Done when:**
@@ -608,15 +634,17 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
 - [ ] **M3.4b The record is in the diagnostics export and on the contact.**
   **Goal:** a phone's exported state includes its pairings; the person sees how and when on the
   contact.
-  **Changes:** per D4 (the export is the delivery engine's M1.7; the contact screen is the
-  social-app plan's A4).
+  **Changes:** per D4: the pairing records added to the export (the export is the delivery
+  engine's M1.7) and a surface method that hands a contact's record to the screen. The contact
+  screen that shows it is the social-app plan's A4, which follows.
   **Call chain / Wiring test / Write-set:** per D4.
-  **Depends on:** M3.4a; M1.7; A4.
+  **Depends on:** M3.4a; M1.7. Not A4: this part lands first and A4 depends on it.
   **Risks:** the export must not carry key material; a pairing record holds public keys only,
   and the test asserts that.
   **Done when:**
-  1. *Behavioural:* an export taken after pairing lists the pairing; the contact shows date and
-     method as context, with no control that depends on them.
+  1. *Behavioural:* an export taken after pairing lists the pairing; the surface hands the
+     screen the date and method. That the contact shows them as context, with no control that
+     depends on them, is observed when A4 lands and is checked again in M3.3c's run.
   2. *Verification:* the export's test command per D4.
   **Validation:** moderate.
 
@@ -689,13 +717,15 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
 - [ ] **M3.5c Back up and restore on the phone.**
   **Goal:** a person saves the archive to a place they choose and restores from it, and the
   screen states the limit in words.
-  **Changes:** per D4, three files: the surface methods, the backup and restore screen (words
-  and layout are A4's), a journey test. The file leaves the app through the system file picker,
+  **Changes:** per D4, three files: the surface methods, the backup and restore screen's state
+  with a plain screen to drive it (composable, words and layout are A4's, which follows), a
+  journey test. The file leaves the app through the system file picker,
   so no storage permission is added.
   **Call chain:** the screen → the surface → the FFI export or import.
   **Wiring test:** per D4; it fails if restore completes without the limit sentence having been
   shown.
-  **Depends on:** M3.5b; A4; `docs/PLATFORM-POSTURE.md` read first.
+  **Depends on:** M3.5b; `docs/PLATFORM-POSTURE.md` read first. Not A4: this part lands first
+  and A4 depends on it; the limit sentence is provisional until A4 settles it.
   **Write-set:** per D4.
   **Risks:** the passphrase is typed on a phone keyboard; it must not be logged or kept in
   saved UI state.
@@ -711,11 +741,13 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   **Changes:** a runbook section with the run's result; no code.
   **Call chain / Wiring test:** none (a device run); connected by the runbook entry cited from
   the Execution Log.
-  **Depends on:** M3.5c; M1.13 (reconciliation) per D4; a TESTBED claim and the device queue.
+  **Depends on:** M3.5c; the social-app plan's A4 (the backup and restore screens); M1.13
+  (reconciliation) per D4; open question 11 (a device-Group must exist for the re-admission
+  half); a TESTBED claim and the device queue.
   **Write-set:** `ops/RUNBOOK-s2-two-device-sealed-chat.md`.
   **Risks:** "the device-Group re-admits the restored client" needs a device-Group to exist,
   which is M3.9's subject; if M3.9 has not run, this run proves persona and pairings only and
-  says so. See the dependency note in the gap analysis.
+  says so, and the Done-when below is then not met. This is open question 11.
   **Done when:**
   1. *Behavioural:* export on the Samsung, import on a wiped emulator, the restored client is
      re-admitted and converges by reconciliation. `Verified (rung A; the restore target is an
@@ -771,7 +803,8 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   matrix row and pin per refusal, both states of the unsigned setting covered; the screens and
   wording are a task in the UI plan and go through `DESIGN.md`. *Gates:* M3.1, M3.4.
 
-  "The UI plan" is the social-app plan, task A4. The table's fifth row cannot be built or
+  "The UI plan" is the social-app plan, task A4, which draws the invitation screens after
+  M3.7c lands (the rule above). The table's fifth row cannot be built or
   tested until "fresh" has a definition, and the first four rows need to know which key signed
   the package; both are named above as questions for a plan that does not exist yet. They are
   open questions 6 and 7 here and gate M3.7a.
@@ -896,7 +929,9 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   signed APK on the release page.
   **Wiring test:** the workflow's certificate-digest gate (release-path checklist item 5),
   watched through the pushed tag.
-  **Depends on:** M3.3c, M3.5d, M3.7d, M3.9; the release path (M0.5); the delivery engine's
+  **Depends on:** M3.3c, M3.5d, M3.7d, M3.9; the social-app plan's A4 (open question 10); the
+  release path (M0.5), whose M0.5d refuses a tag that does not equal the module's `versionName`
+  (`android/social/build.gradle.kts:36`, `0.1.0` today), so the bump is part of this task; the delivery engine's
   M2.7 still present (no release offers pairing without a take-back, V20).
   **Write-set:** `CHANGELOG.md`; `android/social/build.gradle.kts`; `ops/RELEASING.md`.
   **Risks:** the release-path plan's checklist item 9 (does an in-place update keep app data)
@@ -916,7 +951,8 @@ Assumptions before M3.1a starts; D4 before the first task that cites it.
   **Done when:** the Status line says COMPLETE with the release tag, and nothing in Open
   Questions is still tagged BLOCKING or PHASE-GATED.
 
-**Out of scope here, named for the identity plan (plan decision 32).** Revoking one client
+**Out of scope here, named for the unwritten plan "identity flows from the persona" (plan
+decision 32; open question 1).** Revoking one client
 credential (a stolen phone); persona root compromise or rotation; invite expiry and replay
 policy; whether the root signs invites.
 
@@ -925,7 +961,7 @@ proof the hook validates, or the wire-freeze needs a credential type. Whether a 
 card at a usable ECC. The archive format, which becomes the one thing a user must keep.
 
 **Questions this milestone is expected to raise.** The published record (did:webvh mapping the
-atproto DID to the root) is outside this plan; the identity plan owes it and connect's E161
+atproto DID to the root) is outside this plan; that unwritten plan owes it and connect's E161
 depends on it. How much of the trust reasoning a screen must show for a person to decide well.
 
 **Exit.** Pairing by camera with descent proven, `Verified (rung A, two named phones)`; archive
@@ -941,7 +977,11 @@ PHASE-GATED (before the named task), ADVISORY.
    DRAFT, and the parent's order table repeats the gate (parent, row 6 of § Approach). The family
    table lists ten plans and none of them is it; true-up item 42 calls it a discovery plan that
    is not written. Either this plan is its client half and the gate is dropped, or a new plan is
-   written first. **BLOCKING** — nothing in M3.1 may start while its own gate cannot be met.
+   written first. The phrase "the identity plan" is used two ways in the family: the parent
+   (its order table and its decision 32) means the unwritten plan, and the delivery-engine plan
+   means this file. Until the owner answers, this file says "this plan" for itself and names
+   the unwritten one in full. In the owner walk now (P1-3). **BLOCKING** — nothing in M3.1 may
+   start while its own gate cannot be met.
 2. **The `DeviceId` rename has no owner.** True-up item 10 files it as croft work ("a croft TODO
    to rename `DeviceId` to the spec's 'client' across crates and the FFI"). It is not in croft
    `TODO.md`, no plan of the family carries it, and it is 156 occurrences in 19 files, so it
@@ -976,6 +1016,20 @@ PHASE-GATED (before the named task), ADVISORY.
    that cannot be taken back, "or say plainly that it cannot". v0.2.0 would add devices to a
    persona with no revocation. Options: ship and say so on the screen and in the release note;
    or hold the ring (M3.9) out of the release until revocation is planned. **PHASE-GATED (M3.6).**
+10. **Does v0.2.0 wait on the parked social-graph plan?** The social-app plan's A4 depends on
+    the social-graph (connections) plan being walked and accepted, for the people view. M3.3c,
+    M3.5d and M3.6 here depend on A4. As the family reads today, the v0.2.0 release therefore
+    waits on a plan that is PARKED. Either A4 is split so that the pairing, backup and
+    invitation screens do not wait on the people view, or the release waits. This is part of
+    the owner walk now (P1-2). **PHASE-GATED (M3.6).**
+11. **M3.5 and M3.9 each need the other's result.** M3.5's Success says "the device-Group
+    re-admits the restored client" on hardware. The first task that forms a device-Group on
+    hardware is M3.9, and M3.9 is gated on M3.5 (a to d). M3.1b forms one at loopback only. So
+    M3.5d as written can prove that persona and pairings survive a restore, and cannot prove
+    re-admission. Options: M3.9's first rung (one phone plus `croft-peer` as one persona) moves
+    ahead of M3.5d, which needs open question 4 answered first; or M3.5d's success is narrowed
+    to persona and pairings and the re-admission half moves into M3.9. Not resolved here.
+    **PHASE-GATED (M3.5d).**
 
 Decided by agent (listed so the owner can override):
 
@@ -995,6 +1049,19 @@ Decided by agent (listed so the owner can override):
    Decision 5 forbids growing an export surface on `KeyLayer`.
 7. Decided by agent: every Android file name is re-read at D4, because the social-app plan
    rebuilds the module before M3 starts.
+8. Decided by agent: a format and its row in `core/social-tree-core/WIRE-REGISTER.md` are one
+   unit of a write-set (M3.2a, M3.5a, M3.7a), because the register is the pin that makes a
+   format change visible and landing one without the other leaves it false.
+9. Decided by agent (cross-plan ruling R1): this plan and the social-app plan depend on each
+   other by lettered part. This plan's wiring parts (M3.1d, M3.2c, M3.3a, M3.3b, M3.4b, M3.5c,
+   M3.7c) come first, A4 depends on those parts only, and this plan's phone runs (M3.3c, M3.5d,
+   M3.9) and release (M3.6) depend on A4; because whole-task dependencies in both directions
+   were a cycle.
+10. Decided by agent (cross-plan ruling R6): the ownership rule for `android/social` stated
+    under Tasks, because two plans claimed the same Kotlin files with no line between them.
+11. Decided by agent (cross-plan ruling R4): no ADR in this plan is given a number or a numbered
+    filename; each takes the next free number at write time, because ADR-0005 belongs to the
+    accepted session-state plan. (This plan named none; confirmed.)
 
 ## Review Log
 
@@ -1076,6 +1143,64 @@ worktree HEAD `1c3be6b`.
 - The standing principle holds for every task: nothing here needs a server; the camera, the
   archive and the invitation all work between devices and a file.
 
+### Pass 1: Gap-analysis step, cross-plan re-check — 2026-12-21
+
+Run in the session that wrote this plan, not a fresh context. Input: a fresh agent's cross-plan
+agreement check of the ten plans (worktree-local, `grounding/review-2/K-cross-plan-agreement-check.md`),
+findings numbered 1 to 28. Every finding naming this plan was opened on both sides before acting.
+
+**Found:**
+- Finding 1 (cycle with the social-app plan's A4): confirmed. M3.2c, M3.4b and M3.5c depended on
+  A4 while A4 depends on M3.3, M3.4, M3.5 and M3.7 whole. Also confirmed: v0.2.0 sat behind the
+  parked social-graph plan through A4, and this plan never said so.
+- Finding 5 ("the identity plan" means two things): confirmed. This file used the phrase for
+  the unwritten plan in two paragraphs.
+- Finding 6 (waiting on ACCEPTED): confirmed in part. The plan did wait (Next pass said so) but
+  the header's Waits-on did not.
+- Finding 9 (`android/social` claimed twice): confirmed; M3.1d writes the module and no rule
+  said who owns what.
+- Finding 13, item 3 (pairing blob v3 and the wire register): confirmed; this plan never named
+  `core/social-tree-core/WIRE-REGISTER.md`, and the register has no pairing row today.
+- Finding 18 (the enforcement matrix's social section decided in three places): confirmed for
+  this plan's D7.
+- Finding 20 (version bump): this plan already names the version file; confirmed consistent.
+  The file and line are now cited.
+- Finding 26: `Link::pairing_code` is `GossipLink::pairing_code` (`ffi/src/link.rs:76, 148`),
+  confirmed; "test rig MH.5" for the library is partly wrong (MH.6 is the library gate, MH.5
+  the two-tier comparison), confirmed; the header and M3.1's gates disagreed on who does the
+  `DeviceId` rename, confirmed.
+- Finding 28 (State cell at close-out): this plan already does it (M3.10); nothing to change.
+- From this plan's own Pass 1 report: M3.5's hardware success needs a device-Group and M3.9,
+  the first to form one on hardware, is gated on M3.5. Confirmed.
+
+**Concurrency:**
+- No change; the map stays sequential. The order across the two plans is now by part.
+
+**Changed:**
+- Header Waits-on names the parent's ACCEPTED.
+- The ownership rule for `android/social` added under Tasks (ruling R6).
+- M3.2c, M3.4b and M3.5c no longer depend on A4; M3.3c, M3.5d and M3.6 do (ruling R1). M3.3a
+  and the three parts above say which half of the screen work is theirs.
+- M3.2a gains the wire-register row, in its Changes and write-set (now three files).
+- M3.6 names the `versionName` bump and the release path's refusal.
+- "The identity plan" replaced by the unwritten plan's full name where this file meant it;
+  open question 1 records the two uses.
+- `GossipLink::pairing_code` wherever the plan wrote the method on `Link`; D4's test-rig ids; D7 points at the delivery-engine
+  plan's D10 and the parent's M0.7; sibling line-number cites in Documentation Impact replaced
+  by plan names.
+- The `DeviceId` rename's gate reworded in M3.1's note, M3.1a, M3.1c and Delivery shape.
+- Open questions 10 (v0.2.0 behind the parked social-graph plan) and 11 (M3.5 and M3.9) added;
+  agent decisions 8 to 11 added.
+
+**Confirmed:**
+- No ADR number or numbered ADR filename appears in this plan (finding 7 does not touch it).
+- No status word is restated here differently from the spec-proposals plan's (finding 11 does
+  not touch it); this plan uses none.
+
+**Left for the owner (not resolved here):** finding 5 (open question 1, in the walk); finding 6
+as it applies to the family (the walk's first item); the social-graph half of finding 1 (open
+question 10, in the walk).
+
 ## Execution Log
 
 Empty. Nothing is started.
@@ -1098,8 +1223,8 @@ Paste into a fresh session:
   before merging.
 - **Locked decisions:** parent decisions 9, 27, 30, 31, 32, 33, 39 and 50; the 2026-09-08 one
   card; true-up items 10, 12, 13 and 42. The plan stays DRAFT until the parent is ACCEPTED.
-- **Open items:** open questions 1 and 4 are BLOCKING and unanswered; 2, 3, 5, 6, 7 and 9 are
-  PHASE-GATED; 8 is ADVISORY. Seven agent decisions await override. D1–D7 are not run.
+- **Open items:** open questions 1 and 4 are BLOCKING and unanswered; 2, 3, 5, 6, 7, 9, 10 and
+  11 are PHASE-GATED; 8 is ADVISORY. Eleven agent decisions await override. D1–D7 are not run.
 - **Risk targets for Pass 2 to attack first:**
   1. M3.1a–c: is "identity bytes carry the proof" sound, and are the three call sites in V2
      really all of them? Read `ports/keylayer-openmls/src/lib.rs` in full.
@@ -1110,6 +1235,9 @@ Paste into a fresh session:
      named now?
   5. The split of M3.5: can M3.5a land with no caller without becoming the dead code the skill
      warns about?
+  6. The part-level order with the social-app plan's A4 (agent decision 9): read A4 as it now
+     stands and confirm no cycle remains, and that M3.2c, M3.4b and M3.5c can each pass a
+     journey test before any A4 screen exists.
 - **Deliverable and done-when:** a `### Pass 2: Independent review — <date>` entry with each
   reviewer's findings re-checked by the main session, BLOCKER and REVISE items folded into the
   tasks or walked with the owner.

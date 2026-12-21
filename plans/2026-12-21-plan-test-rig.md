@@ -8,7 +8,7 @@ how the plans are laid out and linked"), moving text without changing any decisi
 **Parent:** discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the scene, the standing principle, the scenario ladder
 (B0…B+8), the milestone order, the Decision log ("plan decision N" below means a row of the
 parent's log), the open questions and the learnings. Read it first.
-**Serves:** parent milestone MH; every later milestone runs on it.
+**Serves:** parent milestone MH; every later milestone runs on it. Owns task ids MH.1–MH.8 and, with their first-draft ids kept, M1.1, M1.2 and M2.2 (the parent's milestone numbers M1 and M2 are otherwise the delivery-engine plan's).
 **Waits on:** the parent plan ACCEPTED (M0.6). Takes the wake model's numbers from the real-constraints plan when they exist; does not wait for them.
 **Standing principle (first line of every milestone):** all with local authority, REQUIRING no
 central authority or processing, BUT able to leverage it when desired.
@@ -84,7 +84,7 @@ in docs (README.md, CLAUDE.md, TODO.md, CHANGELOG.md, `shell/apple/README.md`,
 
 - `HARNESS.md` (new, croft root) — what each tier can and cannot prove; created in M1.1a with the
   T1 section, extended by the task that adds each tier or fault (M2.2a, MH.3b, MH.4, MH.6).
-- An ADR for the social transport seam (new, under `docs/adr/`; its number is allocated when it is written, because `0005` is already reserved by the accepted session-state plan, `plans/2026-09-28-plan-session-state.md:253`, and named again by the helpers plan) — the seam under the social transport, replacing
+- An ADR for the social transport seam (new, under `docs/adr/`; it takes the next free number at write time; `docs/adr` holds 0001–0004 today and `0005` belongs to the accepted session-state plan, `plans/2026-09-28-plan-session-state.md:253`. No plan of this family names an ADR number) — the seam under the social transport, replacing
   the ADR-0003 deviation recorded in `ports/transport-iroh/Cargo.toml:5-8`; MH.3a. The comment in
   that `Cargo.toml` is corrected in MH.3a, the task that makes it stale.
 - `.github/workflows/ci.yml` — the `chat-core` clippy and fmt steps (M1.2a); clippy and fmt steps
@@ -99,14 +99,17 @@ in docs (README.md, CLAUDE.md, TODO.md, CHANGELOG.md, `shell/apple/README.md`,
   log sink (MH.8). The rig itself is not consumer-facing; one line under a tooling heading at
   close-out.
 - `Makefile` — the `logcat` target gains the social app's tag (MH.8a).
+- An ADR for the `Clock` and `Rng` ports (new, under `docs/adr/`, next free number at write
+  time) — the parent's Documentation impact names it and gave it no carrier; M1.2a carries it.
 - `ops/RUNBOOK-s2-two-device-sealed-chat.md` — its logcat step (`adb logcat -s croft.social`,
   `:144`) is re-read against the new sink in MH.8b and corrected if the tag changes.
 - `TODO.md:55` (E128) — checked off by MH.8b; discovery `alpha/ROADMAP_TODO.md` E128 likewise, in
   the discovery worktree, by the close-out.
 - `CroftC/.claude/TESTBED.md` — no change planned; MH.8b's device run claims the Samsung under the
   existing rules.
-- The parent's "Documentation impact" already names croft `HARNESS.md` and the two ADRs; no edit
-  to the parent from this plan.
+- The parent's "Documentation impact" already names croft `HARNESS.md` and the two ADRs. The
+  parent's table of the family has a State cell for this plan; the close-out updates it (a
+  discovery PR).
 
 ## Delivery shape
 
@@ -144,7 +147,8 @@ file `ci.yml`, and M2.2 and MH.3 both move the transport's public surface.
 The milestone below is the plan's phase list. A task is a phase in the skill's sense; a task
 whose honest write-set was larger than three files is split into lettered parts under the same
 id, the original text kept above them. Execution order: Phase 0, M1.1a–d, M1.2a–b, MH.1, MH.2,
-M2.2a–c, MH.3a–b, MH.5, MH.4, MH.7, MH.6, MH.8a–b, close-out.
+M2.2a–c, MH.3a–b, MH.5, MH.4, MH.7, MH.6, MH.8a–b, close-out; M1.2c whenever MR.1 and MR.3 have
+reported (it gates nothing here).
 
 ### MH — The test rig, first-class
 
@@ -188,8 +192,9 @@ Read-only probes and throwaway spikes, run before the task that cites them. Find
 - [ ] **D3: What does a stale seal look like to the session?**
   - **Probe:** a scratch test: two sessions in one group, A seals at epoch n, the group advances
     to n+1 by an invite, B is offered A's epoch-n seal; record whether `receive_sealed` returns
-    `Err(Refused)`, `Ok(false)` or `Ok(true)`, and the reason text. Shared with the delivery
-    engine's M1.10; whichever plan runs first records it and the other cites it.
+    `Err(Refused)`, `Ok(false)` or `Ok(true)`, and the reason text. Shared with the
+    delivery-engine plan's M1.10 (its MLS probe); whichever plan runs first records it and the
+    other cites it as "test-rig D3" or "delivery-engine M1.10".
   - **Success criteria:** the observed result for one epoch behind and for two.
   - **Disposition:** keep-as-fixture; it becomes MH.1's scenario.
 - [ ] **D4: What can be read from iroh-gossip's own simulator?**
@@ -222,7 +227,18 @@ Read-only probes and throwaway spikes, run before the task that cites them. Find
     marked "needs MR".
   - **Disposition:** throwaway.
 
-**Done when:** D1–D7 are recorded with evidence, and any task they change has been changed here.
+- [ ] **D8: How does a scenario drive a phone at T3?**
+  - **Probe:** read how the existing device runs are driven (croft `ops/RUNBOOK-s2-two-device-
+    sealed-chat.md`, `CroftC/.claude/TESTBED.md` § Devices and its UI-driving notes) and list the
+    candidate ways a scenario export could drive the social app on a registered phone (adb input,
+    a debug-only intent, a person following a printed script), each with what it can and cannot
+    assert. No device is touched by this probe.
+  - **Success criteria:** one candidate named with its reason, and the task that would build it
+    written into this plan or handed by id to the plan whose first phone run needs it (the
+    delivery-engine plan's M2.5/M2.6). Until then no task builds a T3 runner (Open Question 7).
+  - **Disposition:** throwaway.
+
+**Done when:** D1–D8 are recorded with evidence, and any task they change has been changed here.
 
 **Tasks.** (M1.1 and M1.2 keep their first-draft ids so the review's citations resolve.)
 Each task keeps its text; the fields under it are this pass's additions.
@@ -302,9 +318,11 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Depends on:** M1.1b.
     - **Write-set:** `harness/src/export.rs`; `harness/tests/export_roundtrip.rs`;
       `harness/Cargo.toml`.
-    - **Risks:** "the diagnostics import" in the task text reads the parent's decision 6 item 1
-      (the diagnostics export a client dumps) back in as a scenario; that export's format is not defined in any plan read for this
-      pass (Open Question 3).
+    - **Risks:** "the diagnostics import" in the task text is two things. The importer that
+      reads a client's diagnostics export back into a fresh store is built in this crate by the
+      delivery-engine plan's M1.7b (its round-trip test), on the export M1.7a defines; this part
+      builds only the scenario's own export and import. Turning a phone's export into a T1
+      scenario (parent decision 6 item 5, "from M4") has no task in any plan (Open Question 3).
     - **Done when:** (1) B0 exported, imported and run ends in the same logical state as B0 built
       in Rust; (2) `cargo test -p croft-harness --test export_roundtrip`.
     - **Validation:** narrow.
@@ -314,7 +332,9 @@ Each task keeps its text; the fields under it are this pass's additions.
   *Success:* `core-purity` green with `chat-core` in it, and a deliberate `SystemTime::now()` in
   `chat-core` is refused by the CI job (watched through a pushed branch). *Gates:* none.
   - **M1.2a — the ports and the lint.**
-    - **Changes:** `trait Clock` and a seeded-randomness port beside `LamportSource`
+    - **Changes:** an ADR for the `Clock` and `Rng` ports, recorded first as its own commit
+      (invoke the adr agent; next free number at write time; the parent's Documentation impact
+      names this ADR). `trait Clock` and a seeded-randomness port beside `LamportSource`
       (`core/social-tree-core/src/ports/mod.rs:108`) with mocks beside the existing mocks; a
       `clippy.toml` for `chat-core` with the clock lints; `core-purity` gains `chat-core`'s
       clippy and fmt steps.
@@ -325,7 +345,7 @@ Each task keeps its text; the fields under it are this pass's additions.
       branch without it is green. The run URLs are recorded in the Execution Log.
     - **Depends on:** D2.
     - **Write-set:** `core/social-tree-core/src/ports/mod.rs`; `core/chat-core/clippy.toml`;
-      `.github/workflows/ci.yml`.
+      `.github/workflows/ci.yml`. The ADR file is its own commit ahead, as in MH.3a.
     - **Risks:** the ports have no production caller until the delivery engine's queue (M1.3); in
       this plan their caller is the harness. If M1.2b slips, the traits are dead code. The lint
       covers `std::time` only; a randomness read in a core is not linted (Open Question 4).
@@ -342,9 +362,31 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Depends on:** M1.1a, M1.2a.
     - **Write-set:** `harness/src/clock.rs`; `harness/tests/wake_clock.rs`.
     - **Risks:** until MR.1/MR.3 report, the wake model's numbers are stand-ins and every result
-      that depends on them says so in its evidence tag.
+      that depends on them says so in its evidence tag. The stand-ins live in one named table in
+      `harness/src/clock.rs`, so M1.2c replaces one thing.
     - **Done when:** (1) a peer granted no window in a simulated day performs nothing that day;
       (2) `cargo test -p croft-harness --test wake_clock`.
+    - **Validation:** narrow.
+  - **M1.2c — the real-constraints plan's numbers taken in.** (Added by the cross-plan re-check:
+    that plan hands its wake-model table to "test-rig M1.1 and M1.2", and no part here received
+    it.)
+    - **Changes:** the stand-in table is replaced by the measured windows per day and their
+      lengths from the real-constraints plan's MR.1 and MR.3 results file; each default cites the
+      MR task and run it came from; the address-change event's default timing cites MR.4.
+      `HARNESS.md` stops calling the numbers stand-ins.
+    - **Call chain:** `harness/tests/wake_clock.rs` → `run_t1` → `WakeClock` → the defaults table.
+    - **Wiring test:** `harness/tests/wake_clock.rs::
+      the_default_wake_model_grants_the_measured_windows` (RED while the table holds stand-ins,
+      because it asserts the measured values and their source field).
+    - **Depends on:** M1.2b; the real-constraints plan's MR.1 and MR.3 (and MR.4 for the address
+      change). This part does not gate MH's Exit: the header's rule stands, the rig takes the
+      numbers when they exist and does not wait for them.
+    - **Write-set:** `harness/src/clock.rs`; `harness/tests/wake_clock.rs`; `HARNESS.md`.
+    - **Risks:** every scenario result recorded before this part was computed on stand-ins;
+      results that depend on the wake model are re-run after it and the earlier figures are not
+      quoted as evidence.
+    - **Done when:** (1) a scenario with the default wake model grants exactly the windows MR
+      measured; (2) `cargo test -p croft-harness --test wake_clock`.
     - **Validation:** narrow.
 - [ ] **MH.1 Real openmls at T1.** *Probe:* T1 seals with the real key layer, so the class of
   failure behind review B2 is visible in simulation. Two runs are not byte-identical; the plan's
@@ -361,8 +403,9 @@ Each task keeps its text; the fields under it are this pass's additions.
     `::a_seal_from_the_current_epoch_passes_it` (must pass).
   - **Depends on:** M1.1a, D3.
   - **Write-set:** `harness/tests/stale_seal.rs`; `harness/src/lib.rs`.
-  - **Risks:** the delivery engine (M1.9, M1.10) will change what a stale seal does; this scenario
-    is then re-pointed by that plan, not deleted. Two runs differ in ciphertext; the comparison is
+  - **Risks:** the delivery-engine plan's M1.9 (the late-accept rule) and M1.10 (its MLS probe)
+    change what a stale seal does; this scenario is then re-pointed by that plan's M1.14b, which
+    owns the edit to `harness/tests/stale_seal.rs`, and is not deleted. Two runs differ in ciphertext; the comparison is
     of messages, order and end state.
   - **Done when:** (1) the rig reports the stale seal as an undelivered message; (2) `cargo test
     -p croft-harness --test stale_seal`.
@@ -382,7 +425,12 @@ Each task keeps its text; the fields under it are this pass's additions.
     `harness/src/lib.rs`.
   - **Risks:** three of the five invariants name things that do not exist in code yet (V17): held,
     delivered and lapsed, and "status with its evidence" (Open Question 2). Ring convergence
-    needs more than one client per persona, which the session does not model today (D1).
+    needs more than one client per persona, which the session does not model today (D1). The
+    delivery-engine plan gates its M1 on "MH exit", and MH's Exit requires a must-catch for every
+    invariant, so as written each milestone waits on the other (Open Question 2, BLOCKING). The
+    parent's decision 6 item 2 also has the harness run the integrity replay on every scenario;
+    the replay is the delivery-engine plan's M1.7a (`verify_integrity`), and it joins this
+    checker when that task lands, by that task.
   - **Done when:** (1) duplicate delivery and a non-deterministic fold are each caught by a
     scenario built to commit them; (2) `cargo test -p croft-harness --test invariants`.
   - **Validation:** narrow.
@@ -471,8 +519,10 @@ Each task keeps its text; the fields under it are this pass's additions.
   - **Depends on:** M1.1a; the library at this point is B0 only and grows with every later rung.
   - **Write-set:** `.github/workflows/ci.yml`; `.github/workflows/sweep.yml`;
     `harness/tests/library.rs`.
-  - **Risks:** no helper exists until M5, so "off" has nothing to switch today; what the gate
-    asserts before then is Open Question 5. A scheduled workflow with no failure route is a
+  - **Risks:** no helper exists until M5 and no queue until the delivery-engine plan's M1.3, so
+    "off" has nothing to switch and "the queue waits on a helper" has no queue today; what the
+    gate asserts before then is Open Question 5, and the task's Success as written cannot be
+    watched before M1.3 (the same cycle as Open Question 2). A scheduled workflow with no failure route is a
     notification nobody reads (`CroftC/.claude/CI-PATTERN.md`); the sweep's failure opens an
     issue or it is not done.
   - **Done when:** (1) a change that makes delivery wait on a helper cannot merge;
@@ -528,7 +578,12 @@ Each task keeps its text; the fields under it are this pass's additions.
       file under `android/social/src/test/`; `ops/RUNBOOK-s2-two-device-sealed-chat.md`.
     - **Risks:** the social-app plan rebuilds `android/social` in place (parent decision 45), so
       the file this part edits may not exist in this form; which plan lands first is Open
-      Question 6. Counters that need MR's method wait for it.
+      Question 6. Counters that need MR's method wait for it. The family's ownership rule for
+      `android/social` applies: "The social-app plan owns layout, wording and composables. The
+      sibling task owns the engine call, the FFI surface and the journey test. Where both touch
+      one Kotlin file, the sibling's wiring lands first and the social-app task follows." Here
+      the sibling's share is the install call and the logging of state changes; no layout or
+      wording changes in this part.
     - **Done when:** (1) every refusal and state change of the social app is visible in `make
       logcat` on the Samsung; (2) `cd android && ./gradlew :social:testDebugUnitTest`, and the
       device run recorded in the runbook.
@@ -556,6 +611,11 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Risks:** the task text names `Link` + `ChatSession`; those are the uniffi objects
       (`GossipLink`, `ChatSession`), and a Rust binary uses what they wrap (Decided by agent 3).
       Pairing between processes needs the dial card passed by the orchestrator, not typed.
+      This is the first half of `croft-peer`'s life: here it is built directly on the session and
+      the transport. The delivery-engine plan's M1.3c introduces a Rust-side peer driver (the
+      offer loop both the phone and this binary share) and moves `croft-peer` onto it; that plan
+      owns that edit and its own open question on it. The state-line contract of M2.2b is what
+      must survive the move.
     - **Done when:** (1) two processes on one host run B0 with no relay contacted; (2) `cargo
       test -p croft-peer --test b0_loopback`; evidence `Verified (rung A; real MLS, real iroh,
       loopback, one host)`.
@@ -568,7 +628,9 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Depends on:** M2.2a.
     - **Write-set:** `bin/croft-peer/src/report.rs`; `bin/croft-peer/tests/state_lines.rs`.
     - **Risks:** the line format is read by the T2 runner and by people; a change is a contract
-      change and is pinned for that reason.
+      change and is pinned for that reason. The delivery-engine plan's M1.7a adds a subcommand to
+      this binary (`verify_integrity` and the diagnostics export); this part leaves the command
+      surface as one file that a subcommand can be added to, and M1.7a names that file.
     - **Done when:** (1) a run leaves one log per peer and every line parses; (2) `cargo test -p
       croft-peer --test state_lines`.
     - **Validation:** narrow.
@@ -582,7 +644,9 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Risks:** seven endpoints in one test, beside the rest of the gate, is the load V12
       describes; the test holds `SwarmLock`, and if it still stalls MH.7 moves ahead of it.
       "The extra client of the M3 ring" (parent decision 27) needs one persona on several
-      clients, which is M3's work, not this part's.
+      clients, which is M3's work, not this part's. T2 is several processes on ONE host; this
+      plan provides no "T2 across two networks" (the helpers plan's M5.1 text asks for it), so
+      two networks means T3 or a mechanism no task here builds.
     - **Done when:** (1) seven peers on one host exchange a message and the report matches T1's
       shape; (2) `cargo test -p croft-harness --test t2_b0`.
     - **Validation:** moderate.
@@ -590,8 +654,9 @@ Each task keeps its text; the fields under it are this pass's additions.
   - **Changes:** the Outcome Summary and Status of this plan; `HARNESS.md` read end to end
     against what each tier actually ran; deferred work filed in croft `TODO.md`; E128 checked off
     in croft `TODO.md:55` and discovery `alpha/ROADMAP_TODO.md`; one tooling line in
-    `CHANGELOG.md`; the worktree `worktrees/test-rig` removed after the last merge; Discoveries,
-    each answering "which pass should have caught this?".
+    `CHANGELOG.md`; the State cell for this plan in the parent's table of the family updated
+    (a discovery PR); the worktree `worktrees/test-rig` removed after the last merge;
+    Discoveries, each answering "which pass should have caught this?".
   - **Depends on:** every task above.
   - **Write-set:** this plan; `HARNESS.md`; `TODO.md` (the discovery row lands by its own PR).
   - **Done when:** (1) § Exit below holds, read against the Execution Log and not from memory;
@@ -602,6 +667,10 @@ Each task keeps its text; the fields under it are this pass's additions.
 helpers-off gate is live and has refused once; B0 at T1 and T2 with compared end states; the
 stall diagnosed or bounded; a `HARNESS.md` in croft saying what each tier can and cannot prove.
 
+*As written this Exit cannot be met before the delivery-engine plan's M1, which gates on it:*
+three of MH.2's invariants and MH.6's refusal need the queue and the status words M1 builds.
+Open Question 2 (BLOCKING) is the owner's; nothing here resolves it.
+
 ## Open Questions
 
 Owner-owned, to be walked one per message before the pass that needs each.
@@ -609,14 +678,20 @@ Owner-owned, to be walked one per message before the pass that needs each.
 1. **PHASE-GATED (before MH.4).** May the rig run a privileged command on the laptop to separate
    peers at the network level, or does the real-partition tier run only on the Linux CI runner or
    in a container? *Why it is yours:* it is root on your machine. D5 lists the mechanisms first.
-2. **PHASE-GATED (before MH.2).** Three of the five invariants name things that do not exist in
-   code yet (held, delivered, lapsed; "no status without its evidence"). Does MH.2 ship with the
-   two it can check today (no duplicate delivery, fold determinism) and gain the rest when the
-   delivery engine and the status words land, or does MH.2 wait for them? *Why it matters:* the
-   Exit says every invariant has a must-catch scenario, and MH is ordered before M1.
-3. **ADVISORY.** "The diagnostics import" in M1.1 has no defined format in any plan of the
-   family. Is it part of the rig (a scenario rebuilt from a user's diagnostics bundle) or of the
-   delivery engine's diagnostics task?
+2. **BLOCKING (in the owner walk as P1-8; raised from PHASE-GATED by the cross-plan re-check).**
+   MH's Exit and M1 wait on each other. The Exit requires a must-catch scenario for every
+   invariant and a helpers-off gate that "has refused once"; three of the five invariants (held,
+   delivered, lapsed; "no status without its evidence") and MH.6's refusal need the queue and the
+   status words that the delivery-engine plan's M1 builds; and that plan gates M1 on "MH exit".
+   Does MH's Exit become staged (the rig exits with the two invariants checkable today, no
+   duplicate delivery and fold determinism, and the M1 tasks that create each remaining thing add
+   its invariant and its must-catch), or does M1 stop gating on the whole Exit, or something
+   else? *Why it matters:* as written neither milestone can finish first.
+3. **ADVISORY.** Parent decision 6 item 5 ("a phone bug becomes a fixture the same day": a
+   diagnostics export importable as a T1 scenario, from M4 onward) has no task in any plan. The
+   export and its re-import into a store are the delivery-engine plan's M1.7a and M1.7b; nothing
+   turns an export into a scenario. Does that become a rig task after M1.7, or a task of the
+   delivery-engine plan at M4?
 4. **ADVISORY.** The clock lint forbids `std::time` in a core. Nothing forbids a randomness read.
    Should M1.2a add one, knowing no core reads randomness today (V6)?
 5. **PHASE-GATED (before MH.6).** No helper exists until M5, so "every helper off" switches
@@ -625,6 +700,10 @@ Owner-owned, to be walked one per message before the pass that needs each.
 6. **PHASE-GATED (before MH.8b).** MH.8b edits `android/social`, which the social-app plan
    rebuilds in place. Does tracing land in today's dev surface first, or wait and land in the
    rebuilt app's first task?
+7. **ADVISORY.** No task builds a T3 runner. M1.1d says the export is "the same value the T2 and
+   T3 runners take", and the Approach names T3 as the registered phones plus laptop peers, but
+   how a scenario drives a phone is not known (D8). After D8 the task is added here or handed by
+   id to the plan whose first phone run needs it. Flagged for Pass 2.
 
 Decided by agent (yours to override):
 
@@ -633,14 +712,26 @@ Decided by agent (yours to override):
 2. The scenario format declares all fourteen events from the start; a runner refuses, by name, an
    event it cannot execute. Each missing executor is built by the task that first needs it, in
    whichever plan that is, because building departure or address change here would do the
-   delivery engine's and M3's work under the rig's name.
+   delivery engine's and M3's work under the rig's name. D1's table names the owning task by id;
+   by the main session's ruling the delivery-engine plan owns the executors its own tasks
+   introduce (go-absent and return under a queue, address change at M2.1, mixed versions at
+   M1.8), and the identity-and-pairing plan those of M3.
+7. (Ruling R4 of the cross-plan re-check.) No ADR number is named in this plan; each ADR takes
+   the next free number at write time, because `0005` belongs to the accepted session-state plan.
+8. (Ruling R6.) The ownership rule for `android/social` is stated in MH.8b in the family's one
+   wording, because six sibling tasks write that module and the social-app plan rebuilds it.
+9. (Ruling R11.) Hand-offs this plan receives are written into the receiving task: MR's
+   wake-model numbers into the new part M1.2c; the `Clock`/`Rng` ADR into M1.2a; the stale-seal
+   scenario's re-pointing stays with the delivery-engine plan's M1.14b; `croft-peer` is built on
+   the session and transport at M2.2a and moved onto the peer driver by the delivery-engine
+   plan's M1.3c, and both plans say both halves.
 3. The headless peer and the T1 runner use the Rust types the uniffi objects wrap
    (`croft_ffi::session::Session`, `transport_iroh::GossipTransport`), not the generated
    bindings, because a Rust process has no reason to cross the FFI to reach Rust.
 4. The harness is a workspace crate at `harness/` named `croft-harness`, and the peer is
    `bin/croft-peer` with the `lib.rs` + `main.rs` shape `croft-arc` uses, so both run under
    `cargo test --workspace` and so under `make gate` with no new gate command.
-5. Splits keep the task id as a prefix (M1.1a–d, M1.2a–b, MH.3a–b, MH.8a–b, M2.2a–c); no task
+5. Splits keep the task id as a prefix (M1.1a–d, M1.2a–c, MH.3a–b, MH.8a–b, M2.2a–c); no task
    was renumbered and none was dropped.
 6. MH.3b is ordered after M2.2c although the task text says "Gates: none", because a fault on
    receive cannot be exercised without the T2 runner.
@@ -705,7 +796,60 @@ PR 38 open on this branch); no other open croft PR; remote branches `claude/crof
   `ports/transport-iroh/src/testing.rs:5-26` (the stall); the 90 s gossip id retention;
   iroh-gossip's simulator; `RelayMode::Disabled`; only `croft-arc` under `bin/`; parent decisions
   23, 26, 27, 31, 34, 36 and decision 6 item 4.
-- The sequential order holds: nothing in MH needs a task of M1.
+- The sequential order of this plan's own tasks holds. (This line first read "nothing in MH
+  needs a task of M1"; that was wrong, see the cross-plan re-check below.)
+
+### Pass 1: Gap-analysis step, cross-plan re-check — 2026-12-21
+Run by a fork of the session that wrote this plan; not a fresh context. Input: the cross-plan
+agreement check of the ten-plan family by a fresh agent
+(`worktrees/drystone-apply/grounding/review-2/K-cross-plan-agreement-check.md`, findings 1–28).
+Each finding that names this plan was re-read against this file and the other side before
+anything changed. Siblings are cited by task id, since their line numbers were moving.
+
+**Found:**
+- 4, confirmed, left for the owner. MH.2's Risks, Open Question 2 and V17 already said three
+  invariants do not exist in code; the Review Log's "nothing in MH needs a task of M1" said the
+  opposite, and the delivery-engine plan gates M1 on "MH exit". MH.6's Success ("a change that
+  makes the queue wait on a helper") also needs a queue and a helper.
+- 6, confirmed consistent here (header: waits on the parent ACCEPTED). The family-wide question
+  is the owner's (P1-1); nothing changed.
+- 7, confirmed that this plan named no number; one clause pointed at the helpers plan's use.
+- 9, confirmed: MH.8b writes `android/social` and stated no ownership rule.
+- 13, part confirmed. Item 4 (tracing "in MH") agrees with this plan; the parent's row 6 is the
+  parent's to fix. Item 5 has no task anywhere (Open Question 3 restated). Item 2's "the harness
+  runs [the replay] on every scenario" was not in this plan.
+- 16, confirmed: this plan built `croft-peer` on the session and transport and did not know of
+  the delivery-engine plan's peer driver (M1.3c) or its subcommand (M1.7a).
+- 17, confirmed for three hand-offs: the stale-seal re-pointing and D3's sharing were stated
+  here without the other plan's task ids being exact; no part took MR's numbers in.
+- 18, confirmed: the header said "Serves MH" while the plan owns M1.1, M1.2 and M2.2.
+- 21, confirmed: the `Clock`/`Rng` ADR had no carrier; "whichever plan" owned missing executors;
+  no task builds a T3 runner.
+- 24, confirmed: T2 here is one host; "across two networks" is not provided.
+- 26, confirmed and already stale: risk target 5 said the real-constraints plan hands the wake
+  model to "MH.2"; that plan now names M1.1 and M1.2 (its own Pass 1 corrected it).
+- 28, confirmed: the close-out did not update the parent's State cell.
+- Refuted: none.
+
+**Changed:**
+- Header "Serves" names the owned ids. Documentation Impact: the ADR sentence (R4), the
+  `Clock`/`Rng` ADR, the parent's State cell.
+- D3 cites the delivery-engine plan's M1.10 by plan name; D8 added (how a scenario drives a
+  phone).
+- M1.1d Risks (the two meanings of "the diagnostics import"); M1.2a carries the ports ADR; new
+  part M1.2c takes the real-constraints plan's numbers in; MH.1, MH.2, MH.6, MH.8b, M2.2a, M2.2b
+  and M2.2c Risks; the close-out.
+- A note under Exit and Open Question 2 raised to BLOCKING (P1-8). Open Question 3 restated;
+  Open Question 7 added. Decided by agent 2 extended, 7 to 9 added.
+- The false "Confirmed" line of the entry above corrected in place, with a pointer here.
+- Next pass: open items and risk targets.
+
+**Confirmed:**
+- Tier names T1, T2, T3 and the names `croft-harness`, `harness/`, `bin/croft-peer`,
+  `HARNESS.md` agree across the family (the check's items 31 and 32).
+- The hand-offs the check found two-sided (its item 35) read the same here: MH.3 to M1.13b, MH.4
+  to M1.5c, M2.4c and M4.6, MH.6 to M1.6 and the helpers plan, MH.7 to M2.5, MH.8 to M2.6 and
+  M4.3b.
 
 ## Execution Log
 
@@ -726,16 +870,21 @@ Paste: `/phase-plan pass2 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-a
   owner's word.
 - **Locked decisions:** parent decisions 23, 26, 27, 31, 34, 36 and decision 6 item 4; the task
   ids; three tiers on one scenario format; the helpers-off library as a permanent CI gate.
-- **Open items:** Open Questions 1–6 (none walked yet); D1–D7 unrun.
+- **Open items:** Open Questions 1–7 (none walked yet; 2 is BLOCKING and in the owner walk as
+  P1-8); D1–D8 unrun.
 - **Risk targets for Pass 2 to attack first:**
   1. M1.1a and M2.2a count "a crate and its registration" and "the docs of the same commit" as
      units to stay within three files. Is that honest, or do they need another split?
   2. M1.2a adds ports whose only caller in this plan is the harness. Dead code until M1.3?
-  3. MH.2 and MH.6 before the things they check exist (Open Questions 2 and 5): can MH's Exit be
-     met at all before M1 and M5?
+  3. MH.2 and MH.6 before the things they check exist (Open Questions 2 and 5): MH's Exit and
+     the delivery-engine plan's M1 wait on each other as written (Open Question 2, BLOCKING).
   4. MH.4's verification command is not written, because it depends on Open Question 1.
-  5. The real-constraints plan hands the wake model's parameters to "MH.2"; here they are
-     consumed by M1.1 and M1.2b.
+  5. M1.2c (added by the cross-plan re-check) takes the real-constraints plan's numbers in and
+     gates nothing. Is a part that may never run before the rig's close-out honest, or should
+     it belong to that plan's close-out?
+  7. No task builds a T3 runner (Open Question 7, D8).
+  8. `croft-peer` is built here and moved onto a peer driver by the delivery-engine plan's
+     M1.3c. Does the state-line contract of M2.2b survive that move as planned?
   6. MH.8b against the social-app plan's rebuild of `android/social`.
 - **Deliverable and done-when for Pass 2:** three lens reviewers (outcome and failure walk,
   outward consistency, facts against code), their findings re-checked by the main session and

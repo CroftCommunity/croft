@@ -1,14 +1,14 @@
 # The delivery engine — late messages, the offline queue, reconciliation, and finding the peer again
 
 date: 2026-12-21
-**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21; next Pass 2. This is one plan of a family; it was split out of
+**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21, with a cross-plan re-check the same day; next Pass 2. This is one plan of a family; it was split out of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision.
 **Parent:** discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the scene, the standing principle, the scenario ladder
 (B0…B+8), the milestone order, the Decision log ("plan decision N" below means a row of the
 parent's log), the open questions and the learnings. Read it first.
 **Serves:** parent milestones M1, M2 and M4.
-**Waits on:** the test rig's exit (MH); the real-constraints results (MR.2, MR.4, MR.5); the spec proposals for the status words (M0.1) and follow rules (M0.3); the release path (M0.5) for M2.6; the identity-and-pairing plan (M3) for M4.6; the helpers plan's M5.1 for M4.4 leg 2.
+**Waits on:** the parent plan ACCEPTED (what, if anything, may start before it is the owner's, Open Questions 15); the test rig's exit (MH; see Open Questions 16 on what that exit can mean before M1 exists); the real-constraints results (MR.2, MR.4, MR.5); the spec proposals for the status words (M0.1) and follow rules (M0.3); the release path (M0.5) for M2.6; the social-app plan's A3 for M2.6 and A5a for M4.7; the identity-and-pairing plan (M3.7) for M4.6; the helpers plan's M5.1 for M4.4 leg 2 (a cycle as written, Open Questions 4).
 **Standing principle (first line of every milestone):** all with local authority, REQUIRING no
 central authority or processing, BUT able to leverage it when desired.
 **Evidence:** every Success and Exit states `tag (fidelity rung, stand-ins)` in the spec's A.9
@@ -168,14 +168,25 @@ record offer); `PairingRecord` 0 / 1 / 1.
 - `ports/transport-iroh/src/record.rs:13-27` module doc ("there is no fetcher") — M1.12d, only
   if D6 finds a fetcher is needed.
 - discovery `beta/drystone-spec/` retag list — P2:822 and P2:824 are added by the application
-  pass (spec-proposals plan), not by this plan; M1.13d supplies the evidence line.
+  pass, which is work of the `drystone-apply` feature and sits outside the ten plans of the
+  family (the spec-proposals plan writes proposals and has no task that applies them; the parent
+  names the pass). Not by this plan; M1.13d supplies the evidence line.
 - New files: an ADR for commit carriage (M1.11a), one for the two-party reconciliation protocol
-  (M1.13a), one for the peer driver (M1.3c). Numbers are taken at write time: `docs/adr` holds
-  0001-0004 today and the helpers plan reserves 0005.
+  (M1.13a), one for the peer driver (M1.3c). No number is named here: each takes the next free number at write time. `docs/adr` holds
+  0001-0004 today and ADR-0005 belongs to the ACCEPTED session-state plan (`core/account-core`).
 - `.claude/DEPLOYED.md` (CroftC) — generated, never hand-edited; regenerated at M2.6 and M4.7.
+- `.claude/SHARED-CODE.md` (CroftC) — a register row and a TODO if M1.13a ports the reconciler
+  from discovery `alpha/experiments/croft-chat/croft-chat/src/anti_entropy.rs` instead of writing
+  it fresh (D7 decides); the row is written by M1.13a, the task that makes the copy.
+- croft `README.md:87`, `CLAUDE.md:74`, `android/settings.gradle.kts:25`,
+  `android/social/build.gradle.kts:1` — "dev-only" stops being true at the first social release;
+  corrected in M2.6a (handed over by the release-path plan's Documentation Impact).
 
 ## Delivery shape
 
+- **Worktree.** `worktrees/drystone-apply` is the planning claim. The build takes its own
+  worktree, `worktrees/delivery-engine/croft` on `claude/delivery-engine`, created when M1.9a
+  starts (decided by agent; no worktree was named before).
 - **PRs.** One PR per lettered part or unsplit task, each a merge commit into croft `main`
   (`gh pr merge --merge --subject 'land: …'`), opened without asking, merged on the owner's word.
   Discovery edits (the register row, retag evidence) are separate discovery PRs.
@@ -194,7 +205,7 @@ record offer); `PairingRecord` 0 / 1 / 1.
 - **Releases** (M2.6, M4.7) are external writes: the release-path plan's dry-run tag first, then
   the real tag, then the APK's certificate digest read back before anyone installs.
 - **Calendar.** M4.5's real-time run needs dates the owner agrees. M4.4 leg 2 needs the helpers
-  plan's relay path (see Open Questions 6).
+  plan's relay path (see Open Questions 4).
 - **Unattended jobs.** The scale sweep (M1.6) runs on the scheduled trigger MH.6 adds, in CI.
 - **Rollback.** Before M2.6 nothing is published: revert the merge commit. The `Hold` table and
   any index change are versioned (M1.8), so a store written by a newer build is refused by an
@@ -213,6 +224,20 @@ The milestones and tasks below are this plan's phases. A task is a phase; a lett
 (M1.9a) is a phase split out of a task whose honest write-set is over three files. Each carries
 a *Phase fields* block added in Pass 1. Scenario names are fixed here; where a scenario's file
 path and command depend on the harness the test-rig plan builds, the field cites D1.
+Discovery tasks D1-D11 here are this plan's; another plan's are cited with its name ("test-rig
+D3").
+
+**Scenario events the rig cannot yet execute.** The test-rig plan's rule is that a missing
+event executor is built by the task that first needs it. This plan owns the executors its own
+tasks introduce: the part that adds a scenario also adds, in the harness crate, any executor
+that scenario needs and D1 lists as missing, and counts it in its write-set (splitting if that
+passes three files).
+
+**Who owns what in `android/social`** (one rule, stated identically in every plan of the family
+that writes the module): The social-app plan owns layout, wording and composables. The sibling
+task owns the engine call, the FFI surface and the journey test. Where both touch one Kotlin
+file, the sibling's wiring lands first and the social-app task follows. Here that covers M1.16,
+M2.7c and M4.3a.
 
 ### Phase 0 — Discovery (no production code)
 
@@ -221,11 +246,12 @@ tasks that cite it re-read before they start.
 
 - [ ] **D1: Where does a scenario live and how is one run at T1 and at T2?** *When:* at MH
   exit. *Probe:* read `harness/` and its `HARNESS.md` as the test-rig plan left them; record the
-  directory, the naming rule, the command for one scenario at each tier, and the name of the
-  all-helpers-off gate. *Success:* every scenario named in this plan has a path and a command.
+  directory, the naming rule, the command for one scenario at each tier, the name of the
+  all-helpers-off gate, and (from test-rig D1) which scenario events have no executor yet. *Success:* every scenario named in this plan has a path and a command.
   *Disposition:* throwaway (reading only).
 - [ ] **D2: What exactly are the status words?** *When:* after the spec-proposals plan's M0.1
-  is walked and applied. *Probe:* read the applied proposals document; list the set of status
+  is walked and the application pass (the `drystone-apply` feature's, outside the family) has
+  applied it. *Probe:* read the applied proposals document; list the set of status
   values, the evidence each requires, and the primary-device fact's shape. *Success:* a closed
   list the `chat-core` status type matches one to one; any word in this plan that is not on it
   is corrected. *Disposition:* throwaway.
@@ -257,7 +283,7 @@ tasks that cite it re-read before they start.
 - [ ] **D8: How is one persona with several clients represented in the client today?** *When:*
   before M1.15a and M1.5a. *Probe:* read the credential resolver path
   (`ports/store-redb/src/fold_derived.rs:285-290`) and the applied M0.1 text; state whether the
-  ring needs a new fact type before the identity plan's M3.1 or can be expressed with what
+  ring needs a new fact type before the identity-and-pairing plan's M3.1 or can be expressed with what
   exists. *Success:* a yes/no and the type named. *Disposition:* throwaway.
 - [ ] **D9: A stable port and local announcement, as the libraries actually offer them.**
   *When:* before M2.1. *Probe:* read iroh 1.1's endpoint builder for binding a fixed port and
@@ -307,8 +333,9 @@ techniques feeding one acceptance rule, and honest status words, proven on the r
   presumes a sender awake to notice (`docs/PLATFORM-POSTURE.md:69-71`): the core must express
   the schedule as data the shell can honour or report that it cannot (M4 measures how much).
 
-**Tasks.** In this order; the first five are structural prerequisites (plan decision 24), each
-RED-first.
+**Tasks.** In this order; the first five (M1.9 to M1.13) are structural prerequisites (plan
+decision 24), each RED-first. Decision 24's group also names M1.16; it sits later in the list
+because it depends on M1.3 and M1.15, and it is still a prerequisite of the first phone run.
 - [ ] **M1.9 The acceptance rule for a late record (plan decision 14; first task).** *Probe:*
   RED-first on the fold: a dataplane record below its device's high-water mark is accepted when
   its signature verifies and that slot is empty; governance facts keep strict order. Decide the
@@ -322,7 +349,7 @@ RED-first.
   *Phase fields (Pass 1).* Split in three; the honest write-set is over three files.
   - **M1.9a The divergence row, filed first.** **Call chain:** none (a document). **Wiring
     test:** none; the check that it is connected is discovery's `build + broken-ref gate` and
-    the row's own pointer to this task. **Depends on:** parent ACCEPTED. **Write-set:** discovery
+    the row's own pointer to this task. **Depends on:** parent ACCEPTED (Open Questions 15). **Write-set:** discovery
     `alpha/experiments/SPEC-DIVERGENCE-REGISTER.md`. **Risks:** the row outlives the fix; M1.9c
     closes it. **Done when:** the register names `update.rs:1422-1431` as diverging from §11.9
     (delivery must not be relied on for order); verification: the discovery PR's gate.
@@ -336,7 +363,8 @@ RED-first.
     its public ingest: `a_late_dataplane_record_is_admitted_into_an_empty_slot` (RED today:
     `LamportViolation`), with `adversarial_lamport_collision` restated as "a second record for an
     occupied slot is refused" and `a_governance_fact_below_the_mark_is_still_refused`.
-    **Depends on:** M1.9a; MH exit. **Write-set:** (1) `FoldContext` and its five construction
+    **Depends on:** M1.9a; MH exit, as far as that exit can be met before M1 exists (Open
+    Questions 16). **Write-set:** (1) `FoldContext` and its five construction
     sites as one compile unit (Verified Assumptions 2: `update.rs`, `fold_derived.rs`,
     `fold_pins.rs`, `tests/common/mod.rs`, `keylayer-openmls/tests/fold_harness/mod.rs`);
     (2) `ports/store-redb/src/tests_stage7.rs`; (3) `core/social-tree-core/WIRE-REGISTER.md`
@@ -375,7 +403,10 @@ RED-first.
   production code changes. **Wiring test:** the probe is the test:
   `ports/keylayer-openmls/tests/epoch_window_probe.rs`, asserting what it observed so a library
   bump that changes the window fails. What catches the result being unconnected: M1.3 and M1.14
-  cite the table by row. **Depends on:** none. **Write-set:**
+  cite the table by row. The same probe answers test-rig D3 ("what does a stale seal look like
+  to the session"): one test file and one table serve both plans, whichever starts first writes
+  it, and the other cites it. **Depends on:** nothing in code; whether it may start before the
+  parent is ACCEPTED is Open Questions 15. **Write-set:**
   `ports/keylayer-openmls/tests/epoch_window_probe.rs` (new). **Risks:** the numbers the review
   reported are library defaults read from source, not run. **Done when:** the table (messages
   skipped, generations ahead, epochs back: opens or refuses) is in Verified Assumptions and the
@@ -463,7 +494,9 @@ RED-first.
   - **M1.12c The session routes by group.** **Call chain:** `ChatSession::receive_sealed` →
     `Session` → the key layer and fold for that frame's group. **Wiring test:**
     `ffi/tests/session_pins.rs` `one_session_in_three_groups_keeps_three_timelines`; scenario
-    `three-groups` at T2 (D1). **Depends on:** M1.12a, M1.12b; D1. **Write-set:**
+    `three-groups` at T2 (D1); T2 only, the stated reason plan decision 31 asks for being that
+    several topics on one endpoint is transport behaviour the in-process tier does not model.
+    **Depends on:** M1.12a, M1.12b; D1. **Write-set:**
     `ffi/src/session.rs`; `ffi/tests/session_pins.rs`; the scenario file. **Risks:** the frame
     carries no group id today; if routing needs one, the frame changes and M1.11a's register
     entry is revised. **Done when:** one client sits in a pair, a ring and a group of seven at
@@ -486,7 +519,7 @@ RED-first.
     renderer (`Rendering.kt`) has never drawn a fork; M1.16 or the social-app plan's A2 must.
     **Done when:** a fold holding a CONTESTED entry yields a view that says so; verification:
     `cargo test -p croft-ffi --test session_pins`. **Validation:** narrow.
-- [ ] **M1.13 History reconciliation between two clients (was M2.3; plan decisions 15, 26).**
+- [ ] **M1.13 History reconciliation between two clients (was M2.3; plan decisions 15, 22).**
   *Probe:* this is a new two-party wire protocol, not a port: the discovery reconciler is one
   function holding both peers' data. Its own probe first, then a Negentropy-style
   one-dimensional reconciler over M1.9's key, run on connect and on `NeighborUp`; every record
@@ -524,12 +557,17 @@ RED-first.
     `a_sibling_a_week_behind_catches_up_and_a_tampered_record_is_refused`. **Depends on:**
     M1.13b. **Write-set:** `ffi/src/session.rs`; `ffi/src/link.rs`; `ffi/tests/session_pins.rs`.
     **Risks:** governance must never ride this path (history only); the test offers a governance
-    fact and asserts refusal. **Done when:** as the test name says; verification:
+    fact and asserts refusal. **Done when:** as the test name says, and the real pull is timed
+    against the connect-and-sync window the real-constraints plan's MR.2 measured with a
+    stand-in (one artifact each way): the time of a real reconciliation of a small range is
+    recorded beside MR.2's number (D3), and if it does not fit the window the offer session's
+    time box in M1.3c is revisited before M1.14; verification:
     `cargo test -p croft-ffi --test session_pins`. **Validation:** moderate.
   - **M1.13d The scenario and the evidence line.** **Call chain:** scenario runner → peers →
     M1.13c. **Wiring test:** scenario `ring-sibling-week-behind` at T1 and T2 with its inverted
     twin (D1). **Depends on:** M1.13c; D1. **Write-set:** the scenario file; the evidence line
-    handed to the spec-proposals plan for the retag list (a discovery PR). **Done when:** the
+    handed to the application pass for the retag list (a discovery PR; the pass is the
+    `drystone-apply` feature's, not a task of the spec-proposals plan). **Done when:** the
     scenario ships only the divergence (bytes asserted) at both tiers; verification: the D1
     command. **Validation:** moderate; `Verified (rung A, loopback)` is claimed only from T2.
 - [ ] **M1.3 The robust offline queue in chat-core and store-redb (plan decisions 15, 32).**
@@ -570,12 +608,16 @@ RED-first.
   - **M1.3c The offer loop, written once.** **Call chain:** shell tick (time passed in) → peer
     driver → `Session` (what is due, from disk) → `GossipLink` (offer) → status change.
     **Wiring test:** `a_held_message_is_offered_when_a_neighbour_appears_and_not_before`, in the
-    driver's own test file. **Depends on:** M1.3b; D3 for the window. **Write-set:** the driver
-    crate (manifest and source, one unit); `ffi/src/lib.rs` (its export); its test. *Decided by
+    driver's own test file. **Depends on:** M1.3b; test-rig M2.2 (the binary it moves); D3 for the window.
+    **Write-set:** the driver crate (manifest and source, one unit); `ffi/src/lib.rs` (its
+    export) with `croft-peer`'s main moved onto the driver (the two callers of the driver, one
+    unit; split as M1.3c-ii if the move is not mechanical); its test. *Decided by
     agent:* the loop lives in a Rust-side driver that owns both the session and the link, on the
     pattern of `ports/call-session`, because the two are joined only in Kotlin today (Verified
     Assumptions 7) and the loop would otherwise be written once per shell; recorded as an ADR.
-    This touches the test-rig plan's `croft-peer` (see Open Questions 4). **Risks:** the largest
+    The test-rig plan builds `croft-peer` at M2.2 directly on the session and the link; this
+    part moves `croft-peer` onto the driver, so the binary and the phone run one loop. Both
+    plans say both halves (Open Questions 12, settled). **Risks:** the largest
     structural addition in M1. **Done when:** as the test name says, with the next offer time
     computed from the persisted last-exchange time after a restart; verification: the driver's
     `cargo test`. **Validation:** moderate.
@@ -607,9 +649,12 @@ RED-first.
   `ffi/tests/sealed_timeline_pins.rs`
   `a_held_record_sealed_before_an_epoch_change_is_pushed_under_the_new_epoch_and_delivered_once`;
   scenario `push-then-reconcile` (D1). **Depends on:** M1.3; M1.10's table; M1.13 for the
-  exactly-once half; D1. **Write-set:** the driver source; `ffi/src/session.rs`;
-  `ffi/tests/sealed_timeline_pins.rs` (the scenario rides the same PR as a fourth file only if
-  D1 puts scenarios beside tests; otherwise it is M1.14b). **Risks:** exactly-once rests on
+  exactly-once half; D1. **Write-set (M1.14a, the code):** the driver source; `ffi/src/session.rs`;
+  `ffi/tests/sealed_timeline_pins.rs`. **M1.14b, the scenarios:** `push-then-reconcile`, and the
+  test-rig plan's MH.1 stale-seal scenario re-pointed, not deleted: before this task it asserts
+  "a stale seal is an undelivered message"; after it, a record held across an epoch change is
+  re-sealed and delivered, and a seal that really is stale is still refused. This plan owns that
+  re-pointing; **Depends on:** M1.14a, test-rig MH.1, D1; **Write-set:** the two scenario files. **Risks:** exactly-once rests on
   M1.9's slot rule, not on dedup. **Done when:** a push inside one short window delivers, and a
   later reconciliation of the same record adds nothing; verification:
   `cargo test -p croft-ffi --test sealed_timeline_pins` and the D1 command.
@@ -618,14 +663,15 @@ RED-first.
   primary-device fact and opt-in in the ring; a non-primary acknowledgement shown as its own
   status; the primary's implicit acknowledgement on its next connection to the author; the
   per-member count for a group. *Success:* a scenario where only the author's own tablet has the
-  message never reads delivered; one where only the recipient's tablet has it reads "received on
-  another device"; the count is right at seven with two absent. *Gates:* M1.13, M0.1.
+  message never reads `delivered to <persona>`; one where only the recipient's tablet has it reads
+  `received on another of <persona>'s devices`; the count is right at seven with two absent. (The
+  words are the spec-proposals plan's M0.1, pending its walk; D2 confirms them.) *Gates:* M1.13, M0.1.
   *Phase fields (Pass 1).* Split in three.
   - **M1.15a The primary-device fact and the opt-in.** **Call chain, Write-set:** not answerable
     today: no ring type exists in the client (Verified Assumptions 22) and the fact's shape is
     M0.1's. D8 and D2 fill these. **Wiring test:** `ffi/tests/session_pins.rs`
     `a_ring_names_one_primary_and_a_second_claim_is_refused_or_supersedes`, RED until built.
-    **Depends on:** M1.13; D2, D8. **Risks:** if D8 finds the ring needs the identity plan's
+    **Depends on:** M1.13; D2, D8. **Risks:** if D8 finds the ring needs the identity-and-pairing plan's
     M3.1 first, this part and M1.5a move behind it and the milestone order is the owner's to
     change (Open Questions 3). **Done when:** a view names which of a persona's clients is
     primary; verification: `cargo test -p croft-ffi --test session_pins primary`.
@@ -667,7 +713,8 @@ RED-first.
 - [ ] **M1.16 The queue wired through `ffi` into `android/social`, with status strings.**
   *Probe:* no first-draft task did this. Minimal text status beside each message in M0.1's
   words, before any phone run; visual design later (the social-app plan). *Success:* a JVM journey test
-  shows `held` then `delivered` on the Android surface. *Gates:* M1.3, M1.15.
+  shows `held` then `delivered to <persona>` on the Android surface (M0.1's words, pending its
+  walk). *Gates:* M1.3, M1.15.
   *Phase fields (Pass 1).* **Call chain:** `SocialActivity` → `SocialSurface`
   (`android/social/src/main/java/ing/croft/social/SocialSurface.kt`) → generated bindings →
   `ChatSession::view` (`ffi/src/lib.rs:485`) → the status on each line → `Rendering.kt`.
@@ -675,9 +722,11 @@ RED-first.
   `` `a message reads held, then delivered` ``, RED until the binding carries the status.
   **Depends on:** M1.3, M1.15; D11. **Write-set:** `ffi/src/lib.rs` (the view type);
   `Rendering.kt` with `SocialSurface.kt` (per D11); `SocialJourneyTest.kt`. **Risks:** the
-  social-app plan rebuilds this module in place (its A1) and its A2 draws the same words; which
-  lands first decides these file names (Open Questions 5). **Done when:** the JVM journey shows
-  `held` then `delivered` in the words of D2; verification: `make bindings` then
+  social-app plan rebuilds this module in place (its A1) and its A2 draws the same words. By
+  the ownership rule in § Phases, M1.16 owns the binding, the status reaching `SocialSurface`
+  and the journey test, and lands first; A2 owns how the words are laid out and follows (Open
+  Questions 13, settled). D11 names the files as A1 left them. **Done when:** the JVM journey shows
+  `held` then `delivered to <persona>`, in exactly the words D2 records; verification: `make bindings` then
   `cd android && ./gradlew :social:testDebugUnitTest --tests '*SocialJourneyTest*'`, then
   `make gate`. **Validation:** moderate; `CHANGELOG.md` `[Unreleased]` in the same PR.
 - [ ] **M1.5 Self ring and group in T1 and T2 (B+2 … B+7).** *Probe:* N=3 one persona (ring), N=7
@@ -689,21 +738,25 @@ RED-first.
   fork scenario ends with John in exactly the lineage his rule names. *Gates:* M1.12, M1.13,
   M0.3.
   *Phase fields (Pass 1).* Split by rung; every part is scenarios only, at T1 and T2, each
-  with an inverted twin, paths and commands per D1. No production code is expected; a scenario
-  that cannot pass without one stops and adds a task.
+  with an inverted twin, paths and commands per D1. No production code is expected for a, b, c and e; a
+  scenario that cannot pass without one stops and adds a task. M1.5d is the known exception: a
+  seat's follow rule does not exist in code and no task builds it until M0.3 is walked (Open
+  Questions 17).
   - **M1.5a B+2, the ring** (`ring-three-clients`, `ring-week-off`). **Depends on:** M1.13,
     M1.15; D8.
   - **M1.5b B+3 and B+4, seven form and three of seven are present** (`seven-form`,
-    `three-of-seven`). **Depends on:** M1.12. B+3's persona-bound invite is the identity plan's
+    `three-of-seven`). **Depends on:** M1.12. B+3's persona-bound invite is the identity-and-pairing plan's
     M3.7; here formation uses today's invite, and the scenario says so.
   - **M1.5c B+5, partition and heal** (`four-three-split`). **Depends on:** MH.4.
   - **M1.5d B+6, mutual expulsion to fork to follow rule** (`mutual-expulsion-fork`, asserting
     bystanders see both lineages, the subject is not offered "both", and John ends in exactly
-    the lineage his rule names). **Depends on:** M1.12e; the spec-proposals plan's M0.3.
+    the lineage his rule names). **Depends on:** M1.12e; the spec-proposals plan's M0.3, and the rule task that
+    walk adds to this plan (Open Questions 17); without it the scenario can show the fork and
+    both lineages but not "John ends in the lineage his rule names".
   - **M1.5e B+7, departure against ban, dormancy as a Group act, re-entry** (`departure-vs-ban`,
     `dormancy-proposed-and-effected`, `re-entry`). **Depends on:** M1.5d. Rung 7 of the S2
     runbook ("not built", croft `CLAUDE.md`) is the same arc; if these scenarios need the
-    token-return code, that is a task this plan does not yet have (Open Questions 7).
+    token-return code, that is a task this plan does not yet have (Open Questions 5).
   **Call chain (all parts):** scenario runner → peers → the code of M1.9 to M1.15. **Wiring
   test:** the scenarios named. **Write-set:** the scenario files of each part (two or three).
   **Risks:** the largest scenario set in the plan; B+7 may hide unbuilt mechanism. **Done
@@ -729,14 +782,19 @@ RED-first.
     (`fold_derived.rs:983`) compared with the live derived state; export writes store, queue,
     projections and versions. **Wiring test:** `ffi/tests/session_pins.rs`
     `verify_integrity_reports_a_derived_table_that_was_tampered_with`. **Depends on:** M1.3;
-    M2.2. **Write-set:** `ffi/src/session.rs`; the `croft-peer` command file (path per M2.2);
+    test-rig M2.2, whose binary gains this subcommand here (the test-rig plan builds the binary
+    without it). **Write-set:** `ffi/src/session.rs`; the `croft-peer` command file (path per
+    M2.2);
     `ffi/tests/session_pins.rs`. **Risks:** an export holds private message text; it is written
     only where the person points it and the doc says so. **Done when:** as the test name says;
     verification: `cargo test -p croft-ffi --test session_pins verify_integrity`.
     **Validation:** narrow.
   - **M1.7b The round trip.** **Wiring test:** harness test `any-scenario-export-reimports`
     (D1): export after a scenario, import into a fresh store, same projections. **Depends on:**
-    M1.7a; D1. **Write-set:** the importer in the harness; its test. **Done when:** the round
+    M1.7a; D1. **Write-set:** the importer in the harness; its test. The export format is defined by M1.7a
+    and the importer is this plan's, living in the harness crate the test-rig plan builds (that
+    plan defines no format and no importer). Parent decision 6 item 5 has no other carrier; the
+    parent's index check records where it lands. **Done when:** the round
     trip holds for every scenario in the library; verification: the D1 command.
     **Validation:** narrow.
 - [ ] **M1.8 Format versioning** (decision 6 item 3). *Probe:* the `Hold` table and its layout
@@ -797,7 +855,7 @@ faults; peers survive a restart and find each other again; the first social APK 
   frames (X2 GAP: 1 of 815), so "outbox survives restart" is impossible without sync-on-connect;
   the swarm does not survive a restart and nothing rediscovers the peer (S2 l.276-278), which the
   spec's Mode 2 hides behind mDNS the client does not have. The protocol must define pull-on-
-  connect as the carriage-independent floor (decision 23's model 3) regardless of whether a
+  connect as the carriage-independent floor (true-up owner decision 23's model 3) regardless of whether a
   platform offers mDNS.
 
 **Tasks.**
@@ -829,15 +887,16 @@ faults; peers survive a restart and find each other again; the first social APK 
     with its reason. Nothing leaves the local network; the test asserts no relay or discovery
     host is contacted. **Done when:** as stated; verification: per D9. **Validation:** moderate.
   - **M2.1c Reconcile on `NeighborUp`; the floor said plainly.** **Call chain:** `NeighborUp`
-    → driver → M1.13c; the view carries "no path until you share a network, or a helper you
-    chose finds them" when true. **Wiring test:** driver test
+    → driver → M1.13c; the view carries the no-path state when true (a state, not a status word; the
+    sentence a person reads is the social-app plan's, A3 and A5a, and is not restated here). **Wiring test:** driver test
     `after_both_restart_the_held_message_is_delivered_without_re_pairing`. **Depends on:**
     M2.1b. **Write-set:** the driver source; its test;
     `ops/RUNBOOK-s2-two-device-sealed-chat.md` (lines 275-278, now false) with croft `CLAUDE.md`
     as one doc unit. **Done when:** as the test name says; verification: the driver's
     `cargo test`. **Validation:** moderate.
   - **M2.1d The scenarios.** `kill-both-restart`, `address-change-mid-conversation`, at T2 (D1),
-    with inverted twins. **Depends on:** M2.1c; D1. **Write-set:** two scenario files. **Done
+    with inverted twins. T2 only, the stated reason plan decision 31 asks for: a process kill, a
+    kept port and an address change are facts of real sockets, which T1 does not have. **Depends on:** M2.1c; D1. **Write-set:** two scenario files. **Done
     when:** both pass; verification: the D1 commands. **Validation:** moderate;
     `Verified (rung A, loopback)`.
 - [ ] **M2.4 Faults at N=2 and 7.** *Probe:* B0–B+5 under each MH fault alone and combined,
@@ -900,12 +959,14 @@ faults; peers survive a restart and find each other again; the first social APK 
     **Wiring test:** the walker fails when the row's pin names a test that does not exist.
     **Depends on:** M2.7a; D10. **Done when:** the walker is green and goes red with the pin
     renamed. **Validation:** narrow.
-  - **M2.7c The binding and the "remove" action.** **Call chain:** the people list (the
-    social-app plan's A3 owns the screen) → binding → M2.7a. **Wiring test:** a JVM journey
+  - **M2.7c The binding and the "remove" action.** **Call chain:** `SocialSurface` → binding →
+    M2.7a. By the ownership rule in § Phases this part lands the engine call and the journey
+    test first; the social-app plan's A3 then draws the people list and its "remove" on it. **Wiring test:** a JVM journey
     `` `removing a paired person stops their messages` ``. **Depends on:** M2.7a; D11.
     **Write-set:** `ffi/src/lib.rs`; the Kotlin surface file and journey test D11 names.
   - **M2.7d Scenario and phones.** `take-back` at T1 and T2 (D1); on both phones as part of
-    M2.6's run. **Depends on:** M2.7c; D1.
+    M2.6b's run, `[device: android x2]`. **Depends on:** M2.7c; the social-app plan's A3 (the
+    people list a person taps "remove" in; A3 itself depends on M2.7a to c only); D1.
   **Done when (c, d):** on a phone, after "remove", the other phone's next message does not
   appear and its sender is told why it was refused. **Validation:** moderate.
 - [ ] **M2.6 First release and the first two-phone absence run.** *Probe:* `social` built and
@@ -915,12 +976,27 @@ faults; peers survive a restart and find each other again; the first social APK 
   AND restart-and-recover (both apps force-stopped, relaunched, no re-pairing, the held message
   delivered) on one Wi-Fi, each state readable on screen and in `make logcat`; `Verified (rung
   A, two named devices, one Wi-Fi)`. *Gates:* M0.5, M2.1, M2.7, M1.16, MH.8.
-  *Phase fields (Pass 1).* **Call chain:** tag `croft-social-v0.1.0` → the release-path
+  *Phase fields (Pass 1; split in two at the cross-plan re-check).*
+  - **M2.6a Before the tag: the version and the "dev-only" wording.** **Changes:**
+    `android/social/build.gradle.kts` `versionName` confirmed equal to the tag (it reads
+    `0.1.0` today; the release-path plan's workflow refuses a tag that differs) and its line-1
+    "dev-only" comment corrected, with `android/settings.gradle.kts:25` (the two Gradle files,
+    one unit); croft `CLAUDE.md:74` and `README.md:87` (one doc unit); `CHANGELOG.md`. The
+    release-path plan hands this wording over because this release is what makes it false.
+    **Call chain / Wiring test:** none in code; the check is the release workflow's version
+    refusal on M2.6b's dry-run tag. **Depends on:** M0.5; M2.7c. **Done when:** no file calls
+    the social module dev-only and `versionName` equals the tag; verification:
+    `grep -rn 'dev-only' README.md CLAUDE.md android/settings.gradle.kts android/social/build.gradle.kts`
+    prints nothing, then `make gate`. **Validation:** narrow.
+  - **M2.6b The release and the run.** The fields below.
+  **Call chain:** tag `croft-social-v0.1.0` → the release-path
   plan's workflow → signed APK on the release page → both phones. **Wiring test:** none in
   code; the proof is the device run, recorded rung by rung in the runbook with dates, and the
-  certificate digest read back from the published APK. **Depends on:** M0.5, M2.1, M2.7, M1.16,
-  MH.8; a `testbed--` claim and the device queue. **Write-set:** `CHANGELOG.md` (the release
-  section); `ops/RUNBOOK-s2-two-device-sealed-chat.md` (the run); `.claude/DEPLOYED.md` is
+  certificate digest read back from the published APK. **Depends on:** M2.6a; M0.5, M2.1, M2.7 (through M2.7d), M1.16,
+  MH.8; the social-app plan's A3 on main; a `testbed--` claim and the device queue. The run's
+  "before" is the real-constraints plan's MR.0 baseline entry (the owner-witnessed run of
+  today's app): the runbook entry cites it and says what changed against it. **Write-set:**
+  `CHANGELOG.md` (the release section); `ops/RUNBOOK-s2-two-device-sealed-chat.md` (the run); `.claude/DEPLOYED.md` is
   regenerated by its script, not edited. **Risks:** a first install on phones that carry a
   debug-signed social build needs an uninstall, which wipes app data; said before the run. The
   three-day absence is by date change; the hour is real. **Done when:** both phones installed
@@ -1007,8 +1083,9 @@ the calling app's; the social app has no lifecycle code and its endpoint closes 
   *Phase fields (Pass 1).* Split in two: the task confirms three postures, and nothing in
   the family builds the third.
   - **M4.3a The posture mechanism.** A battery-exemption request and a foreground service
-    behind a setting, in the social app. **Call chain:** the setting (the social-app plan's A5
-    owns the screen) → a service declared in `android/social/src/main/AndroidManifest.xml` →
+    behind a setting, in the social app. **Call chain:** the setting (the social-app plan's A5a
+    owns the screen; by the ownership rule in § Phases the service, its wiring and its test land
+    here first) → a service declared in `android/social/src/main/AndroidManifest.xml` →
     the peer driver kept alive. **Wiring test:** a JVM test that the setting off starts no
     service and requests no exemption; on, it does. **Depends on:** M2.6; the owner's word
     (Open Questions 2); D11. **Write-set:** the manifest; the service class; its test (names per
@@ -1023,13 +1100,16 @@ the calling app's; the social app has no lifecycle code and its endpoint closes 
   Samsung on Wi-Fi. Leg 1: no helper (expected: no path; an interface address does not route
   across carrier NAT). Leg 2: our relay as a meeting point only, messages direct. Each leg is a
   helper row on the profile. n0's discovery service is not tested. `[device: android=pixel]`.
-  *Success:* both measurements recorded; "no path to this persona" shown only when true;
+  *Success:* both measurements recorded; the no-path sentence (the social-app plan's, "no path
+  to this person right now") shown only when true;
   `Measured (rung A, one carrier)`. *Gates:* M4.2; leg 2 needs M5.1's ADR.
   *Phase fields (Pass 1).* **Call chain:** none new for leg 1. Leg 2 runs the social
   transport with a relay as a meeting point, which is code the helpers plan's M5.1 builds, not
-  only its ADR (Open Questions 6). **Wiring test:** none; two measurements. **Depends on:**
+  only its ADR (Open Questions 4). As written this is a cycle: M4.7 depends on M4.4, and the
+  helpers plan gates M5.1 on M4.7. **Wiring test:** none; two measurements. **Depends on:**
   M4.2; leg 2 on M5.1; the Pixel (borrowed, the only cellular device); claim and queue.
-  **Write-set:** the runbook; the profile rows are the spec-proposals plan's. **Risks:** leg 1's
+  **Write-set:** the runbook; the profile rows for the two legs are the helpers plan's (its
+  M5.3, "profile rows per helper"), not the spec-proposals plan's as this line first said. **Risks:** leg 1's
   expected result is "no path"; the screen must say so only when it is true. **Done when:** both
   legs are recorded with carrier and date; verification: the runbook entries.
   **Validation:** broad; `Measured (rung A, one carrier)`.
@@ -1040,7 +1120,7 @@ the calling app's; the social app has no lifecycle code and its endpoint closes 
   stays `Modeled`. *Gates:* M4.2.
   *Phase fields (Pass 1).* **Call chain:** none new. **Wiring test:** none; a runbook rung.
   The laptop twin is `pair-absence-year` (M1.3e). **Depends on:** M4.2; dates the owner agrees
-  for the real-time run (Open Questions 8). **Write-set:** the runbook. **Risks:** a date
+  for the real-time run (Open Questions 6). **Write-set:** the runbook. **Risks:** a date
   change with automatic time off also moves certificate and token clocks on the phone; the run
   notes anything else that broke. **Done when:** a held message survives three date-changed
   days and a real power cycle, and one real-time run agrees; verification: the runbook
@@ -1051,10 +1131,12 @@ the calling app's; the social app has no lifecycle code and its endpoint closes 
   *Success:* `Verified (rung A; two phones and five headless laptop peers, named as such)`.
   *Gates:* M4.2, M2.5, M3.7.
   *Phase fields (Pass 1).* **Call chain:** none new. **Wiring test:** none; a runbook rung
-  over two phones and five `croft-peer` processes. **Depends on:** M4.2, M2.5, the identity
+  over two phones and five `croft-peer` processes. **Depends on:** M4.2, M2.5, the identity-and-pairing
   plan's M3.7 (the QR invite); claim and queue. **Write-set:** the runbook; the orchestrator
   configuration for five peers (D1). **Risks:** five laptop peers and two phones share one
-  Wi-Fi; the partition (MH.4) separates laptop peers only. **Done when:** B+3 to B+6 are shown
+  Wi-Fi; the partition (MH.4) separates laptop peers only. "B+6 fork shown on both screens with
+  each phone's follow rule" needs a follow rule in the engine and a fork screen in the app, and
+  neither has a builder until M0.3 is walked (Open Questions 17). **Done when:** B+3 to B+6 are shown
   with the fork on both phone screens, each following its own rule; verification: the runbook
   entry. **Validation:** broad;
   `Verified (rung A; two phones and five headless laptop peers, named as such)`.
@@ -1062,8 +1144,12 @@ the calling app's; the social app has no lifecycle code and its endpoint closes 
   *Phase fields (Pass 1).* **Call chain:** tag `croft-social-v0.3.0` → the release
   workflow → release page. **Wiring test:** none; the digest read-back and an install on both
   phones. **Depends on:** M4.2 to M4.6 (the task listed no gates; these are its real ones); the
-  identity plan's `croft-social-v0.2.0` published first, since the tags are in order.
-  **Write-set:** `CHANGELOG.md`; the runbook; `.claude/DEPLOYED.md` regenerated. **Done when:**
+  social-app plan's A5a (the posture setting's screen; A5b, the helper surfaces, belongs to the
+  helpers plan's release and is not needed here); the
+  identity-and-pairing plan's `croft-social-v0.2.0` (M3.6) published first, since the tags are in order.
+  **Write-set:** `CHANGELOG.md`; `android/social/build.gradle.kts` (`versionName` to `0.3.0`,
+  which the release workflow checks against the tag); the runbook. `.claude/DEPLOYED.md` is
+  regenerated, not edited. **Done when:**
   both phones run the published v0.3.0 with the posture setting; verification: the workflow run
   id and the runbook entry. **Validation:** external write and broad.
 
@@ -1085,7 +1171,8 @@ cellular legs measured; the multi-day hold; seven on the desk; `croft-social-v0.
   Outcome Summary at the top of this file (what each milestone's exit actually showed, with its
   tag, rung and stand-ins); Status rewritten; deferred work moved to `TODO.md` or the parent's
   open questions by name; the divergence-register row confirmed closed; `WIRE-REGISTER.md`
-  entries confirmed present for every format this plan added; the worktree removed; and a
+  entries confirmed present for every format this plan added; the worktree removed; the parent's family table State cell for this plan updated;
+  and a
   Discoveries list, each item answering "which pass should have caught this?". **Write-set:**
   this file; `TODO.md`; the parent plan's Learnings (a discovery PR). **Done when:** a reader
   of this file alone can say what runs, at which rung, and what was not run.
@@ -1101,10 +1188,12 @@ Owner-owned, to be walked one per message by the main session:
    request behind a setting that is off by default? M4.3 and M4.7 assume it; no task built it
    and `docs/PLATFORM-POSTURE.md` leaves it as the owner's question.
 3. **PHASE-GATED (M1.15a, M1.5a).** If D8 finds that a persona's ring cannot be expressed before
-   the identity plan's M3.1, does the ring work in M1 move behind M3, or does M1 build a
+   the identity-and-pairing plan's M3.1, does the ring work in M1 move behind M3, or does M1 build a
    minimal ring fact of its own? This changes the milestone order (parent decision 40).
-4. **PHASE-GATED (M4.4).** Leg 2 of the cellular run needs the helpers plan's relay path built
-   (M5.1), and M5 comes after M4. Does leg 2 move into M5, or does M5.1 come forward?
+4. **PHASE-GATED (M4.4); in the owner's walk now as P1-6.** Leg 2 of the cellular run needs the
+   helpers plan's relay path built (M5.1), and M5 comes after M4. Worse than an ordering slip:
+   M4.7 depends on M4.4, and the helpers plan gates M5.1 on M4.7, so as written neither can
+   finish. Does leg 2 move into M5, or does M5.1 come forward?
 5. **PHASE-GATED (M1.5e).** The M1 exit claims B+7 (departure against ban, dormancy, re-entry
    with a peer serving the group's state). The parent's ladder records the dormancy code as
    absent and peer serving as not started, and no task here builds them. Add tasks to M1, or
@@ -1122,16 +1211,35 @@ Owner-owned, to be walked one per message by the main session:
     announcement in the background? Recommendation carried: persisted address plus
     pull-on-connect is the floor every profile must have.
 
+15. **BLOCKING; in the owner's walk now as P1-1.** Which work may start before the parent plan
+    is ACCEPTED? This plan's header did not name the parent's acceptance while M1.9a depended
+    on it and M1.10 depended on nothing. Until answered, every task here waits on ACCEPTED.
+16. **BLOCKING for M1.9; in the owner's walk now as P1-8.** M1.9 gates on the test rig's exit.
+    That exit asks for a must-catch scenario for every invariant, and some of those invariants
+    are about code this plan builds (the queue, the status words, helpers). So MH cannot fully
+    exit before M1, and M1 cannot start before MH exits. Either the rig exits in stages (the
+    invariants checkable today first, the rest added by the M1 task that builds what they
+    check), or the gate here names specific rig tasks, not the whole exit.
+17. **PHASE-GATED (before M1.5d and M4.6).** The follow rules and the fork screen have no
+    builder. The spec-proposals plan's M0.3 hands them to "M1.5 and the social-app plan's fork
+    surface"; M1.5 here is scenarios only, and the social-app plan has no task that changes the
+    fork screen. After the M0.3 walk this plan gains the rule task and the social-app plan the
+    screen task. No task is invented before that walk.
+
 Between plans, for the main session to settle (not the owner's unless it says so):
 
-12. **PHASE-GATED (M1.3c).** The peer driver changes what `croft-peer` (test-rig M2.2) is built
-    on: M2.2 lands first, on the session and link directly, and is moved onto the driver at
-    M1.3c. Either plan can say so; neither does yet.
-13. **PHASE-GATED (M1.16).** M1.16 writes status strings into `android/social`, which the
-    social-app plan's A1 rebuilds and whose A2 draws the same words. One of the two must own
-    the Kotlin; the other cites it.
-14. **ADVISORY.** ADR numbers: the helpers plan reserves 0005; this plan adds three and takes
-    numbers at write time.
+12. **Settled 2026-12-21 (cross-plan re-check; decided by agent, for override).** The test-rig
+    plan builds `croft-peer` at M2.2 on the session and link directly; this plan moves it onto
+    the Rust peer driver at M1.3c. M1.7a adds the diagnostics subcommand to the same binary.
+    Both plans now say both halves.
+13. **Settled 2026-12-21 (cross-plan re-check; decided by agent, for override).** One ownership
+    rule for `android/social`, stated in § Phases and identically in the sibling plans: the
+    social-app plan owns layout, wording and composables; the sibling task owns the engine
+    call, the FFI surface and the journey test; where both touch one Kotlin file the sibling's
+    wiring lands first. It covers M1.16, M2.7c and M4.3a here.
+14. **Settled 2026-12-21 (cross-plan re-check).** ADR numbers: ADR-0005 belongs to the ACCEPTED
+    session-state plan, not the helpers plan as this line first said. No plan of the family names
+    an ADR number or a numbered filename; each takes the next free number at write time.
 
 Decided by agent (listed for override):
 
@@ -1147,6 +1255,22 @@ Decided by agent (listed for override):
 - Scenario names are fixed in this plan; their paths wait for D1, because the harness does not
   exist.
 - The header's "Waits on" now names MR and M5.1, because tasks already gated on them.
+- (Cross-plan re-check, rulings of the main session, each for override.) Dependencies on the
+  social-app plan are by lettered part: A3 depends on M2.7a to c, M2.7d and M2.6 depend on A3;
+  M4.7 depends on A5a only, because A5 as one task put M4.7 behind the helpers plan and the
+  helpers plan behind M4.7.
+- One ownership rule for `android/social` (§ Phases), because two plans each said the other
+  owned the Kotlin.
+- No ADR number is named, because ADR-0005 is the session-state plan's.
+- The spec-proposals plan's M0.1 is the authority for status words; screen sentences that are
+  not status words are the social-app plan's and are cited, not restated, because three
+  spellings of one sentence had already appeared.
+- This plan owns the executors its scenarios need, the `croft-peer` subcommand of M1.7a, the
+  export importer of M1.7b, and the re-pointing of the test-rig's stale-seal scenario (M1.14b),
+  because the test-rig plan names each as "the plan that first needs it".
+- M2.6 is split into M2.6a (version and "dev-only" wording) and M2.6b (release and run),
+  because the hand-overs from the release-path plan took its write-set past three files.
+- The build's worktree is `worktrees/delivery-engine`, because none was named.
 
 ## Review Log
 
@@ -1221,6 +1345,74 @@ forks were editing the other family plans during this pass.
 openmls behaviour was not read from library source (D5, D9, M1.10 carry it); the discovery
 experiment paths under M1's Grounding other than the five opened were not re-opened.
 
+### Pass 1: Gap-analysis step, cross-plan re-check — 2026-12-21
+
+Run in the session that wrote this plan (a fork of it), not a fresh context. Input: the fresh
+agent's cross-plan agreement check, worktree `grounding/review-2/K-cross-plan-agreement-check.md`
+(findings 1-28). Every finding naming this plan was opened here and on the other side (siblings
+read-only, cited by task id because they were being edited at the same time).
+
+**Found (confirmed):**
+- 2: M4.3a and M4.7 leaned on social-app A5 as one task, which also carries the helper surfaces.
+- 3: M4.4 leg 2 needs M5.1's code; M4.7 depends on M4.4; the helpers plan gates M5.1 on M4.7.
+- 4: M1.9 gates on the whole MH exit, which needs invariants about code M1 builds.
+- 5: "the identity plan" was used here for the identity-and-pairing plan (six places).
+- 6: the header omitted the parent's ACCEPTED; M1.9a named it; M1.10 named nothing.
+- 7: this plan said the helpers plan reserves ADR 0005; the session-state plan holds it.
+- 8: M2.6's gates did not name social-app A3; M2.7c read as needing A3's screen first.
+- 9: Open Questions 13 left ownership of the `android/social` Kotlin unsettled.
+- 11: "received on another device", a bare `delivered`, and two spellings of the no-path sentence.
+- 12: M1.5 said "no production code is expected" while M1.5d and M4.6 need a follow rule and a
+  fork screen nobody builds.
+- 13 (item 5), 16: M1.7b puts an importer in the harness and M1.7a a subcommand on `croft-peer`,
+  neither stated as a hand-off.
+- 14: the retag list was attributed to "the application pass (spec-proposals plan)"; that plan
+  has no such task.
+- 15: M4.4 gave the profile rows to the spec-proposals plan; the helpers plan's M5.3 owns them.
+- 17: no line here took MR.2's re-timing, MR.0's baseline, the "dev-only" wording, test-rig D3's
+  shared probe, or the stale-seal scenario's re-pointing.
+- 19: five wrong Open Questions numbers (M1.3c, Delivery shape and M4.4, M1.16, M1.5e, M4.5).
+- 20: M4.7 named no version file.
+- 21: the executors "built by the task that first needs it" were claimed by no task here.
+- 22: "decision 23's model 3" is the true-up's owner decision 23; M1.13 cited plan decision 26
+  (the rig) where 22 (the ring's tags) is meant.
+- 23: decision 24's group names M1.16 as well as the first five.
+- 24: M2.1d and M1.12c run at T2 only with no stated reason (plan decision 31 asks for one).
+- 26: no build worktree was named. 18, in part: M2.7d carried no device tag.
+
+**Refuted or no change here:**
+- 10: this plan's "§6.7 is not re-tagged from this table" stands. No parent decision row says
+  otherwise (row 22 is about the ring's tags); the parent's line is the side to correct.
+- 11, in part: test function names that abbreviate a status (`..._received_on_another_device`)
+  are identifiers, not status words, and stay.
+
+**Left for the owner (stated and tagged, not resolved):** 3 (Open Questions 4, walk item P1-6);
+4 (Open Questions 16, P1-8); 6 (Open Questions 15, P1-1); 12 (Open Questions 17, after the M0.3
+walk).
+
+**Concurrency:** no change; still sequential.
+
+**Changed:**
+- Header "Waits on"; the sibling's name throughout; ADR wording in Documentation Impact and
+  Open Questions 14; the application pass named as the `drystone-apply` feature's work.
+- § Phases gains three standing notes: cross-plan discovery cites, executors, and the
+  `android/social` ownership rule. D1 lists missing executors.
+- M1.9a/b, M1.10, M1.13 header and M1.13c, M1.3c, M1.15, M1.16, M1.5 preamble and M1.5d,
+  M1.12c, M1.14 (now a and b), M1.7a/b, M2.1c/d, M2.7c/d, M2.6 (now a and b), M4.3a, M4.4, M4.5,
+  M4.6, M4.7, MC.
+- Open Questions: 4 restated as a cycle; 12, 13, 14 settled; 15, 16, 17 added. Question
+  numbers kept; new ones appended so no cite moved.
+- Documentation Impact: SHARED-CODE row, the "dev-only" files.
+
+**Confirmed:**
+- Release tag order, the task ids of every sibling gate, and plan-decision citations other than
+  the two corrected.
+- Row 24's group, row 31's rule and true-up owner decisions 15, 21, 23, 26 were read on
+  2026-12-21 and match what the corrected lines now say.
+
+**Could not settle:** whether "T1 and T2 or a stated reason" is also owed by scenario-free
+tasks (M1.10, M1.8); left for Pass 2.
+
 ## Execution Log
 
 Empty. Nothing is started.
@@ -1240,13 +1432,16 @@ Paste: `/phase-plan pass2 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-a
   default; two cellular legs; the prerequisites first; stable port plus local announcement; the
   hotspot rung; take-back before the first release; bounds). Task ids are kept; parts are
   lettered.
-- **Open items:** Open Questions 1-14; D1-D11.
+- **Open items:** Open Questions 1-11 and 15-17 (12-14 settled); D1-D11. In the owner's walk
+  now: 4 (P1-6), 5 (P1-5), 3 (P1-7), 15 (P1-1), 16 (P1-8).
 - **Risk targets for Pass 2, in order:** (1) M1.9b: is one "empty slot" rule sound when the
   slot key has no group, and do live fold and rebuild agree; (2) the peer driver (M1.3c): is it
   the right seam, and does it leave the test-rig's `croft-peer` coherent; (3) M1.11d and D4: a
   returning client draining missed commits with no meer; (4) the `FoldContext` unit counted as
   one write-set entry; (5) the M1 exit's B+7 claim; (6) M1.15 with no ring type in the client;
-  (7) whether any wiring test named here would pass with its feature unwired.
+  (7) whether any wiring test named here would pass with its feature unwired; (8) the
+  cross-plan rulings of 2026-12-21 (part-level dependencies on the social-app plan, the
+  `android/social` ownership rule, M2.6a/b), which no fresh reader has seen.
 - **Pass 2 deliverable:** three lens reviews (outcome and failure walk; outward consistency
   with the parent and siblings; facts against code), every claim re-checked by the main
   session, findings folded in, and a `Pass 2: Independent review` entry. **Done when:** no
