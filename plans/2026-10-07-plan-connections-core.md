@@ -3,13 +3,15 @@
 **Status:** DRAFT, PARKED 2026-10-27 (owner) — landed as the plan of record so it is not an
 open PR; the owner's attention is on the Drystone protocol docs first. Pass 1 (croftc-06).
 The three framing decisions are the owner's, made 2026-10-07 (see *Decisions*); nothing
-below them is reviewed. **Before Phase 0:** an owner review pass and answers to the seven
-*Open Questions* still open (1, 3, 4, 5, 7, 8 and 9; question 2 was closed by events and
-question 6 was answered 2026-12-21). Questions 8 and 9 are BLOCKING. **No code before review.**
+below them is reviewed. **Before Phase 0:** an owner review pass and answers to the nine
+*Open Questions* still open (1, 3, 4, 5, 7, 8, 9, 10 and 11; question 2 was closed by events
+and question 6 was answered 2026-12-21). Questions 8 and 9 are BLOCKING. **No code before review.**
 **Pass 1 and its gap-analysis step done 2026-12-21** (the skill's structure added and every
 fact re-checked against today's code; see the Review Log), **and the walk answers applied the
-same day**. **Pass 2 done 2026-12-21; next Pass 3.** Still PARKED: neither the re-check, the
-answers nor the independent review restarts anything.
+same day**. **Pass 2 done 2026-12-21. Pass 3 done 2026-12-21: not confirmed ready** (it is
+PARKED, and questions 8 and 9 are open; the Pass 3 entry in the Review Log says what would
+have to be true to revive it). Still PARKED: neither the re-check, the answers, the
+independent review nor the quality gates restarts anything.
 
 **What this plan waits on (owner, 2026-12-21).** Two things, both the owner's word. First, the
 un-park. Second, the parent plan's ACCEPTED: asked what may start before the parent
@@ -169,7 +171,8 @@ under croft-stack `relay/source/crates/croft-relay-admit/`. Bases: croft `origin
 `a5a154f`; croft-stack `origin/main` `96027e3` (items 1 to 5 were first read at `e53538e`;
 `git diff --stat e53538e 96027e3` over the admit crate, `relay/source/Cargo.toml`, the
 toolchain pin and the matrix is empty, and `.github/workflows/gate.yml` did change); connect
-`00855fa`. Items 17 to 22 were added by Pass 2.
+`00855fa`. Items 17 to 22 were added by Pass 2, items 23 to 27 by Pass 3 (same bases,
+re-read with `git rev-parse origin/main` in each repo; nothing moved since Pass 2).
 
 1. **Toolchains differ.** croft `rust-toolchain.toml` pins `channel = "1.97.1"`; croft-stack
    `relay/source/rust-toolchain.toml:5` pins `1.94.1` (its `broker/` pins `1.86.0`, not
@@ -319,12 +322,80 @@ toolchain pin and the matrix is empty, and `.github/workflows/gate.yml` did chan
     a row per pin. Check 47c is in `CroftC/.claude/bin/shared-code.sh:121`, run from
     `workspace-audit.sh:1331`. `gh repo view`: croft PUBLIC, croft-stack PRIVATE.
     `.coordination/claims/` holds only `README.md`.
+23. **What the 2026-09-24 admit release did, read in full (P0.8's reading half).**
+    croft-stack `sessions/2026-09-24-crypto-majors-v0.2.1.md`: the staging run that day was
+    the *relay* on 8444 (`:18`, `:39–46`, `:66–68`); the admit candidate ran nowhere before
+    the production converge, which fetched, extracted and stamped it (`:51–54`). So the
+    last admit release was rehearsed by its tests and its release build only. The converge
+    command is `ansible-playbook site.yml` from croft-stack `ansible/`, and the dry run is
+    the same with `--check --diff` (`ansible/README.md:13,51`; the session `:39,47,51`);
+    in this shell Ansible needs `< /dev/null > <log> 2>&1` (`:31–32`). Under `--check` the
+    extract, the stamp and the restart are skipped by design, so "the dry run therefore
+    cannot show the restarts; the pin diff is the evidence of what will change" (`:47–50`;
+    the role, `ansible/roles/tenants/tasks/main.yml:72`). What was read back on the box
+    afterwards: the `.installed-<version>` stamp, the binary's sha256 against the
+    tarball's, the unit's active-since time, loopback `:8401/healthz` 200 (`:70–75`). The
+    proof of 2026-09-25 that "the new admit minted" was a **camping pass** from
+    `/campToken` (`:93–112`), not a call token from `/grantCall`: it never passed through
+    the matcher this plan moves. admit's log filter is `RUST_LOG` if set, else `info`
+    (`src/main.rs:353–354`); no `RUST_LOG` is set for the unit (`git grep` over `services`
+    and `ansible`: 0 hits), so a mint (`debug`, `src/mint.rs:335`; a camp mint,
+    `src/camp.rs:203`) is invisible without a change to the unit's environment. The two
+    binaries share one workspace version and "their tags are independent on purpose …
+    released on their own clocks" (`release-admit.yml:13–16`): an admit-only release is
+    allowed, and the relay's next tag then takes whatever version the workspace has by
+    then. The one recorded local admit (croft `ops/RUNBOOK-two-device-call-test.md:296–299`,
+    2026-08-21) ran with a `--keygen` throwaway key against the *production* relay in open
+    mode; no record shows a local admit holding the staging key and minting for 8444.
+24. **Rolling a tenant back by reverting its pins is skipped by the unpack marker.** Read
+    from the role, not observed on the box. The extract task carries `creates:
+    /opt/<name>/current/.installed-<binary_version>` (`ansible/roles/tenants/tasks/main.yml:57–62`)
+    and "the old `.installed-0.2.0` stamps remain beside the new ones (the role adds,
+    never removes)" (the 2026-09-24 session `:77`). So after a newer admit is deployed,
+    `/opt/croft-admit/current/.installed-0.2.1` is still there; restoring the 0.2.1 pins
+    and converging finds the marker, skips the extract, restarts nothing, and reports
+    `ok` with the newer binary still running. The restart handler restarts only the
+    tenants whose own item changed (`handlers/main.yml`, since 2026-12-21). croft-stack's
+    one written rollback, `relay/deploy/ROLLBACK.md`, is for the relay.
+25. **The macOS shell dials without asking anything (P0.5, resolved by reading).**
+    `shell/apple/Sources/CroftCall/ContentView.swift:82–83` takes "handle or DID" and
+    "device" in two text fields; `shell/apple/Sources/CroftCallKit/CallController.swift:54–59`
+    (`dial(who:device:)`) passes them straight to `session.dial`. Nothing between the
+    field and the dial reads a grant or a verdict, and the shared session says of dial
+    tokens "this session mints no dial token yet; dialling tokenless"
+    (`ports/call-session/src/steps.rs:444`). The call site where a verdict would be read
+    is `CallController.dial`; there is no surface that shows one. See Open Question 10.
+26. **Where a Rust source lookup could live (P0.6's reading half).** croft `ports/` holds
+    `call-session`, `call-transport-iroh`, `keylayer-openmls`, `store-redb`,
+    `transport-iroh`. The only atproto client is `ports/call-session/src/atproto.rs`:
+    synchronous (`reqwest::blocking`, `:36–42`), with handle and PDS resolution, sessions,
+    service auth, record get/put/delete, `list_endpoints` and `camp_token`; it has no
+    `getRelationships` call and no follow read. Its consumers are `bin/croft-arc` and the
+    macOS shell. admit's lookup is async on its own client (`src/resolver.rs:168–187`) in
+    another repository; Android's is Kotlin behind its `Http` port. No one Rust port could
+    serve all three without admit taking a blocking client or the phones taking admit's.
+27. **Tools and test homes the tasks name.** `cargo mutants --version` under the pinned
+    toolchain: `cargo-mutants 27.1.0`; croft's last recorded round is `ops/JOURNAL.md:689–716`.
+    Toolchains `1.94.1` and `1.97.1` are both installed (`ls ~/.rustup/toolchains`).
+    `core/chat-core/tests/` does not exist (the crate's tests are inline), so C6b's test
+    file is the directory's first. `core/call-core/tests/` holds `camp_rows.rs`,
+    `dial_rows.rs`, `rebind_rows.rs` and `enforcement_matrix.rs`, the pattern C2a's
+    `grant_rows.rs` follows. `ONE_SIDED_ROWS` is 13 (`enforcement_matrix.rs:18`).
+    `workflow/CallabilityJourneyTest.kt` has six journeys, none with a failing lookup;
+    `workflow/FixtureExchange.kt` routes through a mock web server and returns chosen
+    status codes (`:116`, `:352–354`). `CroftC/.claude/TESTBED.md` registers
+    `test_user2` as "the caller identity for mutuals/OAuth" (`:30`) and names no mutual
+    pair, no one-way pair and no account holding a mutuals grant; croft's two-device
+    runbook has no line containing "mutual".
 
 **Not observed live, carried as risks:** what `getRelationships` returns for blocked,
 deactivated and not-found actors (P0.4); a croft-stack CI fetch of a croft git dependency
 (P0.2); either core under 1.94.1 or built for `x86_64-unknown-linux-musl` (P0.1); what the
 Android card shows on a malformed `expires.at` (P0.3); whether the test rig's local admit
-can run a candidate build against the staging relay (P0.8).
+can run a candidate build against the staging relay (P0.8); a rollback of a tenant to an
+earlier version on the box (Verified Assumption 24 is read from the role); which test
+accounts are mutual, which follow one way, and which holds a mutuals grant (P0.8); what a
+phone and the relay each record when a call token is minted and used (P0.8).
 
 ## Delivery shape
 
@@ -333,12 +404,9 @@ can run a candidate build against the staging relay (P0.8).
   opened without asking, merged on the owner's word. croft-stack: one PR each for C3d, C3e,
   C3a, C3f and C3g, plus its file of C3h. The workspace layer (`CroftC/.claude/`) takes one
   PR for C3b and one for C4d; connect takes one for its file of C3h and one for C4d.
-- **Merge order.** C1a → C1b → C2a → C2b on croft `main` first. Then in croft-stack: C3d
-  (the workflows stop reading the first `rev`) → C3e (the resolver reports both directions)
-  → C3a (pins the croft rev that contains C2b, and `mint.rs` calls the core) → C3f (the
-  local matcher is deleted) → C3b and C3h (the records) → C3g (the release is cut) → C3c
-  (the deploy). Only then C4 (server first: a matcher change reaches admit before any
-  client relies on it).
+- **Merge order.** C1a → C1b → C2a → C2b on croft `main` first. Then C3's eight parts, in
+  the one order stated under the C3 heading (the only place it is stated). Only then C4
+  (server first: a matcher change reaches admit before any client relies on it).
 - **Gates.** croft: `make gate` with the pinned toolchain resolved explicitly
   (`PATH="$HOME/.rustup/toolchains/1.97.1-aarch64-apple-darwin/bin:$PATH"`), and CI's `gate`,
   `core-purity`, `ports-and-ffi`, `shell-apple`, `security / deps`, `security / secrets`.
@@ -348,10 +416,12 @@ can run a candidate build against the staging relay (P0.8).
   that runs `cargo test --locked` (Verified Assumption 18). The local commands in C3 use
   `--locked`, which is stricter than the gate.
 - **Manual steps.** C3g pushes a `croft-admit-v*` tag, which starts the release build. C3c
-  is a deploy: Ansible out of croft-stack, production only on the owner's authorization
-  (`DEPLOYMENT.md` rule 4), with a claim file `croft-stack--admit-pin`, and the new tarball
-  placed on the box by hand first (the releases are private). What rehearses an admit
-  change before production is Open Question 9: the box has no staging admit.
+  is a deploy: `ansible-playbook site.yml` from croft-stack `ansible/` (Verified Assumption
+  23), production only on the owner's authorization (`DEPLOYMENT.md` rule 4), with a claim
+  file `croft-stack--admit-pin`, and the new tarball placed on the box by hand first (the
+  releases are private). What rehearses an admit change before production is Open
+  Question 9: the box has no staging admit, and the last admit release had no rehearsal
+  beyond its tests.
 - **No client release.** This plan cuts no app release. Phones in the field on v0.5.0 keep
   the Kotlin check after C4 lands; only a build from `main` carries the shared rule, and
   the release that carries it is the owner's cut, outside this plan.
@@ -361,22 +431,41 @@ can run a candidate build against the staging relay (P0.8).
   identity with it (`TESTBED.md` § Devices).
 - **Calendar.** None. The plan is PARKED; it restarts only on the owner's word, and not
   before the parent plan is ACCEPTED (the header's "What this plan waits on").
-- **Rollback.** C1–C2 are additive and revert by reverting the merge. C3 rolls back by
-  restoring the three previous pin values (`binary_version`, `binary_url`, `binary_sha256`
-  for 0.2.1, `all.yml:50–52`) and converging; that needs the 0.2.1 tarball still on the box,
-  which C3c confirms before it deploys. **Trigger:** after the production converge, a
-  refusal of the known mutual test pair, or any 5xx from `/grantCall` that is not the
-  deliberate outage case, orders the rollback without further diagnosis. The exact converge
-  command is read from croft-stack's deploy docs when C3c is planned in detail, not assumed
-  here. C4 reverts by reverting the merge; no release is cut by this plan.
+- **Rollback.** C1–C2 are additive and revert by reverting the merge. C3 rolls back in
+  three steps, and the middle one is easy to miss: (1) restore the three previous pin
+  values (`binary_version`, `binary_url`, `binary_sha256` for 0.2.1, `all.yml:50–52`);
+  (2) on the box, remove `/opt/croft-admit/current/.installed-0.2.1`, because the role
+  skips the extract while that marker exists and the converge would then report `ok` with
+  the new binary still running (Verified Assumption 24); (3) `ansible-playbook site.yml`,
+  then read back that the running binary's sha256 is the one recorded before the deploy.
+  It needs the 0.2.1 tarball still on the box, which C3c confirms before it deploys. Step
+  (2) is a hand change to a shared host and step (3) is a production converge: both are
+  covered by the owner's authorization for C3c only if that authorization says so (Open
+  Question 11). The rollback is rehearsed nowhere; until it has been run once it is a
+  written procedure, not a proven one.
+  **Trigger** (a Pass 2 agent decision, tightened by Pass 3, for the owner's override in
+  Open Question 11). It is armed only after the baseline in C3c has been read on 0.2.1 in
+  the same sitting; without a baseline a refusal says nothing about the new build. Any one
+  of these orders the rollback with no diagnosis first:
+  - the `croft-admit` unit is not active, or restarts, after the converge;
+  - `/grantCall` answers 500, or any 5xx other than the 503 `unavailable` the matrix pins;
+  - the mutual pair that was minted for on 0.2.1 minutes earlier is refused with an
+    authorization answer (`cap_mismatch` or any reason other than `unavailable`);
+  - the one-way follower is minted a token.
+  One case takes one read first, because a rollback cannot fix it: a 503 `unavailable`
+  for the mutual pair. That is also what a real AppView outage looks like (matrix row
+  `:57`). The same `getRelationships` request is made from the laptop; if the AppView
+  answers and admit still says `unavailable`, roll back; if the AppView itself fails, it
+  is the outage row, the deploy is held as not yet observed, and the pair is tried again.
+  The trigger stays armed until both observations in C3c are read. C4 reverts by
+  reverting the merge; no release is cut by this plan.
 
 ## Concurrency Map
 
 All phases sequential: each phase consumes what the one before it added (C2 reads C1's
 `Verdict`, C3 pins the rev C2 produced, C4 exposes what C3 has already put in production, C6
-extends C1's module), and C3–C4 cross a deploy boundary that must not be raced. Inside C3 the
-parts run in the order C3d, C3e, C3a, C3f, C3b, C3h, C3g, C3c (the letters record when a part
-was written, not when it runs).
+extends C1's module), and C3–C4 cross a deploy boundary that must not be raced. C3's parts
+do not run in letter order; their one order is stated under the C3 heading.
 
 Neighbours, re-read 2026-12-21:
 
@@ -416,8 +505,30 @@ Neighbours, re-read 2026-12-21:
 
 ## Phases
 
-Every phase is RED first. Verification commands for croft assume
-`cd /…/croft` and the pinned toolchain on `PATH`; for admit, `cd croft-stack/relay/source`.
+Every phase is RED first: the named test is written, run, and seen to fail for the stated
+reason before the code it tests is written, and the failing output is quoted in the
+Execution Log. Verification commands for croft assume `cd` into the croft worktree with
+`PATH="$HOME/.rustup/toolchains/1.97.1-aarch64-apple-darwin/bin:$PATH"`; for admit, `cd`
+into croft-stack `relay/source` with the `1.94.1` toolchain first on `PATH` the same way
+(bare `cargo` is Homebrew's on this machine; each repo is entered, never reached with
+`--manifest-path`).
+
+**Expected values come from outside the code under change.** The rows of C1a and C2a are
+P0.3's table (three engines read by hand) and admit's existing tests; no row's expected
+answer is produced by running the port.
+
+**Mutation rounds** (C1a, C2a, C3e, C6a): after green and after the green state is
+committed, `cargo mutants` on the changed file in a detached scratch worktree with no
+`CARGO_TARGET_DIR` override; every survivor is written into the Execution Log as
+*equivalent* or *real gap*, and a real gap gets a row before the part is called done.
+
+**Checkpoints, where the system is verified whole before going on.** (1) After C2b: croft
+`make gate` and CI green on `main`; nothing outside croft has changed. (2) After C3f: from
+`relay/source`, `cargo test --locked` and the croft-stack gate green on `main`; the build
+holds one matcher. (3) After C3g: a released asset whose checksum was read. (4) After C3c:
+the read-back and both observations. (5) After C4b: `make gate`; then C4d on hardware. A
+failure at a checkpoint belongs to the part named just before it; no part starts until
+the checkpoint before it is green.
 
 ### Phase 0 — Discovery (no production code)
 
@@ -460,8 +571,12 @@ Every phase is RED first. Verification commands for croft assume
   - **Success criteria:** raw response bodies for each case, committed as fixtures; a yes/no
     on whether `Verdict` needs a `Blocked` arm.
   - **Disposition:** keep-as-fixture.
-- [ ] **P0.5 What does "the macOS shell uses the same" mean, given it has no callability
-  surface today?** (Verified Assumption 12.)
+- [x] **P0.5 What does "the macOS shell uses the same" mean, given it has no callability
+  surface today?** (Verified Assumption 12.) **Resolved by reading in Pass 3, 2026-12-21:**
+  the call site is `CallController.dial(who:device:)`, nothing is asked before the dial,
+  and no surface shows a verdict (Verified Assumption 25). Under this task's own success
+  criteria that makes C4c "add the pre-check", which is a product question: Open
+  Question 10. The fields below are kept as the record of what was asked.
   - **Probe:** read `shell/apple/Sources/CroftCallKit/CallController.swift` and
     `ContentView.swift` for how a callee is entered and whether anything is asked before dial.
   - **Success criteria:** a named call site where the verdict would be read, or the statement
@@ -470,7 +585,13 @@ Every phase is RED first. Verification commands for croft assume
   - **Disposition:** throwaway.
 - [ ] **P0.6 Where do the Rust source ports live?** The diagram shows an AppView source
   (C1) and a PDS source (C5), but the only Rust AppView lookup today is admit's own
-  `resolver.rs:168`, and Android's is Kotlin.
+  `resolver.rs:168`, and Android's is Kotlin. **Half resolved by reading in Pass 3
+  (Verified Assumption 26):** for the AppView source the answer is the second one below,
+  each consumer keeps its own lookup and only produces `Edge`s, which is what C3e and C4b
+  are already written to do; no new croft `ports/` crate is added for it. **Still open,
+  and the part C5 waits on:** which consumer carries the PDS source for the measurement
+  (admit is where call time is spent), and whether measuring "on real accounts" needs a
+  build of admit running somewhere, which would be a second release or a local run.
   - **Probe:** read `ports/` in croft and `resolver.rs` in admit; list which consumer would
     call a shared Rust port and whether it would need async and a HTTP client the core
     workspace does not carry.
@@ -493,7 +614,22 @@ Every phase is RED first. Verification commands for croft assume
     and dependency list are restated from the answer.
   - **Disposition:** throwaway. Decides C2a's dependencies and C3f's deletions.
 - [ ] **P0.8 How is a candidate admit rehearsed, released and observed?** (Verified
-  Assumptions 20 and 21.)
+  Assumptions 20 and 21.) **The reading half was done in Pass 3 (Verified Assumption
+  23):** the last admit release was not rehearsed anywhere before production; the
+  converge and dry-run commands are known; admit shows no mint at its log filter and
+  making one visible is a change to the unit's environment; an admit-only release is
+  allowed by the workflows. **What is left needs a run or a live read, so it stays a
+  task:** (a) start the candidate admit on the laptop with the staging mint key and mint
+  for the relay on 8444, or record the exact refusal; (b) name, by a read-only
+  `getRelationships` and `listRecords` on the test accounts in `TESTBED.md`, one pair
+  that is mutual, one that follows one way, and the account whose grant uses the
+  mutuals matcher; if any of the three does not exist, creating it is a write to those
+  accounts' repositories and comes back as an owner question, not a step taken here;
+  (c) dial once with a mutuals grant on today's production and record, verbatim, the
+  line the calling phone logs when `/grantCall` answers 200, the line it logs on a
+  refusal (`MainViewModel.kt:294`, "dial refused: …", is the candidate), and whether
+  the relay's journal shows a line for the call token. C3c's observations are written
+  from (b) and (c) and are not final until this task has run.
   - **Probe:** read croft-stack `sessions/2026-09-24-crypto-majors-v0.2.1.md` in full, the
     release runbook it cites and `CroftC/.claude/TESTBED.md:50–60,108` for: whether the
     candidate admit binary was run anywhere before production on 2026-09-24; how the test
@@ -528,13 +664,37 @@ Mutation round after green (`cargo mutants`, detached scratch worktree).
 - **Write-set:** `core/social-tree-core/src/connections.rs` (new),
   `core/social-tree-core/src/lib.rs` (the `pub mod` line),
   `core/social-tree-core/tests/connections_table.rs` (new, with P0.3's rows).
+- **Test first, and the rows it must hold.** `connections_table.rs` is written and seen
+  to fail to compile (no `connections` module) before `connections.rs` exists. One row
+  each, by name, expected answers from P0.3 and P0.4:
+  - both edges present → `Mutual`;
+  - only a→b → `OneWay` naming that direction; only b→a → `OneWay` naming the other
+    (two rows, so swapping the directions fails one of them);
+  - the lookup was made and returned no edge → `Neither`;
+  - the lookup could not be made → `Unknown` carrying the reason, and never `Neither`;
+  - the same pair asked in the other order (`mutual(b, a, …)`) gives the mirrored answer;
+  - an edge between a and a third subject does not count toward a and b;
+  - a duplicate of one edge is still one-way, not mutual;
+  - a↔b where one edge is marked `AppView` and the other `Pds` → `Mutual`, both sources
+    readable from the verdict's evidence (D1);
+  - `a == b` → the answer P0.3's table records for a person asking about themself;
+  - if P0.4 says a `Blocked` arm is needed, its rows, from P0.4's raw responses.
+  The input must be able to say "could not ask": an empty edge list cannot tell "asked,
+  none" from "not asked". So `mutual` takes the outcome of the lookup (edges, or a
+  failure with its reason), not a bare edge list; the signature in *Approach* is a
+  sketch and this row fixes it.
+- **Logging:** none; the module is pure and has no clock or I/O. The reason inside
+  `Unknown` is what a caller logs.
 - **Risks:** an orphan module if C2a slips; `Unknown` collapsing into `Neither` under a
   refactor (the mutation round is the check).
-- **Done when:** (behavioural) given a set of edges, the module answers Mutual, OneWay with
-  its direction, Neither, or Unknown with a reason, and never answers Neither when a lookup
-  was not possible; (verification) `cargo test -p social-tree-core --test connections_table`
-  and `cargo check -p social-tree-core --target wasm32-unknown-unknown`.
-- **Validation:** narrow. Table test plus a `cargo mutants` round with survivors triaged.
+- **Done when:** (behavioural) given the outcome of a lookup, the module answers Mutual,
+  OneWay with its direction, Neither, or Unknown with a reason, and never answers Neither
+  when a lookup was not possible; (verification) `cargo test -p social-tree-core --test
+  connections_table` and `cargo check -p social-tree-core --target wasm32-unknown-unknown`.
+  This verification runs the module alone, because it has no entry point yet; the command
+  that runs it through an entry point is C2a's, then C3a's.
+- **Validation:** narrow. Table test, then the mutation round on `connections.rs`
+  (Phases intro) with every survivor triaged in the Execution Log.
 
 **C1b — the record.**
 - **Call chain:** not code.
@@ -571,6 +731,26 @@ answer requires joins the write-set of C2a (splitting it if that passes three fi
 - **Write-set:** `core/call-core/src/grant.rs` (new), `core/call-core/src/lib.rs` and
   `core/call-core/Cargo.toml` with croft's `Cargo.lock` (the module line and the
   dependencies, one unit), `core/call-core/tests/grant_rows.rs` (new).
+- **Test first, and the rows it must hold.** `grant_rows.rs` is written and seen to fail
+  to compile before `grant.rs` exists. Beside the wiring row above, one named row for each
+  branch admit has today (`caps.rs:318–360`), with its edge, so that a one-line change to
+  the port fails a row:
+  - mutuals grant with an identity proof: `Mutual` admits; `OneWay` in each direction
+    refuses; `Neither` refuses; `Unknown` gives the answer to Open Question 1;
+  - mutuals grant with a ticket proof refuses (a proof of the wrong kind never admits);
+  - registered-callers grant: a listed DID admits; an unlisted DID refuses; a DID that
+    differs from a listed one only by letter case, or by a trailing character, refuses;
+    an empty list refuses;
+  - ticket grant: the right secret admits; a wrong secret refuses; an empty secret
+    refuses; an identity proof against a ticket grant refuses;
+  - an unknown matcher refuses;
+  - and, for whichever rules P0.7 moves into the core: `expires.at` one second in the
+    future holds, exactly now holds (admit compares `now <= at`), one second past fails,
+    unparseable fails; `maxUses n` holds at `n - 1` prior uses and fails at `n`;
+    `burnOnSuccess` holds at 0 and fails at 1; an unknown rule fails; an empty rule list
+    holds.
+  Dates in rows are built from the row's own `now`, never written as calendar dates.
+- **Logging:** none in the core. The refusal reason is a value the caller logs (C3a, C4b).
 - **Risks:** `call-core` gains its first dependency (today it has none) and must stay
   wasm32-clean; if P0.7 moves parsing and hashing in, it also gains `serde`, `sha2` and
   `time`, each of which must be wasm32-clean; a port that "improves" a fail-closed choice.
@@ -578,7 +758,8 @@ answer requires joins the write-set of C2a (splitting it if that passes three fi
   every row of the P0.3 table, with the same answers admit gives today; (verification)
   `cargo test -p call-core --test grant_rows` and
   `cargo check -p call-core --target wasm32-unknown-unknown`.
-- **Validation:** narrow, plus a `cargo mutants` round.
+- **Validation:** narrow, then the mutation round on `grant.rs` (Phases intro). This
+  verification still has no production entry point above it; that is C3a's.
 
 **C2b — the matrix.**
 - **Call chain:** `core/call-core/tests/enforcement_matrix.rs` walks
@@ -594,7 +775,9 @@ answer requires joins the write-set of C2a (splitting it if that passes three fi
   `CHANGELOG.md`.
 - **Risks:** croft's matrix has no mutuals row today (`grep -i mutual`: 0 hits), so these are
   new rows, not edits; the walker alone would not notice a missing row, which is why the
-  named test is added.
+  named test is added. The new rows carry a `RUST:` pin and no `PIN:`, so
+  `one_sided_rows_only_shrink` (count 13) is unaffected; if a row is given a Kotlin `PIN:`
+  as well in C4b, the count still does not move.
 - **Done when:** (behavioural) the client half of the mutuals rule is a pinned, meta-gated
   row; (verification) `cargo test -p call-core --test enforcement_matrix`.
 - **Validation:** narrow.
@@ -613,8 +796,17 @@ build-time). The bump rule is written down: a croft rev bump in croft-stack is a
 any client relies on it** (server-first, as the contract's own ordering). Deploy:
 production is owner-authorized; what rehearses the candidate first is Open Question 9.
 
-The parts run in this order: C3d, C3e, C3a, C3f, C3b, C3h, C3g, C3c. Paths without a repo
-are under croft-stack `relay/source/crates/croft-relay-admit/`.
+**The run order, stated here and nowhere else: C3d, C3e, C3a, C3f, C3b, C3h, C3g, C3c.**
+The parts are written below in that order. The letters record when a part was written,
+not when it runs. Why this order: C3d first, so the workflows stop taking the first `rev`
+in the manifest as the CISS pin before a second `rev` exists; C3e next, so the resolver
+can say which way a follow runs before anything needs two edges; C3a then pins the croft
+rev that contains C2b and makes `mint.rs` call the core; C3f deletes the local matcher,
+which cannot happen while `mint.rs` uses it; C3b and C3h write the records of an edge
+that now exists (C3h after C3b, and after C3f, because it re-points the contract at a
+file that has just lost its matcher); C3g cuts the release from a tree that holds one
+matcher; C3c deploys what C3g released. Each part merges before the next starts. Paths
+without a repo are under croft-stack `relay/source/crates/croft-relay-admit/`.
 
 **C3d — the workflows read the CISS pin by name.**
 - **Call chain:** a pull request to croft-stack → `gate.yml` step "build pinned ciss binary"
@@ -632,7 +824,9 @@ are under croft-stack `relay/source/crates/croft-relay-admit/`.
 - **Done when:** (behavioural) CI builds CISS at the CISS rev whatever else the manifest
   pins; (verification) the gate run on the fixture pull request, with its `ciss pin:` log
   line read.
-- **Validation:** moderate: a CI gate proved through a pushed pull request, both fixtures.
+- **Validation:** moderate: a CI gate proved through a pushed pull request, both fixtures,
+  each run's id and its `ciss pin:` line quoted in the Execution Log. Running the `grep`
+  by hand on a laptop proves the pattern and not the workflow, and does not count.
 
 **C3e — admit's resolver reports both directions.**
 - **Call chain:** HTTP `/grantCall` → `mint.rs` `qualify` (`:389`, the block at `:428–443`)
@@ -645,12 +839,23 @@ are under croft-stack `relay/source/crates/croft-relay-admit/`.
 - **Depends on:** C3d.
 - **Write-set:** `src/resolver.rs`, `tests/resolution.rs`, `src/mint.rs` (the call site
   only; it still decides locally in this part).
+- **The cases the rewritten test holds**, each against the test's fake AppView: both
+  `following` and `followedBy` present → both directions; `following` only → that one
+  direction; `followedBy` only → the other; a relationship entry with neither → none; a
+  200 with an empty `relationships` list → none, not an error; a field present but an
+  empty string → absent (today's `!s.is_empty()`); a non-200 → an error; a body that is
+  not JSON → an error. The fake answers non-200 and broken bodies the way P0.4's raw
+  responses show the real AppView does, once P0.4 has them.
+- **Logging:** the resolver's existing denial line for a failed lookup is kept as it is.
+  Nothing new is logged here; the direction is logged in C3a, where it is used.
 - **Risks:** the answer for an absent relationship entry must stay "neither", not an error
   (Verified Assumption 3), unless P0.3's rows say otherwise.
 - **Done when:** (behavioural) admit knows which way a one-way follow runs, and still mints
   for a mutual and refuses a one-way follower; (verification) from `relay/source`,
-  `cargo test --locked -p croft-relay-admit --test resolution --test mint`.
-- **Validation:** narrow.
+  `cargo test --locked -p croft-relay-admit --test resolution --test mint` (the second
+  suite drives `/grantCall`, the entry point).
+- **Validation:** narrow, then the mutation round on `src/resolver.rs`'s `mutuals`
+  function only (croft-stack's toolchain, a detached scratch worktree).
 
 **C3a — the pin and the call.**
 - **Call chain:** HTTP `/grantCall` → `mint.rs` `qualify` → two `Edge`s built from C3e's
@@ -660,9 +865,19 @@ are under croft-stack `relay/source/crates/croft-relay-admit/`.
 - **Wiring test:** two checks together, because the pinned row alone cannot tell a local
   matcher from the shared one (it is green today). (1) The pinned row
   `tests/mint.rs::a_mutual_mints_and_a_one_way_follower_does_not`, unchanged and green.
-  (2) A structural check, RED before this part: `grep -c 'matcher_admits' src/mint.rs` is 0
-  and `grep -c 'call_core::grant' src/mint.rs` is at least 1. The proof is complete at
-  C3f, where no local matcher is left for the row to pass through.
+  (2) A structural check, RED before this part (run 2026-12-21 against `origin/main`:
+  `matcher_admits` is named on three lines of `src/mint.rs`, `:38`, `:397`, `:428`, and
+  `call_core::grant` on none): `grep -c 'matcher_admits' src/mint.rs` prints 0 and
+  `grep -c 'call_core::grant' src/mint.rs` prints at least 1. A grep is the strongest
+  check there is at this point, because the two matchers are meant to give the same
+  answers and no behaviour can tell them apart. The proof is complete at C3f, where no
+  local matcher is left for the row to pass through.
+- **Logging.** The refusal line stays exactly as it is (`warn`, "mint refused", with
+  `reason` and `cap`, `src/mint.rs:484`): the matrix and anyone reading the journal know
+  those reason words. One line is added at `debug`, beside the existing "minted" line:
+  the core's verdict for a mutuals grant (`Mutual`, `OneWay` with its direction,
+  `Neither`, or `Unknown` with its reason) and the source of the edges. No DID is logged
+  at any level above `debug`, and the log filter is not changed by this plan.
 - **Depends on:** C2b on croft `main`; C3d, C3e; P0.1, P0.2; Open Question 8; claim
   `croft-stack--admit-pin`.
 - **Write-set:** `Cargo.toml` with `relay/source/Cargo.lock` (one unit; the croft lines go
@@ -673,14 +888,16 @@ are under croft-stack `relay/source/crates/croft-relay-admit/`.
 - **Done when:** (behavioural) a mutual is minted a call token and a one-way follower is
   refused, decided by the shared core; (verification) from `relay/source`,
   `cargo test --locked -p croft-relay-admit --test mint` and the full `cargo test --locked`.
-- **Validation:** moderate: tests, then the rehearsal Open Question 9 settles.
+- **Validation:** moderate: tests through `/grantCall`, then the rehearsal Open Question 9
+  settles. This part's state is "merged", not "deployed": nothing reaches the box before
+  C3c.
 
 **C3f — the local matcher is deleted.**
 - **Call chain:** none added. `caps.rs` loses `matcher_admits` and whatever else P0.7 moved
   to the core; it keeps what admit alone uses (at least `parse_endpoints`, imported by
   `src/camp.rs:43`, and `resolve_scope`).
 - **Wiring test:** the pinned row again, green with no `matcher_admits` anywhere under
-  `src/` (`grep -rc` is 0): the build no longer contains a local matcher, so the row can
+  `src/` (`grep -rn 'matcher_admits' src` prints nothing): the build no longer contains a local matcher, so the row can
   only pass through the core. `tests/caps.rs` imports `matcher_admits` at `:17–18` and
   calls it 11 times, so it stops compiling the moment the function goes: that is this
   part's RED, and it is why the deletion and the test file are one part.
@@ -692,13 +909,19 @@ are under croft-stack `relay/source/crates/croft-relay-admit/`.
 - **Risks:** retiring a test whose case the ported table does not carry. The check: every
   retired test names its replacing row, and C2a's "Dual-graded" claim is re-read here.
 - **Done when:** (behavioural) admit contains one matcher, the shared one; (verification)
-  from `relay/source`, `cargo test --locked`, and `grep -rc 'fn matcher_admits' src` is 0.
+  from `relay/source`, `cargo test --locked`, and `grep -rn 'fn matcher_admits' src`
+  prints nothing (`grep -rc` would print one count per file and is not used).
 - **Validation:** narrow.
 
 **C3b — the declared edge and the bump rule.**
 - **Call chain:** not code.
 - **Wiring test:** `bash .claude/bin/workspace-audit.sh`: check 47c
-  (`.claude/bin/shared-code.sh:121`) must list the new pin.
+  (`.claude/bin/shared-code.sh:121`) must print a line beginning `NOTE  croft-stack: pins
+  croft@`. Run 2026-12-21, the audit prints `croft-stack: pins CISS@c5d70ca` and
+  `discovery: pins croft@9f7d0c6` and no croft-stack line for croft, so the check fails
+  today for the right reason; a check that only looked for the word "croft" would
+  already pass on discovery's line. The check reads croft-stack's lockfile in the
+  checkout at the workspace root, so that checkout is pulled to the merged C3a first.
 - **Depends on:** C3a.
 - **Write-set:** `CroftC/.claude/ARCHITECTURE.md` (the croft card and the croft-stack card
   together, and the edges diagram: croft now provides the calling rule's crates and
@@ -710,7 +933,8 @@ are under croft-stack `relay/source/crates/croft-relay-admit/`.
   land the same day.
 - **Done when:** (behavioural) both architecture cards name the edge, the pin has a
   versioning row, and the audit reports the pin; (verification) `bash
-  .claude/bin/workspace-audit.sh` shows check 47c naming croft.
+  .claude/bin/workspace-audit.sh | grep 'croft-stack: pins croft@'` prints one line (the
+  audit takes about two minutes).
 - **Validation:** narrow.
 
 **C3h — the identity blocks and the contract's pointer.**
@@ -718,7 +942,8 @@ are under croft-stack `relay/source/crates/croft-relay-admit/`.
 - **Wiring test:** not code; the check that the text is connected is a `grep` of each
   identity block for the other repository's name on its Provides or Consumes line, and
   `grep -n 'caps.rs' connect/docs/contract.md` no longer naming a file that holds no
-  matcher.
+  matcher (run 2026-12-21: it prints `:198` and `:206`, both naming admit's `src/caps.rs`,
+  so the check fails today as it should).
 - **Depends on:** C3f (the contract's pointer is stale only once the matcher has left
   `caps.rs`), C3b.
 - **Write-set:** croft `CLAUDE.md` § Identity, croft-stack `CLAUDE.md` § Identity, connect
@@ -739,6 +964,11 @@ are under croft-stack `relay/source/crates/croft-relay-admit/`.
 - **Wiring test:** the release workflow run itself: green, with the asset's sha256 read from
   the run and compared with the downloaded file. It is also the first run of C3d's change
   in the release workflows.
+- **A refusal before the tag.** The tag is pushed only from a commit where, in
+  `relay/source/crates/croft-relay-admit`, `grep -rn 'fn matcher_admits' src` prints
+  nothing and `grep -c 'call_core::grant' src/mint.rs` is at least 1. That is what stops
+  C3a's interim tree, which still exports the local matcher, from being released by
+  accident; both outputs are quoted in the Execution Log with the commit's sha.
 - **Depends on:** C3f, C3b, C3h merged; P0.1 (musl); P0.8 (whether the shared workspace
   version obliges a relay release as well).
 - **Write-set:** croft-stack `relay/source/Cargo.toml` with `Cargo.lock` (the version, one
@@ -749,32 +979,86 @@ are under croft-stack `relay/source/crates/croft-relay-admit/`.
   the manifest; P0.8 says whether that is acceptable or a relay release rides along.
 - **Done when:** (behavioural) a released admit binary exists that contains the shared
   matcher; (verification) the workflow run, the asset's checksum, and `gh release view`.
-- **Validation:** external write: a tag and a release. States: built → merged → released.
+- **Validation:** external write: a tag and a release, in three steps. (1) Dry run: on
+  the version-bump pull request, the croft-stack gate green, and from `relay/source`
+  `cargo test --locked` and the musl release build that P0.1 showed can be made (on the
+  laptop, or in CI if it cannot); the tag name and the commit it will point at are
+  written down and compared with the workspace version, which is the check the workflow
+  itself makes. Nothing is pushed. (2) The supervised write: one tag pushed, the run
+  watched to its end. (3) Read back: `gh release view croft-admit-v<version> --repo
+  CroftCommunity/croft-stack` lists the tarball and its `.sha256`; `gh release download`,
+  then `shasum -a 256` equals the published value. A release that is wrong is not
+  deleted or re-tagged: it is left unpinned and the next patch version replaces it,
+  because nothing consumes a release until C3c writes its pin. A failed run is re-run on
+  the same tag through the workflow's manual trigger (`release-admit.yml:22–27`).
+  States: built → merged → released, with the run id.
 
-**C3c — the deploy.**
+**C3c — the deploy.** The observations in this part are written from what has been read,
+not from a run: no call token has ever been watched through a deploy (Verified Assumption
+23), so the exact lines are fixed by P0.8 (b) and (c) before this part starts.
 - **Call chain:** the released tarball placed on the box by hand → the three pin values in
-  croft-stack `ansible/group_vars/all.yml:50–52` → converge → the `croft-admit` unit.
-- **Wiring test:** not a unit test. Three observations in production, each read from the
-  unit that can show it (Verified Assumption 21): (1) the known mutual test pair: the
-  relay's journal line `admitted … sponsorship=` for a call token that admit minted after
-  the converge (admit logs nothing for a mint at its filter, so the relay's verdict plus
-  the token's lifetime is the evidence, as on 2026-09-24); (2) a one-way follower: admit's
-  own journal line `mint refused` with `reason=cap_mismatch`; (3) the outage row
-  (`ENFORCEMENT-SCENARIOS.md:57`) is not provoked in production; it is observed in the
-  rehearsal only.
-- **Depends on:** C3g; Open Question 9 (BLOCKING: what the rehearsal is); P0.8; the owner's
-  authorization for production.
+  croft-stack `ansible/group_vars/all.yml:50–52` → `ansible-playbook site.yml` → the
+  `croft-admit` unit.
+- **Wiring test:** not a unit test. Two observations in production, each read from the
+  place that can show it: (1) the mutual pair that P0.8 (b) names dials with its mutuals
+  grant and `/grantCall` answers 200 with a token: read on the calling phone, in the line
+  P0.8 (c) recorded, together with no "mint refused" line for that grant in admit's
+  journal in the same minute. admit itself logs nothing for a mint at its filter, and
+  the camping pass that proved the 2026-09-24 deploy is not evidence here, because a
+  camping pass never reaches the matcher. (2) The one-way follower P0.8 (b) names dials
+  and is refused: admit's own journal line `mint refused` with `reason=cap_mismatch`,
+  and the phone's refusal line. The outage row (`ENFORCEMENT-SCENARIOS.md:57`) is not
+  provoked in production; it is observed in the rehearsal only.
+- **Depends on:** C3g; Open Question 9 (BLOCKING: what the rehearsal is); Open Question
+  11 (whether the rollback is authorized with the deploy); P0.8; the owner's
+  authorization for production; claims `croft-stack--admit-pin` and a
+  `testbed--<resource>` claim with the device queue, because both observations need a
+  phone that can dial (re-sign-in is step 0).
 - **Write-set:** croft-stack `ansible/group_vars/all.yml` (the three pin values) and a
-  `sessions/` record; `CroftC/.claude/DEPLOYED.md` is generated, never hand-edited.
-- **Risks:** a refusal that used to be an admit on the live call path; rollback is only
-  possible while the 0.2.1 tarball is still on the box, so its presence is confirmed
-  before the converge.
+  `sessions/` record; `CroftC/.claude/TESTBED.md` (the mutual pair, the one-way follower
+  and the mutuals grant that P0.8 (b) named, as locations and never values; a separate
+  pull request to the workspace layer); `CroftC/.claude/DEPLOYED.md` is generated, never
+  hand-edited.
+- **Risks:** a refusal that used to be an admit on the live call path; the rollback has
+  a step a pin revert alone does not do (the unpack marker, Verified Assumption 24) and
+  has never been run; the phones in the field are on v0.5.0 and are the real callers
+  during the window; a test account whose sign-in has lapsed reads as a refusal, which
+  is why the baseline comes first.
 - **Done when:** (behavioural) production admit decides mutuals with the shared core;
-  (verification) the two production journal lines above, each from its own unit, in the
-  session record, and the rehearsal's record per Open Question 9.
-- **Validation:** external write: the rehearsal the owner's answer names, then a supervised
-  production converge with read-back. States: built → merged → released → deployed →
-  observed. Rollback trigger: Delivery shape.
+  (verification) the read-back and the two observations below, each from its own place,
+  in the session record with their times, and the rehearsal's record per Open Question 9.
+- **Validation:** external write, in the order below. Nothing in it is skipped because an
+  earlier step was green.
+  1. *Rehearsal:* whatever the owner's answer to Open Question 9 names, with its record.
+  2. *Baseline, on 0.2.1, the same sitting:* the running binary's sha256 and the
+     `.installed-*` markers in `/opt/croft-admit/current` are read and written down; the
+     0.2.1 tarball is confirmed present in `/opt/croft-admit`; the mutual pair is minted
+     for and the one-way follower is refused, on the old build. If either baseline
+     observation fails, the deploy does not start: the fixture is wrong, not the build.
+  3. *Dry run:* the new tarball is pre-placed and its `sha256sum` on the box compared;
+     then `ansible-playbook site.yml --check --diff`. What it must show: the fetch for
+     croft-admit as `ok` (checksum matched, nothing downloaded) and no change to any
+     other tenant or to the relay. What it cannot show: the extract, the marker and the
+     restart are skipped under `--check` by design, so the diff of the three pin values
+     in the pull request is the statement of what will be written. Any other `changed`
+     line is explained before going on (on 2026-09-24 a Caddy key line was the known
+     noise).
+  4. *The supervised write:* there is one admit unit, so the small run and the full run
+     are the same converge; what makes it supervised is that the owner has authorized
+     it for this hour and the trigger in Delivery shape is armed. `ansible-playbook
+     site.yml`, with stdio redirected to a log file.
+  5. *Read back, every write:* `/opt/croft-admit/current/.installed-<version>` exists;
+     the binary's sha256 equals the one inside the released tarball; `croft-admit` is
+     active since the converge time and its journal shows the `croft-relay-admit
+     starting` line once; loopback `:8401/healthz` answers 200; no other unit's
+     active-since time moved; a second `ansible-playbook site.yml` reports `changed=0`.
+  6. *Observed:* the two observations in the Wiring test, then the trigger is stood
+     down and the session record written.
+  Reruns are safe: the converge is idempotent and step 5 ends by proving it. The
+  rollback is the three steps in Delivery shape; it covers the one thing written, the
+  binary; this plan changes nothing admit stores (its use ledger was not re-read in
+  this pass and is named here so that the deploy checks it). States: built → merged →
+  released → deployed → observed; the part is done only at observed.
 
 ### C4 — the clients adopt it
 
@@ -794,6 +1078,15 @@ verification on both phones (claim `testbed--*`; TESTBED.md step 0 re-sign-in). 
 - **Depends on:** C3c observed (server first); Open Question 8.
 - **Write-set:** `ffi/src/rules.rs`, `ffi/tests/rules_pins.rs`, `ffi/kotlin/src/test/kotlin/WiringTest.kt` (the
   test `make bindings` runs).
+- **Test first, and what the two cases hold.** Both are written and seen to fail (no
+  such export) before `rules.rs` is edited. The Rust case in `rules_pins.rs` crosses one
+  row for each outcome the core can give: admit; each refusal reason, with the reason's
+  text read on the far side and asserted non-empty and different for each reason; and
+  the could-not-check outcome, asserted to be neither an admit nor a refusal. The Kotlin
+  case in `WiringTest.kt` calls the generated function for a mutual and for a one-way
+  follower and reads the reason string through the generated type.
+- **Logging:** none added; the function is a pure rule like `dial_plan` beside it, and
+  the shells log what they do with its answer.
 - **Risks:** a uniffi enum with a fieldless variant crosses with an empty message (the S1
   lesson): every variant carries a `reason`.
 - **Done when:** (behavioural) Kotlin and Swift can ask the core "may this proof use this
@@ -816,19 +1109,48 @@ verification on both phones (claim `testbed--*`; TESTBED.md step 0 re-sign-in). 
   one `when` over `State`, `:122–124`, which stops compiling without it: one unit),
   `caps/CallabilityStatus.kt` (the failure becomes the new arm here, so the state is
   written and `MainViewModel.kt` is not edited), `workflow/CallabilityJourneyTest.kt`.
+- **The journeys, by name, each over the real ports against `FixtureExchange`:**
+  - A callable, then B's lookup answers a non-200 → the card says it could not check B;
+  - the same with the connection dropped in place of a non-200 (the `Http` port may
+    treat the two differently, so each has its own journey);
+  - B could not be checked, then the AppView recovers and B is looked up again inside
+    five minutes → the fixture sees a second request and the card shows B's real
+    answer (a failure is never cached);
+  - B is callable and is looked up again inside five minutes → the fixture sees no
+    second request (a success still is cached; this pins that the fix did not turn the
+    cache off);
+  - a mutual and a one-way follower get the same answers the mint then gives, read
+    from the fixture's `/grantCall` in the same journey.
+  The fixture's failures are the ones P0.4 recorded from the real AppView, once it has
+  them; until then a non-200 and a dropped connection are the two it can honestly make.
+- **Logging.** The new arm carries the reason, so the existing line at
+  `MainViewModel.kt:61–64` ("callability for … : <state>") records a failed check
+  without that file being edited. It is logged at info where today's failure line is a
+  warning (`:66`); raising it means editing `MainViewModel.kt`, a fourth file, and is
+  left out on purpose. The reason text never includes the token or the secret.
 - **Risks:** `Callability.State` gains an arm; every `when` over it must be exhaustive
-  (one in main code today). `caps/CallabilityTest.kt` may need rows moved; if so that is a
-  fourth file and splits. The five-minute cache must not hold a "could not check" answer.
+  (one in main code today). `caps/CallabilityTest.kt` holds rows that need moving if the
+  matcher they test has gone to the core; that is read at the start of this part, and
+  if any row moves, the part splits in two before any code is written (the test file is
+  a fourth file). The five-minute cache must not hold a "could not check" answer. No
+  mutation tool is declared for Kotlin in this repo, so none is run; the cache journeys
+  above are the boundary rows that stand in for it.
 - **Done when:** (behavioural) with the AppView unreachable, the callee card says it could not
   check; with it reachable, the answer matches the server's; (verification)
   `cd android && ./gradlew testDebugUnitTest --tests '*CallabilityJourneyTest*'`, then
   `make gate`.
 - **Validation:** moderate: tests, then C4d on hardware.
 
-**C4c — macOS.** Fields wait on **P0.5**: the shell has no callability surface today
-(Verified Assumption 12), so its call chain and wiring test cannot be written from code that
-exists. If P0.5 finds no call site, this part is dropped with the reason recorded, or becomes
-an owner question.
+**C4c — macOS.** Waits on **Open Question 10**. P0.5 was resolved by reading (Verified
+Assumption 25): the window dials whatever is typed, asks nothing first, and shows no
+verdict, so there is no existing surface to move onto the shared rule. What would be read
+is known: `CallController.dial(who:device:)` (`CallController.swift:54`) is where a
+verdict would be asked for, through the function C4a exports, and
+`shell/apple/Tests/CroftCallTests/ControllerTests.swift` is where its test would go.
+Whether the window should say anything before a dial is a product decision and is not
+made here. If the owner's answer is no, this part is dropped with that answer as its
+reason; if yes, its fields are written then, test first, and it gets the quality gates
+on the changed part before it starts.
 
 **C4d — the copy registered, and the phones.**
 - **Call chain:** not code.
@@ -854,8 +1176,13 @@ A `Pds` source port reading `app.bsky.graph.follow` via `listRecords` (forage
 latency for real accounts (median 337 / p90 1,530 follows per E146's crawl) with and
 without a cache; the default flips only on the owner's call against the numbers.
 
-- **Call chain, Wiring test, Write-set:** wait on **P0.6** (where the source ports live);
-  not writable from code that exists today.
+- **Call chain, Wiring test, Write-set:** wait on what is left of **P0.6**. The placement
+  half is answered (each consumer keeps its own lookup and produces `Edge`s, Verified
+  Assumption 26). Not answered: which consumer carries the PDS source for the
+  measurement, and where that build runs. These fields are not writable until then, and
+  this phase is not startable. It is two pieces of work under one id, a measurement and
+  a change to a production lookup; splitting it is a restructure and is the owner's
+  to approve (named in the Pass 3 entry).
 - **Depends on:** C4 complete; P0.6.
 - **Risks:** a paged `listRecords` walk on the live call path; the E146 lesson.
 - **Done when:** (behavioural) a verdict can be computed from the two people's own follow
@@ -878,10 +1205,17 @@ honouring it; calling starts to. What a muted caller *experiences* is an Open Qu
   the people plan's Open Question 4 (where mute lives).
 - **Write-set:** `core/social-tree-core/src/connections.rs`,
   `core/social-tree-core/tests/connections_table.rs`.
+- **Test first, and the rows.** Added to `connections_table.rs` and seen to fail before
+  the code: a subject that was never muted is not muted; muted, then asked → muted;
+  muted, unmuted, then asked → not muted; muting twice is the same as once; muting a
+  does not mute b; and, the row that guards the refused drift, the `mutual` verdict for
+  a pair is identical whether or not either is muted (mute is read beside the verdict,
+  never folded into it).
 - **Risks:** the annotation drifting toward the fold (ADR-0002's refused drift).
 - **Done when:** (behavioural) the connections module holds a mute set and answers "is this
   subject muted"; (verification) `cargo test -p social-tree-core --test connections_table`.
-- **Validation:** narrow.
+  As with C1a this runs the module alone; the entry point is C6b's.
+- **Validation:** narrow, then the mutation round on `connections.rs` again (Phases intro).
 
 **C6b — chat reads it from there.**
 - **Call chain:** `ChatSession` (ffi) → `chat_core::update` (`ToggleMute`, `SetMuted`,
@@ -892,7 +1226,8 @@ honouring it; calling starts to. What a muted caller *experiences* is an Open Qu
 - **Wiring test:** two checks, because a projection reads the same flag whichever crate
   holds the set (`core/chat-core/src/project.rs:41,56`), so reading `muted == true` cannot
   tell where the set lives. (1) Structural: `chat-core`'s `Model` has no `muted` field
-  (`grep -c 'muted: BTreeSet' core/chat-core/src/model.rs` is 0). (2) A test in
+  (`grep -c 'muted: BTreeSet' core/chat-core/src/model.rs` prints 0; run 2026-12-21 it
+  prints 1, so the check fails today as it should). (2) A test in
   `core/chat-core` that sets a mute through the connections module's API and reads it in
   chat's projection. RED before the move. The bindings test that toggles mute from Kotlin
   waits on the export named under Depends on.
@@ -901,8 +1236,9 @@ honouring it; calling starts to. What a muted caller *experiences* is an Open Qu
   people plan's Open Question 4; until it exists this part is not startable as an
   end-to-end change.
 - **Write-set:** `core/chat-core/src/model.rs` with `update.rs` and `project.rs` (removing
-  the field stops the other two compiling: one unit), the new test's file under
-  `core/chat-core/tests/`, `CHANGELOG.md`. `ffi/src/lib.rs` is not written unless the
+  the field stops the other two compiling: one unit),
+  `core/chat-core/tests/mute_from_connections.rs` (new; the crate has no `tests/`
+  directory today, Verified Assumption 27), `CHANGELOG.md`. `ffi/src/lib.rs` is not written unless the
   projection's shape changes; if it must be, that is a fourth file and this part splits.
 - **Risks:** the mute set has no stored form today (the effect is dropped at
   `ffi/src/session.rs:347`, Verified Assumption 10), so there is nothing to migrate, and
@@ -1045,7 +1381,30 @@ Owner-owned unless marked. Tags are proposed.
    - (c) the tests and the release build are the rehearsal, and production converges under
      supervision with the rollback trigger in Delivery shape.
    Whether (a) is even runnable is P0.8, not yet known. It is the owner's host and the
-   owner's rule; no option is chosen here.
+   owner's rule; no option is chosen here. One fact read in Pass 3 bears on the choice
+   and is not a choice: the last admit release, 0.2.1 on 2026-09-24, went to production
+   with no rehearsal of admit beyond its tests and its release build, which is what (c)
+   describes (Verified Assumption 23).
+10. **Should the macOS calling window say anything before it dials?** — **PHASE-GATED
+    (C4c).** Found by Pass 3 resolving P0.5. The plan said "the macOS shell uses the
+    same" rule as Android. Android has a callee card that says callable, may not permit
+    or not listed. The macOS window has two text fields and a dial button and asks
+    nothing before dialling (Verified Assumption 25), so there is nothing there to move
+    onto the shared rule. The options as they stand: (a) the window gains a line, like
+    Android's card, that reads the shared rule before a dial; (b) the window stays as it
+    is and C4c is dropped, the server still refusing whoever may not call; (c) another
+    behaviour the owner names. It is product behaviour; no option is chosen here.
+11. **Is the rollback authorized together with the deploy, and on these terms?** —
+    **PHASE-GATED (C3c).** Found by Pass 3 judging the rollback trigger Pass 2 added by
+    agent decision. Rolling admit back is itself a production converge, and it needs one
+    change made by hand on the shared host first (removing a marker file, without which
+    the converge reports success and changes nothing: Verified Assumption 24). A session
+    cannot do either on its own word. So the trigger in Delivery shape only means
+    something if the owner's go for the deploy also says "and if one of these happens,
+    roll back without asking me again". What the owner is asked: whether that is so;
+    whether the listed conditions are the right ones (they are an agent's proposal); and
+    how long after the deploy they stay armed. The rollback has never been run, and
+    whether it is tried once before it is relied on belongs with Open Question 9.
 
 Decided by agent: tasks keep their ids and are split with letters (C1a/C1b, C2a/C2b, C3a–C3c,
 C4a–C4d, C6a–C6c), because four of the six phases had an honest write-set above three files.
@@ -1084,6 +1443,26 @@ as written passes a row that carries no pin at all.
 Decided by agent (Pass 2): in C4b the failed lookup becomes the new `State` arm inside
 `CallabilityStatus.lookup`, so that the state flow is written and `MainViewModel.kt` is not
 edited, because the stale card comes from the state never being written.
+Decided by agent (Pass 3): `mutual` takes the outcome of the lookup (edges, or a failure
+with its reason) and not a bare list of edges, because an empty list cannot tell "asked,
+none" from "could not ask", and the honesty rule of C1 depends on the difference.
+Decided by agent (Pass 3): the rollback trigger is narrowed to conditions a rollback can
+fix, armed only after a baseline on the old build, with one read first for a 503
+`unavailable`, because the Pass 2 wording ("any 5xx … that is not the deliberate outage
+case") would order a rollback during an ordinary AppView outage, which a rollback does not
+cure, and would read a lapsed test sign-in as a broken build. For the owner's override
+(Open Question 11), as it concerns production.
+Decided by agent (Pass 3): admit's log filter and the level of its mint line are not
+changed; the core's verdict is logged at debug only, because what a production server
+writes about who calls whom is the owner's to widen, not a planning pass's.
+Decided by agent (Pass 3): the AppView half of P0.6 is answered as "each consumer keeps
+its own lookup and produces edges", because C3e and C4b were already written that way and
+no one Rust port fits an async server, a blocking session and a Kotlin app.
+Decided by agent (Pass 3): in C4b a failed check reaches logcat through the existing
+info line, not a new warning, because the warning would be a fourth file in the part.
+Decided by agent (Pass 3): C3's run order is stated in one place, under the C3 heading,
+and the two other statements of it now point there, because three copies of an order
+that differs from letter order is three chances to disagree.
 
 ## Adjacent, explicitly OUT of scope
 
@@ -1120,6 +1499,14 @@ Each update sits in the phase that makes its reference stale.
 - croft-stack `relay/source/Cargo.toml` version and `CHANGELOG.md` release section —
   **C3g**; deploy pins (`ansible/group_vars/all.yml:50–52`) and `sessions/` — **C3c**;
   `CroftC/.claude/DEPLOYED.md` regenerates.
+- `CroftC/.claude/TESTBED.md` — the mutual pair, the one-way follower and the mutuals
+  grant, registered as locations (`grep -i mutual`: one hit today, `:30`, naming only the
+  caller identity): **C3c**.
+- croft-stack's own deploy docs do not say that reverting a tenant's pins is skipped by
+  the unpack marker (`docs/RUNBOOK.md:458–467` describes the upgrade direction only).
+  No task of this plan edits them: the finding is croft-stack's, is carried in this
+  plan's Rollback paragraph and Verified Assumption 24, and is reported to the main
+  session to file in croft-stack `TODO.md`.
 - croft `CHANGELOG.md` `[Unreleased]` — **C1b, C2b, C4b, C6b**.
 - croft `ops/RUNBOOK-two-device-call-test.md` — the device run: **C4d**.
 - connect `TODO.md` — **C4d**.
@@ -1358,46 +1745,204 @@ croft 39 and discovery 89 OPEN (`gh pr view`). The plan stays PARKED.
 - D1 to D3 and the owner's answers of 2026-12-21 are untouched. Every earlier task id is
   kept. The October Review Log entries are as written.
 
+### Pass 3: Quality Gates — 2026-12-21
+Run by a fresh agent (general-purpose, model fable) that did not write the plan; edits re-checked and committed by the main session.
+Deliverable: one rule for "may this person call me", held in the shared core and used by
+production admit and the Android app, with mute moved beside it; done is observed as a
+mutual minted a call token and a one-way follower refused by the deployed admit, and both
+phones' callee cards agreeing with what the server then does. Spot-check: croft
+`origin/main` `a5a154f` (worktree HEAD `7ed24b1`, plans only), croft-stack `origin/main`
+`96027e3`, connect `00855fa`, discovery `origin/main` `1c3be6b`, all unmoved since Pass 2
+(`git diff --stat` empty for croft and croft-stack); croft 39 and discovery 89 OPEN.
+Re-opened: `caps.rs`, `mint.rs`, `resolver.rs`, `main.rs`, the three workflows, `all.yml`,
+the tenants role and its handler, the 2026-09-24 session in full, `Callability.kt`,
+`CallabilityStatus.kt`, `MainViewModel.kt`, `CallScreen.kt`, `FixtureExchange.kt`,
+`enforcement_matrix.rs`, `ffi/src/rules.rs`, ADR-0002 `:77–89`, the macOS shell's two
+sources, `ports/call-session`, `TESTBED.md`, `DEPLOYMENT.md` rule 4. Every line Pass 2
+cited that was re-opened says what the plan says.
+**TDD ordering:**
+- The Phases intro now says what RED means here (written, run, seen to fail for the
+  stated reason, output quoted) and resolves both toolchains explicitly.
+- C1a, C2a, C3e, C4a, C4b and C6a each gained a "test first" field naming the rows.
+  C1a and C2a had "rows from P0.3's table" and no named behaviour; C3e had three cases
+  and now has eight; C4b had one journey and now has five; C6a had none.
+- Boundary rows named where the code branches on a threshold: expiry one second either
+  side of now and exactly now (admit compares `now <= at`), `maxUses` at `n - 1` and
+  `n`, burn at 0 and 1, a DID differing by case or one character, the cache holding a
+  success and not a failure.
+- Verification commands: C1a, C2a and C6a run a module with no production entry point;
+  each now says so and names the part whose command does run through one (C3a's
+  `/grantCall` suite). This is the gap Pass 1 named, restated where the command is.
+**Tests that can fail:**
+- C3b's check would have passed on the wrong line: the audit already prints `discovery:
+  pins croft@9f7d0c6`, so "check 47c naming croft" is green today. It now requires the
+  line beginning `croft-stack: pins croft@`.
+- C3f's and C3a's `grep -rc … is 0` could not be read as one number (`-rc` prints a
+  count per file); replaced with `grep -rn … prints nothing`.
+- C3c's first observation named a relay line "as on 2026-09-24". That line was for a
+  camping pass from `/campToken`, which never reaches the matcher. Replaced: the
+  observation is the calling phone's record of `/grantCall` answering 200, the exact
+  line fixed by P0.8 (c). No call token has been watched through a deploy.
+- "The known mutual test pair" is not a registered thing: `TESTBED.md` names a caller
+  identity for mutuals and no pair, no one-way follower, no account with a mutuals
+  grant. Now P0.8 (b), and a write-set line for `TESTBED.md` in C3c.
+- C1a: a bare edge list cannot express "could not ask"; the input shape is fixed by a
+  row (agent decision).
+- Expected values are stated to come from P0.3's hand-read table and admit's existing
+  tests, never from running the port. Fakes: C3e's and C4b's fixtures take their failure
+  shapes from P0.4's raw responses once those exist.
+- Mutation rounds: C1a and C2a had one; added to C3e (the `mutuals` function) and C6a.
+  None for Kotlin (no tool declared in the repo); C4b's cache journeys stand in.
+  `cargo-mutants 27.1.0` is installed under the pinned toolchain.
+- Read-only validation commands dry-run now, all against today's tree, all failing for
+  the right reason: `grep -n 'connections.rs' docs/adr/0002-core-layering.md` (no line,
+  exit 1); `grep -c 'muted: BTreeSet' core/chat-core/src/model.rs` (1); `grep -c
+  'matcher_admits'` over admit's `src/mint.rs` at `origin/main` (3 lines) and
+  `call_core::grant` (0); `grep -n 'caps.rs' connect/docs/contract.md` (`:198`, `:206`);
+  `grep -ci mutual docs/ENFORCEMENT-SCENARIOS.md` (0); `bash
+  .claude/bin/workspace-audit.sh` (exit 0, about two minutes, 48 findings, none new from
+  this plan, check 47c lines as above); `gh release view croft-admit-v0.2.1 --repo
+  CroftCommunity/croft-stack` (tarball and `.sha256` listed). Not run, by the pass's
+  limits: every `cargo test`, `cargo check`, `make gate`, `make bindings`, gradle, and
+  anything on the box.
+**Observability:**
+- C3a: the "mint refused" warning keeps its words and reasons; one debug line added for
+  the core's verdict and the edges' source; no DID above debug; the log filter is not
+  changed (agent decision, with its reason).
+- C4b: the new state carries the reason, so the existing logcat line records a failed
+  check; the level difference is stated.
+- C3c: what is read back on the box after the converge is listed item by item, from
+  what the 2026-09-24 session read.
+**Debugging readiness:**
+- Five checkpoints added to the Phases intro, each naming the command and the part a
+  failure belongs to.
+- C3g refuses to tag from a tree that still has a local matcher (C3a's interim state),
+  with the two greps quoted in the Execution Log.
+- C3c takes a baseline on the old build first, so a later refusal can be told from a
+  lapsed sign-in or a wrong fixture.
+**Validation calibration:**
+- C3c rewritten to the external-write tier in six steps: rehearsal (Open Question 9),
+  baseline, dry run (`--check --diff`, with what it cannot show), the supervised
+  converge (one unit, so the small run and the full run are the same), read-back of
+  every write, observed. Done only at observed.
+- C3g given the same tier for the tag: dry run, one supervised push, read-back by
+  checksum; a bad release is superseded, never re-tagged.
+- **The rollback as written did not roll back.** Read from the role, not observed: the
+  extract is skipped while `/opt/croft-admit/current/.installed-0.2.1` exists, and old
+  markers are never removed, so reverting the pins and converging reports `ok` with the
+  new binary still running (Verified Assumption 24). The Rollback paragraph now has the
+  marker step and a read-back by checksum, and says the procedure is unproven.
+- **The Pass 2 rollback trigger, judged.** Kept as an agent decision and narrowed. As
+  written it fired on "any 5xx … not the deliberate outage case"; no outage is provoked
+  in production, so that exception was empty, and an ordinary AppView outage (a 503 the
+  matrix requires) would have ordered a rollback that cures nothing. It also had no
+  baseline, so a lapsed test sign-in read as a broken build. Now: armed after a baseline;
+  four conditions fire without diagnosis; a 503 `unavailable` takes one read of the
+  AppView first. Whether a session may roll back at all without asking again is the
+  owner's: Open Question 11.
+- C3d: hand-running the `grep` does not count; both fixtures go through a pushed pull
+  request with run ids.
+**Concurrency honesty:**
+- Map confirmed; sequential plan. C3's run order was stated three times (Delivery shape,
+  Concurrency Map, the C3 heading), consistently; it is now stated once, under the C3
+  heading, with its reasons, and the other two point there. The parts are also written
+  in that order in the file. No parallel set is proposed: C1b could run beside C2a
+  (disjoint files), and it is not worth a parallel block.
+**Discovery (if Phase 0 exists):**
+- All eight tasks have a probe, success criteria and a disposition. Dispositions after
+  this pass: P0.5 resolved now by reading (Verified Assumption 25; it turns C4c into
+  Open Question 10). P0.8 half resolved by reading (Verified Assumption 23); what is
+  left needs a run and two live reads and gained parts (a) to (c). P0.6 half resolved
+  (Verified Assumption 26); what is left is which consumer measures the PDS source.
+  P0.1 (a build), P0.2 (a draft pull request) and P0.4 (live requests) cannot be done
+  in a planning pass. P0.3 and P0.7 are reading tasks and were left unrun on purpose:
+  P0.3's output is a fixture committed with C1a and its divergences go to the owner one
+  at a time, and a table read today would age while the plan is parked; P0.7 takes
+  P0.3's malformed-record row as its input and needs `cargo tree`.
+**Coherence:**
+- The plan still solves the problem at its top. Scope has not crept; C5 and C6c remain
+  the parts furthest from buildable and both say so.
+- Hedges: "the exact converge command is read … when C3c is planned in detail" was run
+  now (`ansible-playbook site.yml`, Verified Assumption 23). "`CallabilityTest.kt` may
+  need rows moved" became a read at the start of C4b with a stated split. C4c's "dropped
+  … or becomes an owner question" became Open Question 10. No "consider", "TBD" or
+  "may need" is left (`grep -i`: 0 lines).
+- Superseded text replaced in place: Status, the two extra statements of C3's order,
+  the Rollback paragraph, C3c, C4c, C5's waiting line, P0.5, P0.6 and P0.8.
+- Owner questions: 8 and 9 BLOCKING; 1, 3, 4, 5, 7, 10 and 11 PHASE-GATED. None was
+  walked in this pass (a fresh agent does not ask the owner). Questions 10 and 11 are
+  new. Six `Decided by agent (Pass 3)` lines, one of them (the trigger) on production.
+- The October entries and the three earlier 2026-12-21 entries are as written.
+**Documentation impact:**
+- Every file in the section has a part that edits it, in the part that makes it stale;
+  there is no closing docs phase. Added: `TESTBED.md` under C3c. Noted and not
+  scheduled: croft-stack's deploy docs do not describe the marker step of a rollback;
+  that is croft-stack's finding to file, reported to the main session.
+**Needs a restructure, not done here:**
+- C5 is two pieces of work under one id (a measurement; a change to a production
+  lookup that would need its own release and deploy). It needs splitting before it can
+  have a call chain, and that is the owner's to approve.
+- C3c now needs a phone and a testbed claim as well as the box. If the owner prefers a
+  deploy that does not wait on a device run, the observation has to be redesigned.
+**Confirmed ready:** no. The plan is PARKED and stays PARKED. What would have to be true
+to revive it: (1) the owner un-parks it, and the parent plan is ACCEPTED (the owner's
+*"12"*); (2) BLOCKING Open Question 8 is answered (where the matcher lives, against
+ADR-0002), before C2a; (3) BLOCKING Open Question 9 is answered (what rehearses an admit
+change), before C3c; (4) Phase 0 has run, since P0.1 to P0.4, P0.7 and the rest of P0.6
+and P0.8 are unrun and C1a's rows are P0.3's table; (5) Verified Assumptions are re-read
+against that day's `origin/main` in croft, croft-stack and connect, because every line
+number here is from 2026-12-21. PHASE-GATED, with the task each gates: Open Question 1
+(C2a, C4b); 3 (C1a, C6a); 5 (C2a); 4 and 7 (C6c); 10 (C4c); 11 (C3c). C5 is not startable
+until what is left of P0.6 is answered and its split is approved; C6b is not startable
+end to end until something can set a mute.
+
 ## Execution Log
 
 (empty; nothing has started)
 
 ## Next pass
 
-Paste: `/phase-plan pass3 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-10-07-plan-connections-core.md`
+Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-10-07-plan-connections-core.md`
+
+**Do not paste it yet.** The plan is PARKED and Pass 3 did not confirm it ready. The
+paste is here so that it is in one place when the plan is revived.
 
 - **Plan:** croft `plans/2026-10-07-plan-connections-core.md`. Status PARKED; Pass 1, its
-  gap-analysis step, the walk answers and Pass 2 are on it.
+  gap-analysis step, the walk answers, Pass 2 and Pass 3 are on it.
 - **Base:** croft `origin/main` `a5a154f`, discovery `origin/main` `1c3be6b`, croft-stack
   `origin/main` `96027e3`, connect `00855fa` (re-check: `git -C <repo> rev-parse
   origin/main`). Pull requests croft 39 and discovery 89 are open and carry the family's
-  twelve plans.
-- **Branch / worktree:** `claude/drystone-apply`,
-  `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft` (plans only; the build,
-  when it starts, takes its own worktree).
-- **Pass file:** `skills/phase-plan/pass3.md`.
+  plans. If any base has moved when the plan is revived, the Verified Assumptions are
+  re-read first.
+- **Branch / worktree:** the plan text lives on `claude/drystone-apply`,
+  `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft`. The build takes its
+  own feature directory under `worktrees/`, with a croft member first and a croft-stack
+  member from C3d on, and a `FEATURE.md`.
+- **Pass file:** `skills/phase-plan/execute.md`.
 - **Commit OK:** none standing; the main session commits plan edits.
 - **Locked decisions:** D1 (both sources, AppView default), D2 (mutuals rule, then mute), D3
   (admit depends on the core); owner 2026-12-21: building waits on the parent's ACCEPTED
   (*"12"*); the people plan is the home of the graph and this plan stays PARKED as the
   calling-side rule (*"I think 5 and that includes 4 potentially?"*).
-- **Open items:** Open Questions 8 (where the matcher lives, against ADR-0002) and 9 (what
-  rehearses an admit change), both BLOCKING and both the owner's; 1, 3, 4, 5 and 7,
-  PHASE-GATED. Question 7 is answered in the persona-identity plan (its question 16) and
-  the people plan (its Open Question 4), not here. Question 2 is resolved by events and 6
-  is ANSWERED. Discovery tasks P0.1 to P0.8 are all unrun. The nine `Decided by agent
-  (Pass 2)` lines are for the owner's override.
-- **Risk targets for the quality gates, in order:** (1) C2a to C4a are written for a crate
-  the owner has not confirmed (question 8): check that every field that would change with
-  the answer says so; (2) C3's eight parts and their order: each write-set, and whether
-  C3a's interim state (two matchers in the build) can ship by accident; (3) C3c and C3g
-  rest on P0.8 and question 9: check that no field states a rehearsal or a log line that
-  has not been observed; (4) C6b is not startable end to end (no way to set a mute) and
-  C6c has four unmet prerequisites: check that neither reads as buildable; (5) wiring
-  tests that are structural greps (C3a, C3f, C6b): are they the strongest check available;
-  (6) the Android `State` arm, its one `when`, and the cache holding a failure; (7) the
-  shared files with the people plan (`core/social-tree-core/src/lib.rs`, ADR-0002) and with
-  `worktrees/croft-deps` (`Cargo.lock`); (8) C5 still has no call chain or write-set (P0.6).
-- **Next deliverable:** a `### Pass 3: Quality Gates — <date>` entry. **Done when:** every
-  gate has a recorded answer, gaps are open questions or discovery tasks and not
-  placeholders, and the plan still says PARKED.
+- **What must be answered before the first task starts:** the owner's un-park; the
+  parent plan's ACCEPTED; Open Question 8 (BLOCKING, where the matcher lives) before
+  C2a. Open Question 9 (BLOCKING, the rehearsal) must be answered before C3c and is best
+  walked at the same time, since P0.8 feeds it. The fourteen `Decided by agent` lines of
+  Pass 2 (eight) and Pass 3 (six) are for the owner's override; the one about the rollback trigger
+  concerns production.
+- **Order of the first tasks:** Phase 0 first, and inside it P0.3 and P0.4 (C1a's rows),
+  then P0.7 (it takes a row of P0.3), P0.1 and P0.2 (needed by C3, and P0.2's draft pull
+  request is C3d's failing fixture), P0.8 (a) to (c), and what is left of P0.6. P0.5 is
+  done. Then the owner reads the P0.3 table, and each divergence is walked one at a
+  time. Then C1a → C1b → C2a → C2b, the first checkpoint, and C3 in the order stated
+  under its heading.
+- **PHASE-GATED questions, with the task each gates:** 1 (C2a, C4b); 3 (C1a, C6a); 5
+  (C2a); 4 and 7 (C6c; 7 is answered in the persona-identity plan and the people plan,
+  not here); 10 (C4c); 11 (C3c).
+- **Not startable as written:** C4c (Open Question 10); C5 (what is left of P0.6, and a
+  split the owner approves); C6b end to end (nothing can set a mute); C6c (four unmet
+  prerequisites).
+- **Next deliverable:** Phase 0's recorded answers in Verified Assumptions. **Done
+  when:** every remaining P0 task has its answer and evidence there, and every
+  divergence in the P0.3 table is either answered by the owner or listed as an Open
+  Question.
