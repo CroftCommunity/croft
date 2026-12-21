@@ -1,7 +1,7 @@
 # The social app — our own Android shell, built milestone by milestone
 
 date: 2026-12-21
-**Status: DRAFT.** Nothing below is started. This is one plan of a family; it was written beside the split of
+**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21; next Pass 2. This is one plan of a family; it was written beside the split of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision.
 **Parent:** discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the scene, the standing principle, the scenario ladder
@@ -17,9 +17,10 @@ terms (plan decision 23). **Paths:** paths are relative to this repository (crof
 ## Problem Statement
 
 The social app is ten Kotlin files and about 2,000 lines (`android/social`). It pairs by a typed
-569-character code, shows one optimistic send state that turns "confirmed" whether or not anyone
-received the message, has no status for a held message, no screen for the people one has paired
-with, and a fork banner that blocks sending. The parent plan's milestones each need something on
+569-character code, shows one send state ("sending", for a line the sender's own store has not
+yet sequenced) and nothing that says whether anyone received the message, has no status for a
+held message, no screen for the people one has paired with, and a fork banner that blocks
+sending. The parent plan's milestones each need something on
 screen and no plan owned the screens: status strings were one task in the engine plan and
 everything else was a sentence saying "goes through DESIGN.md" (review UI/UX section).
 
@@ -103,21 +104,179 @@ core cannot honour, and each milestone's surface stays as small as the milestone
 the polish their app already has is earned again, one flow at a time. None of the surveyed
 messengers was found to have a social-graph view, so that part is new under any choice.
 
-## Open questions
+## Verified Assumptions
 
-All five questions this plan opened with were answered in the walk (decisions 4–9 above). What
-is open now:
+Checked 2026-12-21 against the worktree `worktrees/drystone-apply/croft` at `739c50a` (croft
+PR 38 head; `origin/main` was `97c41eb`, and the only difference between them is this file).
+Anything not listed here is unverified.
 
-1. The people view's content beyond a name, a date and "remove" waits on the social-graph
-   plan's walk.
-2. Which app identity survives when calling folds in (decision 5) is decided at the one-stream
-   plan's R5.
-3. Whether the status words fit beside a message at phone width in both themes is answered by
-   the first mock, not here.
+1. **The module is ten Kotlin files, 2,073 lines: five source, five test.** `wc -l` over
+   `android/social/src`: `FfiRefusal.kt` 33, `Rendering.kt` 274, `SocialActivity.kt` 198,
+   `SocialScreen.kt` 345, `SocialSurface.kt` 412; tests `E116ObligationsTest.kt` 159,
+   `GossipWiringTest.kt` 225, `PairingJourneyTest.kt` 157, `RenderingTest.kt` 150,
+   `SocialJourneyTest.kt` 120. 38 test functions in all.
+2. **App identity and label today.** `applicationId = "ing.croft.social"`
+   (`android/social/build.gradle.kts:32`); `android:label="Croft Social (dev)"`
+   (`android/social/src/main/AndroidManifest.xml:26`); the same words are a second, hardcoded
+   title line (`SocialScreen.kt:62`). The module has no `strings.xml`, no `src/debug` source
+   set and no release configuration.
+3. **The theme today is the platform's.** `Theme.CroftSocial` has the parent
+   `android:Theme.Material.Light.NoActionBar` (`res/values/themes.xml:5`); the screens use
+   `MaterialTheme`'s defaults with no colour scheme of ours (`SocialScreen.kt`, 25 uses of `MaterialTheme.`).
+4. **The call chain every screen hangs from.** `SocialActivity.onCreate`
+   (`SocialActivity.kt:32`) → `SocialViewModel` (`:63`) → `SocialSurface` (`SocialSurface.kt:58`,
+   `state()` at `:264`) → the generated `ChatSession` bindings (`ffi/src/session.rs`: `open`
+   `:127`, `dispatch` `:263`, `view` `:307`) → `Rendering` → `SocialScreen` (`SocialScreen.kt:42`).
+5. **The only send state is "sending".** `Rendering.kt:65` adds the word while
+   `entry.pending`; `pending` is `lamport == MessageLine::OPTIMISTIC`
+   (`core/chat-core/src/project.rs:40`). No state says held, offered or delivered.
+6. **A fork blocks the composer.** `SocialScreen.kt:113`:
+   `enabled = state.forkBanner == null && …`; the banner is not dismissible (`:64-68`), and
+   `Rendering.kt:73-80` calls it the §7.6 hard stop.
+7. **Pairing is typed text.** `SocialScreen.kt:321` ("a 569-character code"); `PairingPanel`
+   at `:304`; no `CAMERA` permission in the manifest.
+8. **No test in the module reaches a composable.** `grep` for `SocialScreen`, `SocialActivity`,
+   `setContent`, `composeTestRule`, `Robolectric` over `android/social/src/test`: 0 hits. All 38
+   tests drive `SocialSurface` and `Rendering`. `android/social/build.gradle.kts` has no
+   Robolectric and no Compose UI test dependency; `android/app/build.gradle.kts:125` has
+   `org.robolectric:robolectric:4.14.1`. The module locks its dependencies
+   (`android/social/gradle.lockfile`, 201 lines).
+9. **The gate.** `make gate` (`Makefile:73-77`) runs `verify`, the Rust tests,
+   `env/gen-kotlin-bindings.sh`, then `cd android && ./gradlew testDebugUnitTest`, which covers
+   both modules. The social tests need the generated bindings and the desktop cdylib first
+   (`build.gradle.kts` `sourceSets` and `jna.library.path`). CI runs the same in job `gate`
+   (`.github/workflows/ci.yml:15-32`).
+10. **No make target installs or captures the social app.** `make install`, `run`, `logcat`
+    target `ing.croft.call` (`Makefile:43-54`); `make screenshot` writes `/tmp/croft-screen.png`
+    from whatever is on screen. The social install is three hand commands in
+    `ops/RUNBOOK-s2-two-device-sealed-chat.md:100-102`.
+11. **The palette and its checks.** croft-pwa `docs/DESIGN.md:41-62`: ten tokens with recorded
+    ratios (ink on bg 14.58:1 down to accent 4.90:1), a dark theme that re-tunes each token,
+    raw hex only in `tokens.css`. The asserting test is croft-pwa
+    `tests/unit/brand-tokens.test.ts` (it recomputes WCAG ratios per pair for both themes).
+    `DESIGN.md` also fixes: two themes and no "auto", the default from the device and the choice
+    from the person; display type Lora, body Inter.
+12. **Android and the workspace rules.** croft-pwa `docs/ACCESSIBILITY.md:143-156`: the
+    standard applies to non-web surfaces; croft has no accessibility gate; the asks when a
+    screen grows are `contentDescription` on icon-only controls,
+    `minimumInteractiveComponentSize` respected, no content text below 12sp.
+    `MOBILE-FIRST.md:71-73`: the tap floor is 44. `CroftC/.claude/MOCKS.md` rule 3 wants a
+    repo-owned hermetic capture script and a manifest; its per-repo table has no croft row and
+    croft has no `mocks` directory.
+13. **The one-stream plan's R5** is "the rendered-principal seam: call from a chat member list"
+    (`plans/2026-09-08-plan-one-stream-calling-and-chat.md:101,121`), not started.
+14. **Every sibling task this plan names exists**, each in exactly one plan: MR.0
+    (real-constraints); M1.3, M1.15, M1.16, M2.1, M2.6, M2.7, M4.3, M4.4 (delivery-engine);
+    M3.3, M3.4, M3.5, M3.7 (identity-and-pairing); M0.1 (spec-proposals).
+15. **`docs/` in croft** holds `CONTRACT.md`, `ENFORCEMENT-SCENARIOS.md`, `PLATFORM-POSTURE.md`,
+    `VERSIONING.md` and `adr/`; the README lists documents in a table (`README.md:195`).
 
-## Tasks
+Not observed live, carried as risks: the current app has not been run by this pass; what the
+owner sees at MR.0 is that plan's evidence, not this one's.
 
-None starts before the parent plan is ACCEPTED. Each has a Success that can be checked.
+## Documentation Impact
+
+Reverse search of every name this plan adds or changes is in the Review Log. By file:
+
+- `docs/FLOW-STUDY.md` (new) — the seven notes; A0. Each later task's re-study revises its
+  sections in the same landing.
+- `README.md` — a row for `docs/FLOW-STUDY.md` in the documents table; A0.
+- `CHANGELOG.md` `[Unreleased]` — the app is named "Croft", themed and shelled (A1d); one entry
+  per later task that changes what a person sees (A2–A5), written on the branch.
+- `CLAUDE.md` (croft) — it describes `android/social` as a dev-only surface driven to a single
+  screen. The sentence goes stale when A2 replaces that screen; A2 updates it (rule G2: the
+  claim ships with the thing that made it true).
+- `ops/RUNBOOK-s2-two-device-sealed-chat.md` — its rungs describe the current single screen.
+  A2 changes what those steps look like; A2 adds a dated note at the top naming the commit the
+  rungs were run at, and does not rewrite recorded results.
+- `docs/PLATFORM-POSTURE.md` — owned by M4.3 (delivery-engine); A5's wording must match it and
+  A5 edits nothing there.
+- `CroftC/.claude/MOCKS.md` (meta-repo, its own PR) — a croft row in the per-repo table, in the
+  landing that adds the first capture script (A1d).
+- `CroftC/.claude/TESTBED.md` (meta-repo) — one line that ArcaneChat is installed on a named
+  test phone for the study and where its throwaway account is kept (location only); A0.
+- croft-pwa `docs/ACCESSIBILITY.md` § Non-web surfaces — says croft/android is one Compose
+  screen with no gate. Stale once A1c adds a second surface; a follow-up line there is filed as
+  a TODO in A1c, not edited from this plan (another repo's canonical document).
+- "Croft Social (dev)": 2 tracked files in croft (`AndroidManifest.xml:26`, `SocialScreen.kt:62`),
+  0 in any markdown, 0 in discovery, 0 in `CroftC/.claude`. Both handled (A1b, A1d).
+- `Theme.CroftSocial`: 2 files (`AndroidManifest.xml:27`, `themes.xml:5`). Not renamed.
+
+## Delivery shape
+
+- **Where.** A new worktree `worktrees/social-app/croft`, branch `claude/social-app`, with its
+  `FEATURE.md`. It does not exist yet. The plan file itself is edited on
+  `claude/drystone-apply` until then.
+- **Pull requests.** One per task: A0; A1 (four commits, A1a–A1d, each green); then one per
+  later task as its gates open. Each rebased on `origin/main`, merged with a merge commit and a
+  `land:` subject. Push and open without asking; ask before merging.
+- **The gate.** croft's declared gate is `make gate`, run with
+  `PATH="$HOME/.rustup/toolchains/1.97.1-aarch64-apple-darwin/bin:$PATH"` from the worktree,
+  and named in the PR. CI: `gate`, `core-purity`, `ports-and-ffi`, `shell-apple`,
+  `security / deps`, `security / secrets`. A dependency added to `social` updates
+  `android/social/gradle.lockfile` in the same commit and is read against `SUPPLY-CHAIN.md`
+  before it is added.
+- **Device and emulator runs.** Any run on a phone claims `testbed--<device>` and seats the
+  queue (`bash .claude/bin/device-queue.sh --have samsung`) first. Captures come from the arm64
+  emulator, not a phone.
+- **Contested surface.** `android/social/**` is also written by the engine plans (M1.16, M2.7,
+  M3.3 and others). While any of them holds a worktree on croft, the two sessions message each
+  other before either edits the module (COORDINATION rule 3).
+- **Other repositories.** The `MOCKS.md` and `TESTBED.md` lines are PRs to the CroftC meta-repo.
+- **Release.** This plan cuts no release. The first published build is M2.6 through the
+  release-path plan's workflow.
+- **Rollback.** Each task is a revert of its merge commit. A1–A5 change no stored format; the
+  app's local store is untouched by this plan.
+- **Calendar.** None. A0 needs the owner to read two notes; A1d and later need the owner to
+  look at captures.
+
+## Concurrency Map
+
+All tasks sequential: each one edits the files the one before it left (`SocialActivity.kt`, the
+shell, the screens), A1 needs A0's chat-list note, and A2–A5 each wait on a different sibling
+plan's tasks. A0 alone could run beside sibling plans' work, since it writes only documents.
+
+## Phases
+
+"Task" is this plan's word for a phase. None starts before the parent plan is ACCEPTED. Each has
+a Success that can be checked.
+
+### Phase 0: Discovery
+
+- [ ] **D1: How is a screen in `social` proven to be wired, at the tier the gate runs?**
+  Today no test reaches a composable (Verified Assumption 8), so a new screen could be drawn,
+  tested through `Rendering`, and never shown.
+  - **Probe:** in the task worktree, add Robolectric 4.14.1 (the version `:app` already uses)
+    and the Compose UI test artifact from the BOM the module pins to `social`'s test classpath;
+    write one test that sets `SocialScreen` with a hand-built `SurfaceState` and asserts a text
+    node; run `./gradlew :social:testDebugUnitTest`. Read each added artifact against
+    `SUPPLY-CHAIN.md` (licence, advisories, what the lockfile gains) and record the lockfile
+    line count before and after.
+  - **Success criteria:** either a green rendered-screen test with the dependency list and its
+    reasons recorded here, or a recorded reason it cannot work, in which case every screen stays
+    a thin function over a pure state object tested on the JVM and the proof of wiring is the
+    emulator capture.
+  - **Disposition:** `promote` — the harness and its first test land in A1a.
+- [ ] **D2: Where do hermetic captures of an Android surface come from?** MOCKS rule 3 wants a
+  repo-owned script, a named population that is not a live account, standard frames, and a
+  refusal on uncommitted UI files; croft has none of these (Verified Assumptions 10, 12).
+  - **Probe:** on the arm64 emulator (`make emulator`), install `social-debug.apk`, seed a
+    store by a fixed script, set the theme with the platform's night-mode switch, capture with
+    `adb exec-out screencap`; record the emulator's pixel size and density and how it maps to
+    the 390 × 844 frame.
+  - **Success criteria:** two captures (light, dark) of the same seeded state taken twice with
+    identical bytes or a named reason they differ; the frame mapping written down.
+  - **Disposition:** `promote` — the script lands in A1d.
+- [ ] **D3–D6: per-milestone surface tracing (run at the start of A2, A3, A4, A5, not now).**
+  The engine surfaces those tasks draw do not exist yet (no status field crosses `ffi` today,
+  Verified Assumption 5; no people list, no `PairingRecord`, no setting). For each task:
+  - **Probe:** read the `ffi` surface and the journey tests the gating sibling tasks landed;
+    list the files the screen needs; re-run the gap-analysis step on that task.
+  - **Success criteria:** the task's Call chain, Wiring test and Write-set name real files and
+    test titles, each part within three files, with a Review Log entry.
+  - **Disposition:** `throwaway` (knowledge only).
+
+### A0 The up-front flow study
 
 - [ ] **A0 The up-front flow study.** *Probe:* a written note per flow for all seven, in our own
   words: what it does step by step, what we keep, what we change, why. Sources: their source
@@ -125,28 +284,365 @@ None starts before the parent plan is ACCEPTED. Each has a Success that can be c
   (`[device: android]`, TESTBED claim and device queue first; the account's credentials are
   never committed). *Success:* seven notes in `docs/`, none quoting their code or layouts; the
   owner has read the chat-list and people notes. *Gates:* parent ACCEPTED.
+
+**Goal:** the lessons we are leaning on are written down before any screen is drawn.
+**Call chain:** none; this task produces a document and no code. What keeps it connected: the
+README's documents table lists it, and A1c, A2, A3, A4 and A5 each cite the section they build
+from and revise it in their own landing.
+**Wiring test:** none (no code). The check that it is not orphaned is the README row plus the
+citations above; the broken-reference habit applies (every path in it resolves).
+**Depends on:** parent ACCEPTED. For the device part: a `testbed--<device>` claim and a seat in
+the device queue.
+**Write-set:** `docs/FLOW-STUDY.md` (seven sections, one per flow; the Approach's "one written
+study" and this task's "seven notes" are the same file), `README.md` (one table row). In the
+CroftC meta-repo, by its own PR: `.claude/TESTBED.md` (one line).
+**Risks:** a note drifts into paraphrasing their layout closely enough to be a copy; the rule is
+steps and reasons in our words, no file of theirs open while writing. Their app's account
+creation uses a public relay of theirs; no name, address or other detail of the owner's goes
+into it. ArcaneChat left installed on a test phone changes that phone's state for other runs;
+the TESTBED line records it and it is removed when A5 closes.
+**Done when:**
+1. *Behavioural:* a person can open one file and read, for each of the seven flows, what their
+   app does, what we keep, what we change and why; the owner has read the chat-list and people
+   sections (recorded in the Execution Log with the date).
+2. *Verification:* `grep -c '^## Flow [1-7]' docs/FLOW-STUDY.md` prints 7;
+   `grep -c 'FLOW-STUDY' README.md` prints 1 or more; no fenced code block in the file.
+**Validation:** narrow (a document). The owner's read is the gate.
+
+### A1 Theme and shell (four parts)
+
 - [ ] **A1 Theme and shell.** *Probe:* RED-first: the tectonic tokens as a Compose theme, light
   and dark, with each text/background pair's contrast asserted in a test as croft-pwa's
   `brand-tokens` does; the app label "Croft (dev)"; an empty two-tab shell (conversations,
   people). The five existing test files keep passing or are rewritten with the reason stated.
   *Success:* the gate is green; a capture of the engine in both themes, handed over as a full
   path. *Gates:* A0's chat-list note.
+
+Split in Pass 1 because the honest write-set is eleven files. Each part leaves the app
+launching and the existing 38 tests green.
+
+- [ ] **A1a The Croft theme, applied.**
+  **Goal:** the app draws in the tectonic palette, light and dark, following the device.
+  **Changes:** the ten tokens for both themes as plain values with the role each plays, and a
+  Compose colour scheme built from them; `SocialActivity` sets its content inside it.
+  **Call chain:** `SocialActivity.onCreate` (`SocialActivity.kt:32`) → `CroftTheme` (new) →
+  `SocialScreen`.
+  **Wiring test:** per D1. If the harness works: `the activity's content is drawn with the
+  Croft scheme in light and in dark` (renders through the activity's content function and reads
+  a themed colour). If it does not: the A1d capture in both themes is the wiring proof and this
+  part is not done until A1d is. RED at start either way: there is no scheme of ours today.
+  **Depends on:** A0's chat-list section; D1; Open Question 1 (type).
+  **Write-set:** `android/social/src/main/java/ing/croft/social/CroftTheme.kt` (new),
+  `android/social/src/test/java/ing/croft/social/CroftThemeTest.kt` (new),
+  `android/social/src/main/java/ing/croft/social/SocialActivity.kt`. If D1 adds dependencies:
+  `android/social/build.gradle.kts` with `gradle.lockfile` as one unit, which makes this part
+  four files, so the harness then lands as its own commit before A1a.
+  **Risks:** a pair passes on the web tokens and fails after Material maps roles differently;
+  the test asserts the pairs as the scheme uses them, not as `tokens.css` names them. The
+  window theme stays `Material.Light` (`themes.xml:5`), so a dark-mode launch may flash light
+  before the first frame; looked for in the A1d capture run and fixed there if seen.
+  **Done when:**
+  1. *Behavioural:* the installed app shows the stone-wall colours in light mode and the
+     night palette when the device is in dark mode, with no setting to touch.
+  2. *Verification:* `make gate` green, and
+     `cd android && ./gradlew :social:testDebugUnitTest --tests '*CroftThemeTest*'` showing
+     every text/background pair at or above its floor (4.5:1 for text, 3:1 for the focus ring, as croft-pwa `brand-tokens.test.ts:40-48`) in both themes.
+  **Validation:** moderate: tests, then the emulator in both modes.
+- [ ] **A1b The name.**
+  **Goal:** the launcher says "Croft (dev)" on a development build and "Croft" on a release
+  build.
+  **Changes:** the label becomes a string resource with a development override.
+  **Call chain:** the Android launcher → `AndroidManifest.xml` `android:label` → the resource
+  for the build type.
+  **Wiring test:** `the installed app is labelled "Croft (dev)" on a debug build` (reads the
+  application's label through the platform, per D1's harness; without it, read from the built
+  APK with `aapt dump badging` in the verification command).
+  **Depends on:** A1a.
+  **Write-set:** `android/social/src/main/AndroidManifest.xml`; the string pair
+  `android/social/src/main/res/values/strings.xml` and
+  `android/social/src/debug/res/values/strings.xml` (new, one unit);
+  `android/social/src/test/java/ing/croft/social/AppLabelTest.kt` (new).
+  **Risks:** the release build type gets its configuration from the release-path plan (M0.5);
+  whichever lands second checks the release label reads "Croft".
+  **Done when:**
+  1. *Behavioural:* both phones' launchers show "Croft (dev)" beside "Croft Call".
+  2. *Verification:* `make gate` green including `AppLabelTest`;
+     `./gradlew :social:assembleDebug` then the label read from the APK.
+  **Validation:** narrow.
+- [ ] **A1c The two-tab shell.**
+  **Goal:** the app opens on a shell with two text-labelled places, Conversations and People.
+  **Changes:** a shell composable with the app name in its top bar. Until A2 replaces it, the
+  Conversations place hosts the existing screen unchanged, so everything that works today still
+  works (MR.0 can run before or after this). People shows an empty state in our copy rules.
+  **Call chain:** `SocialActivity.onCreate` → `CroftTheme` → `CroftShell` (new) → `SocialScreen`
+  in the Conversations place.
+  **Wiring test:** `the shell opens on Conversations and shows the existing screen; People shows
+  its empty state` (per D1; without the harness, a pure shell-state test plus the A1d capture).
+  **Depends on:** A1b.
+  **Write-set:** `android/social/src/main/java/ing/croft/social/CroftShell.kt` (new),
+  `android/social/src/test/java/ing/croft/social/CroftShellTest.kt` (new),
+  `android/social/src/main/java/ing/croft/social/SocialActivity.kt`.
+  **Risks:** an icon-only tab would be the first unlabelled control in croft
+  (`ACCESSIBILITY.md:143-156`); the tabs carry text. The existing composer sits above the
+  keyboard only because of `adjustResize` and its own insets (found on hardware, rung 5); a
+  bottom bar can break that again and no JVM test sees it, so the capture run types into the
+  composer.
+  **Done when:**
+  1. *Behavioural:* a person can move between Conversations and People, and can still pair,
+     send and read exactly as before from Conversations.
+  2. *Verification:* `make gate` green: the new shell test and all 38 existing tests.
+  **Validation:** moderate: tests, then the emulator: open, switch places, send one line.
+- [ ] **A1d Captures and the record.**
+  **Goal:** the owner can look at the app in both themes from files, and the repository records
+  the change.
+  **Changes:** the capture script from D2; the old in-screen title line goes (the shell's top
+  bar carries the name); the changelog entry.
+  **Call chain:** `env/social-snaps.sh` → emulator → the installed debug build → PNG files and
+  their manifest.
+  **Wiring test:** the script itself, run twice on a clean tree, and refused once on a tree with
+  an uncommitted UI file (the refusal is watched, not assumed).
+  **Depends on:** A1c; D2.
+  **Write-set:** `env/social-snaps.sh` with `mocks/snaps/manifest.json` and the PNGs it writes
+  (one unit); `android/social/src/main/java/ing/croft/social/SocialScreen.kt` (the title line);
+  `CHANGELOG.md`. In the CroftC meta-repo, by its own PR: the croft row in `.claude/MOCKS.md`.
+  **Risks:** an emulator capture is not byte-stable (clock, animation); D2 names what differs.
+  **Done when:**
+  1. *Behavioural:* the owner is handed full paths to a light and a dark capture of the shell
+     and has looked at them.
+  2. *Verification:* `bash env/social-snaps.sh` exits 0 and lists the files; `make gate` green.
+  **Validation:** moderate.
+
+### A2 M1's surface
+
 - [ ] **A2 M1's surface.** The chat list, the conversation view and the status words, on the
   delivery-engine plan's M1.16. A smaller re-study of flow 1 first. *Gates:* M1.3, M1.15, the
   spec-proposals plan's M0.1.
+
+**Goal:** a person sees their conversations as a list, opens one, and reads beside each message
+which of the status words is true of it.
+**Call chain:** starts as Verified Assumption 4; from `SocialSurface.state()` on it depends on
+what M1.16 lands. Traced by D3.
+**Wiring test:** not nameable today (D3). Its shape: a journey test through `SocialSurface` and
+the rendered conversation that shows a message as `held` and then `delivered`, in M0.1's words.
+**Depends on:** M1.16 (and through it M1.3, M1.15), M0.1, A1, D3. The first mock under
+`MOCKS.md` is this task's: Current beside Proposed, captured by A1d's script, approved by the
+owner before the screens are built.
+**Write-set:** traced by D3; expected to split by screen (list, conversation, status line).
+`CLAUDE.md` and the S2 runbook note are in it (Documentation Impact).
+**Risks:** the status words may not fit beside a message at phone width in both themes (Open
+Question 4; the mock answers it). Two plans write the status words on this surface (Decided by
+agent 3). The composer is blocked on a fork today (Open Question 3).
+**Done when:**
+1. *Behavioural:* on the emulator and on both phones, a message sent while the other phone is
+   off reads `held`, and reads `delivered` after the other phone returns, with nothing tapped.
+2. *Verification:* `make gate` green with the wiring test D3 names; the owner-approved mock's
+   claims each matched to a test title.
+**Validation:** broad: tests, emulator captures, then the two phones (TESTBED claim).
+
+### A3 M2's surface
+
 - [ ] **A3 M2's surface.** The simple people list with "remove" (M2.7); nothing to tap after a
   restart (M2.1). A smaller re-study of flow 5 first. *Gates:* M2.1, M2.7.
+
+**Goal:** People lists everyone paired with, each with "remove", and the app needs no tap to
+find a peer again after a restart.
+**Call chain / Wiring test / Write-set:** traced by D4 against what M2.1 and M2.7 land. Shape
+of the wiring test: remove a person on the People screen, and the journey test shows their next
+offer refused with the reason M2.7 gives.
+**Depends on:** M2.1, M2.7, A2, D4. A3 must be on main before M2.6 cuts the first release.
+**Risks:** "remove" is destructive; the wording says what it does and what it does not (it is
+local; it is not removal from a shared Group). A list of people keyed by a hex string is not a
+people view; what names a person here before M3 is an item for D4.
+**Done when:**
+1. *Behavioural:* a person can see who they have paired with, remove one, and see that person's
+   messages stop arriving; after force-stopping both apps and reopening, the conversation
+   resumes with nothing tapped.
+2. *Verification:* `make gate` green with D4's wiring test.
+**Validation:** broad, as A2.
+
+### A4 M3's surface
+
 - [ ] **A4 M3's surface.** Camera pairing, the full people view, the pairing record on a
   person, invitation screens, backup and restore. Re-study of flows 3, 5 and 6. *Gates:* the
   identity-and-pairing plan's tasks and the social-graph plan, walked.
+
+**Goal:** pairing by camera, a people view that shows who each person is and how and when they
+were paired, invitations handled per M3.7's table, and backup and restore.
+**Call chain / Wiring test / Write-set:** traced by D5. This is five surfaces and will be at
+least five parts (A4a–A4e), named then.
+**Depends on:** M3.3, M3.4, M3.5, M3.7; the social-graph plan walked and accepted (Open
+Question 2); A3; D5.
+**Risks:** a camera permission and a scanner dependency arrive with M3.3; the manifest's
+comment says a permission we cannot justify is not added, so the justification is written
+there. The people view's facts belong to the social-graph plan; a screen drawn before that
+plan is walked would invent them.
+**Done when:**
+1. *Behavioural:* two fresh installs pair by pointing cameras at each other; each person's
+   entry shows how and when; an invitation is accepted or declined on screen; a backup restores
+   on a wiped phone.
+2. *Verification:* `make gate` green with D5's wiring tests, one per part.
+**Validation:** broad, on both phones.
+
+### A5 M4's and M5's surfaces
+
 - [ ] **A5 M4's and M5's surfaces.** The background setting, the "no path" wording, one setting
   per helper. Re-study of flows 4 and 7. *Gates:* MR's numbers; M4.3; the helpers plan.
 
+**Goal:** a settings place with the background choice worded plainly, a theme choice, one
+switch per helper named for what it is, and "no path to this person right now" shown only when
+true.
+**Call chain / Wiring test / Write-set:** traced by D6; at least three parts.
+**Depends on:** MR's results, M4.3, M4.4, the helpers plan's tasks, A4, D6.
+**Risks:** the croft rule that a surface never claims a capability it has not confirmed: every
+string here reads a live signal, not a stored setting. The wording must match
+`docs/PLATFORM-POSTURE.md` as M4.3 leaves it.
+**Done when:**
+1. *Behavioural:* each background choice says what it costs and what it gets; "no path" appears
+   when and only when there is none; each helper can be turned on and off and says what it is.
+2. *Verification:* `make gate` green with D6's wiring tests.
+**Validation:** broad, on both phones, on Wi-Fi and with the Pixel on LTE.
+
+### A6 Close-out
+
+- [ ] **A6 Close-out.** Outcome summary; Status; work deferred and where it is filed; ArcaneChat
+  removed from the test phone and the TESTBED line with it; the worktree
+  `worktrees/social-app` removed; Discoveries, each answering "which pass should have caught
+  this?".
+
+## Open Questions
+
+All five questions this plan opened with were answered in the walk (decisions 4–9). Open now:
+
+1. **PHASE-GATED (A1a), the owner's.** Type: do Lora (titles) and Inter (body) come to Android
+   in A1, or does the app use the phone's own font for now? Decision 7 named the palette, the
+   contrast ratios and the copy rules; `DESIGN.md` also fixes the two typefaces, and carrying
+   them means shipping font files in the app.
+2. **PHASE-GATED (A4), the owner's.** The people view's content beyond a name, a date and
+   "remove" waits on the social-graph plan's walk.
+3. **PHASE-GATED (A2), the owner's, through the spec-proposals plan's M0.3 walk.** Today a fork
+   blocks the composer entirely. Does the new conversation view keep that until the follow rules
+   are decided, or change it? The Problem Statement lists it and no task changes it.
+4. **ADVISORY.** Whether the status words fit beside a message at phone width in both themes is
+   answered by A2's mock, not here.
+5. **ADVISORY, the owner's, later.** Which app identity survives when calling folds in
+   (decision 5) is decided at the one-stream plan's R5.
+6. **ADVISORY, for the cross-plan check.** Three sibling tasks are themselves Android screen
+   work in the same module (M1.16 status strings, M2.7 take-back on the phones, M3.3 camera
+   scan). This plan's reading is in Decided by agent 3; the siblings do not say it.
+
+Decided by agent (the owner can override any of these):
+
+1. Decided by agent: the seven notes are seven sections of one file, `docs/FLOW-STUDY.md`,
+   because decision 8 says "one written study" and one file is easier to revise per milestone.
+2. Decided by agent: A1's shell hosts the existing screen in Conversations until A2 replaces
+   it, because each task must leave the app working and MR.0 needs today's app to stay usable.
+   "Empty shell" in decision 10's table is read as "no new screens yet".
+3. Decided by agent: where a sibling task and a task here touch the same screen, the sibling
+   owns the engine call, the words' meaning and the journey test that proves them; this plan
+   owns layout, wording on screen and the capture. The sibling lands first.
+4. Decided by agent: the theme follows the device until A5 adds the stored choice, because
+   `DESIGN.md` says the default comes from the device and the choice from the person, and there
+   is no settings place before A5.
+5. Decided by agent: A1 hands over captures; the first full mock page (Current beside Proposed)
+   is A2's, because A1 proposes no layout for the owner to choose between.
+6. Decided by agent: the task ids A0–A5 stay, although "A1"…"A5" are used for unrelated things
+   elsewhere (the delivery-engine plan's "A4/M2 return-backfill", discovery's older documents);
+   always written with this plan's name beside them.
+7. Decided by agent: ArcaneChat's study account uses whatever relay its own onboarding offers by
+   default, with no detail of the owner's entered.
+8. Decided by agent: tabs are text-labelled and every control keeps the platform's minimum
+   interactive size, which is the Android reading of the 44px floor.
+
 ## Review Log
 
-- **Pass 0, 2026-12-21.** Written beside the family split from three owner statements.
-- **Pass 1, 2026-12-21 (walked).** Six items put to the owner one per message; all answered the
-  same day (parent plan decisions 45–51; verbatim in the worktree ledger). Twice the reviewer
-  asked two decisions in one message (items 3 and 4), against the one-per-message rule; the
-  second question of item 3 was re-asked alone. One change of the reviewer's was accepted: the
-  simple people list in M2. Stays DRAFT.
+- **Authoring note, 2026-12-21** (was labelled "Pass 0"; not a pass of the phase-plan flow).
+  Written beside the family split from three owner statements.
+- **Authoring note, 2026-12-21, walked** (was labelled "Pass 1"; not a pass of the phase-plan
+  flow). Six items put to the owner one per message; all answered the same day (parent plan
+  decisions 45–51; verbatim in the worktree ledger). Twice the reviewer asked two decisions in
+  one message (items 3 and 4), against the one-per-message rule; the second question of item 3
+  was re-asked alone. One change of the reviewer's was accepted: the simple people list in M2.
+  Stays DRAFT.
+
+### Pass 1: Gap-analysis step — 2026-12-21
+
+Run in the session that wrote this plan, after compaction; not a fresh context (owner's choice,
+flow item 3).
+
+Reverse search terms, over tracked files in croft, discovery and `CroftC/.claude` (files with a
+hit): `Croft (dev)` 1 / 0 / 0 (this plan); `Croft Social (dev)` 2 / 0 / 0; `Theme.CroftSocial`
+2 / 0 / 0; `ing.croft.social` 15 / 1 / 0; `tectonic` 1 / 12 / 0; `ArcaneChat` 1 / 7 / 0;
+`app_name` 2 / 2 / 0 (the calling app's own resource, a separate application, harmless);
+`FLOW-STUDY`, `CroftTheme`, `CroftShell`, `AppLabelTest`, `social-snaps` 0 / 0 / 0 each (free
+names); `569` 3 files in croft (this plan, the identity-and-pairing plan, `SocialScreen.kt:321`).
+Sibling plans searched for `plan-social-app`, "social-app plan" and `A[0-5]`: the parent's
+family table row 6 and decisions 44–51; one unrelated "A4/M2" in the delivery-engine plan.
+Base: croft `origin/main` `97c41eb`; worktree HEAD `739c50a` (PR 38). Neighbours: worktrees on
+croft are `croft-deps` (dependency scan, landed) and `drystone-apply`; no worktree named
+`social-app` or `release-path` exists; no claim file touches `android/social`.
+
+**Found:**
+- No test in the module reaches a composable, so no task had a way to prove a screen is wired
+  (D1).
+- The workspace mock rules need a capture script and a registered population that croft does
+  not have (D2).
+- A1 as written is eleven files; an "empty shell" landing before MR.0 would have removed the
+  app the owner is to be shown.
+- A2–A5 cannot name call chains, wiring tests or write-sets: the engine surfaces they draw do
+  not exist (D3–D6).
+- The label is written in two places, one of them a hardcoded line in the screen.
+- No task carried a changelog entry, the croft `CLAUDE.md` sentence, or the S2 runbook note.
+- `DESIGN.md` fixes two typefaces that decision 7 did not mention (Open Question 1).
+- The fork banner is named as a problem and no task addresses it (Open Question 3).
+- Three sibling tasks are screen work in this module with no stated split (Open Question 6).
+- The plan had no close-out task and no delivery shape; its worktree was unnamed.
+
+**Concurrency:**
+- Map written: all sequential. `android/social/**` recorded as a contested surface shared with
+  the engine plans.
+
+**Changed:**
+- Problem Statement: "one optimistic send state that turns 'confirmed' whether or not anyone
+  received the message" replaced. The screen's word is "sending" and nothing on screen says
+  "confirmed"; what was verified is that no state reports receipt.
+- Added: Verified Assumptions, Documentation Impact, Delivery shape, Concurrency Map, Phase 0
+  (D1–D6), per-task fields, A6 Close-out, tagged Open Questions, eight Decided-by-agent lines,
+  Execution Log, Next pass. "## Tasks" became "## Phases" with the task text kept verbatim.
+- A1 split into A1a–A1d.
+- The two earlier Review Log entries relabelled as authoring notes.
+
+**Confirmed:**
+- Ten Kotlin files, five of them tests; the applicationId; the typed 569-character code; the
+  fork banner blocking the composer; the palette, its recorded ratios and the `brand-tokens`
+  test; the 44 floor; R5's wording; every sibling task id cited, each in exactly one plan;
+  parent decisions 45–51 match decisions 4–10 here.
+
+## Execution Log
+
+Empty. Nothing is started.
+
+## Next pass
+
+Paste: `/phase-plan pass2 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-social-app.md`
+
+- **Plan:** the path above; in croft it is `plans/2026-12-21-plan-social-app.md`.
+- **Base:** croft `origin/main` `97c41eb` at Pass 1; re-check with
+  `git -C /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft rev-parse origin/main`
+  and read `git log --oneline 97c41eb..origin/main -- android/social ffi plans`.
+- **Branch and worktree:** `claude/drystone-apply`,
+  `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft`.
+- **Pass file:** `/Users/cpettet/git/chasemp/coding-agents/skills/phase-plan/pass2.md`.
+- **Commit OK:** none standing; the main session commits plan edits.
+- **Locked decisions:** the owner's 1–3 and walked 4–10 in § Approach (parent decisions
+  45–51); the standing rules, above all that no file of ArcaneChat, Delta Chat or Briar enters
+  the tree.
+- **Open items:** Open Questions 1–3 are the owner's and not yet walked; 6 is for the
+  cross-plan check; D1 and D2 are unrun.
+- **Risk targets for Pass 2, in this order:** (1) the A1 split and whether D1's two outcomes
+  really leave every part with a wiring proof; (2) Decided by agent 2 and 3, which read the
+  owner's "empty shell" and the sibling tasks in a particular way; (3) A2–A5 resting on D3–D6:
+  is anything knowable today left untraced; (4) the mock rules as applied to an Android
+  surface; (5) Verified Assumptions 5 and 8, on which D1 and the status-word work stand.
+- **Deliverable and done-when for Pass 2:** three lens reviews (outcome and failure walk,
+  outward consistency, facts against code), every claim re-checked by the main session, a
+  `Pass 2: Independent review` entry in the Review Log, and this section rewritten for Pass 3.
