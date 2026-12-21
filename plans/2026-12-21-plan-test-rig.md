@@ -2,7 +2,7 @@
 
 date: 2026-12-21
 **Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21,
-the owner's walk answers (P1-1, P1-8) applied the same day. Pass 2 done 2026-12-21; next Pass 3. This is one plan of a
+the owner's walk answers (P1-1, P1-8) applied the same day. Pass 2 done 2026-12-21. Pass 3 done 2026-12-21; next is execution, which waits on the parent ACCEPTED. This is one plan of a
 family of twelve (the parent, nine children, the people plan and the persona-identity plan); it was split out of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision.
@@ -55,6 +55,9 @@ no row below is touched) and discovery `origin/main` is `1c3be6b`. This plan's e
 PR 39; the discovery side of the family rides discovery PR 89.
 Pass 2, 2026-12-21: rows V16 and V17 corrected, V19 to V25 added, each re-read against the
 worktree at HEAD `5f4a25a` (still plans-only ahead of `origin/main` `a5a154f`).
+Pass 3, 2026-12-21: V26 to V32 added by reading, at worktree HEAD `c0c34c9` (plans only ahead of
+`origin/main` `a5a154f`; `git diff --stat origin/main HEAD` shows nine files, all under `plans/`).
+Nothing was built or run.
 
 | # | Fact | Evidence |
 |---|---|---|
@@ -84,6 +87,14 @@ worktree at HEAD `5f4a25a` (still plans-only ahead of `origin/main` `a5a154f`).
 | V24 | E128's subject is the calling app: its native layer logs nothing on Android, and its dated need is iroh's WARN line for the relay flap. The calling app calls the JNI hook from `MainViewModel`. | discovery `alpha/ROADMAP_TODO.md:259`; `TODO.md:53-58`; parent "maintainability deliverables" item 4 ("once, for this plan and the relay-flap work"); `android/app/src/main/java/ing/croft/call/MainViewModel.kt:37`. |
 | V25 | The workspace has a simulated clock to read before adding a `Clock` trait: CISS `src/clock.rs`, `SimClock` (no wall-clock reads, day granularity). croft's clock lint disallows the types `SystemTime` and `Instant` as well as their `now` methods. `Cargo.lock` is tracked. B0 on today's session needs more calls than open, create, invite, accept, send, receive. | `CroftC/.claude/DECISIONS.md:190-193`; `CISS/src/clock.rs:10`; `core/social-tree-core/clippy.toml`; `git ls-files Cargo.lock`; `ffi/tests/sealed_timeline_pins.rs:44-72` (`mls_key_package`, `group_record` + `transport_iroh::record::encode_inline` + `accept_record`, `dispatch(SelectGroup)` and `dispatch(TypeChar)` before `send_sealed`). |
 
+| V26 | (Pass 3, D1 by reading.) Of M1.1's thirteen events, session calls perform three (`send`, `kill`, `restart`), the runner alone performs five, and five have no executor. `send`: `dispatch(TypeChar)` then `send_sealed`. `go-absent`, `return`, `flap`, `partition`, `heal`: no session call is needed at T1, the runner withholds or resumes carriage; nothing is queued today, so what was sent meanwhile is lost, and that is recorded, not asserted. `kill`, `restart`: drop the `Session` and `Session::open` the same path again. No executor: `address change` (T1 has no addresses; the endpoint binds no fixed port), `clock skew` (no session code reads a clock, V6, so skew can change nothing today), `mixed app versions` (needs two builds), `expel`, `leave` (the session has no such call; the departure arc is not built). | `ffi/src/session.rs` public functions at `:127, 215, 263, 307, 515, 521, 529, 541, 566, 595, 705, 785, 823, 865, 898, 980` (no remove, expel or leave among them); `core/chat-core/src/model.rs:127-144` (`Intent` has eight variants, none a departure); `ports/transport-iroh/src/transport.rs:189-193` (`bind()` with no address). Owners of the missing executors, by Decided by agent 2: the delivery-engine plan (address change at its M2.1, mixed versions at its M1.8, departure with its `departure-vs-ban` scenario, M1.5e, and clock skew with the task whose queue first reads time). None is built by this plan. |
+| V27 | (Pass 3.) `receive_sealed` returns `Ok(false)` for a duplicate as well as for a fold refusal: its doc comment says a duplicate "is the normal consequence of gossip". So the session already declines a second copy of the same assertion, and `Ok(false)` alone does not say which of the two happened. Read, not run. | `ffi/src/session.rs:812-857`. Used by D3 (each seal is offered once per receiver, so a duplicate cannot be mistaken for a stale seal) and by MH.2 (invariant 1's must-pass is the real session offered the same bytes twice; its must-catch needs a stand-in client). |
+| V28 | (Pass 3, D4 by reading.) iroh-gossip's simulator is `iroh_gossip::proto::sim`, compiled under the `test-utils` feature. It drives the protocol state machine (`proto::State`) for many peers in one process with a seeded `ChaCha12Rng`, a latency table and simulated time; it never opens an iroh endpoint, so nothing of `GossipTransport` or our frame code is on its path. `test-utils` adds `rand/chacha` and `humantime-serde`; the `simulator` feature adds `tracing-subscriber`, `toml`, `clap`, `serde_json`, `rayon` and `comfy-table`, and is needed only for its `sim` binary. | registry source `iroh-gossip-0.101.0/src/proto.rs:59-60`, `src/proto/sim.rs:1-20`, `tests/sim.rs:10-58`, `Cargo.toml:60-72, 83-85, 97-100`. Conclusion: prior art for the shape (seed from the environment, a latency config, rounds, a printed report) and not a T1 carriage for this plan; T1's carriage stays a function and no feature is turned on. |
+| V29 | (Pass 3, D11 by reading.) CISS's `SimClock` is a concrete struct, not a trait: a `u64` day counter with `now()` and `advance_days(n)`, no wall-clock read, in another repository that croft does not depend on. | `CISS/src/clock.rs:8-31`; `CroftC/.claude/DECISIONS.md:190-193`; `discovery/AGENTS.md:219-221`. Answer for M1.2a's ADR: same shape (an integer that advances only when told), diverging on purpose in two ways, the unit (a wake window is minutes inside a day, so days are too coarse) and the form (croft's cores take a port as a parameter, so it is a trait beside `LamportSource`). Nothing is copied, so no `SHARED-CODE.md` row; one pointer line under `DECISIONS.md` § Deterministic time is owed, by a meta-repo PR in M1.2a. |
+| V30 | (Pass 3, D10 by reading.) `SwarmLock` has one public function, `acquire`; whether the lock was really held is a private field, so a test cannot tell that it ran unlocked. A waiter runs unlocked after 240 s of waiting. This plan adds about twenty lock-holding tests (two in `b0_loopback`, one in `state_lines`, three or four in `t2_b0`, eight in `faults`, three in `partition`, two in `tiers_agree`, one or two in `library_t2`). The tests of one test binary run as threads and all wait at once, so the last of eight waits for the other seven. | `ports/transport-iroh/src/testing.rs:44, 52, 59-66, 73, 84-86`; the test names in the tasks below. Consequence: the 60 s budget per test is not the binding number; seven holders at 60 s is 420 s, past the 240 s wait. The binding numbers are in Decided by agent 22. Against the `gate` job's 30 minutes (`ci.yml:22`) the estimate is small: about twenty tests at an expected 5 to 15 s each. An estimate, replaced by the measurement in M2.2a's Done-when. |
+| V31 | (Pass 3, D6 in part.) Moving `tracing-subscriber` from a dev-dependency to a dependency of `croft-ffi` adds no package to `Cargo.lock`: 0.3.23 is already locked with its own dependencies. What the move adds to the Android library's size, and the NDK declaration of `__android_log_write`, were not read (no NDK header was found under `~/Library/Android/sdk/ndk` in this pass). | `Cargo.lock:4977-4989`; `ffi/Cargo.toml:57, 67-69`. D6 keeps the two unread halves. |
+| V32 | (Pass 3.) `cargo-mutants` is installed on this laptop; the repository names no mutation step in `Makefile`, `ci.yml` or `CLAUDE.md`. `make gate` runs no clippy and no fmt; those run only in the CI jobs `core-purity` and `ports-and-ffi`. The social app's existing log tag is `croft.social`. | `ls ~/.cargo/bin` → `cargo-mutants`; `grep -rn mutants Makefile .github CLAUDE.md` → 0 hits; `Makefile:73-77`; `ci.yml:49-66, 84-119`; `ops/RUNBOOK-s2-two-device-sealed-chat.md:144`. |
+
 Not observed live, carried as risks: the harness sweep figures in § Grounding (46/46, 101/101,
 21/21, 41/41) are from the review's sweep of 2026-11-29 and were not re-run for this pass.
 
@@ -99,7 +110,7 @@ in docs (README.md, CLAUDE.md, TODO.md, CHANGELOG.md, `shell/apple/README.md`,
 `env/`).
 
 - `HARNESS.md` (new, croft root) — what each tier can and cannot prove; created in M1.1e with the
-  T1 section, extended by the task that adds each tier or fault (M1.1b, M2.2c, MH.3b-ii, MH.4b,
+  T1 section (M1.1e also adds the link to it from `README.md` and `CLAUDE.md`), extended by the task that adds each tier or fault (M1.1b, M2.2c, MH.3b-ii, MH.4b,
   MH.6a, MH.7). M2.2c's edit also carries the table of owed invariants and fixtures, the rule for
   a failure that does not repeat, and what a seed reproduces at each tier.
 - An ADR for the social transport seam (new, under `docs/adr/`; it takes the next free number at write time; `docs/adr` holds 0001–0004 today and `0005` belongs to the accepted session-state plan, `plans/2026-09-28-plan-session-state.md:253`. No plan of this family names an ADR number) — the seam under the social transport, replacing
@@ -115,7 +126,8 @@ in docs (README.md, CLAUDE.md, TODO.md, CHANGELOG.md, `shell/apple/README.md`,
   one sentence distinguishing it from `harness/` lands in M1.1a.
 - `CHANGELOG.md` `[Unreleased]` — an entry per task that changes what a consumer runs: the Android
   log sink in the calling app (MH.8c; the social app is a dev-only module, so MH.8b writes
-  none). The rig itself is not consumer-facing; one line under a tooling heading at close-out.
+  none). The rig itself is not consumer-facing; one line under a tooling heading at close-out,
+  named in the close-out's write-set.
 - `Makefile` — the `logcat` target gains the social app's tag (MH.8a-ii).
 - An ADR for the `Clock` and `Rng` ports (new, under `docs/adr/`, next free number at write
   time) — the parent's Documentation impact names it and gave it no carrier; M1.2a carries it.
@@ -124,7 +136,8 @@ in docs (README.md, CLAUDE.md, TODO.md, CHANGELOG.md, `shell/apple/README.md`,
   `SHARED-CODE.md` needs a row for the new trait, that is a meta-repo PR of its own, named in
   M1.2a's Done-when; this plan's write-sets do not reach outside croft.
 - `ops/RUNBOOK-s2-two-device-sealed-chat.md` — its logcat step (`adb logcat -s croft.social`,
-  `:144`) is re-read against the new sink in MH.8b and corrected if the tag changes.
+  `:144`) keeps its tag, because the social app passes `croft.social` to the sink (Decided by
+  agent 24); MH.8b adds the dated line that native `tracing` lines now arrive under it.
 - `TODO.md:55` (E128) — checked off by the close-out, and only once MH.8c has run: E128's subject
   is the calling app (V24), so the sink in the social app alone does not discharge it. discovery
   `alpha/ROADMAP_TODO.md` E128 likewise, in the discovery worktree, by the close-out. The relay
@@ -148,7 +161,10 @@ in docs (README.md, CLAUDE.md, TODO.md, CHANGELOG.md, `shell/apple/README.md`,
   owner's word (workspace rule 2).
 - **Gates.** croft's declared gate is `make gate`, run under the pinned toolchain
   (`PATH="$HOME/.rustup/toolchains/1.97.1-aarch64-apple-darwin/bin:$PATH"`, resolved with
-  `rustup which cargo`, never bare `cargo`). CI: `gate`, `core-purity`, `ports-and-ffi`,
+  `rustup which cargo`, never bare `cargo`). `make gate` runs no clippy and no fmt (V32), so
+  before a PR is pushed the part also runs the clippy and fmt lines of every crate it touched,
+  written exactly as `ci.yml` writes them, with `rustup which cargo-clippy` resolved first. An
+  autofix (`clippy --fix`) is never committed unread. CI: `gate`, `core-purity`, `ports-and-ffi`,
   `shell-apple`, `security / deps`, `security / secrets`. A new dependency is checked against
   `CroftC/.claude/SUPPLY-CHAIN.md` and the osv gate before the PR opens.
 - **What a red check does today.** croft `main` has no branch protection and no rulesets (V20).
@@ -165,12 +181,22 @@ in docs (README.md, CLAUDE.md, TODO.md, CHANGELOG.md, `shell/apple/README.md`,
   must-catch in MH.2). Each is watched refusing through the layer that runs it: a pushed branch
   or PR for the two CI checks, `cargo test` for the scenarios. A must-catch asserts WHICH
   assertion failed, by id, and that every other one passed, so a fixture that breaks at setup
-  is not counted as a catch (Decided by agent 14).
+  is not counted as a catch (Decided by agent 14). The comparison is of sets, not counts: the
+  set of failed ids equals the one expected id, and the set of passed ids equals every other
+  declared id, set-up included (set-up is a reported step with an id of its own, M1.1c). A
+  must-catch therefore fails in three cases, and each is the harness being broken: nothing
+  failed, the wrong thing failed, or set-up failed. Every must-catch reaches its checker
+  through the runner (`run_t1` or `run_t2`); none calls a checker on hand-built data.
+  A throwaway branch or PR made to watch a check go red is closed unmerged and its branch
+  deleted, and the Execution Log keeps both run URLs and the line of the job log that failed:
+  the red must be for the reason the fixture plants, not for a formatting or compile error
+  beside it.
 - **Time under the swarm lock.** Every test that forms a real swarm holds `SwarmLock`, which is
   stolen after 180 s and abandoned by a waiter after 240 s (V21). Decided by agent 15: each T2
   test of this plan states a budget of at most 60 s holding the lock and fails itself past it;
-  D10 measures whether the T2 tests fit `cargo test --workspace` beside the 29 existing
-  holders, and if they do not they run in a serial CI job of their own, named in M2.2a.
+  D10's reading (V30) found the binding limit is the 240 s a waiter waits, not the 60 s a
+  holder holds; Decided by agent 22 adds a 180 s total per test binary and the rule for
+  moving the T2 tests to a serial job, measured in M2.2a's Done-when.
 - **A failure that does not repeat.** Decided by agent 16: no automatic retry anywhere in the
   rig. A T2 failure that passes on a re-run is filed with its seed and per-peer logs; a test is
   set aside only by naming the task id that will fix it, the same rule as a "tolerated"
@@ -188,7 +214,7 @@ in docs (README.md, CLAUDE.md, TODO.md, CHANGELOG.md, `shell/apple/README.md`,
   run and reading tasks start early, so Phase 0 waits with the rest.
 - **Rollback.** Every task is additive except M1.2a (a lint that can turn the gate red), MH.3a
   (the transport moves behind a seam) and MH.8c (the released calling app gains a log sink).
-  Each is reverted by reverting its merge commit; no stored data and no release is involved,
+  Each is reverted by reverting its merge commit (a new PR, never a rewrite of `main`); no stored data and no release is involved,
   and no task of this plan cuts a release. Two tasks leave state outside the repository if a
   run is killed midway, and each owns its clean-up: MH.4a (firewall or namespace rules on the
   host) and M2.2c (child `croft-peer` processes with live endpoints).
@@ -197,9 +223,13 @@ in docs (README.md, CLAUDE.md, TODO.md, CHANGELOG.md, `shell/apple/README.md`,
 
 ## Concurrency Map
 
-All phases sequential: every task from M1.1b on edits the one `harness/` crate, the
-`bin/croft-peer` crate or the workflow file `ci.yml`, and M2.2 and MH.3 both move the
-transport's public surface.
+All phases sequential: the build runs in one worktree on one branch (`claude/test-rig`), most
+tasks edit the one `harness/` crate, the `bin/croft-peer` crate or `ci.yml`, M2.2 and MH.3 both
+move the transport's public surface, and `Cargo.lock` is written by M1.1a, M1.1c, M2.2a and
+MH.8a-i. Pass 3 corrected the reason (the earlier line said every task from M1.1b on edits
+those three, which is not true of MH.8 or MH.3a). A candidate the plan does not take: MH.8a-i
+to MH.8c write only `ffi/`, `android/`, `Makefile` and two runbooks, and would be disjoint
+from the harness tasks but for `Cargo.lock`; flagged for the owner, not declared.
 
 ## Phases
 
@@ -208,7 +238,54 @@ whose honest write-set was larger than three files is split into lettered parts 
 id, the original text kept above them. Execution order: Phase 0, M1.1a, M1.1e, M1.1b–d,
 M1.2a–b, MH.1, MH.2, M2.2a–c, MH.3a, MH.3a-ii, MH.3b-i, MH.3b-ii, MH.5, MH.4a–b, MH.7,
 MH.6a–b, MH.8a-i, MH.8a-ii, MH.8b, MH.8c, close-out; M1.2c whenever MR.1 and MR.3 have
-reported (it gates nothing here).
+reported (it gates nothing here). This sentence is the one statement of the order; a
+"Depends on" field below names what a part needs and never re-orders it. A part whose owner
+question is unanswered when its turn comes (MH.4a on Open Question 1, MH.6a on 5, MH.8b on 6,
+MH.8c on 9) is stepped over, recorded as waiting in the Execution Log, and the order
+continues; the close-out then states which parts did not run (see the close-out).
+
+**The steps of every part (Pass 3; the fields under each part name the particulars).**
+1. Write the part's named tests first, and nothing else.
+2. Run them and watch each fail. For a new crate or module the first failure is a compile
+   error; that does not count. The test is brought to the point where it compiles against the
+   smallest signature and fails on its own assertion, and that failure, with its message, goes
+   in the Execution Log. A test that passes before the code exists is a defect in the test
+   and is fixed before anything else.
+3. Write the code that makes them pass. No placeholder bodies.
+4. Run the part's own command (its Done-when tier 2), then `make gate`, then the clippy and
+   fmt lines of § Delivery shape. All three are named, with their exit codes, in the Execution
+   Log. A part whose own command is green and whose `make gate` is red is not done: every part
+   leaves `make gate` green.
+5. Commit, then the mutation step if the part is in the list below, then push and open the PR.
+
+**Mutation step.** Six parts hold branching logic and end with one: M1.1b (the executor and
+its refusal), M1.1c (the report states), M1.2b (the wake clock's window edges), MH.2 (the
+checker and its registry), MH.3b-i (the fault layer) and MH.5 (the comparison). After the
+part's commit, from a detached scratch worktree of that commit and with no target-directory
+override (a shared target directory makes parallel workers run each other's stale binaries):
+`cargo mutants -p croft-harness --file harness/src/<the part's module>.rs`, pinned toolchain.
+Every survivor is read and written into the Execution Log as "equivalent, because" or "a real
+gap, closed by <test>"; a timeout counts as a kill; the score is not a target. A fix made
+after a round is committed before the next round. This is an audit of the part, not a CI
+check.
+
+**Logging (Pass 3).** The harness and the peer follow the rule `ffi/tests/tracing_pins.rs`
+already pins for the FFI boundary: a step that happened is DEBUG, a refusal is WARN, and a
+run with no refusal emits no WARN. Named lines: the runner logs each event it executes at
+DEBUG with the event's index and the seed; a refused scenario at WARN with the event name and
+reason; the fault layer each fault it applies at DEBUG with the frame's index (MH.3b-i); the
+orchestrator each child's start and exit at INFO with its pid and exit status (M2.2c); the
+block what it installed and removed at INFO, verbatim (MH.4a). `croft-peer` writes its
+`tracing` output to its per-peer log file (M2.2b). A failed T2 run prints the paths of the
+per-peer logs beside the seed line.
+
+**Checkpoints (Pass 3).** One PR per part, merged with a merge commit, so `git log
+--first-parent origin/main` names the part that last touched `main`, and the red-on-`main`
+rule of § Delivery shape says who acts. Three points where the whole rig is checked before
+going on, each recorded in the Execution Log with the command and its last lines:
+after M1.1d, `cargo test -p croft-harness` (T1 complete: B0, events, report, export);
+after M2.2c, `cargo test -p croft-peer` and the measured lock times (T2 complete at two
+peers); after MH.6a, the `helpers-off` check green on `main`'s own push run.
 
 ### MH — The test rig, first-class
 
@@ -234,9 +311,11 @@ own seeded simulated-time simulator is prior art to read first.
 Read-only probes and throwaway spikes, run before the task that cites them. Findings go into
 § Verified Assumptions; a finding that changes a task changes this plan first.
 
-- [ ] **D1: Which scenario events can today's session execute?**
+- [ ] **D1: Which scenario events can today's session execute?** RESOLVED BY READING in Pass 3
+  (2026-12-21): the table is V26. Left for execution: nothing; M1.1b copies V26 into
+  `HARNESS.md` and its test holds the list of executable events as a literal.
   - **Probe:** read `ffi/src/session.rs` and `core/chat-core/src/model.rs` (`Intent`) and list,
-    for each of M1.1's fourteen events, the call that performs it or "no call exists".
+    for each of M1.1's thirteen events, the call that performs it or "no call exists".
   - **Success criteria:** a table of event → call or missing, with the task that builds each
     missing one (expel and leave are the departure arc, recorded in croft `CLAUDE.md` as "still
     not built"; address change needs the stable port of M2.1; mixed app versions needs two builds).
@@ -261,7 +340,11 @@ Read-only probes and throwaway spikes, run before the task that cites them. Find
     plan's M1.10, which tests `OpenMlsKeyLayer::seal` and `open` in
     `ports/keylayer-openmls/tests/` and cannot say what the session returns; the two are two
     probes at two layers, and each cites the other's table (that plan's text still says one
-    file serves both: for other plans).
+    file serves both: for other plans). Each seal is offered to each receiver exactly once and
+    on a fresh session state: `receive_sealed` also returns `Ok(false)` for a duplicate (V27),
+    so a seal offered twice would read as "refused by the fold" when it was only a repeat. The
+    probe records the reason text and the WARN line beside the return value, which is what
+    tells the two `Ok(false)` cases apart.
   - **Success criteria:** the observed result for each of the two cases, one epoch apart and
     two.
   - **Disposition:** keep-as-fixture; it becomes MH.1's scenario. What MH.1 does with each
@@ -270,14 +353,27 @@ Read-only probes and throwaway spikes, run before the task that cites them. Find
     the case is dropped from MH.1 and recorded in `HARNESS.md`; if both cases return
     `Ok(true)`, MH.1 has no must-catch, this plan is changed before MH.1 starts, and the
     delivery-engine plan is told by task id.
-- [ ] **D4: What can be read from iroh-gossip's own simulator?**
+- [ ] **D4: What can be read from iroh-gossip's own simulator?** RESOLVED BY READING in Pass 3
+  (2026-12-21): V28. It is prior art for the shape and not a T1 carriage; no feature is turned
+  on and the lockfile does not change.
   - **Probe:** read `iroh-gossip-0.101.0/tests/sim.rs`, `src/bin/sim.rs` and the `simulator`
     feature's dependency list in its `Cargo.toml:60`.
   - **Success criteria:** a paragraph saying whether its simulated-time network can carry our
     frames at T1, or is prior art for the format only; and what the feature would add to the
     lockfile.
   - **Disposition:** throwaway.
-- [ ] **D5: How can one host separate gossip peers?**
+- [ ] **D5: How can one host separate gossip peers?** PART READ in Pass 3 (2026-12-21); the
+  task stays open. Read: the review's sweep names three mechanisms (`grounding/review-2/
+  D-harness.md:225`): fixed UDP ports per peer with `pfctl`/`dnctl` rules on macOS (root); one
+  network namespace per peer on Linux (root, which the hosted runner has); and a UDP proxy per
+  peer that the dial cards point at, which needs no root and leaves nothing on the host when
+  its process ends. All three need the endpoint to bind a known port or the dial card to carry
+  another address, and today the bind takes no address (`transport.rs:189-193`), so each
+  changes `croft-peer` or the transport. Not read, and still this task's: whether an iroh
+  endpoint tells its peers its direct addresses by itself, which would let two peers talk
+  past a proxy; the exact commands that remove a `pfctl` anchor or a namespace after a kill;
+  which of the three can cut one pair and leave a third address reachable. Open Question 1 is
+  put to the owner with all three, the proxy included, since it may make the question moot.
   - **Probe:** read the review's harness sweep (`worktrees/drystone-apply/grounding/review-2/
     D-harness.md:225` names `pfctl`/`dnctl` with fixed UDP ports on macOS) and confirm from
     `ports/transport-iroh/src/transport.rs` whether the endpoint's bind port can be fixed today.
@@ -289,7 +385,10 @@ Read-only probes and throwaway spikes, run before the task that cites them. Find
     ("direct path blocked, relay reachable"); and what removes the block if the run that made
     it is killed.
   - **Disposition:** throwaway.
-- [ ] **D6: Which crate writes `tracing` events to the Android log?**
+- [ ] **D6: Which crate writes `tracing` events to the Android log?** PART READ in Pass 3
+  (2026-12-21): the move adds no package to the lockfile (V31). Still this task's: the NDK
+  header's declaration of `__android_log_write`, and `cargo tree -p croft-ffi --target
+  aarch64-linux-android` before and after the move.
   - **Probe:** start from what croft already records (V23): a `tracing-subscriber` writer into
     `__android_log_write`, no new crate, `tracing-subscriber` moving from a dev-dependency to a
     dependency. Confirm that route against the NDK header and `cargo tree` for what the move
@@ -298,7 +397,12 @@ Read-only probes and throwaway spikes, run before the task that cites them. Find
   - **Success criteria:** the recorded route confirmed with the added packages listed, or the
     reason it fails and one named crate and version in its place.
   - **Disposition:** throwaway.
-- [ ] **D7: Where do the wake and battery counters come from?**
+- [ ] **D7: Where do the wake and battery counters come from?** NOT RESOLVABLE in Pass 3: the
+  real-constraints plan has produced no Measured table yet (`grep -n -i measured
+  docs/PLATFORM-POSTURE.md` finds no such table, 2026-12-21). The four counters are named by
+  the parent's item 4: named wake locks with held time, the standby bucket on every background
+  start, start failures, and drain per 20-minute window. Any counter still "needs MR" when
+  MH.8b's turn comes is left out of MH.8b and named in `HARNESS.md` as owed.
   - **Probe:** read the real-constraints plan's MR.1/MR.3 output if it exists, and sweep G row 4
     (`grounding/review-2/G-background-execution-techniques.md`); list each counter with the
     Android API or `dumpsys` line that yields it.
@@ -326,6 +430,9 @@ Read-only probes and throwaway spikes, run before the task that cites them. Find
     before M2.2c starts.
   - **Disposition:** keep-as-fixture; it becomes the pinned refusal in M2.2c.
 - [ ] **D10: Do the T2 tests fit under the swarm lock and the gate's time limit?** (Pass 2.)
+  RESOLVED BY READING in Pass 3 (2026-12-21) as an estimate: V30 and Decided by agent 22. The
+  answer is "inside `cargo test --workspace`, under a 180 s total per test binary", and the
+  measurement that confirms or overturns it is M2.2a's Done-when, repeated at MH.3b-ii.
   - **Probe:** read `ports/transport-iroh/src/testing.rs:44-52` and `ci.yml`'s `timeout-minutes`
     (30 on `gate`); from the existing swarm tests' recorded times (500 to 2500 ms per swarm) and
     the count of T2 tests this plan adds, estimate the longest hold and the longest queue. The
@@ -335,6 +442,8 @@ Read-only probes and throwaway spikes, run before the task that cites them. Find
     `ci.yml` job to M2.2a and a local command equal to it).
   - **Disposition:** throwaway.
 - [ ] **D11: What does CISS's `SimClock` offer, and does the new port match it?** (Pass 2.)
+  RESOLVED BY READING in Pass 3 (2026-12-21): V29, "same shape, diverging on purpose in unit
+  and form". The paragraph for the ADR is that row.
   - **Probe:** read `CISS/src/clock.rs` and its tests, and `discovery/AGENTS.md` § Working rules
     (the seam anecdote `DECISIONS.md:192-193` points at).
   - **Success criteria:** a paragraph for M1.2a's ADR: what `SimClock` models (day granularity),
@@ -342,6 +451,11 @@ Read-only probes and throwaway spikes, run before the task that cites them. Find
   - **Disposition:** throwaway; the paragraph lands in the ADR.
 
 **Done when:** D1–D11 are recorded with evidence, and any task they change has been changed here.
+After Pass 3 the tasks still to run are D2 (a clippy run), D3 and D9 (scratch tests), D5 and D6
+(the unread halves), D7 (waits on MR) and D8. D2, D3 and D9 come first: D2 gates M1.2a, D3 gates
+MH.1, D9 gates M2.2c. A scratch test of D3 or D9 is written in the build worktree, run under the
+pinned toolchain, and its full output pasted into the Execution Log before its row in § Verified
+Assumptions is written.
 
 **Tasks.** (M1.1 and M1.2 keep their first-draft ids so the review's citations resolve.)
 Each task keeps its text; the fields under it are this pass's additions.
@@ -375,16 +489,30 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Wiring test:** `harness/tests/b0.rs::b0_runs_twice_to_the_same_logical_end_state` and
       `::b0_fails_when_its_invariant_is_inverted`, the second asserting which assertion failed
       (the read on the other client) and that set-up completed, not merely that the run failed.
-      RED first because the crate does not exist.
+      RED first because the crate does not exist. What each shows if the runner is wrong: the
+      first asserts the end state itself, not only that two runs agree, so a runner that
+      delivers nothing fails it: the reading client's timeline holds exactly one message, its
+      body equal to a literal in the test, its sender the other client's principal, and the
+      sender's timeline holds the same one. The expected values are written in the test, not
+      taken from a first run. "The same logical end state" compares the set of message ids and
+      their order per client, never ciphertext. The second runs the same scenario with the
+      assertion inverted ("the message is not read") and expects exactly that id to fail; it
+      would pass wrongly against a runner that delivers nothing, which is why the first test
+      is its pair.
     - **Depends on:** M0.6 (the parent ACCEPTED).
     - **Write-set:** `Cargo.toml` + `Cargo.lock` + `harness/Cargo.toml` + the crate's arm in
       `ci.yml` (one unit: a crate and its registration; `ci.yml:88-89` requires the arm in the
       commit that adds the crate); `harness/src/lib.rs`; `harness/tests/b0.rs`. Riding the same
       commit by croft's gate G2 (a status claim ships with the thing that made it true):
-      `README.md:21` + `CLAUDE.md`. That is the named exception of Decided by agent 12.
-      `HARNESS.md` is M1.1e.
-    - **Risks:** the count is three units plus the G2 pair; Pass 3 is asked whether that is
-      honest. Swarm-free by design, so `SwarmLock` is not needed at T1. openmls draws its own
+      `README.md:21` + `CLAUDE.md`, each saying only that `harness/` exists and B0 runs at T1.
+      That is the named exception of Decided by agent 12. `HARNESS.md` and the links to it are
+      M1.1e, so no line of this part points at a file that does not exist yet.
+    - **Risks:** the count is three units plus the G2 pair. Pass 3's answer: honest, and kept.
+      The registration unit is four files that cannot be committed apart (a crate without its
+      manifest does not build, and `ci.yml:88-89` requires the arm in the same commit), and
+      the G2 pair is two sentences that would be false one commit earlier or stale one commit
+      later. What made the part too wide was the link to a file not yet written, moved to
+      M1.1e. Swarm-free by design, so `SwarmLock` is not needed at T1. openmls draws its own
       randomness, so the seed governs the scenario (ordering, fault schedule), not the
       ciphertext. The scenario value has no helper actor (a relay, a meer); the helpers plan
       asks whether a modelled holder for a meer can be expressed at T1 (its D3 and M5.2d), and
@@ -392,38 +520,57 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Done when:** (1) B0 (two clients, one message, read on the other) runs at T1 twice to the
       same logical end state, and the same scenario with its invariant inverted fails on that
       assertion; (2) `cargo test -p croft-harness --test b0` green, and `make gate` green.
-    - **Validation:** moderate — the wiring tests, plus one run by hand of the printed re-run
-      line.
+    - **Validation:** moderate — the wiring tests, plus B0 run once by hand with
+      `--nocapture` and the DEBUG lines of its events read. (The printed re-run line does not
+      exist until M1.1c; the earlier wording asked for it here.)
   - **M1.1e — `HARNESS.md`, created.** (Pass 2: split out of M1.1a, whose write-set was over
     three files. It runs straight after M1.1a and before M1.1b, which writes into the file.)
     - **Changes:** `HARNESS.md` at the croft root with the T1 section: what T1 runs (real
       sessions, real MLS, a function for the carriage), what it cannot prove, and the note that
-      `README.md`'s "workflow harness" is the Android journey harness, a different thing.
+      `README.md`'s "workflow harness" is the Android journey harness, a different thing. The
+      sentences M1.1a added to `README.md` and `CLAUDE.md` gain their link to it here.
     - **Call chain:** not code. The check that the document is connected: `README.md:21` and
-      `CLAUDE.md` link to it (the lines M1.1a added), and every later task that adds a tier, a
+      `CLAUDE.md` link to it (added by this part), and every later task that adds a tier, a
       fault or an invariant writes its section here.
-    - **Wiring test:** none (a document). What catches it being wrong: the close-out reads it end
-      to end against the Execution Log.
+    - **Wiring check:** a document has no test. The check that can fail, run in this part and
+      recorded: `grep -n 'HARNESS.md' README.md CLAUDE.md` returns one line in each, and each
+      sentence of the T1 section is set beside the line of M1.1a's Execution Log entry that
+      shows it ran; a sentence with no such line is removed. The close-out repeats the read for
+      the whole file.
     - **Depends on:** M1.1a.
-    - **Write-set:** `HARNESS.md`.
+    - **Write-set:** `HARNESS.md`; `README.md`; `CLAUDE.md` (the link in each).
     - **Risks:** a document that says more than has run breaks G2; the T1 section is written
       from M1.1a's Execution Log entry, not from this plan.
     - **Done when:** (1) a reader can tell from the file what a green T1 run does and does not
       show; (2) the links from `README.md` and `CLAUDE.md` resolve.
     - **Validation:** narrow.
   - **M1.1b — the event and fault vocabulary, with honest refusal.**
-    - **Changes:** the fourteen events and four faults as typed values; `run_t1` executes the
+    - **Changes:** the thirteen events and four faults as typed values; `run_t1` executes the
       ones D1 found a call for and refuses, by name and with a reason, a scenario that uses one
       it cannot execute. D1's table goes into `HARNESS.md`.
     - **Call chain:** `harness/tests/events.rs` → `Scenario` builder → `run_t1` → the event's
       executor → `Session`.
     - **Wiring test:** `harness/tests/events.rs::every_executable_event_changes_the_end_state`
-      and `::an_event_the_runner_cannot_execute_is_refused_by_name`.
+      and `::an_event_the_runner_cannot_execute_is_refused_by_name`. Named behaviours and
+      edges. (a) The executable events are a literal list in the test, equal to V26's eight
+      (`send`, `go-absent`, `return`, `flap`, `partition`, `heal`, `kill`, `restart`); for each, a scenario with the event and the same scenario without it end
+      differently, and the expected difference is written per event in the test (for
+      `go-absent`: the message sent meanwhile is NOT on the absent client; for `restart`: the
+      messages read before the kill are still on the timeline after it). A runner that treats
+      an event as a no-op fails here. (b) Each of the five events with no executor is refused,
+      one test case each, with that event's name and a reason in the report. (c) The refusal
+      happens before any session is opened: a scenario with one unexecutable event among
+      executable ones opens no store and runs none of them, so no half-run is ever
+      reported. (d) A scenario with a fault schedule is refused at T1 by the same rule until
+      MH.3b-i (Decided by agent 23). (e) The same events in a different order end in a
+      different stated state (send then go-absent, against go-absent then send).
     - **Depends on:** M1.1a, M1.1e, D1.
     - **Write-set:** `harness/src/scenario.rs` with its `mod` line in `harness/src/lib.rs` (one
       unit); `harness/tests/events.rs`; `HARNESS.md`.
     - **Risks:** a silently skipped event would make every later scenario a false green; the
-      refusal test is the guard. The executors D1 finds missing are owned by later tasks
+      refusal test is the guard. The scenario type's events are one enum matched exhaustively
+      by the executor, so an event added later does not compile until it is executed
+      or refused. The executors D1 finds missing are owned by later tasks
       (Decided by agent 2).
     - **Done when:** (1) a scenario using go-absent, return, kill and restart runs at T1, and
       one using an unexecutable event is refused with that event's name;
@@ -434,21 +581,47 @@ Each task keeps its text; the fields under it are this pass's additions.
       seed as a one-line re-run command. An assertion is pass, fail or tolerated; a scenario
       also has a fourth state, refused (M1.1b's refusal of an event the runner cannot execute),
       which is recorded by name with its reason and is never counted as a pass. Each assertion
-      carries an id, which is what a must-catch names. The re-run promise is proven here at T1
+      carries an id, which is what a must-catch names. Set-up is a reported step with an id of
+      its own, so "set-up completed" is read from the report. The report ends with one summary
+      line, `passed=<n> failed=<n> tolerated=<n> refused=<n>` with the scenario names under
+      each, and a report is green only when `failed` and `refused` are both empty; a caller
+      that expects a refusal asserts the state, it never reads "green". A refused scenario has
+      no assertion rows at all, because nothing ran. The T1 carriage draws the delivery order
+      of frames that are in flight together from the seed (added to `run_t1` here if B0 did
+      not need it), which is what gives the seed something to govern at T1. The re-run line's
+      form is fixed here: `CROFT_HARNESS_SEED=<seed> cargo test -p <package> --test <file>
+      <test name> -- --exact`. The re-run promise is proven here at T1
       only: at T2 the seed fixes the scenario's order and the fault schedule, not the order in
       which real processes receive frames, and `HARNESS.md` says so per tier (M2.2c).
     - **Call chain:** `harness/tests/report.rs` → `run_t1` → `Report` → the printed line → a
       second `run_t1` with that seed.
     - **Wiring test:** `harness/tests/report.rs::the_printed_seed_reproduces_the_same_failure`
-      and `::a_refused_scenario_is_reported_as_refused_and_not_as_a_pass`.
+      and `::a_refused_scenario_is_reported_as_refused_and_not_as_a_pass`. Named behaviours
+      and edges. The seed test uses a scenario with two sends in flight together and the
+      assertion "m1 is read before m2". It walks seeds from zero until it has one that fails
+      and one that passes, and fails itself if either kind is missing within a stated number
+      of seeds: a runner that ignores the seed gives only one kind, so this is the test that
+      fails when the seed is not wired. It then takes the line the failing run PRINTED, parses
+      package, file, test name and seed out of that text (not out of the variable that
+      produced it), runs `run_t1` with the parsed seed, and asserts the same assertion id
+      fails at the same event index; the passing seed, re-run, passes. The refused test
+      asserts: the state is refused, the summary counts it under `refused` and not `passed`,
+      the report is not green, the event name and reason are present, there are no assertion
+      rows. Three more cases in the same file: a tolerated assertion with no task id or Open
+      Question number does not construct; a scenario with one failed and one tolerated
+      assertion is not green; an empty scenario (no assertions) is not green.
     - **Depends on:** M1.1b.
     - **Write-set:** `harness/src/report.rs` with its `mod` line in `harness/src/lib.rs` (one
-      unit); `harness/tests/report.rs`.
+      unit); `harness/tests/report.rs`; `harness/Cargo.toml` + `Cargo.lock` (one unit:
+      `serde` and `serde_json` become dependencies of the crate here, for the JSON lines;
+      both are already locked).
     - **Risks:** "tolerated" can become a place to hide failures; a tolerated assertion must name
       the Open Question or task that tolerates it, and the test asserts the field is required.
     - **Done when:** (1) a failing scenario prints one line which, pasted, fails the same
       assertion; (2) `cargo test -p croft-harness --test report`.
-    - **Validation:** moderate — paste the line by hand once.
+    - **Validation:** moderate — paste the printed line into a shell by hand once and see the
+      same assertion fail; the test proves the seed reproduces, only the paste proves the line
+      is a command that runs. Mutation step (see § Phases).
   - **M1.1d — the export and import.**
     - **Changes:** the scenario serialized to JSON and read back, the same value the T2 and T3
       runners take (Decided by agent 1).
@@ -456,10 +629,16 @@ Each task keeps its text; the fields under it are this pass's additions.
       `Scenario::from_json` → `run_t1`.
     - **Wiring test:**
       `harness/tests/export_roundtrip.rs::an_exported_scenario_runs_to_the_same_end_state`.
-    - **Depends on:** M1.1b.
+      Named behaviours and edges: a scenario holding every one of the thirteen events, the
+      four faults, a wake model and two personas with two clients each exports and imports to
+      an equal value (the test builds it from an exhaustive match, so a new variant with no
+      export does not compile); an import with an unknown event name, an unknown field or a
+      missing format-version field is refused with the offending name, never skipped; the
+      expected end state of the B0 round trip is the literal M1.1a's test uses, not the output
+      of the Rust-built run.
+    - **Depends on:** M1.1c (the crate's JSON dependencies arrive there).
     - **Write-set:** `harness/src/export.rs` with its `mod` line in `harness/src/lib.rs` (one
-      unit); `harness/tests/export_roundtrip.rs`; `harness/Cargo.toml` + `Cargo.lock` (one
-      unit, if `serde_json` is not already a dependency of the crate).
+      unit); `harness/tests/export_roundtrip.rs`.
     - **Risks:** "the diagnostics import" in the task text is two things. The importer that
       reads a client's diagnostics export back into a fresh store is built in this crate by the
       delivery-engine plan's M1.7b (its round-trip test), on the export M1.7a defines; this part
@@ -478,9 +657,10 @@ Each task keeps its text; the fields under it are this pass's additions.
       (invoke the adr agent; next free number at write time; the parent's Documentation impact
       names this ADR). The ADR reads CISS's `SimClock` first (D11; the workspace's
       `DECISIONS.md:190-193` records it as built so that nobody invents a second `Clock` trait)
-      and says "match" or "diverge, because". The clock port returns a plain integer or a
-      `Duration`, never `SystemTime` or `Instant`: the lint this task turns on disallows those
-      types in a core (V25). `trait Clock` and a seeded-randomness port beside `LamportSource`
+      and says "match" or "diverge, because"; Pass 3 read it, and the answer the ADR records
+      is V29's. The clock port returns a plain integer or a `Duration`, never `SystemTime` or
+      `Instant`: the lint this task turns on disallows those types in a core (V25). Which of
+      the two, and the unit, is fixed by the ADR before the trait is written. `trait Clock` and a seeded-randomness port beside `LamportSource`
       (`core/social-tree-core/src/ports/mod.rs:108`) with mocks beside the existing mocks; a
       `clippy.toml` for `chat-core` with the clock lints; `core-purity` gains `chat-core`'s
       clippy and fmt steps.
@@ -488,7 +668,16 @@ Each task keeps its text; the fields under it are this pass's additions.
       clippy.toml`. For the ports: `harness` → the traits (M1.2b is their first caller).
     - **Wiring test:** the refusal, watched through the layer that runs it: a pushed branch that
       adds `SystemTime::now()` to `core/chat-core/src/update.rs` turns `core-purity` red, and the
-      branch without it is green. The run URLs are recorded in the Execution Log.
+      branch without it is green. The run URLs are recorded in the Execution Log, with the line
+      of the red job's log: it must be the `chat-core` clippy step failing on
+      `clippy::disallowed_methods` for `SystemTime::now`, not fmt and not another lint. A
+      second throwaway commit on the same branch swaps the call for a field of type
+      `std::time::Instant` and is watched red on `clippy::disallowed_types`, since the lint
+      has two halves. Test-first for the ports: the mock clock and the mock randomness source
+      get a pin beside the existing mocks' pins before the traits are written (a mock clock
+      returns what it was set to and does not move by itself; two seeded sources with one seed
+      give the same sequence and with two seeds differ), in the test module of
+      `core/social-tree-core/src/ports/mod.rs`.
     - **Depends on:** D2, D11.
     - **Write-set:** `core/social-tree-core/src/ports/mod.rs`; `core/chat-core/clippy.toml`;
       `.github/workflows/ci.yml`. The ADR file is its own commit ahead, as in MH.3a.
@@ -498,8 +687,9 @@ Each task keeps its text; the fields under it are this pass's additions.
       A red `core-purity` does not stop a merge today (V20, Open Question 8).
     - **Done when:** (1) a clock read in `chat-core` turns the `core-purity` check red on its
       pull request (nothing stops the merge today; Open Question 8); (2) the two CI runs above,
-      plus `make gate` green locally; and, if D11's answer needs a row in the workspace's
-      `DECISIONS.md` or `SHARED-CODE.md`, the meta-repo PR that adds it is open and cited.
+      plus `make gate` green locally; and the meta-repo PR that adds one pointer line to the
+      workspace's `DECISIONS.md` § Deterministic time (croft's port and its ADR; V29) is open
+      and cited. No `SHARED-CODE.md` row: nothing is copied.
     - **Validation:** moderate — the refusal is watched in CI, not inferred from the config.
   - **M1.2b — the wake-model clock drives the runner.**
     - **Changes:** a `WakeClock` in the harness implementing `Clock`, advancing only as the
@@ -507,7 +697,16 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Call chain:** `harness/tests/wake_clock.rs` → `run_t1` → `WakeClock` → `Clock`.
     - **Wiring test:** `harness/tests/wake_clock.rs::
       an_event_outside_every_granted_window_does_not_run` and
-      `::a_year_of_simulated_days_runs_in_under_a_second`.
+      `::a_year_of_simulated_days_does_not_wait_on_the_wall_clock` (renamed in Pass 3 from
+      "runs in under a second", a wall-clock threshold that fails on a loaded machine: the
+      test asserts the runner slept zero real time, through a counter on the only sleep the
+      runner has, with a loose ten-second bound as a backstop). Edges named, a window being
+      half-open, start included and end excluded: an event at the window's first instant runs;
+      one instant before it does not; at the window's end instant it does not; a day with no
+      window runs nothing and the event is reported as not run, not dropped silently; a window
+      that crosses midnight belongs to the day it starts in; two peers with different windows
+      each run only inside their own; and the clock never goes backward (asking for an earlier
+      time is refused).
     - **Depends on:** M1.1a, M1.2a.
     - **Write-set:** `harness/src/clock.rs` with its `mod` line in `harness/src/lib.rs` (one
       unit); `harness/tests/wake_clock.rs`.
@@ -516,7 +715,8 @@ Each task keeps its text; the fields under it are this pass's additions.
       `harness/src/clock.rs`, so M1.2c replaces one thing.
     - **Done when:** (1) a peer granted no window in a simulated day performs nothing that day;
       (2) `cargo test -p croft-harness --test wake_clock`.
-    - **Validation:** narrow.
+    - **Validation:** narrow. Mutation step (see § Phases): the window edges are the
+      branching code this plan most easily gets wrong by one.
   - **M1.2c — the real-constraints plan's numbers taken in.** (Added by the cross-plan re-check:
     that plan hands its wake-model table to "test-rig M1.1 and M1.2", and no part here received
     it.)
@@ -561,8 +761,13 @@ Each task keeps its text; the fields under it are this pass's additions.
     pass). The assertion named is the scenario's own, the one B0 uses ("the message sent is
     read on the receiving client"), with its id from M1.1c; it is not one of MH.2's global
     invariants, which do not exist when this task runs. The must-catch asserts that this
-    assertion failed and that set-up and every other assertion passed.
-  - **Depends on:** M1.1a, D3.
+    assertion failed and that set-up and every other assertion passed. Edges named: the seal
+    one epoch behind the receiver and the seal two epochs behind (D3 records both); each seal
+    offered once, so that `Ok(false)` cannot be a duplicate (V27); and the must-pass is the
+    same three sessions with the seal offered to a receiver at the seal's own epoch, so the
+    pair differs in the epoch alone. The test is written from D3's recorded table, an
+    observation made before this code existed, and not from what `run_t1` prints.
+  - **Depends on:** M1.1a, M1.1c (the assertion ids), D3.
   - **Write-set:** `harness/tests/stale_seal.rs`; `harness/src/lib.rs`.
   - **Risks:** the delivery-engine plan's M1.9 (the late-accept rule) and M1.10 (its MLS probe)
     change what a stale seal does; this scenario is then re-pointed by that plan's M1.14b, which
@@ -613,6 +818,32 @@ Each task keeps its text; the fields under it are this pass's additions.
     the hand-over: an invariant added later cannot arrive without its fixture). Each must-catch
     asserts the id of the invariant that fired and that the other one passed, so a fixture that
     fails at set-up, or trips the wrong invariant, is itself a failing test.
+    Sharpened by Pass 3, because the first wording left three ways for these tests to pass
+    with the checker broken.
+    (a) What each invariant says, so a test can be wrong about it. Invariant 1: no client's
+    timeline holds the same message id twice. Identity is the id, not the body: two different
+    messages with the same text are not a duplicate, and one message present on two clients is
+    delivery, not duplication. Invariant 2: two clients that hold the same set of records end
+    in the same folded state whatever order the records arrived in; clients holding different
+    sets are not compared, and the invariant must stay silent for them.
+    (b) Where the violations come from. Today's session declines a second copy (V27) and its
+    fold is pinned order-independent, so the real code cannot be made to violate either. Each
+    must-catch therefore runs through `run_t1` with one client replaced by a stand-in declared
+    in the test file: one that records a delivery twice, one that folds in arrival order. The
+    runner takes its clients through one small trait so that this is possible; the checker is
+    never handed a hand-built end state. Each must-pass is the real session under the
+    condition that invites the violation: the same sealed bytes offered twice (invariant 1),
+    and the same records delivered in two seeded orders (invariant 2).
+    (c) The registry tests itself. `::every_registered_invariant_is_caught_by_its_own_fixtures`
+    walks the registry and runs each invariant's must-catch and must-pass through `run_t1`,
+    with the set comparison of § Delivery shape. An invariant another plan registers later is
+    exercised by this test without that plan writing one. The refusal test registers, in a
+    registry local to the test, an invariant whose must-catch fixture does not trip it, and
+    one with no fixture, and expects each refused by name; a well-formed one is accepted.
+    (d) `every_scenario_run_calls_the_checker` counts calls for a passing scenario, a failing
+    one and a refused one: one, one and none, and the refused run is not green (M1.1c).
+    Boundary cases in the fixtures: the duplicate is the first, the last and the only message;
+    the stand-in fold differs on two records and agrees on one.
   - **Depends on:** M1.1a, M1.1c.
   - **Write-set:** `harness/src/invariants.rs`; `harness/tests/invariants.rs`;
     `harness/src/lib.rs` (the `mod` line and `run_t1`'s call to the checker).
@@ -621,18 +852,22 @@ Each task keeps its text; the fields under it are this pass's additions.
     "present" or "owed by <task id>"; see the end of these Risks) are the two checks, and this plan's close-out reads
     that table. V17 still holds: no status word exists in code today. The parent's decision 6
     item 2 also has the harness run the integrity replay on every scenario; the replay is the
-    delivery-engine plan's M1.7a (`verify_integrity`). Neither M1.7a nor M1.7b there says, in
-    its Changes or write-set, that it joins this checker, so the hand-over is one-sided today:
-    it is listed as owed in `HARNESS.md` and reported to that plan (for other plans). The same
-    is true of the helper-dependency fixture of MH.6. Decided by agent, Pass 2: this task's
+    delivery-engine plan's M1.7a (`verify_integrity`), and that plan's M1.7c registers it with
+    this checker. The helper-dependency fixture of MH.6 is that plan's M1.3c-iii, and a
+    group-size invariant with the larger-group scenarios its M1.11f. (Pass 2 found these
+    hand-overs one-sided; the delivery-engine plan has since written the three parts, read in
+    its working copy on 2026-12-21, not yet committed. The close-out re-reads the ids.)
+    Decided by agent, Pass 2: this task's
     write-set stays at three, and the table of what is present and what is owed goes into
     `HARNESS.md` with M2.2c's edit of that file. It has seven rows: the five invariants above,
     the integrity replay, and the helper-dependency fixture, each "present" or "owed by <plan
     and task id>".
   - **Done when:** (1) duplicate delivery and a non-deterministic fold are each caught, by name,
     by a scenario built to commit them, and an invariant offered without a must-catch is refused;
-    (2) `cargo test -p croft-harness --test invariants`.
-  - **Validation:** narrow.
+    (2) `cargo test -p croft-harness --test invariants`, and then `cargo test -p croft-harness`
+    whole, because from this part on every earlier harness test also runs the checker.
+  - **Validation:** narrow. Mutation step (see § Phases); a surviving mutant in the checker is
+    a hole under every later scenario, so each survivor is read before MH.3 starts.
 - [ ] **MH.3 A transport seam.** *Probe:* a port under the social transport (an ADR, since
   ADR-0003 deviated on purpose), so T2 can inject drop, delay, reorder, and duplicate **on
   receive** (below gossip's dedup). *Success:* each fault has a must-catch and a must-pass
@@ -649,14 +884,22 @@ Each task keeps its text; the fields under it are this pass's additions.
       `GossipTransport::start` (`ports/transport-iroh/src/transport.rs:118`).
     - **Wiring test:** the existing `ffi/tests/link_pins.rs` and
       `ports/transport-iroh/tests/loopback_gossip.rs` stay green through the seam, plus a new pin
-      `ffi/tests/link_pins.rs::a_link_built_over_a_stand_in_seam_delivers_a_frame`.
+      `ffi/tests/link_pins.rs::a_link_built_over_a_stand_in_seam_delivers_a_frame`, written
+      first and RED because `GossipLink` cannot be built over anything but `GossipTransport`
+      today. It asserts the frame's bytes and kind arrive unchanged and that a frame the
+      stand-in was never handed does not. The stand-in refuses what the real transport refuses:
+      a signing key of the wrong length comes back as `TransportError::BadKeyLength`
+      (`ports/transport-iroh/src/lib.rs:66`), pinned in the same file as
+      `::a_stand_in_seam_refuses_a_short_key_as_the_transport_does`, so a stand-in that accepts
+      anything cannot hide a failure path later.
     - **Depends on:** nothing in this plan; an ADR recorded first (invoke the adr agent).
     - **Write-set:** `ports/transport-iroh/src/transport.rs` + `ports/transport-iroh/Cargo.toml`
       (one unit); `ffi/src/link.rs`; `ffi/tests/link_pins.rs`. The ADR is its own commit ahead.
     - **Risks:** where the trait lives is the ADR's question (a core trait breaks "ports are held
       by the shell" unless it stays in `ports/`). The Android app and the Kotlin bindings ride
       this surface; `make gate` runs both. The helpers plan's M5.1 also wants an ADR on this
-      transport (parent decision 34); one ADR or two is settled when the first is written.
+      transport (parent decision 34). This part writes one ADR, for the seam; whether the
+      helpers plan amends it or writes its own is that plan's to say (for other plans).
     - **Done when:** (1) `GossipLink` reaches the social transport only through the seam and
       every existing test passes (the headless peer follows in MH.3a-ii; until then it still
       calls `GossipTransport::start` directly, and this part does not claim otherwise);
@@ -672,7 +915,9 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Wiring test:** `bin/croft-peer/tests/b0_loopback.rs::
       two_processes_exchange_one_sealed_message` stays green through the seam, plus
       `::a_peer_started_over_a_counting_wrapper_passes_every_frame_through_it` (RED until the
-      peer uses the seam: the wrapper counts zero frames).
+      peer uses the seam: the wrapper counts zero frames). The count is compared with what
+      the two peers' state lines report, as equal sets of frame kinds per peer and not "more
+      than zero": a wrapper that sees only some frames is a seam on only part of the path.
     - **Depends on:** MH.3a, M2.2a.
     - **Write-set:** `bin/croft-peer/src/lib.rs`; `bin/croft-peer/tests/b0_loopback.rs`.
     - **Risks:** the delivery-engine plan's M1.3c later moves the peer onto its driver; the seam
@@ -693,23 +938,45 @@ Each task keeps its text; the fields under it are this pass's additions.
       the seam that hands it a fixed list of frames.
     - **Wiring test:** `harness/tests/fault_layer.rs`, one test per fault that the frames coming
       out differ from the frames going in exactly as the schedule says, and one that an empty
-      schedule changes nothing.
+      schedule changes nothing. Edges named, each with its expected output written as a
+      literal list in the test: drop of the first, the last and the only frame; a delay of
+      zero leaves the list unchanged, and a delayed frame comes out after the frames that
+      were behind it and is not lost when the list ends; reorder of a one-frame list is
+      unchanged and of a two-frame list is swapped; duplicate yields exactly two copies, both
+      byte-equal to the original; two faults scheduled on one frame apply in the stated
+      order; one seed gives one schedule twice and two seeds give two schedules (a layer that
+      ignores the seed fails here). From this part on, `run_t1`'s carriage passes its frames
+      through the layer, so a fault schedule is no longer refused at T1 (Decided by agent 23):
+      `::a_drop_fault_at_t1_fails_the_read_assertion_and_no_other` and
+      `::the_same_scenario_with_an_empty_schedule_passes`, and M1.1b's refusal case (d) is
+      removed in the same commit.
     - **Depends on:** MH.3a.
-    - **Write-set:** `harness/src/faults.rs` with its `mod` line in `harness/src/lib.rs` (one
-      unit); `harness/tests/fault_layer.rs`.
+    - **Write-set:** `harness/src/faults.rs` with its `mod` line and `run_t1`'s carriage in
+      `harness/src/lib.rs` (one unit); `harness/tests/fault_layer.rs`;
+      `harness/tests/events.rs` (case (d) removed).
     - **Risks:** the same seed gives the same schedule; it does not give the same arrival order
       at T2 (M1.1c), so a fault "on the third frame" may hit a different frame on a second run.
     - **Done when:** (1) each of the four faults does to a known list of frames what its
       schedule says; (2) `cargo test -p croft-harness --test fault_layer`.
-    - **Validation:** narrow.
+    - **Validation:** narrow. Mutation step (see § Phases).
   - **MH.3b-ii — the faults at T2, each with a must-catch and a must-pass.**
     - **Changes:** `croft-peer` wraps its transport in the fault layer when its scenario has a
       fault schedule; the T2 fault scenarios.
     - **Call chain:** `bin/croft-peer/tests/faults.rs` → `croft_harness::run_t2` (M2.2c) → two
       `croft-peer` processes → the seam → fault layer → `GossipTransport`.
     - **Wiring test:** `bin/croft-peer/tests/faults.rs`, a must-catch and a must-pass per fault,
-      at two peers; each must-catch names the assertion that failed. Each test holds `SwarmLock`
-      inside its 60 s budget, so a delay fault's delay is seconds, not minutes.
+      at two peers; each must-catch names the assertion that failed and that every other one,
+      set-up included, passed (§ Delivery shape). Per fault, what is caught and what is passed:
+      drop, "the dropped message is read" fails and "the message sent after it is read"
+      passes; duplicate, "each frame arrives at the receiver once", read from the peer's state
+      lines, fails and "the message is on the timeline once" passes (V27); delay, "read within
+      the stated bound" fails and "read" passes; reorder, "m1 arrives before m2" fails and
+      "both are on the timeline in sending order" passes. Each must-catch
+      also asserts from the peer's log that the fault was applied (the DEBUG line of MH.3b-i
+      with the frame index), so a test cannot pass because the swarm lost the frame by
+      itself. Each test holds `SwarmLock` inside its budget, and the eight together inside the
+      180 s of Decided by agent 22, so each is planned at 20 s or under and a delay fault's
+      delay is a second or two.
     - **Depends on:** MH.3a-ii, MH.3b-i, M2.2c.
     - **Write-set:** `bin/croft-peer/src/lib.rs`; `bin/croft-peer/tests/faults.rs`; `HARNESS.md`.
     - **Risks:** the task text says "Gates: none", but the faults cannot be exercised without the
@@ -717,8 +984,11 @@ Each task keeps its text; the fields under it are this pass's additions.
       § Grounding point), which is why separation is MH.4's job and not a fifth fault here.
       Eight swarm-forming tests are added to the queue behind `SwarmLock` (V21, D10).
     - **Done when:** (1) each fault, injected, is caught by its must-catch scenario and tolerated
-      by its must-pass one; (2) `cargo test -p croft-peer --test faults`.
-    - **Validation:** moderate.
+      by its must-pass one; (2) `cargo test -p croft-peer --test faults`, with the summed time
+      the eight tests held the lock recorded, alone and under `make gate`, against the 180 s
+      total.
+    - **Validation:** moderate — one faulted run by hand with both per-peer logs read, the
+      fault's DEBUG line found in the receiving peer's log.
 - [ ] **MH.4 A real partition.** *Probe:* per-peer blocking at the network level (socket
   filtering or separate network namespaces; the choice stated with its reason), so gossip itself
   is separated and `NeighborDown`/`NeighborUp` fire. *Success:* a 4|3 split in which a message
@@ -734,12 +1004,24 @@ Each task keeps its text; the fields under it are this pass's additions.
       process, by the mechanism D5 and Open Question 1 settle; and its removal. The block
       records what it installed in a file under the run's temporary directory, removes it on
       drop, and a `clear` entry point removes anything a killed run left behind; the T2 runner
-      calls `clear` before every run.
+      calls `clear` before every run. The block has a print-only mode that writes, to the
+      report and at INFO, exactly what it would install and remove, and installs nothing.
     - **Call chain:** `harness/tests/partition_block.rs` → `croft_harness::partition` → the
       operating system.
     - **Wiring test:** `harness/tests/partition_block.rs::
       two_sockets_cannot_exchange_a_datagram_while_blocked_and_can_after` and
-      `::a_block_left_by_a_killed_run_is_removed_by_clear`.
+      `::a_block_left_by_a_killed_run_is_removed_by_clear`. Named behaviours and edges: before
+      the block a datagram crosses in each direction (otherwise "cannot exchange" proves
+      nothing); while blocked neither direction crosses within a stated wait; a third socket
+      still reaches both (the block is of one pair, not of the host); after removal both
+      directions cross again. The killed-run test starts a child process that installs the
+      block and is killed with SIGKILL, so no destructor runs; it then reads the record file,
+      calls `clear`, and asserts the two sockets can talk and the record file is gone. `clear`
+      with nothing to clear succeeds and changes nothing. If the mechanism needs a privilege
+      the gate does not have, these tests are `#[ignore]`d with a reason string that names
+      the command that runs them, as `call-transport-iroh`'s live regression is, and
+      `HARNESS.md` lists them as not gated; an ignored test is never counted as a pass
+      anywhere in this plan.
     - **Depends on:** D5, Open Question 1.
     - **Write-set:** `harness/src/partition.rs` with its `mod` line in `harness/src/lib.rs` (one
       unit); `harness/tests/partition_block.rs`.
@@ -750,8 +1032,14 @@ Each task keeps its text; the fields under it are this pass's additions.
       rule list before and after the first run.
     - **Done when:** (1) the block separates two sockets and leaves no rule behind, killed or
       not; (2) the command D5 and Open Question 1 produce, recorded here before the task starts.
-    - **Validation:** broad — run on the host it will run on; the host's rule list read before
-      and after.
+      Pass 3 could not write it: the mechanism is the owner's choice. The part does not start
+      until this line holds a real command and the host it runs on, and that edit to the plan
+      takes the skill's gap-analysis step and Pass 3 on the changed part, since it adds a
+      write to a host's network state.
+    - **Validation:** broad, in the order of a write outside the repository: first the
+      print-only mode, its output read against D5's notes; then one supervised run on the host
+      it will run on, the host's rule list read before and after and both pasted into the
+      Execution Log; then the killed-run test; only then MH.4b.
   - **MH.4b — partition and heal at T2.**
     - **Changes:** the `partition` and `heal` events executed by the T2 runner through MH.4a.
     - **Call chain:** `bin/croft-peer/tests/partition.rs` → `croft_harness::run_t2` → the block
@@ -760,7 +1048,13 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Wiring test:** `bin/croft-peer/tests/partition.rs::
       a_message_sent_on_one_side_is_absent_on_the_other_while_split`,
       `::neighbor_down_fires_on_both_sides_of_the_split` and
-      `::a_message_sent_after_heal_arrives`.
+      `::a_message_sent_after_heal_arrives`. Each is a pair in one test: before the split a
+      message crosses (so absence later is the block's doing), and the wait for absence is a
+      stated multiple of the delivery time measured in that same run. `NeighborDown` and
+      `NeighborUp` are read from each peer's own state lines, both peers by name, not inferred
+      from the message's absence. The must-catch for the block itself: the same scenario with
+      the block in print-only mode delivers the message, and the "absent while split"
+      assertion fails by id.
     - **Depends on:** MH.4a, MH.3b-ii, M2.2c.
     - **Write-set:** `harness/src/t2.rs`; `bin/croft-peer/tests/partition.rs`; `HARNESS.md`.
     - **Risks:** "provably absent" is a negative: the test waits a stated bound longer than the
@@ -781,15 +1075,21 @@ Each task keeps its text; the fields under it are this pass's additions.
   - **Call chain:** `bin/croft-peer/tests/tiers_agree.rs` → `run_t1` and `run_t2` → `Report` →
     the comparison.
   - **Wiring test:** `bin/croft-peer/tests/tiers_agree.rs::b0_ends_the_same_at_t1_and_t2` and
-    `::a_deliberate_divergence_is_reported`.
-  - **Depends on:** M1.1c, M2.2c.
+    `::a_deliberate_divergence_is_reported`. The divergence is planted through the rig, not by
+    editing a report: the scenario runs clean at T1 and with a drop fault at T2 only
+    (MH.3b-ii), and the comparison must name the client and the message id that differ, as a
+    set difference of ids per client. Edges: the same messages in a different order on one
+    client is reported as an order difference, not as agreement; an extra message at one tier
+    is named; two equal runs report nothing; a report with a refused scenario on either side
+    is not comparable and fails by name.
+  - **Depends on:** M1.1c, M2.2c, MH.3b-ii (the planted divergence).
   - **Write-set:** `harness/src/compare.rs` with its `mod` line in `harness/src/lib.rs` (one
     unit); `bin/croft-peer/tests/tiers_agree.rs`.
   - **Risks:** T2 forms a real swarm, so this test takes `SwarmLock` (V12) inside its budget.
     The test lives in `croft-peer`'s package because only there can it find the binary (V22).
   - **Done when:** (1) B0 agrees across the tiers and a planted difference is named; (2) `cargo
     test -p croft-peer --test tiers_agree`.
-  - **Validation:** narrow.
+  - **Validation:** narrow. Mutation step (see § Phases), on `harness/src/compare.rs`.
 - [ ] **MH.6 The all-helpers-off library as a permanent CI gate (plan decision 34).** Every rung
   runs with every helper off on every change, from here on. Helper-on variants are added beside
   it in M5, never instead. A real `schedule:` trigger for the scale sweep. *Success:* the job is
@@ -802,17 +1102,21 @@ Each task keeps its text; the fields under it are this pass's additions.
   is quoted in MH.2). The first draft's Success, "a change that makes the queue wait on a helper
   fails the gate", needs a queue and a helper, and neither exists at MH's Exit. That refusal is
   a must-catch like the invariants: the fixture is added to the library by the delivery-engine
-  plan's M1 task that builds the offer loop (M1.3c as that plan reads today), and the helper
-  switch it turns by the helpers plan's M5. Pass 2 found that hand-over one-sided: no M1 task of
-  the delivery-engine plan carries the fixture in its Changes, wiring test or write-set today.
-  It is reported to that plan (for other plans) and listed as owed in `HARNESS.md`'s table
-  (M2.2c). What the job asserts in between is Open Question 5, still open.
+  plan's part M1.3c-iii, beside the task that builds the offer loop, and the helper switch it
+  turns by the helpers plan's M5. (Pass 2 found that hand-over one-sided; the delivery-engine
+  plan has since written M1.3c-iii, which depends on this task and is watched red through a
+  pushed PR there.) It is listed as owed in `HARNESS.md`'s table (M2.2c) until it lands. What
+  the job asserts in between is Open Question 5, still open.
   Split in two by Pass 2: the library and its job, then the scheduled sweep.
   - **MH.6a — the library and the `helpers-off` check.**
     - **Changes:** the library as a named list of scenarios with fixed seeds, run at T1 and,
       where a scenario has one, at T2; a named CI job that runs it. The library asserts the
       list it ran: a scenario that is refused (M1.1c's fourth state) or missing from the run
-      fails the library, so an empty or wholly refused library cannot be green. The job has
+      fails the library, so an empty or wholly refused library cannot be green. The library
+      ends by printing the harness's summary line with the names it ran (M1.1c), and the job's
+      last step fails unless that line is in the output of each of its two commands with
+      `failed` and `refused` empty: `cargo test` exits zero when a filter matches no test,
+      which is the "ok with zero tests" shape § Grounding records. The job has
       `timeout-minutes`, inherits the workflow's `permissions: contents: read`, pins its
       actions by commit as `ci.yml` does, and on failure uploads the per-peer logs and the
       JSON-lines report, so a red run can be read (no workflow uploads an artifact today).
@@ -826,8 +1130,18 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Wiring test:** watched through a pushed PR: a throwaway branch in which a library
       scenario is made to fail (B0 with its invariant inverted, the fixture M1.1a already has)
       turns `helpers-off` red and the uploaded logs are opened; `main` is green. Both run URLs
-      go in the Execution Log. Locally: `harness/tests/library.rs::
+      go in the Execution Log. A second throwaway branch, in which the library's tests are
+      `#[ignore]`d so that the commands run nothing and exit zero, also turns `helpers-off`
+      red, on the summary-line step: that is the fixture for a check grading an empty set.
+      The two red runs must be red on different steps, and the Execution Log names each step.
+      Locally: `harness/tests/library.rs::
       the_library_ran_exactly_the_named_scenarios` and `::a_refused_scenario_fails_the_library`.
+      The first compares the set of scenario names the report says ran and passed with a
+      literal list in the test, written by hand and separate from the list the library
+      iterates, so dropping a scenario from the library fails the test until a person edits
+      the expectation too; it also fails on a name that ran twice. Further cases: an empty
+      library fails; a library with one tolerated assertion passes and prints the task id
+      that tolerates it; `library_t2.rs` carries the same named-set test for the T2 half.
     - **Depends on:** M1.1c, M2.2c; the library at this point is B0 only and grows with every
       later rung. Open Question 5 before the job's assertion is written.
     - **Write-set:** `harness/tests/library.rs` + `bin/croft-peer/tests/library_t2.rs` (one
@@ -835,23 +1149,43 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Risks:** a red job on an inverted invariant proves the job is wired; it does not stop a
       merge today (V20), and it does not prove that a helper dependency is caught. `HARNESS.md`
       says both until Open Question 8 is answered and the delivery-engine plan's fixture lands.
+      "No relay contacted", if that is Open Question 5's answer, must be read from something
+      the run observed (what each peer's endpoint reported), not from the `RelayMode::Disabled`
+      the code asked for: croft's own rule is that a configured value is intent, not a signal.
+      What that observation is gets named when Open Question 5 is answered, and the edit takes
+      the gap-analysis step and Pass 3 on the changed part before the assertion is written.
     - **Done when:** (1) a change that breaks a library scenario turns `helpers-off` red on its
       pull request with every helper off (today: no relay contacted, per Open Question 5's
       answer), and the red run's logs can be read from the run page; nothing stops the merge
-      today (Open Question 8); (2) the two PR runs.
-    - **Validation:** broad — the red run is watched on GitHub.
+      today (Open Question 8); (2) the three runs (red on a failing scenario, red on an empty
+      run, green on `main`'s own push run after the merge), with URLs.
+    - **Validation:** broad — the red runs are watched on GitHub and the uploaded per-peer logs
+      and report are downloaded and opened once. The part is done when the green run on
+      `main` is observed, not when the PR merges.
   - **MH.6b — the scheduled sweep.**
     - **Changes:** a workflow `sweep.yml` with `schedule:` and `workflow_dispatch`, workflow
       `permissions: contents: read`, `issues: write` on the one job that reports, a
       `timeout-minutes`, and actions pinned by commit. It runs the library with freshly drawn
       seeds and prints each seed. On failure it opens one issue carrying the seed and the
-      re-run line, and comments on that issue if it is still open at the next failure.
+      re-run line, and comments on that issue if it is still open at the next failure. The
+      issue is found by a fixed title, not by a label a person might remove. A
+      `workflow_dispatch` input `dry_run` makes the reporting job print the title and body it
+      would write and write nothing. The seed is read from `CROFT_HARNESS_SEED` and a value
+      that does not parse fails the run; it never falls back to the fixed seed silently.
     - **Call chain:** `schedule` or `workflow_dispatch` → `sweep.yml` → the library with drawn
       seeds → on failure, the issue.
-    - **Wiring test:** watched on GitHub: one scheduled run observed green; one run started by
-      hand on a throwaway branch whose library is made to fail, which opens an issue; a second
-      such run, which comments on it. The run URLs and the issue URL go in the Execution Log,
-      and the issue is closed afterwards.
+    - **Wiring test:** watched on GitHub, in this order, because a workflow can be started by
+      hand only once its file is on `main` and a schedule fires only from `main`: (1) the PR
+      merges; (2) a run started by hand with `dry_run` on a throwaway branch whose library is
+      made to fail prints the issue it would open and opens none; (3) the same run without
+      `dry_run` opens one issue, and the issue is read back: it carries the seed and a re-run
+      line that, pasted, fails the same assertion; (4) a second such run comments on that
+      issue and opens no second one; (5) a run by hand on `main` is green and writes nothing;
+      (6) the first run GitHub starts from the schedule is observed, with its run id. The run
+      URLs and the issue URL go in the Execution Log, the issue is closed and the throwaway
+      branch deleted. Locally, before any of it: `harness/tests/library.rs::
+      a_seed_from_the_environment_replaces_the_fixed_seed_and_is_printed` and
+      `::an_unparseable_seed_fails_the_run`, written first.
     - **Depends on:** MH.6a.
     - **Write-set:** `.github/workflows/sweep.yml`; `harness/tests/library.rs` +
       `bin/croft-peer/tests/library_t2.rs` (one unit, as in MH.6a: the fixed seed is replaced
@@ -862,8 +1196,12 @@ Each task keeps its text; the fields under it are this pass's additions.
       until M1.6 the scheduled run sweeps B0 only. No workflow of this repository has `issues:
       write` today.
     - **Done when:** (1) a failing sweep opens one issue a person can re-run from, and a second
-      failure does not open a second; (2) the three runs above.
-    - **Validation:** broad — the schedule and the failure route are both watched on GitHub.
+      failure does not open a second; (2) the six steps above. Steps 1 to 5 can be done the day
+      the PR merges; the part stays open in the Execution Log, marked "merged, not observed",
+      until step 6.
+    - **Validation:** broad, in the order of a write to an outside system: the dry run, then
+      one supervised live write read back, then the schedule. Re-running a failed sweep is
+      safe (it comments, it does not open a second issue).
 - [ ] **MH.7 The endpoint stall diagnosed.** *Probe:* find why about twenty endpoints on one host
   stall formation, before any 14 or 21 run. *Success:* the cause named from captured evidence,
   or the limit recorded as a harness bound with its reason. *Gates:* M2.2.
@@ -884,7 +1222,17 @@ Each task keeps its text; the fields under it are this pass's additions.
     group members: the capture raises the endpoint count with several two-peer groups or bare
     transports, and does not need a group of seven, which today's code cannot form (V19).
   - **Done when:** (1) the cause is named from captured evidence, or the limit is a refused
-    number with its reason; (2) the capture files committed under `ops/` and cited.
+    number with its reason; (2) the capture files committed under `ops/` and cited. "Named
+    from evidence" means a pair of captures: the stall present with the suspected cause in
+    place and absent with it removed, the same n in both, on the same host. A cause that only
+    fits the captures is recorded as a hypothesis and the result is then the bound. Two
+    things this pass noticed and did not verify, for the capture to test: `testing.rs:8`
+    says `cargo test --workspace` runs test binaries in parallel, and whether cargo does so is
+    to be read from cargo's own documentation first, since if it runs them one after another
+    the endpoints "across several processes" came from somewhere else (a second session's
+    gate on the same laptop, or endpoints that outlive their test); and a waiter that gives
+    up after 240 s runs unlocked without saying so (V30), which would itself put two swarms
+    on the host at once.
   - **Validation:** broad — measurement on this laptop and on the CI runner, n stated.
 - [ ] **MH.8 Tracing to logcat (E128)** per decision 6 item 4, with the wake and battery
   counters. *Success:* every refusal and every state change of the social app visible in `make
@@ -897,37 +1245,52 @@ Each task keeps its text; the fields under it are this pass's additions.
   - **MH.8a — the sink, and `make logcat`.** Two parts.
   - **MH.8a-i — the sink, built where a host test can reach it.**
     - **Changes:** a module `ffi/src/logsink.rs`, compiled on every target, with one install
-      function that takes the writer as a parameter, installs a `tracing` subscriber over it
-      once, and returns "already installed" as a value on a second call instead of aborting.
+      function that takes the writer, a tag and the highest level to pass as parameters,
+      installs a `tracing` subscriber over the writer once, and returns "already installed" as
+      a value on a second call instead of aborting (Decided by agent 24).
       `tracing-subscriber` moves from a dev-dependency to a dependency (D6).
-    - **Call chain:** `ffi/tests/tracing_pins.rs` → `croft_ffi::logsink::install(writer)` → the
+    - **Call chain:** `ffi/tests/logsink_pins.rs` → `croft_ffi::logsink::install(writer, …)` → the
       subscriber → `tracing::warn!` in `ffi/src/session.rs` (for example `open_sealed`, `:865`)
       → the writer.
-    - **Wiring test:** `ffi/tests/tracing_pins.rs` is an existing file; the new pins are
+    - **Wiring test:** a new test file, `ffi/tests/logsink_pins.rs`, which cargo builds as a
+      binary and so a process of its own (Decided by agent 25): the existing
+      `ffi/tests/tracing_pins.rs` scopes a capturing subscriber per test and must not share a
+      process with a global one. The pins are
       `::a_refusal_reaches_the_writer_the_install_function_was_given`,
       `::a_warn_from_a_target_that_is_not_ours_reaches_it_too` (iroh's WARN line is the one
-      E128 wants) and `::installing_twice_is_reported_and_does_not_abort`. They call the
-      install function; the file's existing `every_refusal_warns` uses its own capturing layer
-      and would stay green with no sink at all, so it is not the wiring test.
+      E128 wants) and `::installing_twice_is_reported_and_does_not_abort`. A global subscriber
+      can be set once per process, so the three share one installation, made through a
+      `OnceLock` helper in the file, at level WARN, over a shared in-memory writer, and each
+      test emits a line carrying a marker of its own and looks for that marker. Edges: a WARN
+      and an ERROR arrive and a DEBUG with its own marker does not (the level is a boundary);
+      each line carries the tag; the second install returns the "already installed" value,
+      and a line emitted after it reaches the FIRST writer and not the second. With no sink
+      installed the shared writer stays empty and every pin fails. The file's existing
+      `every_refusal_warns` in `tracing_pins.rs` uses its own capturing layer and would stay
+      green with no sink at all, so it is not the wiring test.
     - **Depends on:** D6.
     - **Write-set:** `ffi/src/logsink.rs` with its `mod` line in `ffi/src/lib.rs` (one unit);
-      `ffi/tests/tracing_pins.rs`; `ffi/Cargo.toml` + `Cargo.lock` (one unit).
-    - **Risks:** a global subscriber can be set once per process, so the three pins need their
-      own test binary or a process each; how is settled when the test is written and recorded.
+      `ffi/tests/logsink_pins.rs`; `ffi/Cargo.toml` + `Cargo.lock` (one unit).
+    - **Risks:** `tracing_pins.rs` is not edited and must stay green beside the new binary.
       A dependency moved into the shipped library needs its reason and the osv gate.
     - **Done when:** (1) a refusal at the FFI boundary, and a WARN from another crate, reach the
-      writer the install function was given; (2) `cargo test -p croft-ffi --test tracing_pins`.
+      writer the install function was given; (2) `cargo test -p croft-ffi --test logsink_pins`,
+      and `cargo test -p croft-ffi --test tracing_pins` still green.
     - **Validation:** narrow.
   - **MH.8a-ii — the Android writer, the export, and `make logcat`.**
     - **Changes:** on Android, a writer over `__android_log_write` (D6) passed to MH.8a-i's
-      install function; a uniffi export that installs the sink with the platform's writer
-      (standard error off Android), so either app can call it; `make logcat` gains the social
-      app's tag.
+      install function; a uniffi export `installLogSink(tag, level)` that installs the sink
+      with the platform's writer (standard error off Android), so either app can call it with
+      its own tag: the calling app passes `ing.croft.call`, which `make logcat` filters today,
+      and the social app `croft.social`, which its runbook filters today (Decided by agent
+      24); `make logcat` gains `croft.social:V`.
     - **Call chain:** an app's start → the generated Kotlin `installLogSink()` →
       `croft_ffi::logsink` → on Android the liblog writer → logcat.
     - **Wiring test:** `ffi/kotlin/src/test/kotlin/WiringTest.kt`, a new test that the generated
       call exists, succeeds, and reports "already installed" on a second call (`make
-      bindings`); the on-device halves are MH.8b and MH.8c.
+      bindings`), and that a level name it does not know is refused with the name in the
+      reason; the on-device halves are MH.8b and MH.8c. The new line of the `logcat` target is
+      checked by reading `make -n logcat`, which prints the command and runs nothing.
     - **Depends on:** MH.8a-i.
     - **Write-set:** `ffi/src/logsink.rs` + `ffi/src/android.rs` (one unit: the export and the
       writer it selects on Android); `ffi/kotlin/src/test/kotlin/WiringTest.kt`; `Makefile`.
@@ -936,18 +1299,23 @@ Each task keeps its text; the fields under it are this pass's additions.
       run on the host: `make ffi-android` proves it links, and only the device runs prove a
       line arrives.
     - **Done when:** (1) the generated Kotlin can install the sink twice without a crash; (2)
-      `make bindings`, and `make ffi-android`.
+      `make bindings`, `make ffi-android`, and `make shell-apple`, since the export is on the
+      one cdylib the Swift bindings are generated from; then `make gate`.
     - **Validation:** moderate.
   - **MH.8b — the social app calls it, with the counters, on a phone.**
     - **Changes:** the social app installs the sink at start and logs its state changes; the
       wake and battery counters D7 mapped.
     - **Call chain:** `android/social/.../SocialActivity.kt` → the install call → MH.8a.
-    - **Wiring test:** a JVM test in `android/social/src/test/` that the surface logs every
-      refusal it renders, and the device run: `make logcat` on the Samsung shows a refusal and a
+    - **Wiring test:** a JVM test, `android/social/src/test/java/ing/croft/social/LogSinkTest.kt`,
+      written first, that start-up installs the sink once with the tag `croft.social`, and
+      that the surface logs every refusal it renders: the test walks the refusals the existing
+      `SocialJourneyTest.kt` provokes and compares the set rendered with the set logged, as
+      sets. And the device run: `make logcat` on the Samsung shows a refusal and a
       state change of the social app.
     - **Depends on:** MH.8a-ii, D7; the social-app plan's rebuild of `android/social` (see Risks).
-    - **Write-set:** `android/social/src/main/java/ing/croft/social/SocialActivity.kt`; one test
-      file under `android/social/src/test/`; `ops/RUNBOOK-s2-two-device-sealed-chat.md`.
+    - **Write-set:** `android/social/src/main/java/ing/croft/social/SocialActivity.kt`;
+      `android/social/src/test/java/ing/croft/social/LogSinkTest.kt`;
+      `ops/RUNBOOK-s2-two-device-sealed-chat.md`.
     - **Risks:** the social-app plan rebuilds `android/social` in place (parent decision 45), so
       the file this part edits may not exist in this form; which plan lands first is Open
       Question 6. Counters that need MR's method wait for it. The family's ownership rule for
@@ -958,8 +1326,14 @@ Each task keeps its text; the fields under it are this pass's additions.
       wording changes in this part.
     - **Done when:** (1) every refusal and state change of the social app is visible in `make
       logcat` on the Samsung; (2) `cd android && ./gradlew :social:testDebugUnitTest`, and the
-      device run recorded in the runbook.
-    - **Validation:** broad — device run under a TESTBED claim and a device-queue seat.
+      device run recorded in the runbook. The device run names the lines it looks for before
+      it starts: one refusal provoked on purpose (a send refused, the case
+      `SocialJourneyTest.kt:90` drives) and one state change (a group selected), each found
+      by its text and the `croft.social` tag, and the same `make logcat` on the build before
+      this part shows neither.
+    - **Validation:** broad — device run under a TESTBED claim and a device-queue seat. The
+      social app is a separate package, so the calling app and its data are not touched; the
+      run confirms that with the fingerprint step the S2 runbook already has.
   - **MH.8c — the calling app installs the same sink (E128's own subject).** (Pass 2.)
     [device: android=samsung]
     - **Changes:** the calling app calls the export of MH.8a-ii at start, beside its existing
@@ -967,16 +1341,18 @@ Each task keeps its text; the fields under it are this pass's additions.
       calling app is what a consumer runs; the E128 paragraph of the call runbook gains a dated
       line saying the sink exists and how to read it.
     - **Call chain:** `android/app/src/main/java/ing/croft/call/MainViewModel.kt` (`:37`, where
-      `installContext` is called today) → the generated `installLogSink()` → MH.8a-ii → logcat
-      under the tag `make logcat` already filters (`ing.croft.call:V`, `Makefile:52-53`) or the
-      sink's own tag, whichever MH.8a-ii fixed.
-    - **Wiring test:** a JVM test in `android/app/src/test/` that start-up calls the install
-      once, and the device run: on the Samsung, `make logcat` shows a line from a Rust `tracing`
+      `installContext` is called today) → the generated `installLogSink("ing.croft.call", level)` → MH.8a-ii → logcat
+      under the tag `make logcat` already filters (`ing.croft.call:V`, `Makefile:52-53`). The
+      level, and whether release builds make the call at all, are Open Question 9's answer.
+    - **Wiring test:** a JVM test, `android/app/src/test/java/ing/croft/call/LogSinkTest.kt`,
+      written first, that start-up calls the install exactly once with the tag
+      `ing.croft.call` and the level Open Question 9 fixed, and, if the answer is "debug
+      builds only", that a release configuration does not call it. And the device run: on the Samsung, `make logcat` shows a line from a Rust `tracing`
       event of the calling app (the camp's own WARN or DEBUG line), where today it shows none.
     - **Depends on:** MH.8a-ii; Open Question 9 (which builds carry the sink, and at what
       level).
-    - **Write-set:** `android/app/src/main/java/ing/croft/call/MainViewModel.kt` + one test file
-      under `android/app/src/test/` (one unit); `CHANGELOG.md`;
+    - **Write-set:** `android/app/src/main/java/ing/croft/call/MainViewModel.kt` +
+      `android/app/src/test/java/ing/croft/call/LogSinkTest.kt` (one unit); `CHANGELOG.md`;
       `ops/RUNBOOK-two-device-call-test.md`.
     - **Risks:** this is the released app. The sink can put relay addresses and endpoint ids in
       the phone's system log, which is why the level and the builds are the owner's (Open
@@ -988,6 +1364,12 @@ Each task keeps its text; the fields under it are this pass's additions.
       on the Samsung, and the calling app's existing tests stay green; (2) `make gate`, and
       the device run recorded in the runbook as a dated line (what was seen, not a dump).
     - **Validation:** broad — device run under a TESTBED claim and a device-queue seat.
+      Re-sign-in is step 0 of any calling-app run, and the build is installed over the same
+      signing key as the one on the phone, never over the released APK: a reinstall across
+      keys clears the app's data and the phone's identity (`CroftC/.claude/TESTBED.md`
+      § Devices). The run reads the log at the level Open Question 9 allowed and records
+      whether a relay address or an endpoint id appeared in it, since that is what the owner
+      was asked about.
 - [ ] **M2.2 A headless chat peer** (id kept). *Probe:* a `bin/croft-peer` on the `Link` +
   `ChatSession` surfaces (not `croft-arc`), driven by the M1.1 scenario export, reporting states
   as JSON lines, with per-peer logs and a seven-peer orchestrator. It is also the extra client of
@@ -1005,7 +1387,14 @@ Each task keeps its text; the fields under it are this pass's additions.
       `croft_peer::run` → `Session` (`ffi/src/session.rs:76`) and `GossipTransport::start`
       (`ports/transport-iroh/src/transport.rs:118`, `RelayMode::Disabled` at `:191`).
     - **Wiring test:** `bin/croft-peer/tests/b0_loopback.rs::
-      two_processes_exchange_one_sealed_message`, holding `SwarmLock`.
+      two_processes_exchange_one_sealed_message`, holding `SwarmLock`, written first (RED: no
+      binary). It asserts, from the two processes' own output, that the reader printed the
+      message body the test chose (a literal with a random suffix drawn in the test, so a
+      line left over from an earlier run cannot satisfy it), that both exited zero, and that
+      neither reported a relay. Edges in the same file: a peer given a scenario that does
+      not name it exits non-zero with the name in the message; a peer given an export it
+      cannot parse exits non-zero and opens no store; the test fails itself, with both peers'
+      output printed, when its lock budget is passed.
     - **Depends on:** M1.1d.
     - **Write-set:** `Cargo.toml` + `Cargo.lock` + `bin/croft-peer/Cargo.toml` + the crate's arm
       in `ci.yml` (one unit, as in M1.1a); `bin/croft-peer/src/lib.rs` + `src/main.rs` +
@@ -1032,7 +1421,15 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Changes:** one log file per peer; the state lines' fields fixed and pinned.
     - **Call chain:** `bin/croft-peer/tests/state_lines.rs` → `croft-peer` → `croft_peer::report`.
     - **Wiring test:** `bin/croft-peer/tests/state_lines.rs::
-      every_state_change_is_one_parseable_line`.
+      every_state_change_is_one_parseable_line`. The pin is of the contract, not of "it
+      parses": each line's set of field names equals a literal list in the test, per kind of
+      line; the kinds seen in a B0 run equal a literal set (started, neighbour up, sent,
+      received, read, exited, as the part fixes them); a line of an unknown kind or with a
+      missing field fails the parse by name. Each line carries the peer's name, a sequence
+      number and the scenario's event index, which is what lets a failed run be put in order
+      across peers. The per-peer log file holds the peer's `tracing` output at DEBUG and is
+      separate from the state lines on standard output; the test asserts both exist and that
+      the log holds no WARN line for a clean B0.
     - **Depends on:** M2.2a.
     - **Write-set:** `bin/croft-peer/src/report.rs` with its `mod` line in
       `bin/croft-peer/src/lib.rs` (one unit); `bin/croft-peer/tests/state_lines.rs`.
@@ -1055,7 +1452,10 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Changes:** `croft_harness::run_t2` takes the path of the `croft-peer` binary, starts N
       processes from one scenario, hands out dial cards, collects the JSON lines into the same
       `Report` T1 produces, and ends every child it started, on success, on panic and on
-      timeout. A scenario asking for a group larger than the code can form is refused by name
+      timeout. Each peer also exits by itself when its control pipe (standard input) closes,
+      which is what covers the orchestrator being killed outright, where no destructor runs
+      (Decided by agent 26). A child that exits non-zero, a state line cut short, or a run
+      that passes its deadline fails the run by the peer's name; none is skipped. A scenario asking for a group larger than the code can form is refused by name
       with the reason (D9's fixture), the same honest refusal as an unexecutable event.
       `HARNESS.md` gains the T2 section, the table of owed invariants and fixtures (MH.2), the
       rule for a failure that does not repeat, and what a seed reproduces at each tier.
@@ -1067,7 +1467,18 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Wiring test:** `bin/croft-peer/tests/t2_b0.rs::
       two_peers_form_one_group_and_both_read_one_message`,
       `::a_group_larger_than_the_code_can_form_is_refused_by_name` and
-      `::no_peer_process_outlives_a_run_that_is_killed_midway`.
+      `::no_peer_process_outlives_a_run_that_is_killed_midway`. Named behaviours and edges.
+      The first asserts the same literal end state M1.1a's test does, read from both peers.
+      The refusal: a scenario of two is run, one of three is refused before any process
+      starts, with the reason and the report state `refused` (the boundary is D9's number,
+      held as one constant with D9's fixture beside it; if D9 finds three can form, the
+      constant and this test change with the plan). The kill test runs the orchestrator in a
+      child process (a subcommand of `croft-peer`, in `args.rs`), reads the peers' pids from
+      its output, kills the orchestrator with SIGKILL, and asserts for the SET of pids that
+      none is alive within a stated bound; its pair, a run left to finish, also leaves none.
+      Two more cases: a peer that exits non-zero midway fails the run by that peer's name and
+      the other peer is ended; a run past its deadline fails with both peers' log paths
+      printed.
     - **Depends on:** M2.2b, M1.1c, D9.
     - **Write-set:** `harness/src/t2.rs` with its `mod` line in `harness/src/lib.rs` (one unit);
       `bin/croft-peer/tests/t2_b0.rs`; `HARNESS.md`.
@@ -1080,8 +1491,10 @@ Each task keeps its text; the fields under it are this pass's additions.
       two networks means T3 or a mechanism no task here builds.
     - **Done when:** (1) two peers on one host, started by the orchestrator, exchange a message
       and the report matches T1's shape; a larger group is refused with its reason; a killed
-      run leaves no peer process; (2) `cargo test -p croft-peer --test t2_b0`.
-    - **Validation:** moderate.
+      run leaves no peer process; (2) `cargo test -p croft-peer --test t2_b0`, then the second
+      checkpoint of § Phases.
+    - **Validation:** moderate — one run by hand with the orchestrator interrupted from the
+      keyboard, then `pgrep -fl croft-peer` read: no process left.
 - [ ] **Close-out (always last).**
   - **Changes:** the Outcome Summary and Status of this plan; `HARNESS.md` read end to end
     against what each tier actually ran, its table of owed invariants and fixtures compared
@@ -1091,9 +1504,16 @@ Each task keeps its text; the fields under it are this pass's additions.
     named; one tooling line in
     `CHANGELOG.md`; the State cell for this plan in the parent's table of the family updated
     (a discovery PR); the worktree `worktrees/test-rig` removed after the last merge;
-    Discoveries, each answering "which pass should have caught this?".
+    Discoveries, each answering "which pass should have caught this?". The close-out lists
+    every part that did not run, with the owner question or the other plan it waited on
+    (MH.4a and MH.4b, MH.6a, MH.8b, MH.8c, M1.2c are the candidates), and files each in croft
+    `TODO.md` with its part id. A part of § Exit that did not run means § Exit does not hold,
+    and the Status then says which clause is open, never COMPLETE: of the stepped-over
+    candidates, MH.4 and MH.6a are in § Exit, and MH.8b, MH.8c and M1.2c are not.
   - **Depends on:** every task above.
-  - **Write-set:** this plan; `HARNESS.md`; `TODO.md` (the discovery row lands by its own PR).
+  - **Write-set:** this plan; `TODO.md`; `CHANGELOG.md` (the discovery row lands by its own
+    PR). `HARNESS.md` is read here, not written: a sentence found wrong is corrected in a
+    commit of its own that names the part that left it wrong.
   - **Done when:** (1) § Exit below holds, read against the Execution Log and not from memory;
     (2) `make gate` green on `main` after the last merge, and the `helpers-off` job green on
     that same push-to-main run.
@@ -1102,10 +1522,13 @@ Each task keeps its text; the fields under it are this pass's additions.
 **Exit.** Every fault has a must-catch and a must-pass scenario; so does each invariant that
 can be checked against the code that exists at that point, which is two of five (no duplicate
 delivery, fold determinism), and `HARNESS.md` lists the other three as owed with the task that
-adds each (MH.2's table); the helpers-off gate is live and has refused once, on a failing
-library scenario; B0 at T1 and T2 with compared end states; the stall diagnosed or bounded; a
-`HARNESS.md` in croft saying what each tier can and cannot prove. "Refused" here means the check
-went red on a pull request; nothing stops a merge over it today (V20, Open Question 8). Every
+adds each (MH.2's table); the helpers-off check is live and has gone red once on a failing
+library scenario and once on a run that executed nothing; B0 at T1 and T2 with compared end
+states; a real split of two peers, healed (MH.4); the stall diagnosed or bounded; a
+`HARNESS.md` in croft saying what each tier can and cannot prove. Red means red on a pull
+request; nothing stops a merge over it today (V20, Open Question 8). ("Refused" is kept in
+this plan for the report state of M1.1c and for what a lint or a runner does; the earlier
+wording used it here for a red check as well.) Every
 T2 result at this Exit is at the group size today's code can form, two members (V19, D9): the
 orchestrator, the faults, the split and the tier comparison are all proven at two peers. A
 group of seven, the 4|3 split and any scenario that needs more than two members in one group
@@ -1180,7 +1603,7 @@ Decided by agent (yours to override):
 
 1. The scenario export is JSON, not TOML, because `serde_json` is already in the lockfile, the
    peer reports JSON lines, and one format is less to keep in step than two.
-2. The scenario format declares all fourteen events from the start; a runner refuses, by name, an
+2. The scenario format declares all thirteen events from the start; a runner refuses, by name, an
    event it cannot execute. Each missing executor is built by the task that first needs it, in
    whichever plan that is, because building departure or address change here would do the
    delivery engine's and M3's work under the rig's name. D1's table names the owning task by id;
@@ -1262,6 +1685,43 @@ Added by Pass 2, 2026-12-21:
     once for both. Its device run is on the Samsung; the Pixel flap run is not this plan's.
 21. `refused` is a fourth scenario state, and the library fails on a refused or missing
     scenario. Because a library of refused scenarios would otherwise be green on an empty set.
+
+Added by Pass 3, 2026-12-21:
+
+22. Beside the 60 s per test of item 15, the lock-holding tests of one test binary together
+    hold `SwarmLock` for at most 180 s, so the eight fault tests are planned at 20 s each. If
+    the measured sum for any binary passes 180 s, or the measured sum of every holder under
+    `make gate` passes 240 s, the T2 tests move to a serial CI job of their own with a local
+    command equal to it, and that change to `ci.yml` and `Makefile` is written into M2.2a
+    before it is made. Because a waiter gives up after 240 s and then runs unlocked without
+    saying so, and a test cannot ask whether it holds the lock (V30); `testing.rs` is still
+    not changed by this plan.
+23. A fault schedule is refused at T1 until MH.3b-i, and from that part on the T1 carriage
+    passes its frames through the same fault layer T2 uses. Because the layer is written over
+    a list of frames, which is what the T1 carriage is, and one layer at both tiers is what
+    lets MH.5 compare them; before the layer exists, running a faulted scenario with the
+    faults left out would be a silent skip.
+24. The sink's install call takes the tag and the level from the app. The calling app passes
+    `ing.croft.call` and the social app `croft.social`. Because both tags are the ones the
+    existing `make logcat` and the S2 runbook already filter, so no reader's command changes;
+    which level the calling app passes is the owner's (Open Question 9).
+25. The sink's pins live in a new test file, `ffi/tests/logsink_pins.rs`, and share one
+    installation. Because a global subscriber is set once per process and the existing
+    `tracing_pins.rs` must not share a process with one.
+26. Each peer exits when its control pipe closes, and the orchestrator also ends its children
+    when it is dropped. Because a killed orchestrator runs no destructor, and an orphaned
+    peer keeps a live endpoint, the condition of the stall (V12).
+27. The links to `HARNESS.md` from `README.md` and `CLAUDE.md` are written by M1.1e, not
+    M1.1a, and the close-out's write-set names `CHANGELOG.md` and reads `HARNESS.md` without
+    writing it. Because M1.1a's lines pointed at a file one PR before it existed, and the
+    close-out listed a change it had no write-set entry for.
+28. Mutation testing runs on six parts (M1.1b, M1.1c, M1.2b, MH.2, MH.3b-i, MH.5) as an audit
+    after each part's commit, not as a CI check. Because those are the parts with branching
+    logic, and the global rule is an audit per module, not a gate.
+29. Phase 0's reading tasks that Pass 3 could answer were answered in the pass (D1, D4, D10,
+    D11; D5 and D6 in part), as the pass's own verification, the way Pass 1 and Pass 2 read
+    code for V1 to V25. Nothing was built or run, so the owner's answer to P1-1 ("building
+    waits") is untouched: D2, D3 and D9 still wait on ACCEPTED.
 
 ## Review Log
 
@@ -1579,55 +2039,82 @@ command before it entered the plan; nothing was built or run. Base: croft `origi
 - Not re-checked by any reviewer and still carried as a risk: V18's parent rows beyond those
   reviewer B read (6, 26, 27, 28, 34, 36, 61), and the sweep figures of 2026-11-29.
 
+### Pass 3: Quality Gates — 2026-12-21
+Run by a fresh agent (general-purpose, model fable) that did not write the plan; edits re-checked and committed by the main session.
+Deliverable: a three-tier test rig in croft (`croft-harness`, `croft-peer`, `HARNESS.md`, a `helpers-off` CI check and a scheduled sweep) whose every fault, invariant and check has a fixture it catches and one it passes; done-when is observed as § Exit read against the Execution Log, with `make gate` and `helpers-off` green on `main`'s own push run and the red runs' URLs recorded. Spot-check: croft worktree HEAD `c0c34c9`, `origin/main` `a5a154f` (`git rev-parse`, unchanged since Pass 2; `git diff --stat origin/main HEAD` is nine files under `plans/`); `bin/` still holds only `croft-arc`, no `harness/`, no `HARNESS.md`, `docs/adr` 0001 to 0004; `Makefile:73-77`, `ci.yml` jobs and the `ci.yml:88-91` note, `testing.rs:44-111`, `transport.rs:112-193`, `session.rs:812-866`, `ffi/Cargo.toml:20, 57, 67-69`, `tracing_pins.rs:50-90`, `core/call-core/clippy.toml`, `CISS/src/clock.rs`, the iroh-gossip 0.101.0 source, and the delivery-engine plan's working copy (uncommitted edits by its own pass) for the hand-over ids. Read-only commands dry-run: `gh api repos/CroftCommunity/croft/branches/main/protection` (404 "Branch not protected") and `…/rulesets` (`[]`), so V20 still holds; `grep -rn 'GossipTransport::start' ffi/src bin` (one hit today, `ffi/src/link.rs:108`, the baseline for MH.3a-ii's check); `make -n logcat` (prints the one `adb logcat` line, the baseline for MH.8a-ii); `grep -n -i measured docs/PLATFORM-POSTURE.md` (no Measured table yet); `cargo mutants --help` (27.1.0; `--file` and `--package` exist). Nothing was built, and no test, clippy, gradle or adb command was run.
+**TDD ordering:**
+- No part said in which order its work is done, and only M1.1a said its test is RED first. One five-step rule now stands at the head of § Phases (tests first; the failure watched on the test's own assertion, a compile error not counting; code; the part's command, `make gate`, then the clippy and fmt lines; commit), and it states once that every part leaves `make gate` green.
+- `make gate` runs no clippy and no fmt (V32), so a part could pass the declared gate and arrive red in `core-purity` or `ports-and-ffi`. § Delivery shape now has each part run the `ci.yml` lines of the crates it touched before pushing.
+- M1.2a's two traits had no test before them; a pin for the mock clock and the seeded source is named. MH.3a's new pin is stated RED first with its reason. MH.6b's seed-from-environment change had no local test; two are named.
+- The order of work was stated once already (§ Phases) and is now said to be the one statement; MH.1 and MH.5 gained the dependencies their tests already needed (M1.1c; MH.3b-ii).
+- Named behaviours and boundary cases added to every part that had only a test name: M1.1a, M1.1b, M1.1c, M1.1d, M1.2b, MH.1, MH.2, MH.3a, MH.3a-ii, MH.3b-i, MH.3b-ii, MH.4a, MH.4b, MH.5, MH.6a, MH.8a-i, MH.8a-ii, MH.8b, MH.8c, M2.2a, M2.2b, M2.2c.
+**Tests that can fail:**
+- The "refused" state. It was a name with one test. It now has a summary line, a rule that a report with a refused scenario is not green, no assertion rows for a scenario that never ran, a refusal that happens before any store is opened, and the checker not called for it. The Exit used "refused" for a red CI check as well; that use is reworded to "gone red".
+- The helpers-off check. Its job could be green having run nothing, because `cargo test` exits zero when no test matches. The job's last step now requires the harness's own summary line, and a second watched refusal is added: a throwaway branch whose library tests are ignored must turn the job red on that step. The named-set test compares against a hand-written list, not the list the library iterates.
+- Must-catch by id. The rule is now a set comparison (failed ids equal the one expected; passed ids equal all the others, set-up included, set-up being a reported step), and every must-catch reaches its checker through the runner. MH.2's two invariants cannot be violated by today's code (V27: the session declines a duplicate), so their must-catch fixtures are a stand-in client run through `run_t1`, their must-pass the real session; the registry runs every registered invariant's fixtures itself, so an invariant another plan adds is exercised without that plan remembering to.
+- The seed re-run. B0 has nothing for a seed to change, so the test could pass with the seed ignored. It now uses two sends in flight with a seeded delivery order, requires both a failing and a passing seed to exist, and re-runs from the seed parsed out of the printed line.
+- M1.1a's "runs twice to the same end state" passed against a runner that delivers nothing; it now asserts a literal end state. M1.2b's "under a second" was a wall-clock threshold; it asserts no real sleep. MH.5's divergence is planted by a T2-only drop fault, not by editing a report. MH.4b's absence is paired with a crossing before the split and a print-only run of the block. MH.8a-i's pins moved to a process of their own with markers and a level boundary. MH.3a's stand-in refuses a short key as the transport does.
+- D3 could have mistaken a duplicate for a stale seal: both return `Ok(false)` (V27). Each seal is offered once.
+- A mutation step is added for six parts, with the command and the scratch-worktree rule.
+**Observability:**
+- A logging paragraph at the head of § Phases: DEBUG for a step, WARN for a refusal, no WARN on a clean run (the rule `tracing_pins.rs` already pins); named lines for the runner, the fault layer, the orchestrator and the block; `croft-peer`'s per-peer log; state lines carry the peer, a sequence number and the event index.
+- MH.3b-ii's must-catches read the fault's own log line, so a frame the swarm lost by itself is not counted as a caught fault.
+**Debugging readiness:**
+- Three checkpoints (after M1.1d, M2.2c, MH.6a), each a command with its output in the Execution Log. A part stepped over for an unanswered owner question is recorded as waiting and the close-out names it; the close-out no longer reads as complete if a clause of § Exit did not run.
+- M2.2c fails a run by peer name on a non-zero exit, a cut line or a deadline, and peers exit when their control pipe closes.
+**Validation calibration:**
+- MH.6b writes to GitHub (issues): now a dry run, one supervised write read back, then the schedule, in the order GitHub allows (the file must be on `main` first), and the part stays "merged, not observed" until the first scheduled run id. MH.6a is done at the green run on `main`.
+- MH.4a writes to a host's network state: print-only mode, one supervised run with the rule list before and after, the killed-run test, then MH.4b. Its verification command cannot be written before Open Question 1; the part may not start until it is, and that edit is re-gated.
+- MH.8a-ii gained `make shell-apple` (the export is on the cdylib the Swift bindings come from). M1.1a's validation asked for a re-run line that does not exist until M1.1c; corrected.
+**Concurrency honesty:**
+- Map confirmed sequential; its stated reason was wrong for MH.8 and MH.3a and is corrected (one worktree and branch, shared `Cargo.lock`). One candidate flagged and not taken: MH.8's parts beside the harness parts.
+**Discovery (if Phase 0 exists):**
+- Resolved by reading: D1 (V26; the list has thirteen events, not fourteen, corrected in three places), D4 (V28), D10 (V30, as an estimate), D11 (V29). Read in part: D5, D6 (V31). Not resolvable: D7 (no MR table exists). Left to run: D2, D3, D9, D8. Every task keeps a disposition.
+- D10's reading changed a decision: the 60 s budget per test does not protect a binary of eight tests from the 240 s wait limit (Decided by agent 22).
+**Coherence:**
+- Hedges closed: `serde_json` "if not already a dependency" (it arrives in M1.1c); "one ADR or two"; "how is settled when the test is written" (MH.8a-i); "whichever tag MH.8a-ii fixed"; "if D11's answer needs a row"; the unnamed test files of MH.8b and MH.8c. Left as stated conditions, not hedges: MH.7's bound, MH.4a's command, D2's clean-up part.
+- Superseded text replaced: the "one-sided hand-over" notes in MH.2 and MH.6 (the delivery-engine plan now has M1.7c, M1.3c-iii and M1.11f in its working copy); the Concurrency reason; the Exit's "refused".
+- Answers to the risk targets: (1) M1.1a and M2.2a stay at three units; (2) every T2 Done-when says two; (3) no line says a red check stops a merge; (4) the hand-overs now have receiving parts, and the registry self-test is the second guard; (5) and (6) as above; (7) the close-out now says what it reports when MH.8b or MH.8c never runs; (8) unchanged, a stated risk; (9) Open Question 7.
+**Documentation impact:**
+- Every listed file has a part. Two mismatches fixed: M1.1a's README and CLAUDE lines linked a file M1.1e creates (the links move to M1.1e); the close-out changed `CHANGELOG.md` with no write-set entry. The S2 runbook's tag does not change (Decided by agent 24).
+**For other plans (not edited here):** the delivery-engine plan's M1.11f, M1.7c and M1.3c-iii should say their fixtures are run by this plan's registry self-test; its T1 scenarios with faults are refused until MH.3b-i. The parent's count of events, if it has one, should read thirteen.
+**Confirmed ready:** yes, to start when the parent is ACCEPTED. No BLOCKING owner question is open. PHASE-GATED, each with the part it gates: Open Question 1 (MH.4a, and so MH.4b), 5 (MH.6a's assertion), 6 (MH.8b), 8 (before M1.2a merges; one question for the family, asked 2026-12-21 and not yet answered), 9 (MH.8c). ADVISORY: 3, 4, 7. Decided by agent 22 to 29 are open to override.
+
 ## Execution Log
 
 (empty; nothing has started)
 
 ## Next pass
 
-Paste: `/phase-plan pass3 /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-test-rig.md`
+Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-test-rig.md`
 
 - **Plan:** the path above (croft `plans/2026-12-21-plan-test-rig.md`).
 - **Base:** croft `origin/main` `a5a154f` (discovery `origin/main` `1c3be6b`); re-check with
   `git -C /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft rev-parse origin/main`.
-- **Branch / worktree:** `claude/drystone-apply` in
-  `/Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft` (plans only; croft PR 39
-  carries it, discovery PR 89 the discovery side). The build
-  worktree `worktrees/test-rig/croft` does not exist yet.
-- **Pass file:** `/Users/cpettet/git/chasemp/coding-agents/skills/phase-plan/pass3.md`.
-- **Commit OK:** none standing. The main session commits plan edits; nothing merges without the
-  owner's word.
+  If it has moved, re-read V1 to V32 against the new base before D2.
+- **Branch / worktree:** the plan text rides `claude/drystone-apply` (croft PR 39). The build
+  runs on `claude/test-rig` in `/Users/cpettet/git/chasemp/CroftC/worktrees/test-rig/croft`,
+  which does not exist yet: `git -C /Users/cpettet/git/chasemp/CroftC/croft worktree add
+  ../worktrees/test-rig/croft -b claude/test-rig`, with a `FEATURE.md` beside it.
+- **Pass file:** `/Users/cpettet/git/chasemp/coding-agents/skills/phase-plan/execute.md`.
+- **Commit OK:** none standing. Each part is a PR; pushing and opening it needs no asking,
+  merging needs the owner's word.
+- **Must be true before the first task starts:** the parent plan is ACCEPTED (M0.6; the
+  owner's answer to P1-1, "12"). Nothing else. No BLOCKING question is open.
+- **Order of the first tasks:** Phase 0's D2, D3 and D9 (a clippy run and two scratch tests),
+  with D5, D6 and D8's reading beside them; then M1.1a, M1.1e, M1.1b, M1.1c, M1.1d and the
+  first checkpoint; then M1.2a. Open Question 8 (branch protection) is wanted before M1.2a
+  merges and Open Question 4 (a randomness lint) before M1.2a is written; neither stops
+  M1.1a to M1.1d.
 - **Locked decisions:** parent decisions 23, 26, 27, 31, 34, 36 and decision 6 item 4; the task
   ids; three tiers on one scenario format; the helpers-off library on every pull request; the
-  owner's answers P1-1 ("12": nothing of this plan before ACCEPTED) and P1-8 ("Accept all as
-  recommended": MH exits with the invariants checkable today, the rest arrive in M1).
-  Not locked, the owner's to override: Decided by agent 1 to 21, and 10 first (the Exit is
-  scoped to groups of two).
-- **Open items:** Open Questions 1 and 3 to 9 (not walked; 0 and 2 are ANSWERED). 8 is one
-  question for the family (branch protection on croft `main`), put by the main session; 9 is
-  new (which builds of the calling app carry the log sink). D1 to D11 unrun. The items under
-  "For other plans and tooling" in the Pass 2 entry are not yet applied to those plans.
-- **Risk targets for the quality gates to attack first:**
-  1. Decided by agent 12, the write-set unit rules and the G2 exception. Are M1.1a and M2.2a
-     honest at three units plus the status lines, or do they split again?
-  2. V19 is read from code, not run. If D9 finds that three can form a group, M2.2c, MH.4b and
-     § Exit change; if it finds what V19 says, is two peers enough for the rig to be worth
-     gating M1 on? Does every T2 Done-when now say two and never seven?
-  3. Every "gate" and "refused" in the file: does any line still say or imply that a red check
-     stops a merge (V20, Open Question 8)?
-  4. The hand-overs nobody has collected yet: the helper-dependency fixture, the integrity
-     replay, seven-in-one-group and the 4|3 split. Each is owed by a delivery-engine task that
-     does not carry it today. Is the `HARNESS.md` table plus the close-out read enough?
-  5. MH.4a's verification command is not written, because it depends on Open Question 1; its
-     clean-up after a killed run is the part that can do harm on the owner's laptop.
-  6. The 60 s lock budget (Decided by agent 15) against eight fault tests, the partition tests
-     and the library in one `cargo test --workspace` (D10). Wiring tests that could pass
-     without the piece: MH.8a-i's three pins share one process-global subscriber.
-  7. MH.8c edits the released calling app and waits on Open Question 9; MH.8b waits on the
-     social-app plan's rebuild (Open Question 6). Is the close-out honest if either never runs?
-  8. M1.2a adds ports whose only caller in this plan is the harness, and M1.2c may never run
-     before the close-out.
-  9. No task builds a T3 runner (Open Question 7, D8).
-- **Deliverable and done-when for Pass 3:** the quality gates of `pass3.md` run on this file by
-  a fresh agent, findings re-checked by the main session and folded in, logged under the
-  skill's Pass 3 heading, and the plan's readiness stated.
+  owner's answers P1-1 and P1-8. Not locked, the owner's to override: Decided by agent 1 to 29.
+- **Open items:** Open Questions 1, 5, 6, 8, 9 (PHASE-GATED, each named with its part in the
+  Pass 3 entry) and 3, 4, 7 (ADVISORY); none walked yet. D2, D3, D5, D6, D7, D8, D9 unrun or
+  part-read. MH.4a's verification command is unwritten until Open Question 1 is answered, and
+  writing it re-opens the gap-analysis step and Pass 3 for that part.
+- **Risks to watch in execution:** V19 is still read, not run (D9); the lock totals of Decided
+  by agent 22 are estimates until M2.2a measures them; the delivery-engine plan's receiving
+  parts (M1.3c-iii, M1.7c, M1.11f) were read in an uncommitted working copy.
+- **Deliverable and done-when for execution:** § Exit, read against the Execution Log, with
+  `make gate` and `helpers-off` green on `main`'s own push run after the last merge.
