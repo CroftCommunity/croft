@@ -1446,7 +1446,18 @@ platform allows, and the table labels it so.
   hurries it. *Verification:* dated table, the log's run-relative copy committed, parent open question 14 answered
   in one sentence.
   **Validation:** broad. **Disposition:** `keep-as-fixture`.
-- [ ] **MR.8 iOS, by reading.** No iPhone is registered. Background refresh and processing
+- [x] **MR.8 — ✅ DONE 2026-12-22** (`docs/PLATFORM-POSTURE.md`, "What iOS grants an app with no
+  server and no push"; the full reading with every quote is
+  `docs/PLATFORM-POSTURE-ios-reading-2026-12-22.md`). The three options are stated with what
+  each cannot do; each claim carries its page and quoted words; the Bluetooth sentence says
+  it is not a presence source of the spec; nothing is tagged as a design decision or as
+  measured. *Delivered:* the reading was done by a research agent from Apple's pages (94
+  quotes checked by script against the fetched text) and the section's quotes were checked
+  by script against that reading; the session did not re-open each Apple page. Not found,
+  and said so in the section: how often a refresh is granted, and whether one runs after a
+  force-quit (the likely source page no longer serves its transcript). Several Bluetooth
+  statements exist only on Apple archive pages of 2013 and 2017, marked as such.
+  **MR.8 iOS, by reading.** No iPhone is registered. Background refresh and processing
   budgets, silent-push limits, local network, Bluetooth with state restoration. *Output:* the
   plan states the iOS options honestly (foreground-only exchange plus opportunistic sync;
   Bluetooth proximity; a content-free wake hint as a declared helper). Rung C.
