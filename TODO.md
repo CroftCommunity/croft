@@ -12,6 +12,16 @@ in `ops/RUNBOOK-*.md`; environment history in `ops/JOURNAL.md`.
 
 ## Open
 
+- [ ] **The foreground-service posture cannot be a `dataSync` service that runs all day.**
+  Read 2026-12-22 (`ops/real-constraints/D4-platform-rules-reading.md`, § 1): at `targetSdk`
+  35 a `dataSync` foreground service is limited to 6 hours in 24 while the app is in the
+  background. Which service type the opt-in posture uses is decided in delivery-engine M4.3
+  and the social-app plan's A5a, before either is built.
+- [ ] **Timers inside the shared library stop while the phone sleeps.** Read 2026-12-22 (same
+  file, § 5): Rust's `Instant` and tokio's timers read `CLOCK_MONOTONIC`, which does not
+  count deep sleep. Any retry or hold interval timed in Rust fires late by the time slept.
+  The pure cores take time from the shell; the transports' own timers are the ones affected.
+  Observed on a phone by real-constraints MR.Pc; declared by spec-proposals M0.4.
 - [ ] **A second group on a phone silently breaks the first (seen on hardware 2026-12-22).**
   The session holds one MLS group; "New group" replaces it. The phone that did it shows its
   next message as sent; the other phone refuses it with "Message group ID differs from the

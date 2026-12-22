@@ -281,7 +281,25 @@ No production code. Each finding goes into Verified Assumptions before the part 
     recreated; (e) listing secret names needs rights a pull-request job's token does not have;
     (f) what a half-finished `gh release create` leaves behind.
   - **Disposition:** throwaway. *Feeds:* M0.5c, M0.5d, M0.5h, open questions Q2 and Q7.
-- [ ] **D3: Does `./gradlew :social:assembleRelease` produce an APK today, unsigned?**
+- [x] **D3 — ✅ ANSWERED 2026-12-22: yes.** On `main` at `68cd186`, after `make bindings` and
+  `make ffi-android`: `./gradlew :social:assembleRelease` succeeds on Android's defaults and
+  writes `android/social/build/outputs/apk/release/social-release-unsigned.apk` (30,200,107
+  bytes), which contains `lib/arm64-v8a/libcroft_ffi.so` (22,491,000 bytes).
+  `zipalign -c -v 4` (build-tools 35.0.0) reports "Verification succesful", exit 0, so the
+  file is already aligned; `zipalign -c -P 16 -v 4` also passes, so the native libraries sit
+  at 16 KB offsets inside the package. `apksigner verify --print-certs` on it prints two
+  lines, "DOES NOT VERIFY" and "ERROR: Missing META-INF/MANIFEST.MF", exit code 1; that text
+  is committed as `.github/scripts/fixtures/apksigner-verify-unsigned.txt`.
+  Three things the probe found that the task did not ask: (1) `make ffi-android` exits
+  non-zero when no emulator is running, after building and installing the library, so the
+  workflow must pass `--no-emulator` as this task already says; (2) the package also carries
+  `libjnidispatch.so` for six other ABIs (armeabi, armeabi-v7a, mips, mips64, x86, x86_64),
+  about 0.8 MB of libraries for platforms `libcroft_ffi.so` is not built for; (3) the 16 KB
+  check above is the package's zip alignment only. The Pixel's warning of 2026-12-22 ("isn't
+  16 KB compatible … RELRO alignment check failed", `ops/RUNBOOK-s2-two-device-sealed-chat.md`)
+  is about the load segments inside `libcroft_ffi.so` and `libjnidispatch.so`, which this
+  check does not read; `TODO.md` carries it.
+  **D3: Does `./gradlew :social:assembleRelease` produce an APK today, unsigned?**
   - **Probe:** in the release-path worktree, after `make bindings` and `make ffi-android`
     (with `--no-emulator`), run it and list the outputs. No `buildTypes` block exists (V5), so
     this runs on Android's defaults.

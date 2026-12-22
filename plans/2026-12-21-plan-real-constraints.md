@@ -442,7 +442,17 @@ in a code span and reads one item per bullet (Verified Assumption 11). TESTBED c
 These answer what the experiments below assume. Read-only; findings go into Verified Assumptions
 and into `ops/RUNBOOK-real-constraints.md` when MR.Pd creates it.
 
-- [ ] **D1: Which commands force each state, on these two phones?** [device: android x2]
+- [ ] **D1 — PART ANSWERED 2026-12-22** (`ops/RUNBOOK-real-constraints.md`, § D1): the command
+  table with the way back for each, the Samsung's idle constants, that a phone on the
+  laptop's cable reports itself as charging, and that the Samsung's statistics are "since
+  last charge". The Pixel's column is held outside every working tree (Open Question 34).
+  STILL OWED: which battery-dump row kinds carry a date, a clock time or the build (before
+  MR.Pf); the two hotspot facts (read from the settings screens with the owner); the exact
+  trigger of the statistics reset. A correction to this task's own wording: `dumpsys
+  batterystats --checkin` is NOT read-only (its help: "will write (and clear) the last old
+  completed stats when they had been reset"); it was run once on each phone before that
+  line was read; `-c` is the form to use.
+  **D1: Which commands force each state, on these two phones?** [device: android x2]
   - **Answered by reading in Pass 3:** the documented commands for forced idle, the unplug
     simulation and app standby, each with the command that undoes it, and that connecting a
     charger ends Doze (Verified Assumptions 13 and 14). What is left is read on the two
@@ -471,7 +481,11 @@ and into `ops/RUNBOOK-real-constraints.md` when MR.Pd creates it.
     in the repository only after Open Question 34 is answered, and until then it is held
     outside every working tree. Output pasted for either phone has any clock time removed.
   - **Disposition:** `keep-as-fixture` (the table opens `ops/RUNBOOK-real-constraints.md`).
-- [ ] **D2: What exactly are the two phones?** [device: android x2]
+- [x] **D2 — ✅ ANSWERED 2026-12-22** (`ops/RUNBOOK-real-constraints.md`, § D2): the Samsung's
+  row is written (Android 16, API 36, One UI 8.5; a freshly installed app is
+  battery-optimized by default). The Pixel's row was read and is held outside every working
+  tree, cited as "Pixel 9 Pro, row withheld", until Open Question 34 is answered.
+  **D2: What exactly are the two phones?** [device: android x2]
   - **Probe:** `adb shell getprop` for Android release, API level, security patch and build; the
     One UI version on the Samsung; whether a freshly installed app is battery-optimized by
     default on each.
@@ -505,7 +519,15 @@ and into `ops/RUNBOOK-real-constraints.md` when MR.Pd creates it.
     line. If no for every background start, MR.2 is measured from a foreground start only and
     says so.
   - **Disposition:** `throwaway` (reading, then one observation that MR.Pc keeps).
-- [ ] **D4: Are the platform rules this plan quotes from sweep G true for these API levels?**
+- [x] **D4 — ✅ READ 2026-12-22** (`ops/RUNBOOK-real-constraints.md`, § D4; the pages and quotes
+  in `ops/real-constraints/D4-platform-rules-reading.md`). Items 2, 7, 9, 10 and 11 are
+  answered by reading; what each changes is in the runbook's table. The three that change
+  something outside this plan: a `dataSync` foreground service is limited to 6 hours in 24
+  in the background at `targetSdk` 35 (delivery-engine M4.3, social-app A5a); Samsung's
+  figures are about 3 days to sleeping and 16 to deep sleeping (MR.7, Open Question 3); and
+  Rust's and tokio's timers read the clock that stops in deep sleep (spec-proposals M0.4,
+  test-rig M1.2a). One UI's handling of force-stop stays unsourced and is measured by MR.Pa.
+  **D4: Are the platform rules this plan quotes from sweep G true for these API levels?**
   - **Probe:** Pass 3 read Android's documentation for items 1 to 6 and 8; what it found is in
     Verified Assumptions 13 to 21. What is left of each, to read at the probe's `targetSdk` of
     35 and the two phones' API levels from D2:
