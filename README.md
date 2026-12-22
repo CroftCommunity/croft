@@ -113,7 +113,9 @@ hardware** and recorded there — including rung 6, where both phones are
 force-stopped and the restarted one seals a message the *other* device opens.
 The run found six defects no lower test tier could reach, two of them silent on
 the device that had the problem. Rung 7, the departure and token-return arc, is
-**not built and not run**.
+**not built and not run**. The owner's baseline of 2026-12-22 (same runbook) re-ran the
+exchange on `main`: green with one group; a second group on a phone silently breaks the
+first; a message sent to a stopped app shows as sent and is lost.
 
 ## The shape
 
