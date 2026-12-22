@@ -100,7 +100,14 @@ One pure projection, and one page of rules.
    kinds. Today the set has one member, a pairing. An atproto follow would be a second member.
    That is the whole of what is built for it now (see Reasoning). What relates a follow's
    account to a paired person's persona is designed in the persona-identity plan's IF.5, not
-   here.
+   here. The set lists kinds; it does not make them alike. A pairing is a key binding and a
+   way to reach a person. A follow is a signal of regard and never grants what a pairing's key
+   binding does: the spec keeps the two kinds of relationship apart ("two distinct kinds of
+   relationship that must not be conflated ... Blur them and trust leaks into key access",
+   P1:427-431). And the two name different things: a pairing is with an identity, which is
+   a persona's root key, and a follow is between addresses, which is what a DID is (the
+   owner, 2026-12-22: "root key is the identity, DID is an address"; true-up decision 13,
+   "DID = locator, root = standing", TU:94). A row is always keyed by the identity.
 
 ## Reasoning
 
@@ -109,7 +116,8 @@ One pure projection, and one page of rules.
 - **Option 4, widen and un-park the connections plan** so a pairing becomes a second kind of
   connection beside a follow. One home, as first pictured; but it mixes two identity systems
   that nothing relates yet (a paired person is known by persona key, a follow is between
-  atproto accounts; the link is E120, designed in the persona-identity plan's IF.5, and is not
+  atproto accounts; since the owner's decision of 2026-12-22 these are said plainly as an
+  identity and an address, not two identities, TU:94; the link is E120, designed in the persona-identity plan's IF.5, and is not
   built), and the M2 people list would wait on
   restarting a parked plan whose remaining work is the calling-side rule and a server deploy.
 - **Option 5, a new small people plan** for messaging; the connections plan stays parked as
@@ -164,7 +172,11 @@ are the owner's and are answered before the task that needs each.
 plan's M3.1c lands, a phone's principal is the same bytes as its device key (Verified
 Assumption 18). So an M2 row is keyed by a device key that happens to be typed `PrincipalId`:
 one row is one install of the app, not one person. Two devices of one human are two rows, and a
-phone that was reinstalled is a new row beside its stale one. At M3.1c the principal becomes
+phone that was reinstalled is a new row beside its stale one. This is the interim state the
+true-up already records (croft is "non-conformant on §4.5 until the lineage work lands",
+TU:93): the spec counts "one persona per rooting key pair and never clients or devices"
+(P2:186). So no M2 row, and no count of M2 rows, is cited anywhere as a count of personae, and
+`docs/PEOPLE.md` says in M2 that a row is an install. At M3.1c the principal becomes
 the root key, and the identity-and-pairing plan's agent decision 2 says a v0.1.x install starts
 as a new persona with no migration. What the people already in the M2 list become at that
 update is not settled by any owner decision (parent rows 30 and 51 put a list with "remove" in
@@ -430,8 +442,16 @@ PP-D4's count before PP.1a's last step. PP-D2 is answered.
     device key; two devices or a reinstall are two rows); how one is added (by pairing; the
     three provenances of plan decision 39 are all pairings), with "paired" defined as the
     moment PP-D1 item 3 records, in plain words, so that a row never claims the other phone
-    read our code if that was not observed; how one is removed (local take-back,
-    delivery-engine M2.7; not removal from a shared Group); and a section "Not decided yet"
+    read our code if that was not observed; what a pairing gives and does not give (a key
+    binding and a way to reach the person; nothing inside a Group, where acceptance comes
+    from the author's standing: the design "MUST NOT treat 'I have a verified connection' as
+    'this peer may act here'", P2:582, and a message is authorized "if and only if its author
+    held standing", P2:424); how one is removed (local take-back,
+    delivery-engine M2.7; not removal from a shared Group), with the plain sentence that the
+    person you removed keeps everything their phone already holds and still reads any Group
+    you both are in (authority reaches "never into what the member already holds", P2:1329;
+    removal "protects the future, not the past", P2:446; a local filter is never presented as
+    exclusion, P2:1513); and a section "Not decided yet"
     listing Open Questions 1 to 9 by number, with the persona-identity plan's question number
     beside each of 6, 7 and 8. With it, the one-sentence note in ADR-0002 (same commit; two
     files, docs of the same unit).
@@ -462,7 +482,10 @@ PP-D4's count before PP.1a's last step. PP-D2 is answered.
      clippy line from the `core-purity` job (`cargo clippy -p social-tree-core -- -D warnings
      --force-warn missing_docs`). All under the pinned toolchain. These prove the function
      and its purity, not that anything calls it: the box for PP.1a is ticked only when
-     PP.1b's verification is green too.
+     PP.1b's verification is green too. For the rules page (spec alignment, 2026-12-22):
+     `grep -n 'P2:582' docs/PEOPLE.md` and `grep -n 'P2:1329' docs/PEOPLE.md` each print a
+     line, the first in the section on what a pairing gives and the second in the section on
+     removal; either can fail.
   **Validation:** narrow; `Verified (rung A, real types, no transport)` is not claimed, since
   nothing normative is asserted.
 
@@ -553,7 +576,15 @@ PP-D4's count before PP.1a's last step. PP-D2 is answered.
   different provenances, so that a rule that only compares times is caught; a peer with a
   record and a peer without one in the same input each keep their own how and when (the row
   for the one never borrows the other's); the PP.1a tests all still pass unchanged, which is
-  what shows the join did not replace the peers. The times are values the test passes in;
+  what shows the join did not replace the peers. Two tests added at the spec alignment
+  pass (2026-12-22). `a_new_root_is_a_second_row_and_nothing_merges_it`: two pairing records
+  whose roots differ give two rows whatever else the inputs hold (same provenance, same
+  time, same client key), because a new root is a new lineage and whether it is the same
+  person is "not a lookup but an adjudication" (P2:264); the projection has no input that
+  merges two keys, and a way for the person to say two rows are one is new work under Open
+  Question 7. `a_row_says_how_it_was_paired_and_never_that_it_was_verified`: the row carries
+  the provenance as recorded and nothing derived from it; the test asserts that a scan and a
+  typed code differ only in the provenance value. The times are values the test passes in;
   none is read from a clock and none is a fixed calendar date that a later rule could treat
   as old. Each new test is seen to fail on its assertion first, as in PP.1a.
   Then `people.rs`. Then `docs/PEOPLE.md`, which gains what a row without how and when means
@@ -574,7 +605,10 @@ PP-D4's count before PP.1a's last step. PP-D2 is answered.
   so a projection over records alone would be silently short after the update; the join and
   its test are the guard, whichever way Open Question 9 is answered.
   **Done when:** 1. *Behavioural:* the list says, per person, how and when. 2. *Verification:*
-  `cargo test -p social-tree-core --test people_pins` and the purity checks of PP.1a; the
+  `cargo test -p social-tree-core --test people_pins` and the purity checks of PP.1a;
+  `grep -n -i -E 'verified|attested|trusted' core/social-tree-core/src/people.rs` prints
+  nothing (no field, variant or doc line says the system verified a person: the spec avoids
+  "personhood-verified" because it "would imply the system did the verifying", P2:228); the
   mutation run again with PP.1a's command, since the logic changed, as its own commit after
   the green state is committed, the new triage added to `MUTATION.md`. As in PP.1a, the box
   is ticked only when PP.2b's verification is green.
@@ -621,9 +655,27 @@ PP-D4's count before PP.1a's last step. PP-D2 is answered.
 ### PP.3 — What a connection grants
 
 - [ ] **PP.3 The grant rule, written once.** Today the engine's behaviour is the rule by
-  accident: a paired peer's messages are accepted, a removed peer's are refused (M2.7a). What
+  accident: a paired peer can reach this phone and, in a chat of two, its messages are
+  taken; a removed peer's are refused there (M2.7a). Pairing is not what makes a message
+  acceptable inside a Group: that is the author's standing (P2:424), and a verified
+  connection is never by itself leave to act in a Group (P2:582). What
   a connection should grant is the owner's (Open Question 1), and so is what removal means for
   the other person (Open Question 2).
+  **Bounds the spec already sets (spec alignment, 2026-12-22; none is the owner's to
+  reopen here).** (1) The rule decides what a pairing grants between two people. It may not
+  override standing: it never admits into a Group a message whose author holds no standing
+  there, and never refuses the record of a message whose author does (P2:582, P2:424). (2)
+  In a Group both people are still in, removing a person is recorded-and-not-shown, which is
+  a mute ("changes no shared state", P2:1349), and this phone stops offering that person
+  history (being a sync peer is "a service a member opts into", P2:754); the drop before the
+  record applies only in a chat of two (owner's direction 2026-12-22, alignment item AL-37
+  option (a); the delivery-engine plan's M2.7a carries the change). (3) Each thing a
+  connection grants is narrow, named, for one purpose, and withdrawn by the grantor alone: a
+  principal delegates "only a subset of what it holds and never a superset" (P2:332);
+  revocation of a persona-issued grant "is the issuer deleting or rotating its own grant"
+  (TU:122); signals between people are "indexed by purpose" and never "an automatic grant"
+  (P1:172-173). (4) No kind of person is entitled to fewer rights: "Rights have no presets"
+  (P2:336).
   **Goal:** the rule the owner gives is one pure function with a table test, stated on the
   rules page, and the session's accept path asks it. That accept path is not this plan's: it
   is the check the delivery-engine plan's M2.7a puts in `receive_sealed` and at the start of
@@ -644,7 +696,10 @@ PP-D4's count before PP.1a's last step. PP-D2 is answered.
   already fixed for the day it is specified: tests first; a table test with one row per
   kind of person (never paired, paired, removed, removed and paired again) and per capability
   the answer names, each row's expected value taken from the owner's answer as quoted on the
-  rules page and not from the engine's behaviour; a wiring test that enters where a message
+  rules page and not from the engine's behaviour; one more row, for every kind of person,
+  showing that the rule never falls below the rights floor (the record of a message in a
+  Group where its author holds standing is never refused by this rule, P2:336, P2:424); a
+  wiring test that enters where a message
   from another phone enters the session, since a table test alone would leave the rule
   uncalled; and a mutation run, since it is a rules function.
   **What depends on PP.3 (checked at Pass 3 by `grep -rn 'PP\.3'` over croft `plans/` and
@@ -672,39 +727,71 @@ PP-D4's count before PP.1a's last step. PP-D2 is answered.
 - [ ] **PP.4 Close-out.** Outcome Summary; Status; the parent's family row and State cell
   updated (a discovery pull request); `TODO.md` rows closed; deferred work filed with ids (the
   second kind of connection and its dependence on E120 and on the persona-identity plan's IF.5;
-  mute's home, where Open Question 4's answer leaves any of it unbuilt; the connections plan's C6 conforms to that answer); the worktree removed; Discoveries, each answering "which pass should have caught
+  mute's home, where Open Question 4's answer leaves any of it unbuilt; the connections plan's C6 conforms to that answer; the task that lets a shell set a mute, which no plan of the family owns today, filed with an id, and until it lands each release's notes carry one line that mute cannot be set from the app although the profile requires it reachable, profile:170); the worktree removed; Discoveries, each answering "which pass should have caught
   this?". The Outcome Summary names the run in which each read was observed on a phone
   (M2.6b for PP.1b, M3.3c for PP.2b), by its runbook entry, or says it was not
   observed. **Wiring check:** `grep -n 'PP\.' TODO.md` shows no open row, and the parent's
-  State cell for row 11 reads as closed on discovery `origin/main`; either can fail.
+  State cell for row 11 reads as closed on discovery `origin/main`; either can fail. Added
+  at the spec alignment pass: `grep -n -i 'mute' CHANGELOG.md` shows the declared-gap line
+  under each `croft-social` release cut before the mute task landed, or the Outcome Summary
+  names the task that exports mute and the release that carried it.
   **Depends on:** PP.3. If PP.3 is still unspecified when PP.2 has landed, the plan is not
   closed around it: the Status line says PP.1 and PP.2 are done and PP.3 is held on Open
   Questions 1 and 2, and the close-out waits for the owner either to answer them or to say
   in words that PP.3 is dropped or moved to another plan. That choice is the owner's.
 
 **Exit.** The People screen's list in M2 and its view in M3 are drawn from one projection
-with one rules page behind it; nothing normative is claimed and no A.9 tag is carried.
+with one rules page behind it; nothing normative is claimed and no A.9 tag is carried. That
+holds only while PP.3 leaves the accept check as it is. If the owner's answers make PP.3
+change what the session accepts, that change is normative: it goes through the
+messaging-spec-proposals plan's M0.1 before it is built, and this Exit is rewritten with a
+tag then.
 
 ## Open Questions
 
 All are the owner's; none is decided here. Each is walked one per message before the task it
 gates.
 
-1. **What does being connected grant?** — **PHASE-GATED (PP.3).** Facts: pairing today lets a
-   peer's messages be accepted; calling in this app does not exist yet (the single app is plan
-   decision 46, later). Options: messaging only; messaging now and calling when the apps merge;
-   a per-person choice. Rationale for the tag: nothing before PP.3 depends on it.
+1. **What does being connected grant?** — **PHASE-GATED (PP.3). NARROWED 2026-12-22 by the
+   spec: the shape of the answer is fixed, and which purposes exist is still the owner's.**
+   Facts: pairing today gives a key binding and a way to reach the person, and in a chat of
+   two their messages are taken; inside a Group it grants nothing, acceptance there comes
+   from standing (P2:582, P2:424); calling in this app does not exist yet (the single app is
+   plan decision 46, later). Fixed by the spec: each grant is narrow, named, for one purpose
+   and withdrawn by the grantor (P2:332; TU:122; P1:172-173), and no kind of person is
+   entitled to fewer rights (P2:336). So "a per-person choice" is not an option to pick: it
+   is how every grant already works (Ana may let Ben call her and withdraw that without
+   unpairing). What remains: which purposes Croft offers (message, call, others), each
+   granted separately. Rationale for the tag: nothing before PP.3 depends on it.
 2. **What does removing a person mean?** — **PHASE-GATED (PP.1a for the list; PP.3 for the
    rule).** Facts: M2.7 is a local act; the removed peer's offers and
    reconciliation attempts are refused on your phone. Whether their phone is told anything is
    not built and is asked in the delivery-engine plan's open question 20 (below). Options: the person vanishes from your list, or stays shown
-   as removed; removal is one-sided, or the other phone drops you too; the other person is
-   told, or only sees refusals; a removed person can be paired again freely, or only by you.
-   Two of these go beyond a local act and would amend plan decision 30 and the delivery-engine
-   plan's M2.7 as written ("a local act"): "the other phone drops you too", and any telling
-   of the other person, which needs a refusal sent back to their phone that no task builds
+   as removed; the other person is told, or only sees refusals; whether reading the removed
+   person's code again is your explicit act that undoes the removal.
+   **Narrowed 2026-12-22 by the spec.** Struck: "the other phone drops you too". Your act
+   cannot reach into what the other person holds (authority reaches "never into what the
+   member already holds", P2:1329; "the banned member continues whole in their own lineage
+   holding everything they had", P1:564-566; removal "protects the future, not the past",
+   P2:446). Struck: "paired again freely". Undoing a removal is the remover's own explicit
+   act, never something the removed person's phone brings about (re-admitting "MUST be an
+   explicit governed act rather than an automatic carry-across", P2:1431; the ceiling is
+   "cleared only by a readmission *decision*", P2:2281); what is left of that pair is the
+   third option above. Whether the other side is told stays yours to choose: the spec's exit
+   voice is "silent or voiced, at the leaver's sole choice" (P2:1327). The rules page and
+   the remove screen say plainly that the removed person keeps what they hold, and never
+   present the removal as exclusion (P2:1513).
+   **Recorded 2026-12-22 (alignment item AL-37, option (a)).** In a chat of two, a removed
+   person's messages are dropped. In a Group you both are still in, they are recorded as
+   normal and not shown, which is a mute ("changes no shared state ... and announces
+   nothing", P2:1349), and your phone stops offering that person history (P2:754), so your
+   copy of the Group's record stays the same as everyone else's (P2:276). The three
+   sub-questions of the delivery-engine plan's open question 20 stay open.
+   Telling the other person goes beyond a local act and would amend plan decision 30 and the
+   delivery-engine plan's M2.7 as written ("a local act"): it needs a refusal sent back to
+   their phone that no task builds
    (that plan withdrew its first draft's "its sender is told why it was refused"). Choosing
-   either is choosing to change that row. The delivery-engine plan's open question 20
+   it is choosing to change that row. The delivery-engine plan's open question 20
    (PHASE-GATED before M2.7a) overlaps this one: it asks whether the removed person's
    phone is told and whether a removal can be undone, and also what your own waiting
    messages read, which is not asked here.
@@ -729,8 +816,18 @@ gates.
    account; the code comment where the effect is dropped already names a home, "it lands in
    `store_redb::local` beside the group titles" (`ffi/src/session.rs:344-346`), and whichever
    answer wins rewrites that comment. Options: the people row shows muted and this plan gives mute a store; mute stays
-   with the chat core until the connections plan restarts; block is a separate act or is
-   "remove".
+   with the chat core until the connections plan restarts.
+   **Narrowed 2026-12-22 by the spec: only where the mute is stored on the device is left
+   to decide.** Mute is its own thing: it "changes no shared state, produces no governance
+   fact, rolls no epoch, and announces nothing" and "affects only what the muting persona
+   renders, on its own device" (P2:1349). So "one thing" is struck (a mute is not a removal),
+   and so is any home for a mute that leaves the device. The spec's block-shaped layer is a
+   different thing again, the automatic filter every client applies after a folded ban
+   (P2:1509); it is not a third personal act, and "block is 'remove'" is not offered.
+   One more fact: the profile requires that mute be reachable in the product ("The three
+   response registers reachable", profile:170), and today no shell can set one. When mute
+   ships is the owner's timing; until a task exports it, the gap is declared on each release
+   (PP.4).
 5. **What may the M2 list show if the stored peer cannot be named by its principal?** —
    **PHASE-GATED (PP.1), asked only if PP-D1 finds that M2.1a kept only the dial card.** PP-D2
    is answered: the principal is in every pairing code (Verified Assumption 17), so this
@@ -745,7 +842,15 @@ gates.
    reads a mapping; also the connections plan's Open Question 7) and 17 (whether a persona may
    have no external identity at all, in which case a person in this list may have a pairing and
    never a follow). This question stays open and is walked after IF.5; nothing here depends on
-   it.
+   it. Decided by the owner 2026-12-22: "root key is the identity, DID is an address"
+   (true-up decision 13, TU:94; P2:510's older wording is being corrected through the
+   messaging-spec-proposals plan). So a pairing and a follow cannot disagree about who a
+   person is: the row's key is the root key, and a follow says something about an address
+   that a signed mapping may attach to that row. A follow with no mapping to a paired
+   person's root adds nothing to their row. What stays open is what a follow adds once a
+   mapping exists. One bound is fixed whatever the answer (2026-12-22): the two cannot
+   disagree about what is granted, because a follow grants nothing a pairing's key binding does. A follow is
+   valuation, a pairing is a key binding, and the spec forbids blurring them (P1:427-431).
 7. **What does the list show when a person's root changes?** — **ADVISORY; the same question as
    the persona-identity plan's question 6 (IF.2), which is its home.** Facts: a person is keyed
    here by persona key; if a lost or stolen root is replaced by a new one, this projection
@@ -754,11 +859,29 @@ gates.
    device key, so a reinstalled phone or a second device is a second row (PP.1a tests and
    states this), and the M3 identity reset is Open Question 9. No PP task waits on this
    question; its answer may later add a way to say two rows are one person.
+   **Narrowed 2026-12-22 by the spec.** A new root is a new lineage (a persona is rooted in
+   "exactly one root key pair at a time", P2:2906), so the list shows a second person, and
+   that is correct, not a defect. The two become one row only when the person holding this
+   phone says so: the binding of a key to a person is "not a lookup but an adjudication"
+   (P2:264), and where no backup bridges the two roots the spec's only bridge is other
+   people vouching for the fresh lineage (P2:1164). Nothing merges rows automatically
+   (PP.2a's test). What stays open, there: that plan's question 6a (rotate the lineage
+   forward, or the archive carries the root), and what may be shown meanwhile (TU:112).
 8. **Does a row show whether a person is attested?** — **ADVISORY; the same question as the
    persona-identity plan's question 15 (IF.5), which is its home.** Facts: provenance is context
    and never a gate (plan decision 39); whether a pairing by scan counts as attestation, and
    whether anything is shown, is undecided. Stays open; walked there. PP.2a shows provenance
    as recorded and claims nothing about attestation.
+   **Narrowed 2026-12-22 by the spec.** No mark may read as if the system verified a
+   person. A scan "does not *establish* trust; it binds existing trust to a key"
+   (P1:166-167); the spec avoids "personhood-verified" because it "would imply the system did the
+   verifying" (P2:228); "to *recognize* is to decide to *treat as*, never to *verify*"
+   (P2:2948); and any signal between people "MUST be graded, MUST be indexed by purpose" and
+   is never "an automatic grant" (P1:172-173). So the option "a pairing by scan counts as
+   attestation and a typed code does not" cannot be drawn as a verified badge. What stays
+   open: whether any mark is shown at all, and for which purposes. Whatever is shown is
+   worded as the person's own act ("you paired with Ben in person on this phone"), with how
+   the pairing happened as context. PP.2a's grep and test hold the row to that.
 9. **What happens to the people already in your list when the phone updates from the first
    release to the second?** — **BLOCKING (PP.2a, PP.2b; also the identity-and-pairing plan's
    M3.6 release note).** In plain terms: Alice pairs with Bob on v0.1.0 and Bob is in her
@@ -1237,6 +1360,56 @@ uncommitted edits (`git status --porcelain` empty in both worktrees). Nothing wa
   main session. Open Question 3's options do not list "earliest, latest or all" for a person
   with two records, which PP.2a cites; adding the option is a change to an owner question
   and was not made.
+
+### Spec alignment pass — 2026-12-22
+
+Applied from `ALIGNMENT-ITEMS.md` (the worktree root), one line per item. Every spec line
+cited was opened and the quoted words found there.
+
+- AL-17: Open Question 8 narrowed (no mark may say the system verified a person; whatever
+  is shown is the person's own act, with how the pairing happened as context). PP.2a gains a
+  test and a grep that keep the row to provenance as recorded.
+- AL-21: Open Question 4 and PP.4 now say that mute must be reachable (profile:170), that no
+  shell can set one, that the task has no owner in the family, and that the gap is declared
+  on each release until it has one. When mute ships stays the owner's timing.
+- AL-33: Open Question 7 narrowed (a new root is a new lineage and a second row; one row
+  only by the person's own say). PP.2a gains the test that nothing merges two roots.
+- AL-35: "What 'persona key' means in M2" says an M2 row is an install, names it as the
+  interim non-conformance of TU:93, and says no M2 row count is cited as a count of personae.
+- AL-37, option (a): recorded in Open Question 2 and PP.3's bounds (a chat of two drops; a
+  shared Group records and does not show, and stops offering history). Its three
+  sub-questions stay open with the delivery-engine plan's open question 20.
+- AL-38: Approach item 4, PP.1a's rules page item, PP.3's lead and bounds, and Open
+  Questions 1 and 6: pairing gives a key binding and reachability, acceptance in a Group
+  comes from standing, PP.3's rule may not override standing, and a follow never grants what
+  a pairing's key binding does. The sentence "a paired peer's messages are accepted" is gone
+  from PP.3 and from Open Question 1.
+- AL-39: Open Question 2: "the other phone drops you too" and "paired again freely" struck
+  with their citations; PP.1a's rules page says the removed person keeps what they hold.
+  Left open: whether reading the code again is the explicit act that undoes a removal.
+- AL-40: Open Question 4: "one thing" and "block is 'remove'" struck; mute is separate,
+  local and unannounced. Left open: where the mute is stored on the device.
+- AL-41: Open Question 1 narrowed to which purposes exist; PP.3 gains the bounds and the
+  rights-floor row for the day it is specified.
+- Minor 19: the citations the header promises are now in the plan (the items above).
+- Minor 20: the Exit says "nothing normative is claimed" holds only while PP.3 leaves the
+  accept check alone, and routes a change through the messaging-spec-proposals plan's M0.1.
+- Minor 21 (this plan's half): nothing in this plan cites P1:176's "Part 2 §5 `vouch` and
+  `get_trust_signals`"; the erratum (Part 2 has no `get_trust_signals`, checked: 0 hits) is
+  the messaging-spec-proposals plan's to file. No text changed here.
+
+- AL-32 (decided by the owner 2026-12-22, after this pass began: "root key is the identity,
+  DID is an address"; true-up decision 13, TU:94, stands): Approach item 4, the Reasoning's
+  option 4 and Open Question 6 say a row is keyed by the identity (the root key) and that a
+  follow is between addresses. AL-32 does not name this plan; the coordinator asked for it
+  wherever a plan asks or hedges which is the identity.
+
+Nothing is awaiting the owner. The other four items first held were decided on 2026-12-22
+(`grounding/align-apply/ADDENDUM.md` in the worktree): AL-5 (seal late, then never again),
+AL-42 and AL-43 (personal inboxes only; the outer seal built first), AL-44 (the relay as
+fallback carriage for chat, behind a stub admission). None names this plan and none changes
+a line of it: this plan reads what the delivery-engine plan persists and holds, seals and
+carries nothing.
 
 ## Execution Log
 

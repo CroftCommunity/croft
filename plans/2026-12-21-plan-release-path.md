@@ -452,6 +452,13 @@ owner, and a written record of names and of the certificate digest.
   § Social releases section with the secret names, that they live in the `release` environment,
   the digest file's path, the dry-run tag rule (§ Delivery shape), that social releases never
   take the "Latest" mark, and the fact of the offline backup. Values never.
+  Added by the spec alignment pass (2026-12-22, AL-57): the section also carries one rule
+  for what a release may say. No release text of the social app (release notes, the
+  `CHANGELOG.md` entry, the README) claims wire interoperability with any other
+  implementation, because the profile says "until the `[gates-release]` register is pinned,
+  no implementation can claim wire interoperability" (profile:98-99), and a deviation is "a
+  declared attribute on the sheet, never a silent exception" (P2:1688). The rule lifts when
+  the register is pinned, by an edit to this section that cites the pin.
 **Call chain:** none in code yet; M0.5d's workflow reads the four names and the digest file. Until
 then this part is connected only by `ops/RELEASING.md` naming them.
 **Wiring test:** two reads. (1) Owner-run, local, with the session watching:
@@ -873,6 +880,15 @@ plan's Open Question 9 (what happens to the people already listed when a phone u
 identity-and-pairing M3.6's risk both cite checklist step 9, and they read it from the run
 record in `ops/RELEASING.md` § Current. The Samsung's existing social app is debug-signed, so the first install is necessarily an
 uninstall; its test state is lost and that is stated before the run.
+What an uninstall costs is test data only for as long as the app holds no persona root
+(spec alignment pass, 2026-12-22, AL-36). Once the identity-and-pairing plan's M3 gives a
+phone a root key, the root is the person's identity (owner, 2026-12-22: "root key is the
+identity, DID is an address"), and an uninstall with no archive loses the persona, not test
+data: the spec's recovery from losing every device needs "the backed-up parent-key
+material" (P2:1164), and the true-up's floor is an archive that "carries the root and the
+signed identity mappings" (TU:123). So the run record in `ops/RELEASING.md` § Current says
+which of the two this run was ("no persona root on the phone; test data only"), and every
+later release's run says the same of itself.
 **Done when:** 1. *Behavioural:* the Samsung runs a social app installed from the release page,
 signed by the recorded key, and an update over it either keeps its data or the loss is recorded
 with what was observed. 2. *Verification:* before the tags are deleted,
@@ -942,6 +958,13 @@ six sentences are corrected. Not a normative claim; carries no A.9 tag.
   by side, as the calling and social apps already do. Which do you want? No existing decision
   settles it. *Why gated:* it is one line in the build file M0.5b writes, and it changes what
   you see on your phones.
+  Beside the choice (spec alignment pass, 2026-12-22, AL-36): the wipe is priced above as
+  lost test identity and groups, which is true today. Once persona roots exist
+  (identity-and-pairing M3), the same uninstall with no backup archive loses the persona
+  itself, since the root key is the identity and the archive is what carries it (TU:123;
+  P2:1164). With one shared id, every switch between a development and a release build
+  would then need an archive export first. The question is still yours; this is one more
+  cost of the shared id to weigh.
 - **Q7 (owner; ADVISORY).** The workspace's CI rule 9 says every publishing workflow keeps a
   manual start button that can really publish, for the day GitHub stops delivering pushes. For
   a workflow that holds the signing key that button has a cost: a manually started run sits on
@@ -1348,6 +1371,33 @@ branch protection. Live settings re-read the same day, read-only (V34). No task 
   unchanged and within three files; nothing depends on moved work (no task moved, and no
   task waits on branch protection). The red commits of M0.5b and M0.5d turn only
   `release-social / build` red, so the three required checks do not stand in their way.
+
+### Spec alignment pass — 2026-12-22
+Run by a fresh agent under the main session's brief
+(`worktrees/drystone-apply/grounding/align-apply/BRIEF.md` and its `ADDENDUM.md`), from
+`worktrees/drystone-apply/ALIGNMENT-ITEMS.md`; this file only, no git write, nothing built or
+run. Each spec line cited was opened and its words found there. No task id was added,
+removed or renamed. One line per item:
+
+- AL-36: an uninstall is priced as lost test data only while no persona root exists; once
+  one does, an uninstall with no archive loses the persona (TU:123, P2:1164). Where: M0.5h
+  Risks (the run record says which case the run was); Q6, as one more cost of the shared
+  application id. Q6 stays the owner's.
+- AL-57: `ops/RELEASING.md` § Social releases gains the rule that no release text claims
+  wire interoperability until the `[gates-release]` register is pinned (profile:98-99,
+  P2:1688). Where: M0.5c, the `ops/RELEASING.md` bullet. Checkable by
+  `grep -n 'wire interoperability' ops/RELEASING.md` in M0.5c's own read of that file.
+- AL-32 (decided by the owner 2026-12-22, from the addendum): "root key is the identity, DID
+  is an address". This plan asks nothing about identifiers; the sentence is used once, in
+  the AL-36 note above.
+
+**Owner decisions of 2026-12-22 that do not touch this plan:** AL-5 (seal late, then never
+again), AL-42 and AL-43 (personal inboxes only, the outer seal first), AL-44 (the relay is
+fallback carriage for chat; its stub listener is a deploy step of the helpers plan, not a
+release of this one).
+
+**Items found wrong on re-check:** none. The alignment report's note that
+`allowBackup="false"` agrees with P2:1172 needed no edit and none was made.
 
 ## Execution Log
 

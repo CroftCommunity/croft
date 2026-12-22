@@ -1,7 +1,7 @@
 # The social app — our own Android shell, built milestone by milestone
 
 date: 2026-12-21
-**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21, and the answers of the Pass 1 walk applied the same day; Pass 2 done 2026-12-21; Pass 3 done 2026-12-21, with a cross-plan reconcile on 2026-12-22; next is execution, which waits on the parent ACCEPTED (§ Next pass). This is one plan of a family of twelve (the parent, nine children, the people plan and the persona-identity plan); it was written beside the split of
+**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21, and the answers of the Pass 1 walk applied the same day; Pass 2 done 2026-12-21; Pass 3 done 2026-12-21, with a cross-plan reconcile on 2026-12-22; the spec alignment pass applied 2026-12-22 (its Review Log entry); next is execution, which waited on the parent ACCEPTED (§ Next pass; the parent was ACCEPTED 2026-12-22). This is one plan of a family of twelve (the parent, nine children, the people plan and the persona-identity plan); it was written beside the split of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision.
 **Parent:** discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the scene, the standing principle, the scenario ladder
@@ -373,7 +373,11 @@ Reverse search of every name this plan adds or changes is in the Review Log. By 
   23).
 - **The claim rule, tested in every part that shows a state (Pass 3).** croft's rule is that
   a surface never claims a capability it has not confirmed and never reports an outcome it
-  did not observe. Each part that shows a state has at least one test built to fail when the
+  did not observe. Its home in the spec is the true-up's owner decision 31, a MUST: "a client
+  MUST NOT present an identity, reachability or admission state it has not confirmed against
+  a live signal" (TU:112). That decision names identity, reachability and admission; croft's
+  rule is wider (it also covers a message's status and an action's outcome), and this plan
+  holds every screen to the wider one. Each part that shows a state has at least one test built to fail when the
   screen is optimistic: it puts the engine in the state where the thing did not happen (a
   send with no neighbour, a "remove" the engine refuses, a failed read, a switch turned on
   while the relay refuses, a signal not yet heard) and asserts the screen says that and does
@@ -591,6 +595,21 @@ early is the real-constraints plan's, not this one's). Each has a Success that c
     and fit test and its edits to the controls test; (5) say which of the five phone checks
     apply to the screens the task adds; (6) list the branching code the task adds and the
     hand mutants its mutation step will run.
+    *Added by the spec alignment pass, 2026-12-22:* (7) at D3, and again at each later run:
+    which freshness state the view carries for a whole conversation and for the chat list.
+    The spec requires one: a participant "**MUST NOT** display a view as "current" unless
+    it is both caught up to the best-seen tip **and** has heard a beacon within the tier's
+    freshness horizon; otherwise the view **MUST** surface as "behind" or "unverified."
+    Silence **MUST NOT** be rendered as currency" (P2:1180). The state is the delivery-engine
+    plan's to carry and the word is the spec-proposals plan's M0.1; D3 names the field and
+    the event that republishes it, and if the view carries none that is a finding for the
+    delivery-engine plan before A2 is built (A2 test 9); (8) at D3: whether the engine
+    accepts a send in a group with an open contradiction. A2 test 6 needs it to; if the
+    engine refuses, that is a finding for the delivery-engine plan before the composer's
+    rule is changed, and not a reason to keep the block on screen; (9) at D6's third run:
+    the three observed events `held by <helper>` rests on (the helper's accept receipt
+    arriving, the recipient's acknowledgement arriving, the declared window passing on this
+    phone's own clock), each by the field or event M5.2c carries it in (A5b-ii test 2).
   - **Success criteria:** the task's Call chain, Wiring test and Write-set name real files and
     test titles, each part within three files, with a Review Log entry; the controls table
     confirmed; for each state shown, the redraw trigger named, and at least one wiring test
@@ -816,7 +835,10 @@ Conversations place (§ "Today's controls and where each one lives").
      so it is driven with a hand-built state, and it names the edges of the composer's
      rule: Send is off with a fork and a selected group, off with no fork and no selected
      group, on with no fork and a selected group. The test holds the nine row ids as a set
-     and fails if the set it exercised is not that set.
+     and fails if the set it exercised is not that set. The first of those edges is today's
+     behaviour, pinned so that A1 moves nothing. It is not what the spec allows (a fork must
+     not switch off sending; Open Question 3, closed 2026-12-22), and A2's test 6 rewrites
+     it RED-first and changes the line.
   4. `switching to People and back keeps the draft and the selected group`.
   5. The accessibility and fit test for the shell (§ Delivery shape).
   **Logging:** `place: conversations|people` on every change of place.
@@ -930,7 +952,7 @@ cite Verified Assumption 16. D3 to D6 confirm the table against the code before 
 | # | On today's screen | A1 (all parts) | A2 | A3 | A4 | Replaced by |
 |---|---|---|---|---|---|---|
 | 1 | Title line | removed in A1c-ii; the shell's top bar carries the name | — | — | — | the shell (A1c-i) |
-| 2 | Fork banner, not dismissible, blocks the composer | in Conversations, unchanged | kept, shown on the conversation of the group it is about, still blocking its composer | kept | kept | nothing yet: Open Questions 3 and 7 |
+| 2 | Fork banner, not dismissible, blocks the composer | in Conversations, unchanged | the banner is kept, shown on the conversation of the group it is about; from here it no longer blocks that conversation's composer (A2 test 6: sending stays available during a fork, P2:1080, P2:1150, P2:1184) and turns off only the controls that start a group decision in that group | kept as A2 left it | kept as A2 left it | the block on the composer: removed in A2 (Open Question 3, closed 2026-12-22). The banner's words and the fork screen: nothing yet, Open Question 7 |
 | 3 | Refusal notice | in Conversations, unchanged | kept, shown above whichever place is in front, since refusals come from pairing as well as from sending | kept | kept | not replaced |
 | 4 | Record offer card: accept or decline a group's record | in Conversations, unchanged | kept, shown above the chat list (a person who is joining has no conversation yet) | kept | replaced | A4's invitation screens (on M3.7c) |
 | 5 | Group list, and create-group | in Conversations, unchanged | the group list becomes the chat list; create-group stays a control on it | kept | kept | the chat list (A2) |
@@ -995,16 +1017,59 @@ here, and each is RED before its screen exists:
    n each read as a count and never as a single delivered mark.
 5. *The chat list.* No conversation (the empty sentence, shown only when the read
    succeeded), one, and many; the longest title; opening one shows its own lines.
-6. *The fork still blocks, and only where it is.* With a hand-built state: the forked
-   conversation's composer is off, another conversation's is on, and the three edges of
-   the composer's rule from A1c-i still hold.
+6. *A fork pauses group decisions, never sending.* With a hand-built state (no test
+   reaches a fork through a surface, Verified Assumption 23): in the conversation of the
+   contested group the composer is on and a message typed there is sent; the controls
+   that start a group decision in that group (today Invite, row 7 of the controls table)
+   are off, with the banner shown; another conversation's composer and controls are on;
+   and the other two edges of the composer's rule from A1c-i still hold (off with no
+   selected group, on with one). This is a change of code and not only of layout. Today's
+   rule is `enabled = state.forkBanner == null && state.groups.any { it.selected }`
+   (`android/social/src/main/java/ing/croft/social/SocialScreen.kt:113`, Verified
+   Assumptions 6 and 23). First the row 2 edge of the controls test is rewritten from
+   "Send is off with a fork and a selected group" to "Send is on with a fork and a
+   selected group", and seen to fail against that line; then the
+   `state.forkBanner == null` term is taken out of the composer's rule, in
+   `SocialScreen.kt` or in the conversation composable that holds the rule by then (D3
+   names the file, and it is in this task's write-set). The spec, opened and read
+   2026-12-22: "Reads and content-plane operations **MUST** use best-known state and
+   **MUST NOT** be gated" (P2:1080); the gate "**MUST NOT** be extended to reads or to the
+   content plane" (P2:1150); "Ordinary content has no such precondition" (P2:1184).
+   If the engine refuses a send in a contested group, D3 item (8) has reported it to the
+   delivery-engine plan before this test is written.
 7. *The controls test,* with rows 5, 6, 8 and 9 rewritten for their new routes first
    (wiring test 2 above is this test from a fresh store).
 8. *The accessibility and fit test* for each new screen, at 320dp with the longest persona
    name and the longest status word, at both font scales.
+9. *A view that may be behind says so* (added 2026-12-22, alignment item AL-18; P2:1180,
+   quoted in D3 to D6). When the view the engine hands over carries "behind" or
+   "unverified", the chat list and the open conversation show the word M0.1 lands for it;
+   when it carries current, they show none; when it carries nothing yet (a fresh launch,
+   before the first signal), nothing on screen says or implies that the view is up to
+   date. A screen that shows no word in the behind state fails the first, and one that
+   draws a "current" claim of its own fails the third. The state is the delivery-engine
+   plan's and the word is M0.1's. If D3 item (7) finds the view carries no such state,
+   this test cannot be written; the finding goes to the delivery-engine plan before A2
+   starts, A2 draws no freshness claim in its place, and the changelog entry of each
+   release cut before the state exists says the view cannot yet say it is behind.
+10. *Contested, muted and counted survive the rebuild* (added 2026-12-22, alignment item
+   AL-21). Today's screen shows these and the controls test tracks controls, not states,
+   so each is pinned on the new screens, through the view model: (a) a member who is the
+   subject of an open contradiction reads `membership pending resolution` (today's
+   words, `Rendering.kt:47`), never as a plain member and never as absent: the subject
+   "projects as neither member nor not-member but `CONTESTED`", "Visible by default, not a
+   dial" (P2:1066); (b) a line from an author this person has muted stays in the
+   conversation and stays marked `muted` (`Rendering.kt:57-66`), since a mute "changes no
+   shared state" and "affects only what the muting persona renders" (P2:1349); (c)
+   wherever a count of members is drawn, a contested subject is not inside it unmarked:
+   with two seated members and one contested the screen does not read as three members.
+   RED because the new conversation and members screens do not exist; a screen that
+   drops the label, drops the muted line or counts three fails one each.
 **Mutation step:** the status mapping is branching code. By hand: two words swapped; the
 "no status" case given a default word; the acknowledgement condition dropped; the fork
-check read from the wrong conversation. Each must turn a named test red.
+check read from the wrong conversation; the fork term put back into the composer's rule;
+the behind state mapped to no word; a contested subject counted as seated. Each must turn
+a named test red.
 **Logging:** `place:` gains the conversation and the pairing screen; the `state:` line
 gains a count per status word for the open conversation.
 **Phone checks:** all five of § Delivery shape, for the conversation's composer, the
@@ -1043,7 +1108,29 @@ are in it (Documentation Impact).
 Question 4; the mock answers it, under the load above, and the phone screenshots check the
 answer at the phone's own font and at the largest font scale). Two plans write the status
 words on this surface (the ownership rule; Decided by agent 3). The composer is blocked on a
-fork today and nothing builds the fork screen until M0.3 is walked (Open Questions 3 and 7).
+fork today and this task removes the block (test 6; Open Question 3, closed). Nothing builds
+the fork screen until M0.3 is walked (Open Question 7), so from A2 the banner still carries
+today's words, which name one exit and no parties; Question 7 records what the spec fixes
+for that screen.
+Three smaller points the spec bounds (added 2026-12-22). No task here draws a time beside
+a message. If D3 or the mock adds one, it is this phone's own reading (when this phone
+sent or received the line), or it is shown as the author's claim: a claimed time is "an
+explicitly author-asserted value, never a protocol fact" (P2:154), and the test for it
+asserts that changing the claimed time changes neither the order of the lines nor any
+status word. A conversation's title, and the name in `delivered to <persona>`, are this
+phone's own labels for a group and for a key: the binding of a key to a person is "a
+**utility judgment** supplied by a human act" (P2:574), titles are local and never folded
+(croft `CLAUDE.md`, E141), and no screen presents either as the group's or the person's
+own name for itself. And the profile's presentation rider (profile:165-175) has four
+items whose words are tested today (`E116ObligationsTest`) and drawn on no screen. Who
+draws each (AL-21): item 1, the factual fork statement, and the fork register of item 3
+are the fork-surface task Open Question 7 adds to this plan; item 2, the exposure
+disclosure, and item 4, the returner's "admission voided" notice, are this plan's screens
+in that same task, on states the delivery-engine plan's M1.12e carries; the mute register
+of item 3 needs a way to set a mute, which no shell has, and its screen is added here when
+the people plan names the task that exports mute to a shell; the governance register of
+item 3 is the invitation and removal controls of A3 and A4. Until each exists, a release
+says in its notes which rider items it does not draw.
 A control dropped in the move from one screen to several is the failure this task is most
 exposed to; the second wiring test and D3's row-by-row check are the guard.
 **Done when:**
@@ -1091,7 +1178,15 @@ exists:
    that takes the row away on the tap fails the first half.
 4. *"Remove" asks first, and says what it is.* The confirmation says it is local and is not
    removal from a shared group; cancelling changes nothing; removing the last person
-   leaves the empty sentence.
+   leaves the empty sentence. It also says, in one plain sentence asserted whole by the
+   test, that the person keeps everything they already have (the messages already sent
+   to them, and their place in any group the two share), and no word on the screen
+   suggests the person was cut off from what they hold or that their copy was deleted
+   (added 2026-12-22, alignment item AL-39). The spec's bound: authority reaches "never
+   into what the member already holds" (P2:1329); removal "protects the future, not the
+   past" (P2:446); and a client "**MUST NOT** present phase 1 as cryptographic exclusion"
+   (P2:1513). Whether and how a removal is undone is the people plan's open question 2,
+   narrowed by the same item; this screen draws no undo ahead of it.
 5. *Nothing to tap after a restart.* Through the view model: with a group already in the
    store, and with no call to select a group, a message from the peer appears in the
    state. RED today, since the link starts on selection (Verified Assumption 17).
@@ -1153,11 +1248,18 @@ from D5 without these behaviours, each RED before its screen exists:
   by reading it back.
 - *The pairing record on a person.* Each of the provenance values that plan defines (scan,
   typed, archive) has its own words; a person with no record is still listed and still
-  removable, shows no "how and when", and never a default (the people plan's PP.2a lists
+  removable, shows no "how and when", and never a default. No words on the row say or
+  imply that Croft checked who the person is: the provenance reads as this person's own
+  act with how it happened as context (for a scan, that you paired with them in person
+  on this phone), and the set of strings the people view can produce, compared as a set
+  by the test, contains no "verified" (added 2026-12-22, alignment item AL-17) (the people plan's PP.2a lists
   such a peer with both absent; what that row says after an update from the first release
   is the people plan's open question 9, the owner's, BLOCKING there for PP.2).
 - *Invitations.* An accept that folds nothing and an accept that folds are drawn
-  differently, from the count the engine returns; a decline is a shown outcome.
+  differently, from the count the engine returns; a decline is a shown outcome. A title on
+  an invitation is labelled as the name the inviter's phone uses for the group, never as
+  the group's own name: titles are this phone's or that phone's labels and are never
+  folded (E141; P2:574), and the test asserts the label is there (added 2026-12-22).
 - *Backup and restore.* "Backed up" is said only after the export returns and what it
   wrote is read back; a cancelled export says nothing was written; a wrong or damaged file
   is refused with words; what a restore brought back is read from the store, not assumed.
@@ -1201,10 +1303,17 @@ comment says a permission we cannot justify is not added, so the justification i
 there. The people view's facts belong to the people plan; a screen drawn before PP.2b lands
 would invent them, and that plan's open questions 3 and 4 (how a person is named; whether mute,
 block and remove are one thing or three) are the owner's and shape what the row shows.
-Whether the row says anything about a person being attested or verified is the
+Whether the row carries any mark about a person beyond the provenance is the
 persona-identity plan's question 15 (PHASE-GATED there; it informs this view and gates no
 part of A4): until its answer is carried here by that plan's IF.7c, the row shows the
-provenance as recorded and claims nothing more. The
+provenance as recorded and claims nothing more. The spec bounds any answer (alignment
+item AL-17): no mark may say the system verified a person. The spec avoids "verified"
+because it "would imply the system did the verifying" (P2:228); "to *recognize* is to
+decide to *treat as*, never to *verify*" (P2:2948); a scan "does not *establish* trust;
+it **binds existing trust to a key**" (P1:166-167); and any such signal "**MUST** be
+graded, **MUST** be indexed by purpose" (P1:172). So whatever is shown is worded as the
+person's own act, and what stays the owner's is whether any mark is shown and for which
+purposes. The
 re-study of flow 3 (adding a second device) is study only: how a second device joins a persona
 is the persona-identity plan's question 4 (discovery
 `alpha/plans/2026-12-21-plan-identity-flows-from-the-persona.md`), open in that plan's own walk,
@@ -1307,8 +1416,9 @@ and A5b-ii.
   within three files. `CHANGELOG.md` is in it.
   **Risks:** the croft rule that a surface never claims a capability it has not confirmed: every
   string here reads a live signal, not a stored setting. The wording must match
-  `docs/PLATFORM-POSTURE.md` as M4.3b leaves it (the order above). The cellular run's second leg (our relay as a
-  meeting point) is no longer M4's. ANSWERED 2026-12-21 (walk item P1-6; the owner accepted the
+  `docs/PLATFORM-POSTURE.md` as M4.3b leaves it (the order above). The cellular run's second leg (with our relay on; it was planned as "a meeting point
+  only", and since the owner's decision of 2026-12-22 the relay is fallback carriage for
+  chat) is no longer M4's. ANSWERED 2026-12-21 (walk item P1-6; the owner accepted the
   four remaining items together: "Accept all as recommended"): that leg moves into M5, beside
   the relay work, and is now the helpers plan's M5.1f. So in M4 the sentence is proven against the leg with no helper, where "no
   path" is the expected truth, and A5b-i proves it again, in tests, once a relay can make a path. A sentence
@@ -1341,13 +1451,21 @@ and A5b-ii.
   **Changes:** a helper section in settings with the relay's row: its name in plain product
   nouns, what it does for the person, the switch, and the live line saying whether the relay
   admitted this device; the "no path" sentence of A5a checked against a relay that gives a
-  meeting point, and corrected if needed.
+  path, and corrected if needed. What the relay does for the person is worded by the
+  owner's decision of 2026-12-22 (alignment item AL-44): it carries the chat when the two
+  phones cannot reach each other directly, and helps them find a direct path when they
+  can. No wording on this screen says the relay does not carry chat. For now anyone may
+  use it for chat, up to a byte budget; the row says so if the helpers plan's M5.1d
+  carries the budget, and says in words when the relay has stopped carrying (its M5.1b
+  case d). The row also says what the relay can see, in one sentence (alignment item
+  AL-48): which two devices are talking, when, and how much, and never what is said ("It
+  sees endpoint identifiers, timing, and size, never content", P2:111).
   **Call chain:** the settings place (A5a) → the relay setting → what the helpers plan's M5.1d
   lands (the relay setting crossing the FFI). Traced by D6, second run.
   **Wiring test:** not nameable today (D6). Its shape: a journey test that turns the relay on
   and off on the settings screen and reads the relay's live state back through the session,
   not the stored switch; and one, through the view model, that shows no "no path" sentence
-  while the relay gives a meeting point and shows it again when the relay is turned off, with
+  while the relay gives a path and shows it again when the relay is turned off, with
   the screen told to redraw and not asked (Verified Assumption 17).
   **Tests first (Pass 3).** Final titles are D6's; each is RED before the row exists:
   1. *The relay's row has four states and four wordings:* off; on and not yet answered; on
@@ -1356,10 +1474,18 @@ and A5b-ii.
      gives a test no way to make the relay refuse or stay silent, D6 reports that first.
   2. *Turning it off is also observed:* the row says off when the engine reports the relay
      gone, not when the switch moves.
-  3. *"No path" with a relay:* absent while the relay gives a meeting point, back when it
+  3. *"No path" with a relay:* absent while the relay gives a path, whether direct or
+     carried by the relay, back when it
      is turned off, unknown still shows nothing; untouched, as A5a's test 2.
   4. *The controls test* and *the accessibility and fit test* for the helper section; the
      row's live line is a polite live region.
+  5. *The row says what the relay can see, and does not undersell what it does* (added
+     2026-12-22, AL-48 and AL-44). The what-it-can-see sentence is on the row in every one
+     of the four states, the switch off included, so a person reads it before turning the
+     relay on; the set of strings the row can produce contains no "meeting point only" and
+     no claim that messages never pass through the relay; and "admitted" is never worded
+     as membership of anything (the helpers plan's M5.1d case 7). RED because the row does
+     not exist.
   **Mutation step:** by hand: admitted read from the switch; the refused state folded into
   "not yet answered"; the "no path" sentence tied to the switch.
   **Logging:** the `state:` line gains the relay switch and `admitted=yes|no|refused|unknown`;
@@ -1395,25 +1521,46 @@ and A5b-ii.
   away) on and off in settings, and a message a helper holds says so where a message shows
   its status.
   **Changes:** the meer's row in the helper section, with the retention window the helpers
-  plan's M5.2c declares; the layout and wording around `held by <helper>` beside a message
+  plan's M5.2c declares, and one sentence on what the meer can see (alignment item AL-48):
+  that mail is waiting for you, roughly how much, and when you collect it, and never
+  what it says ("It sees ciphertext and delivery metadata, never content", P2:115; "who
+  has mail waiting, roughly how much", P2:2362; this surface "**MUST** be surfaced, not
+  hidden", P2:1650). By the owner's decisions of 2026-12-22 (AL-42, AL-43) the meer is
+  a person's own inbox: the row says it holds mail for you while you are away, and no
+  wording says a helper holds a group's mail or offers a queue for a group, which is not
+  offered in this iteration. What it holds is sealed a second time before it leaves the
+  phone (the helpers plan's M5.2-seal), so the row does not need, and does not show, a
+  notice that the helper can tell which group a message belongs to; the layout and wording around `held by <helper>` beside a message
   (the status word itself is the spec-proposals plan's M0.1 word, used exactly).
   **Call chain:** the settings place (A5a) → the helper section (A5b-i) → the meer setting;
   and `SocialSurface.state()` → the status on a line → the conversation view (A2); both on
   what the helpers plan's M5.2c lands. Traced by D6, third run.
   **Wiring test:** not nameable today (D6). Its shape: a journey test that turns the meer on
   and off on the settings screen and reads its state back through the session; and one,
-  through the view model, that shows a message as `held by <helper>` only while a helper
-  holds it and never as delivered until the recipient's own device acknowledges.
+  through the view model, that shows a message as `held by <helper>` only between the
+  events this phone observed (test 2) and never as delivered until the recipient's own
+  device acknowledges.
   **Tests first (Pass 3).** Final titles are D6's; each is RED before its screen exists:
   1. *Custody is not delivery.* With a helper holding the message and the recipient's
      acknowledgement withheld, the line reads `held by <helper>` and never
      `delivered to <persona>`; when the acknowledgement arrives it changes, untouched.
-  2. *Only while held.* Before the helper takes it and after the helper no longer has it,
-     the line does not say `held by <helper>`; what it says after the window is whatever
-     state M5.2c carries, and nothing if it carries none.
+  2. *Only on what this phone saw* (reworded 2026-12-22, alignment item AL-16; it read
+     "only while held", which would need this phone to know the helper's present state).
+     The words start when the helper's accept receipt arrives on this phone, not when
+     the offer is sent. They end at the first of two events this phone observes: the
+     recipient's acknowledgement arriving, or the helper's declared window passing on
+     this phone's own clock, counted from the receipt's arrival. With the helper made to
+     drop the message early and no event reaching this phone, the words do not change,
+     and the screen claims nothing about what the helper holds now. What the line says
+     after the window is whatever state M5.2c carries, and nothing if it carries none.
+     The bound: "Any belief about another node's state is **comparative** ... or
+     **asserted** ... never canonical" (P1:233-237); a meer "cannot honestly state
+     historical status" (TU:108, call 4). D6 item (9) names the three events.
   3. *The meer's row* has the same four states as the relay's row, and the retention
      window on it is the value M5.2c declares, read through the session, not typed into
-     the screen.
+     the screen. The what-it-can-see sentence is on the row in all four states, and the
+     set of strings the row can produce names no group and no queue for a group (added
+     2026-12-22, AL-48 and AL-43).
   4. *The controls test,* *the accessibility and fit test,* and the word-set test of A2
      again, now with `held by <helper>` in both sets.
   **Mutation step:** by hand: custody mapped to delivered; the row's state read from the
@@ -1463,7 +1610,7 @@ and A5b-ii.
 All five questions this plan opened with were answered in the walk (decisions 4–9). The Pass 1
 walk has since answered question 2 below, the start gate (header, walk item P1-1: "12") and the
 cellular-leg cycle A5a carried as a risk (walk item P1-6). Pass 2 added 8, 9 and 10,
-Pass 3 added 11 and the cross-plan reconcile of 2026-12-22 added 12. Open now: 1, 3, 4, 5, 7, 8, 9, 10, 11 and 12; none is BLOCKING. One owner question in another plan bears on a
+Pass 3 added 11 and the cross-plan reconcile of 2026-12-22 added 12. The spec alignment pass of 2026-12-22 closed 3 and narrowed 7. Open now: 1, 4, 5, 7, 8, 9, 10, 11 and 12; none is BLOCKING. One owner question in another plan bears on a
 task here: the release-path plan's Q6 (does the development build get its own application
 id), PHASE-GATED there before its M0.5b, which A1b cites.
 
@@ -1479,9 +1626,20 @@ id), PHASE-GATED there before its M0.5b, which A1b cites.
    view shows beyond what those reads return (how a person is named, what a connection grants,
    mute and block beside remove) is the people plan's open questions 1 to 4, the owner's and
    open there; this plan draws what the reads return and decides none of it.
-3. **PHASE-GATED (A2), the owner's, through the spec-proposals plan's M0.3 walk.** Today a fork
+3. **CLOSED 2026-12-22 by the spec alignment pass (alignment item AL-13; a correction, told
+   to the owner the same day as one that stands unless they object).** It asked: today a fork
    blocks the composer entirely. Does the new conversation view keep that until the follow rules
-   are decided, or change it? The Problem Statement lists it and no task changes it.
+   are decided, or change it? The spec answers it: a fork must not switch off sending. "Reads
+   and content-plane operations **MUST** use best-known state and **MUST NOT** be gated"
+   (P2:1080); the gate "**MUST NOT** be extended to reads or to the content plane"
+   (P2:1150); "Ordinary content has no such precondition" (P2:1184); a hold "holds the
+   *decision*" and "**suspends enactment**" (P2:1381); and the true-up's owner decision 44
+   has the finality gate bind "only irreversible governance acts and never the content
+   plane" (TU:125). One caveat, recorded: the spec's fork section has no single sentence
+   that says sending continues during a fork; the answer rests on the lines above.
+   Applied: A2's test 6 and the change to `SocialScreen.kt:113` it names; row 2 of the
+   controls table. Keeping the block would be a change to the spec and would go through
+   the spec-proposals plan's M0.3. What M0.3's walk still decides is Question 7.
 4. **ADVISORY.** Whether the status words fit beside a message at phone width in both themes is
    answered by A2's mock, not here.
 5. **ADVISORY, the owner's, later.** Which app identity survives when calling folds in
@@ -1495,7 +1653,24 @@ id), PHASE-GATED there before its M0.5b, which A1b cites.
    M0.3 hands them to the delivery-engine plan's M1.5 and to "the social-app plan's fork
    surface"; no task here builds a fork surface, and M4.6 needs both on screen. After the M0.3
    walk, the delivery-engine plan gains the rule task and this plan gains the screen task. No
-   task is invented now. Question 3 is the near half of the same gap.
+   task is invented now. Question 3 was the near half of the same gap and is closed.
+   *Narrowed 2026-12-22 (alignment item AL-15).* Most of the screen is fixed by the spec,
+   and only the default follow rules and their worked examples are the owner's. Fixed
+   inputs for the screen task, each opened and read: the subject of an open contradiction
+   shows as "neither member nor not-member but `CONTESTED`", "Visible by default, not a
+   dial" (P2:1066); the parties are "presented symmetrically, both parties and no presumed
+   wrongdoer" (P2:1289), "with no editorial resolution" (P2:1064); a prompt "**MUST** state
+   the disagreement factually, not editorially", with "both" easy and "neither" harder to
+   pick by accident (P2:1371); the person the dispute is about "**MUST NOT** be given a
+   "both" option for their own membership" (P2:1369); standing preferences are
+   "overridable in the moment" (P2:1357); there are two exits, "a `Resolution` by the
+   Group, or the fork", and "which lineage a member follows after a fork is that member's
+   local policy" (TU:114); and the fork statement is factual and non-editorial
+   (profile:165). Today's banner, kept until that task, says the group "has diverged and
+   cannot accept governance until it is reconciled" (`Rendering.kt:82-83`): one exit and
+   no parties named, which is short of the above. Until the screen exists, `CONTESTED`
+   being fully visible is a spec requirement a release does not meet, and each release
+   cut before it says so in its notes (the release tasks are the sibling plans').
 8. **PHASE-GATED (before the identity-and-pairing plan's M3.9), the owner's, through the
    persona-identity plan's question 4.** The second-device screen has no builder. M3.9 puts
    two phones into one persona and is a gate of the `croft-social-v0.2.0` release; that plan
@@ -2091,6 +2266,42 @@ Run by a fresh agent that wrote none of the plan. Input: every item the worktree
 - Sibling ids: every id cited outside the Review Log was found by `grep` as a task or part in its plan under that id (delivery-engine M1.3, M1.5, M1.7, M1.15, M1.16, M2.1, M2.1c-i, M2.6, M2.6a to c, M2.7, M2.7a to d, M4.2, M4.3, M4.3a, M4.3b, M4.4, M4.6, M4.7; identity-and-pairing M3.1d, M3.2b, M3.2c, M3.3, M3.3a to c, M3.4, M3.4a to c, M3.5, M3.5b to d, M3.6, M3.7, M3.7c, M3.9; helpers M5.1d to f, M5.2a to d, M5.3, M5.4; people PP.1a, PP.1b, PP.2a, PP.2b; release-path M0.5b, M0.5c, M0.5h, Q6; test-rig MH.8, MH.8b; spec-proposals M0.1, M0.3; real-constraints MR.0). Earlier Review Log entries keep the ids they were written with.
 - Quality gates re-checked on the changed lines. Dependencies still acyclic: M2.7a to c and PP.1b → A3 → M2.6b → M2.6c, with M2.7d beside it on M2.7c alone; M3.4a → M3.4c and PP.2b → A4's parts → M3.3c, M3.5d, M3.9, M3.6; M2.1c-i and M4.3a → A5a's screens → M4.3b → A5a's wording check → M4.7; M5.1d → A5b-i → M5.1e → M5.1f, and M5.2c → A5b-ii → M5.2d and M5.4. Write-sets: none changed, each named part is still within three files, and A2 to A5b-ii are still traced by D3 to D6. Nothing here depends on moved work: the one dependency that pointed at work a sibling moved (the phone rung of take-back) now points where it went.
 
+### Spec alignment pass — 2026-12-22
+
+Run by a fresh agent under the brief `grounding/align-apply/BRIEF.md` and its addendum `ADDENDUM.md`, from the de-duplicated list `ALIGNMENT-ITEMS.md` (worktree root). Only this file was edited; no git write; nothing was built or run. Every spec line cited was opened and read before it was written here, and the two code lines cited (`SocialScreen.kt:113`, `Rendering.kt:47` and `:82-83`) were read in the worktree. No task id changed and no task was added, merged or removed.
+
+**Applied:**
+- AL-13: a fork must not switch off sending. A2 test 6 is rewritten (the contested group's composer is on, its group-decision controls are off) and names the code change, the `state.forkBanner == null` term at `SocialScreen.kt:113`, with the controls test's row 2 edge rewritten and seen to fail first; row 2 of the controls table; A1c-i test 3 (a note that its first edge is today's behaviour, for A1 only); A2 Mutation step and Risks; D3 item (8); Open Question 3 (closed, with P2:1080, P2:1150, P2:1184, P2:1381 and TU:125).
+- AL-15: the fork screen is mostly fixed by the spec, and only the follow rules stay the owner's. Open Question 7 (narrowed, with the fixed inputs listed).
+- AL-16: `held by <helper>` rests on events this phone observed, not on the helper's present state. A5b-ii (Wiring test, test 2); D3 to D6 item (9).
+- AL-17: no mark may say the system verified a person. A4 (the pairing-record test, Risks).
+- AL-18: a view that may be behind says so. D3 to D6 item (7); A2 test 9.
+- AL-21: contested, muted and counted states are pinned through the rebuild, and the profile rider's items 2 to 4 have a named owner each. A2 test 10; A2 Risks (the rider paragraph).
+- AL-39: "remove" says the person keeps what they hold and never suggests exclusion. A3 test 4.
+- AL-48: each helper row says what the helper can see, with a test. A5b-i (Changes, test 5); A5b-ii (Changes, test 3).
+- Minor 28: a time beside a message, if one is ever drawn. A2 Risks.
+- Minor 29: a title and a persona's name are this phone's labels. A2 Risks; A4 (the invitations test).
+- Minor 30: the claim rule's home in the spec is true-up decision 31 (TU:112). § Delivery shape, the claim rule.
+- The parent's acceptance (2026-12-22) is noted in Status and Next pass; it was not an item for this plan and changes no task.
+
+**Applied from the addendum (the owner decided these while this pass was running):**
+- AL-44, owner: "I think it's 2 but we stub it for now and allow any folks for chat and integrating the authN part comes after". The relay is fallback carriage for chat. A5b-i (Changes, Wiring test, tests 3 and 5) no longer says "meeting point"; the row says the relay carries chat when no direct path forms. A5a Risks (the sentence on the cellular leg).
+- AL-42 and AL-43, owner: "3". The meer is a person's own inbox, sealed by the helpers plan's M5.2-seal; no screen says a helper holds a group's mail or offers a queue for a group. A5b-ii (Changes, test 3).
+- AL-5 (seal late, then never again) and AL-32 (the root key is the identity, a DID is an address): no wording in this plan depends on either; no edit.
+
+**Awaiting the owner:** none of the alignment items that touch this plan.
+
+**Two items on one passage:**
+- AL-13 and the controls rule ("a control keeps the behaviour it has today until its replacement lands"): the fork banner's block is changed in A2, which the table's "Replaced by" cell now names, so the rule's own escape is used and A1 still moves nothing.
+- AL-16 and AL-48 both rewrite A5b-ii's row and status tests; they do not conflict (one is about what the status rests on, the other about what the row discloses).
+- AL-42 and AL-48 on the meer's row: with the outer seal built first and no `carrier-visible` group, the row carries the what-it-can-see sentence and no group-exposure notice.
+
+**Found while applying:**
+- The fix for the blocked composer lands in A2, not earlier. A1 is held to "nothing moves", and no published build exists before the delivery-engine plan's M2.6, which follows A2 and A3, so no release carries the block. If the owner wants it sooner it fits A1c-ii's write-set (`SocialScreen.kt` is already in it).
+- Today's banner text already says the group "cannot accept governance"; it is the composer's rule, not the words, that blocks sending.
+- Whether the engine accepts a send in a contested group was not checked here; D3 item (8) checks it before A2's test 6 is written.
+- Carried to sibling plans, not written here: the delivery-engine plan owes the freshness state (AL-18) and the states for rider items 2 and 4; the people plan owes the task that exports mute to a shell; the release tasks owe the notes line on what a release does not yet draw.
+
 ## Execution Log
 
 Empty. Nothing is started.
@@ -2117,7 +2328,8 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
   without asking; merge once checks are green (parent decision 65, owner 2026-12-22).
 - **What must be true before the first task starts.**
   (1) The parent plan is ACCEPTED by the owner. Nothing here starts before that, the
-  discovery tasks and A0 included (walk item P1-1, "12").
+  discovery tasks and A0 included (walk item P1-1, "12"). Met: the parent was ACCEPTED on
+  2026-12-22.
   (2) No owner question is BLOCKING. Before A1a: Open Question 1 (do the two typefaces come
   to Android now). Before A1b's release half and before a release build is put on a phone:
   the release-path plan's Q6 (does the development build get its own application id).
@@ -2136,8 +2348,9 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
   all that no file of ArcaneChat, Delta Chat or Briar enters the tree. Decided by agent 1
   to 27 are the agent's and the owner may override any.
 - **Open items.**
-  Owner questions, none BLOCKING. PHASE-GATED: 1 (typefaces, before A1a); 3 (the fork and
-  the composer, before A2, through M0.3's walk); 9 (a first-run screen, before A2's mock
+  Owner questions, none BLOCKING. Question 3 (the fork and the composer) is closed: a fork
+  does not switch off sending, and A2's test 6 changes the line. PHASE-GATED: 1 (typefaces,
+  before A1a); 9 (a first-run screen, before A2's mock
   is approved and at the latest before M2.6); 11 (the draft text in the debug log, before
   M2.6; found at Pass 3 and not yet walked); 7 (the fork screen's builder, before the
   delivery-engine plan's M4.6); 8 (the second-device screen's builder, before the

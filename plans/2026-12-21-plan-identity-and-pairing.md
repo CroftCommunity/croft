@@ -39,7 +39,11 @@ owner's word ("after's fine"), and the whole scenario library re-runs on signed 
 it lands. Out of scope here, named so they are not lost, and since 2026-12-21 design questions
 of the persona-identity plan: revoking one client credential (a stolen phone), root compromise
 and rotation, invite expiry and replay policy, whether the root itself signs invites, and the
-published record (did:webvh) that connect's E161 depends on.
+published record (did:webvh) that connect's E161 depends on. Since the spec alignment pass of
+2026-12-22 two of these are answered by the spec and are no longer open as design questions:
+an invitation is single-use and never lapses by a clock (P2:1802, P2:1813, P2:1827; M3.7 and
+open question 6), and each client signs what it says while the root signs only client
+credentials (P2:192, P2:194, TU:94; open questions 7 and 14).
 
 ## Verified Assumptions
 
@@ -221,7 +225,7 @@ assertion, a camera to read it, a protected archive, and the device-Group admitt
   pattern: `EncryptedSharedPreferences` + `MasterKey` in the calling app (`android/app/src/main/java/ing/croft/call/identity/IdentityStore.kt:17-23`). ADR-0003
   Decision 5 names `KeyCustody` as a future port. No BIP39 anywhere in croft; a discovery spike
   did a 24-word + XSalsa20-Poly1305 round trip (discovery `beta/impl/experiments/drystone-reviews-and-experiments-log.md:151`).
-  The shipped "M3 identity proof" is the atproto DID via OAuth for calling, not a persona root.
+  The shipped "M3 identity proof" is the atproto DID via OAuth for calling, not a persona root: it proves control of an address, and the identity is the root key (the owner, 2026-12-22; TU:94).
   `alpha/thinking/multi-device.md §10.1` (DECIDED 2026-06-16): independent device keys each with a
   credential signed by the lineage root; optional HD seed as lose-all-devices backup only.
 - PLANNED: true-up item 42 (archive = root + signed identity mappings, HIGH priority); items 12,
@@ -490,15 +494,34 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
 - [ ] **M3.1 Persona root and signed client credential.** *Probe:* RED-first in `keylayer-openmls`:
   root Ed25519 keypair in a `Zeroize` newtype; a client credential = client key + root signature
   over it; the credential-validation hook verifies descent; `PrincipalId` = root public key,
-  `DeviceId` = client key. This carries out true-up items 10, 12, 13 and 42, which belong to the
+  `DeviceId` = client key (this is this version's realization: the spec's identifier for a
+  persona is its lineage, "the durable cryptographic identity a persona presents across
+  device changes and key rotations", P2:2006, with its own derived identifier, P2:145; how
+  `PrincipalId` maps to that identifier is filed with the persona-identity plan and not
+  settled here). The root key is the identity; a DID is an address (the owner, 2026-12-22:
+  "root key is the identity, DID is an address"). True-up decision 13 stands, "DID =
+  locator, root = standing" (TU:94); the older sentence at P2:510 that calls the DID the
+  identity is being corrected through the messaging-spec-proposals plan. So nothing in this
+  plan keys a person, a pairing record, a credential or a vote by a DID, and an atproto DID
+  reaches a persona only through a mapping the persona signs (the persona-identity plan's
+  IF.5). This carries out true-up items 10, 12, 13 and 42, which belong to the
   plan "identity flows from the persona". *Success:* a device-Group forms under
   lineage-restricted admission and rejects a non-descendant, on croft's stack; the FULL scenario
-  library re-runs on signed credentials at T1 and T2 (plan decision 31); `Verified (rung A,
-  loopback)`. *Gates:* the persona-identity plan
+  library re-runs on signed credentials at T1 and T2 (plan decision 31); `Verified` at loopback
+  grade (rung A). *Gates:* the persona-identity plan
   (discovery `alpha/plans/2026-12-21-plan-identity-flows-from-the-persona.md`) exists as a
   DRAFT, met 2026-12-21, and the sections of its design note that M3.1 reads are WALKED: IF.1
   (the root) before M3.1a and M3.1d, IF.2 (devices) before M3.1c; the `DeviceId` rename as that
   plan's question 7 settles it.
+
+  What the device-Group is (spec alignment, 2026-12-22). It is "an ordinary first-order
+  Group" that "adds no leaf-to-leaf hierarchy" (P2:764), with admission restricted to one
+  root "by default" (P2:768). Other phones know two clients are one persona by following
+  each client's credential back to its root (P2:186), and lineage is "not a maintained
+  registry" (P2:2006), so no task here records a ring as a fact of its own. That every
+  member is you is "a dial, not a fixed truth" (P1:435), which is why the same-root rule is
+  an explicit argument (agent decision 28). Any ring formed before this task lands is the
+  interim non-conformance the true-up records (TU:93), and is labelled so.
 
   "The credential-validation hook" is the spec's phrase (§6.6.5). croft has no such hook today:
   credentials are read at three call sites that check length only (V2), and the path the app
@@ -649,7 +672,7 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   1. *Behavioural:* on croft's stack a joiner refuses a Welcome from a tree that holds a
      non-descendant, a host refuses a forged key package, and a device-Group forms under
      lineage-restricted admission and rejects a non-descendant.
-     `Verified (rung A, loopback; real openmls, in-process transport)`.
+     `Modeled (rung A, loopback; real openmls, in-process transport stands in for the network)`.
   2. *Verification:* `cargo test -p keylayer-openmls --test loopback_e2e` and
      `cargo test -p call-core --test enforcement_matrix` (or the walker D10 names). The matrix
      row is enforcement: it is watched refusing once, through the gate that runs it (the row
@@ -663,7 +686,11 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
 - [ ] **M3.1c The session opens signed; principal and device stop being the same bytes.**
   **Goal:** a session opened the new way has `PrincipalId` equal to the root public key and
   `DeviceId` equal to the client key, end to end through the FFI, and refuses a Welcome from
-  a host that does not descend from its root.
+  a host that does not descend from its root. `PrincipalId` as the root public key is this
+  version's realization of the spec's lineage identity (P2:2006, P2:145); the doc comment on
+  the signed opener says so, and the mapping is filed with the persona-identity plan (see
+  M3.1). The same doc comment says the root key is the identity and that a DID, where one
+  is mapped, is an address (TU:94); the session's signed opener takes no DID.
   **Changes:**
   - [ ] `ffi/src/session.rs`, with its uniffi export in `ffi/src/lib.rs` (one unit: a session
     constructor and the line that exposes it): a second way to open a session, beside
@@ -865,7 +892,14 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   is the chat section: root public key + a signature over (client key, dial card) that a reader
   can trace to that root. Which key makes that signature, the root itself or the client
   credential, is not fixed here: it is the row "the card's chat section" of the
-  persona-identity plan's IF.3 table (open question 14). The card
+  persona-identity plan's IF.3 table (open question 14). The spec's answer, recorded at the
+  alignment pass of 2026-12-22: an assertion is "authored and signed per client" and the
+  root's one job is to sign each client's credential (P2:192, P2:194; TU:94), so the chat
+  section is signed by the client key and traced to the root through the credential. What
+  that walk still decides is whether a root signature is added beyond that. The key package
+  in the card is used once (P2:1462-1463): each showing of the card carries a new one, and a
+  second use of one showing is refused with words (owner's direction 2026-12-22, alignment
+  item AL-22 option (a); the test is in M3.2b). The card
   says what it grants before it is shown. Refuse the old chat blob loudly; QR capacity measured.
   *Success:* pins for round trip, corruption, downgrade and section omission; the card fits one
   QR at the chosen ECC. *Gates:* M3.1.
@@ -938,6 +972,19 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
     second root; the proof bytes emptied; the proof of one card placed on another card of
     the same root. Each is refused with a reason a person can act on, and each refusal is a
     `warn!` with that reason (the logging for this part).
+  - [ ] In the same file, two tests for the use-once key package (added at the spec
+    alignment pass, 2026-12-22; P2:1462-1463, "KeyPackages are single-use and SHOULD NOT be
+    reused"; no last-resort package is declared, P2:2822 calls that trade an open thread).
+    `each_showing_of_the_card_carries_a_new_key_package`: two calls to `pairing_code` on one
+    session return cards whose key packages differ. `a_second_use_of_one_showing_is_refused_with_words`:
+    two readers each build an invitation on the key package of the same shown card; the
+    shower accepts the first and the second is refused with a reason that says the code was
+    already used and a new one must be shown, as a `warn!`. Each is written first and watched
+    failing on its assertion. What openmls 0.8.1 does with a key package that was already
+    consumed is observed by that failing run and recorded in the Execution Log, not assumed
+    here. If the refusal with words needs a line in `ffi/src/session.rs`, that is a fourth
+    file for this part: it is reported to the main session before the part starts and is
+    not absorbed silently (rule 6 under Tasks).
   - [ ] `CLAUDE.md` (croft): the pairing sentences.
   **Call chain:** the app's "show my code" → `GossipLink::pairing_code` → session proof → card
   encoder; the app's "read a code" → `read_pairing_code` → verify → `PairingCode`.
@@ -963,8 +1010,10 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   is a restructure; it is reported to the main session and not applied.
   **Done when:**
   1. *Behavioural:* swapping the address inside a genuine card makes it unreadable, with a
-     reason.
-  2. *Verification:* `cargo test -p croft-ffi --test link_pins`.
+     reason; a card shown twice carries two key packages, and one showing seats its owner
+     once.
+  2. *Verification:* `cargo test -p croft-ffi --test link_pins`, which includes the two
+     use-once tests by name.
   **Validation:** moderate. Tests plus `make bindings`.
 
 - [ ] **M3.2c The app says what a card grants before it shows it.**
@@ -1100,6 +1149,21 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
     is compared as a set of (root, client, method, time), not as a count; a stored
     provenance value outside the three is a loud error on read, not a default; the time is
     the value the caller passed, at zero and at a large value, and the core read no clock.
+    One more, added at the spec alignment pass (2026-12-22):
+    `a_pairing_time_changes_nothing_the_session_accepts`, the same card accepted with the
+    time at zero and at a large value leaves the session accepting and refusing exactly the
+    same things, compared over the invitation rows M3.7c pins once they exist and over the
+    record listing until then.
+  - [ ] The clock use is declared (spec alignment, 2026-12-22). The settled clock rule
+    allows a node its own clock as a private input only where "such uses MUST be few,
+    declared on the profile, and able to affect only whether and when a node is heard,
+    never the authority or validity of what it says". The pairing time is one such use and
+    less than that: this device's own clock, read by the shell at the moment a card is
+    read, stored as context, shown only to this device's own user, never sent, never
+    compared with another device's time, and an input to no decision (plan decision 39;
+    a claimed time is "never a protocol fact", P2:154). Its row is handed to the
+    messaging-spec-proposals plan's M0.4, whose list of declared clock uses carries it; the
+    row is not written into the profile from here.
   **Logging:** `debug!` when a record is written or found already present, with the root and
   client public keys and the method; `warn!` on the unreadable-provenance error.
   **Call chain:** a new session method → `local.rs`. Nothing in the app calls it in this
@@ -1128,7 +1192,10 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   here must keep that read working.
   **Done when:**
   1. *Behavioural:* after a restart the app still knows who was paired, when and how.
-  2. *Verification:* `cargo test -p croft-ffi --test session_pins`.
+  2. *Verification:* `cargo test -p croft-ffi --test session_pins`; and
+     `grep -n -i 'pairing time' ../discovery/alpha/plans/2026-12-21-plan-messaging-spec-proposals.md`
+     (from the croft worktree, the discovery worktree beside it) prints the declared row in
+     M0.4's list, or the Execution Log names the pull request that adds it.
   **Validation:** moderate.
 
 - [ ] **M3.4b The record is in the diagnostics export and on the contact.**
@@ -1184,9 +1251,17 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
 - [ ] **M3.5 The protected archive (item 42, HIGH).** *Probe:* `KeyCustody` port around
   export/import: root + signed identity mappings + pairing records, sealed under a passphrase
   with a memory-hard KDF (argon2id), portable file; BIP39 as an optional encoding of the root
-  only. Stated in the task and on the screen: a restored client is a new leaf and can never
-  open anything sealed before it rejoined; it recovers history only by reconciliation from a
-  ring sibling or a member (plan decision 32). *Success:* export on the Samsung, wipe an
+  only. Stated in the task and on the screen: a restored client is a new leaf and the live
+  message keys from before it rejoined are not restored, so in this version it does not open
+  what was sealed before it rejoined; it recovers history only by reconciliation from a
+  ring sibling or a member (plan decision 32). The first draft said "can never open". That
+  said more than the spec (corrected at the alignment pass, 2026-12-22): a member has "the
+  history of a Group you are a member of, for the period of your membership" (P2:276), old
+  content returns out of band, "never re-injecting into the live MLS stream" (P2:1227), and
+  the spec keeps "a re-grantable archival key so a returner can read the dormancy gap"
+  (P2:2271). Reading one's own earlier history after a restore is intended by the spec and
+  is not built here; the screen says this version does not bring old messages back, and
+  does not say it is impossible. *Success:* export on the Samsung, wipe an
   emulator, import, the device-Group re-admits the restored client and the ring converges by
   M1.13; the archive opens under a newer app version by the M1.8 migration test; `Verified (rung
   A; the restore target is an emulator, named)`. *Gates:* M3.1.
@@ -1198,6 +1273,26 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   release is the owner's (open question 13). Until it is answered the parts below claim only
   what they build: the persona and the pairing records come back; group membership is not
   claimed.
+
+  What the spec says about that return (spec alignment, 2026-12-22). It is the member's own
+  right and must not wait on someone else: "a member's right to return must not depend on
+  an active member paying for it" (P2:1803), and Croft's profile declares the token door,
+  issued at join, with "self-service (returner fires its own external commit)"
+  (profile:123-128). The token is bound to the lineage and not the device because "a device
+  binding would break the legitimate new-device return" (P2:2219). So "a member must add
+  the new client" is not a fact of the design; it is the state of this code, in which no
+  token is issued at join (see M3.7a).
+
+  What the archive holds, and what it does not (spec alignment, 2026-12-22). In: the root;
+  the signed identity mappings section, present and empty in this version (agent decision
+  17; TU:123 says "the archive carries the root and the signed identity mappings"); the
+  pairing records. Out, each named so that nobody reads the archive as carrying it: the
+  re-entry token a member "holds ... in their own store" (P2:2227), which this code does
+  not mint; "the MLS re-provision material" (P2:1168); any group state; any message. Sealed
+  as ciphertext only, never with a decryptor beside it (P2:1172). Whether the archive
+  should carry the token and the re-provision material is asked in the persona-identity
+  plan's archive question (IF.2); until that is answered a restore gives back the persona
+  and the people, and not the means to re-enter a group unaided. M3.5b pins the list.
 
 - [ ] **M3.5a The archive format: seal and open.**
   **Goal:** bytes in, a passphrase-sealed portable file out, and back, with a version byte.
@@ -1275,7 +1370,14 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   **Wiring test:** `custody_pins.rs::an_imported_archive_is_the_same_persona_on_a_new_client`:
   export from one temp store, import into another, assert equal principal, different device id,
   pairing records present, and that a message sealed before the import does not open on the
-  restored client (the limit of plan decision 32, asserted, not just stated). Further pins in
+  restored client (the limit of plan decision 32, asserted, not just stated; what it pins is
+  that the live-plane keys are not restored, and the test's name and its comment say that
+  and do not say "never": `an_imported_archive_does_not_restore_live_message_keys` if it is
+  split out). One pin added at the spec alignment pass (2026-12-22):
+  `the_archive_holds_the_root_the_records_and_an_empty_mappings_section_and_nothing_else`,
+  which opens an exported archive and compares the set of sections it holds with that list
+  (so a token, re-provision material or group state appearing in it, or the mappings
+  section going missing, fails). Further pins in
   the same file: an import that is stopped partway reopens as "not restored" and can be run
   again (the step that makes the persona usable is written last; agent decision 21);
   importing the same archive twice gives the same persona and one client key; an import onto
@@ -1311,7 +1413,9 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   copied into a plain buffer.
   **Done when:**
   1. *Behavioural:* a wiped store restored from an archive is the same persona, as a new leaf,
-     and cannot read what was sealed before it rejoined.
+     without the live message keys from before it rejoined, so it does not open what was
+     sealed then; the archive holds the root, the pairing records and an empty mappings
+     section, and nothing else.
   2. *Verification:* `cargo test -p croft-ffi --test custody_pins`.
   **Validation:** moderate.
 
@@ -1328,7 +1432,10 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   **Wiring test:** per D4; it fails if restore completes without the limit sentence having been
   shown.
   **Depends on:** M3.5b; `docs/PLATFORM-POSTURE.md` read first. Not A4: this part lands first
-  and A4 depends on it; the limit sentence is provisional until A4 settles it.
+  and A4 depends on it; the limit sentence is provisional until A4 settles it. Whatever A4
+  settles, the sentence says that this version does not bring earlier messages back after a
+  restore; it does not say they can never be read (M3.5; P2:276, P2:2271). The journey test
+  fails if the sentence shown contains "never".
   **Write-set:** per D4.
   **Risks:** the passphrase is typed on a phone keyboard. It is not part of the state the app
   logs (`SocialActivity.kt:157-160` logs the whole state today, draft text included), is not
@@ -1446,33 +1553,85 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
 - [ ] **M3.7 The persona-bound invite, as a decision table (plan decisions 9, 33).** *Probe:* the
   first draft's five paths overlapped and left gaps. One outcome per row:
 
-  | Package signed? | Signer paired? | Signer's membership checkable? | Package fresh? | Outcome |
+  | Package signed? | Signer paired? | Signer's membership checkable? | Package still good? (unused, and its seat not lapsed) | Outcome |
   |---|---|---|---|---|
   | no | — | — | — | refused with a reason. With the local setting "allow unsigned invitations" ON (off by default, on the model of Android's "install unknown apps"): a strong warning, then the person may proceed |
-  | yes | yes (scan / typed / archive, shown) | yes | yes | offered: "Alice, whom you paired with on <date> by <how>, invites you to <group>, N members"; accepting proceeds to chain admission under the charter's add threshold |
+  | yes | yes (scan / typed / archive, shown) | yes | yes | offered: "Alice, whom you paired with on <date> by <how>, invites you to <group>, N members"; accepting redeems an admission the group already decided and committed; it starts no vote |
   | yes | yes | no | yes | held; shown as from a paired person whose membership cannot be checked; accepting is an explicit choice |
-  | yes | no | — | yes | held, shown as unvouched; accepting is an explicit trust decision, never a default |
-  | yes | any | any | no (replayed or expired) | refused with a reason |
+  | yes | no | — | yes | held, shown as from a person you have not paired with; accepting is an explicit trust decision, never a default |
+  | yes | any | any | no (replayed, or lapsed) | refused with a reason, which says which of the two |
+
+  The fourth column, corrected at the spec alignment pass (2026-12-22). It was "Package
+  fresh?", with "expired" as one way to fail it. An invitation is "a key-bound, single-use
+  invitation artifact" (P2:1802) and has no lifetime by any clock: "Invite lifecycle
+  unifies with liveness rather than adding an expiry system", "any lapse is denominated in
+  epochs or governance generations, never wall-clock" (P2:1813), and a design that
+  "Denominates any admission-relevant lifetime in wall-clock time" is disqualified
+  (P2:1827). So the column is false in exactly two cases. *Replayed:* the single-use
+  artifact was already consumed, which this phone reads from its own store of invitations
+  it has redeemed. *Lapsed:* the invitation's unused seat was removed by the group's
+  ordinary liveness-window machinery, which this phone reads from the group record as it
+  has folded it (Croft declares "ordinary liveness window (no faster lapse)", profile:127).
+  Neither is computed from a time, no time limit is offered on an invitation or on
+  admission, and no shell clock is an input. A package whose seat cannot be read from any
+  record this phone holds is not thereby lapsed. An invitation that is held without acting
+  (rows three and four) can lapse while it is held; it then reads as row five the next time
+  it is opened.
+
+  The second row, corrected at the same pass. It read "accepting proceeds to chain
+  admission under the charter's add threshold". The order is the other way round: "a
+  Welcome exists only after its commit" (P2:2245), and member-initiated admission passes
+  "through a governable proposal phase before anything changes" (P2:1806). By the time a
+  person holds an invitation the group has decided and the Add is committed.
+
+  Row four said "unvouched" for "not paired". A vouch is a different thing in the spec
+  (P1:172-173), and no row says or implies that the system verified anyone (P2:228,
+  P2:2948): the rows show the person's own pairing act, and how it happened, as context.
 
   The in-room scan is the second row with the room as the channel. An invite found through a
   published record is outside this plan (the persona-identity plan, IF.5). Whether the root
   itself signs invites, which keeps the root in routine use on a phone, is an open question for
-  the persona-identity plan (its question 8); so are invite expiry and replay windows (its
-  question 9). *Success:* one test per row, an ENFORCEMENT
+  the persona-identity plan (its question 8), narrowed by the spec to whether a root
+  signature is added to the client's (open question 7). Invite expiry and replay windows
+  (its question 9) are answered by the spec: single use, and no lapse by clock (above; open
+  question 6). *Success:* one test per row, an ENFORCEMENT
   matrix row and pin per refusal, both states of the unsigned setting covered; the screens and
   wording are a task in the UI plan and go through `DESIGN.md`. *Gates:* M3.1, M3.4.
 
   "The UI plan" is the social-app plan, task A4, which draws the invitation screens after
-  M3.7c lands (the rule above). The table's fifth row cannot be built or
-  tested until "fresh" has a definition, and the first four rows need to know which key signed
-  the package; both are questions of the persona-identity plan (its questions 9 and 8, walked
-  in IF.3). Open questions 6 and 7 here point there, stay open, and gate M3.7a.
+  M3.7c lands (the rule above). The table's fifth row could not be built or
+  tested until its fourth column had a definition, and the first four rows need to know which
+  key signed the package; both were questions of the persona-identity plan (its questions 9
+  and 8, walked in IF.3). Since the spec alignment pass (2026-12-22) both have the spec's
+  answer written here: the column's definition is above, and the client key signs (open
+  question 7). Open questions 6 and 7 are narrowed to what is left with the owner, and M3.7a
+  still waits on that plan's IF.3 walk for those two remaining points and for its crate and
+  files.
 
 - [ ] **M3.7a The signed invitation package.**
   **Goal:** an invitation is one package whose signature binds the Welcome and the record offer
   to a persona.
   **Changes:** the package format and its verification, in the crate and files open questions
-  6 and 7 and D1 settle; pins for round trip, a swapped Welcome, a swapped signer.
+  6 and 7 and D1 settle; pins for round trip, a swapped Welcome, a swapped signer. The
+  signer is the inviting client's key, traced to the persona through the root-signed
+  credential (P2:192, P2:194; TU:94).
+  **How the package relates to the spec's admission rules (spec alignment, 2026-12-22).**
+  The spec has eight rules for admission, A1 to A8 (P2:1802-1809). The package is a
+  carrier and is none of the spec's artifacts by itself. The single-use, key-bound
+  invitation artifact of A1 (P2:1802) is the Welcome inside it; the package adds a
+  signature that names the inviter and binds the Welcome to the record offer. The package
+  is not the invitation's governance fact and not the admission fact: those are deposited
+  on the group's chain by the Add commit that seats the member ("the natural point to emit
+  the invitation's governance fact (who invited, who committed, at what position) and, at
+  this setting, to mint the invitee's token", P2:2227), and A8 requires that "a merge that
+  would not emit its fact MUST be refused" (P2:1809). So a package's signature is never
+  read as evidence that an admission happened; the folded record is. Which code emits the
+  two facts when `Session::invite` commits the Add is not known from this plan: D4 reads
+  it (`core/social-tree-core`'s admission module holds the fact types) and the answer is
+  written here before this part starts. If no path emits them, this part does not invent
+  one: the gap is named in the Execution Log against the parent's backlog row E163, and
+  M3.7c's Done-when says so. The token a joiner should receive at join (profile:124,
+  "at-join") is not minted by any task of this plan; that is declared, not built.
   **Call chain:** `Session::invite` (`ffi/src/session.rs:898`) → the signer → the package;
   reading: a new session call beside `read_record` (`:595`) → verify → claims.
   **Wiring test:** an `ffi/tests/` pin, `an_invitation_whose_welcome_was_swapped_is_refused`.
@@ -1484,7 +1643,8 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   when the persona-identity plan's IF.7a brings the answers, this part's fields are
   completed and the quality gates re-read against it, as rule 6 under Tasks says for D4.
   **Depends on:** M3.1c; open questions 6 and 7, which are answered by the persona-identity
-  plan's IF.3 walk (its questions 9 and 8).
+  plan's IF.3 walk (its questions 9 and 8) for what the spec leaves to the owner; D4 for
+  which code emits the invitation fact and the admission fact.
   **Write-set:** not fixed until the two questions are answered; at most three files, or the
   part splits.
   **Risks:** today a Welcome and a record travel as separate artifacts over gossip (the S2
@@ -1499,21 +1659,24 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
 - [ ] **M3.7b The decision, as a pure function with one test per row.**
   **Goal:** the table above is code: four yes/no facts and the setting in, one of the five
   outcomes out.
-  **Changes:** a module in `core/chat-core/src/` (pure, no clock: "fresh" arrives as a fact the
-  shell computed) with its line in `lib.rs`; `core/chat-core/tests/invite_rows.rs`, one test
+  **Changes:** a module in `core/chat-core/src/` (pure, no clock: the fourth fact, "still
+  good", arrives as a fact the session read from stored state, namely that this package has
+  not been redeemed here and that its seat is not removed in the folded record; no shell
+  computes it and no time enters it, P2:1813, P2:1827) with its line in `lib.rs`; `core/chat-core/tests/invite_rows.rs`, one test
   per row and both states of the setting, plus a test that every combination of inputs maps to
   exactly one outcome.
   **Call chain:** the session's invitation reader (M3.7a) → the decision function → the
   outcome the surface renders. Wired in M3.7c.
   **Wiring test:** in M3.7c. Within this part: the exhaustive-rows test.
-  **Depends on:** M3.7e; M3.7a for the facts' definitions; open question 6 for "fresh" (the
-  persona-identity plan's question 9).
+  **Depends on:** M3.7e; M3.7a for the facts' definitions; open question 6 for the fourth
+  fact, whose definition is now the spec's (the persona-identity plan's question 9 keeps
+  only the owner's confirmation of the declared dial).
   **Write-set:** `core/chat-core/src/invite.rs` with `core/chat-core/src/lib.rs` (one unit);
   `core/chat-core/tests/invite_rows.rs`.
   **Risks:** the table has a dash in some cells; the exhaustive test is what proves no
   combination falls between rows. Counted in Pass 3: four yes/no facts are sixteen
   combinations, and the table as written covers each exactly once (row one, unsigned,
-  eight; row five, signed and not fresh, four; row two, one; row three, one; row four,
+  eight; row five, signed and not still good, four; row two, one; row three, one; row four,
   two). With the setting that is thirty-two inputs. The test holds all thirty-two expected
   outcomes as a literal table written by hand from the rows above, not computed by a second
   function; it asserts that the setting changes the outcome for the eight unsigned inputs
@@ -1523,19 +1686,35 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   1. *Behavioural:* every combination of the four facts and the setting yields one outcome, and
      the five rows yield the outcomes written above.
   2. *Verification:* `cargo test -p chat-core --test invite_rows`; `cargo mutants` on the
-     module, since a decision table is where a green suite most easily hides a hole.
+     module, since a decision table is where a green suite most easily hides a hole; and
+     `grep -n -i -E 'expir|clock|timestamp|duration|fresh' core/chat-core/src/invite.rs`
+     prints nothing (no time, and no word for one, is an input to the decision).
   **Validation:** narrow, with the mutation audit.
 
 - [ ] **M3.7c The session applies the decision, with the setting stored on the device.**
   **Goal:** an incoming invitation is refused, offered or held as the table says, and the
   "allow unsigned invitations" setting is a stored local fact that is off unless turned on.
   **Changes:** `ffi/src/session.rs` (compute the facts: signed, signer paired from M3.4a's
-  records, membership checkable from the offered record, fresh; call the function; expose the
+  records, membership checkable from the offered record, still good, which is read from
+  two stored things and no clock: this store's set of redeemed invitations, and the seat's
+  state in the folded record; call the function; expose the
   outcome and the setting); `ports/store-redb/src/local.rs` with its table in
   `ports/store-redb/src/tables.rs` (one unit; the setting); an `ffi/tests/` pin
   file with one test per row through the session, and one more for the in-room case: an
   invitation from a signer whose card was read by scan a moment earlier is offered as the
-  table's second row, with "scan" as the method shown.
+  table's second row, with "scan" as the method shown. Four more, added at the spec
+  alignment pass (2026-12-22), each written first and watched failing:
+  `an_invitation_already_redeemed_here_is_refused_as_replayed` (the same package presented
+  again after it was accepted; the reason says replayed);
+  `an_invitation_whose_seat_was_removed_is_refused_as_lapsed` (the folded record shows the
+  never-active seat removed; the reason says lapsed, and differs from the replayed one);
+  `no_clock_value_changes_an_invitation_outcome` (the session has no time argument on this
+  path, shown by the call's signature, and a held invitation reopened after the test's fake
+  shell clock is moved a year either way gives the same outcome);
+  `accepting_an_invitation_adds_no_proposal_and_leaves_its_admission_fact` (accepting the
+  second-row invitation authors no proposal and no vote from the joiner, and the folded
+  record then holds the admission fact for the seat, or, if D4 found that nothing emits
+  it, the test is not written and this part's Done-when carries the sentence M3.7a names).
   **Call chain:** an invitation arriving → the session's reader → facts → `chat_core` decision
   → outcome → the surface.
   **Wiring test:** `ffi/tests/invite_pins.rs::an_unsigned_invitation_is_refused_until_the_setting_is_turned_on`.
@@ -1554,7 +1733,9 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   per-row tests through the session are what show the session passes the right facts.
   **Done when:**
   1. *Behavioural:* each of the five rows, sent to a session, produces its outcome; the setting
-     defaults to off on a fresh store and survives restart.
+     defaults to off on a fresh store and survives restart; row five is reached only by a
+     replayed package or a lapsed seat, never by a time; accepting redeems a committed
+     admission and starts no vote.
   2. *Verification:* `cargo test -p croft-ffi --test invite_pins`.
   **Validation:** moderate.
 
@@ -1616,7 +1797,12 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
   persona (per D4). No task above gives a second device a credential under the first device's
   root: M3.1 creates a root on one device and M3.5 moves the whole root. How a second device
   joins a persona is open question 4 (the persona-identity plan's question 4, walked in IF.2),
-  and its answer may add a task before this one. This plan names no primary device: which
+  and its answer may add a task before this one. The spec's way to add a device is that an
+  existing device attests the new one ("scanning a code, that the principal then attests",
+  P2:194; the joining leaf "must prove cryptographic descent from the persona's rooting
+  key", P2:768), and it places the backup under losing every device (P2:1164); so the task
+  that answer adds is expected to be an attest exchange, and this run's gate on M3.5 is for
+  the restore rung, not because the archive is how a second device joins. This plan names no primary device: which
   device of a ring is primary, who states it, and whether the spec says so are the
   persona-identity plan's questions 12 and 13 (IF.4), and this run forms the ring without
   deciding any of them.
@@ -1696,7 +1882,7 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
 
 - [ ] **M3.10 Close-out.** Outcome summary against the Exit below, each line with its A.9 tag;
   this file's Status; the parent's family table row (a discovery PR); deferred work filed in
-  croft `TODO.md` (revocation, rotation, invite expiry if still open, the published record,
+  croft `TODO.md` (revocation, rotation, the owner's confirmation of the declared invite-lapse dial if still owed (profile:127; an invitation has no expiry by clock, M3.7), the published record,
   wrapping the MLS store's key pairs at rest (V25, agent decision 23),
   each citing the persona-identity plan's section where one answers it);
   the worktree removed; and Discoveries, each answering "which pass should have caught this?".
@@ -1707,7 +1893,8 @@ that plan's evidence, plus any part run here; D4 before the first task that cite
 **Out of scope here, and design questions of the persona-identity plan (plan decision 32; open
 question 1, answered).** Revoking one client credential (a stolen phone), its question 5;
 persona root compromise or rotation, its question 6; invite expiry and replay policy, its
-question 9; whether the root signs invites, its question 8. The primary device of a ring is
+question 9 (answered by the spec since 2026-12-22, open question 6); whether the root signs
+invites, its question 8 (narrowed by the spec, open question 7). The primary device of a ring is
 also not this plan's: its questions 12 and 13. That plan designs and builds nothing, and writes no
 build task into a sibling: where an answer calls for one, its IF.7a files a stub in this plan's
 open questions (the answer id, what is owed, which task it would gate), and this plan's own
@@ -1719,7 +1906,7 @@ proof the hook validates, or the wire-freeze needs a credential type. Whether a 
 card at a usable ECC. The archive format, which becomes the one thing a user must keep.
 
 **Questions this milestone is expected to raise.** The published record (did:webvh mapping the
-atproto DID to the root) is outside this plan; the persona-identity plan's IF.5 owes its design
+atproto DID, an address, to the root, the identity; TU:94) is outside this plan; the persona-identity plan's IF.5 owes its design
 (that plan's IF.D3 and questions 14 to 17) and connect's E161 depends on it. How much of the trust reasoning a screen must show for a person to decide well.
 
 **Exit.** Pairing by camera with descent proven on the path the app runs (a Welcome from a
@@ -1787,6 +1974,18 @@ questions 4 and 12.
    `Session::open` takes (M3.1c), what the archive contains (M3.5b) and whether M3.9 needs a new
    task before it. This was walk item P1-4; by agent decision stated to the owner it moved into
    the persona-identity plan's walk and is that plan's question 4 (IF.2). Walked there. Open.
+   **Narrowed 2026-12-22 by the spec.** The spec's add-a-device path is the second reading:
+   an existing device attests the new one ("Adding a device or a client is the deliberate,
+   high-trust act, for example scanning a code, that the principal then attests", P2:194),
+   and the new leaf "must prove cryptographic descent from the persona's rooting key"
+   (P2:768). The backup is the spec's answer to losing every device (P2:1164), not its way
+   to add one; the same line says recovery "never re-materializes the whole authority as a
+   single stealable point", which is the cost to weigh against the first reading. The spec
+   does not say in so many words that a root may never be copied to a second device, and
+   the two alignment reports differed on how firmly it rules that out; this plan records
+   both and does not settle it. What is left with the owner: where the root rests between
+   attestations (on one device, on each, or split among them), and whether the "reassemble
+   from k of the persona's own nodes" shape is wanted (P2:1166).
    **PHASE-GATED (M3.1c, M3.5b, M3.9)**; M3.1a and M3.1b do not depend on it. (The tag was
    written BLOCKING "for M3.1c onward", which is this file's PHASE-GATED; agent decision 12.)
 5. **Who owns the one card's format?** The 2026-09-08 decision is one card for calling and chat.
@@ -1795,13 +1994,36 @@ questions 4 and 12.
    and the chat section in croft and leaves the calling section to the one-stream plan's R6.
    Whether the envelope itself belongs in connect's contract is undecided. The same question as
    the persona-identity plan's question 11 (IF.3); walked there. Open. **PHASE-GATED (M3.2a).**
-6. **What makes an invitation stale?** The table refuses a package that is "replayed or
+6. **What makes an invitation stale?** The table refused a package that is "replayed or
    expired", and the plan deferred expiry and replay policy to a plan that did not exist. The
    fifth row cannot be built or tested without a definition. The same question as the
-   persona-identity plan's question 9 (IF.3); walked there. Open. **PHASE-GATED (M3.7a).**
+   persona-identity plan's question 9 (IF.3). **ANSWERED BY CITATION 2026-12-22 (spec
+   alignment; the owner was told of it that day).** An invitation works once and has no
+   lifetime by any clock. It is "a key-bound, single-use invitation artifact" (P2:1802).
+   "Invite lifecycle unifies with liveness rather than adding an expiry system: a
+   committed-but-unredeemed invite is a never-active leaf, expired by the ordinary
+   liveness-window machinery", and "any lapse is denominated in epochs or governance
+   generations, never wall-clock" (P2:1813). A design that "Denominates any
+   admission-relevant lifetime in wall-clock time" is disqualified (P2:1827). So an
+   invitation is stale in two cases only, replayed or lapsed, both read from stored state
+   (M3.7). No time limit, and no count of uses, is offered; offering a count would be a
+   departure from the spec and would go through the messaging-spec-proposals plan. One
+   thing is left with the owner, and it does not gate the build: confirming Croft's
+   declared dial, "ordinary liveness window (no faster lapse)" (profile:127). **PHASE-GATED
+   (M3.7a)** for that confirmation only.
 7. **Which key signs an invitation?** The root, which keeps the root in daily use on a phone, or
    the client credential, whose descent a reader can check. The same question as the
-   persona-identity plan's question 8 (IF.3); walked there. Open. **PHASE-GATED (M3.7a).**
+   persona-identity plan's question 8 (IF.3); walked there. **Narrowed 2026-12-22 by the
+   spec.** The inviting client signs with its own key: "an assertion is authored and signed
+   per client ... The client-to-principal binding is a credential, not key-sharing"
+   (P2:192). A reader accepts that the client speaks for the persona because "the principal
+   signs each client's credential, and a verifier accepts 'this client is principal P' by
+   validating that credential chain" (P2:194); true-up decision 13, "the root signs each
+   client credential" (TU:94); membership is "by signed credential" (P2:184) and the profile
+   pins the "bare-signature credential" (profile:139). The root's one job is certifying
+   clients. What is left with the owner: whether a root signature is added to an invitation
+   beyond what the spec requires. A change of credential format would be a wire row on the
+   profile. Open for that point. **PHASE-GATED (M3.7a).**
 8. **Are the 24 words in v0.2.0?** M3.5f is optional in the task's own text and is not in the
    release's gates. Pass 3 found that a yes adds work no part holds: M3.5f builds the
    encoding and the FFI call, and the screen that shows the words (no screenshot, no
@@ -1813,7 +2035,18 @@ questions 4 and 12.
    that cannot be taken back, "or say plainly that it cannot". v0.2.0 would add devices to a
    persona with no revocation. Options: ship and say so on the screen and in the release note;
    or hold the ring (M3.9) out of the release until revocation is planned. The same question as
-   the persona-identity plan's question 5 (IF.2); walked there. Open. **PHASE-GATED (M3.6).**
+   the persona-identity plan's question 5 (IF.2); walked there. **Narrowed 2026-12-22 by the
+   spec: the mechanism exists, and only the release timing is the owner's.** "the lost
+   client is revoked by ordinary two-phase expulsion" (P2:1164), under a threshold "counted
+   by distinct persona (by lineage), never by client: the default is 1-of-any" (P2:428), so
+   the persona removes its own lost client from each group as one act under that group's
+   rule and is itself untouched. The device-Group keeps "the ongoing ability to cut *future*
+   convergence" (P2:768), and any default delegation "MUST be revocable" (P1:479), which
+   stands beside the choice to ship devices first. The word is "revoked", never "banned": a
+   ban covers the whole lineage ("Bans are lineage-scoped and cover all of a lineage's
+   clients", P2:2022) and "a self-authored *ban* is malformed" (P2:1327). The spec has no
+   removal kind scoped to one client; filing that is the messaging-spec-proposals plan's,
+   not a task here. Open for the timing. **PHASE-GATED (M3.6).**
 10. **Does v0.2.0 wait on the parked social-graph plan?** The social-app plan's A4 depended on
     the connections plan being walked and accepted, for the people view, and M3.3c, M3.5d and
     M3.6 here depend on A4, so the release waited on a plan that is PARKED. **ANSWERED
@@ -1843,16 +2076,29 @@ questions 4 and 12.
     **ADVISORY** for this plan.
 13. **What does a restore give back inside a group?** The Pass 2 BLOCKER (lens A). Facts: the
     Problem Statement says a lost phone loses everything. A restored client is a new leaf and
-    can open nothing sealed before it rejoined (parent decision 32). To be in a group again, a
+    does not hold the live message keys from before it rejoined, so in this version it opens
+    nothing sealed before then (parent decision 32; the spec intends the same persona to read
+    its earlier history by another route, which is not built: M3.5). To be in a group again
+    in this code, a
     member of that group must add the new leaf, which needs the new client's key package to
-    reach that member and that member to commit the Add. No task in the family builds this: the
+    reach that member and that member to commit the Add. That is the state of the code and
+    not the spec's design (corrected at the alignment pass, 2026-12-22): the spec makes
+    return the member's own right, "a member's right to return must not depend on an active
+    member paying for it" (P2:1803), and Croft's profile declares the token door, issued at
+    join, with "self-service (returner fires its own external commit)" (profile:123-128);
+    the token is bound to the lineage because "a device binding would break the legitimate
+    new-device return" (P2:2219). The token that path needs is not minted by this code
+    (M3.7a) and the archive does not carry one (M3.5). No task in the family builds this: the
     archive holds the root, mappings and pairing records; a pairing record holds no address
     (M3.4a); peers are found only from a code a person carries (croft `CLAUDE.md`); and the
     parent says "ordinary commits have no carriage in the client at all" (parent, Problem
     Statement). The restore run as first written exported from a phone that kept running, so
     the lost-phone case was never run. Options: (a) v0.2.0 restores the persona and the people
     only; each group is entered again by a fresh invitation from a member; the screen and the
-    release note say so; M3.5's Success and the Exit are narrowed to that. (b) Getting back
+    release note say so; M3.5's Success and the Exit are narrowed to that. Worded honestly
+    since 2026-12-22, option (a) is "declare door C on the profile" in place of the declared
+    door B: "(C) invite ... surrenders self-service" (P2:2241), which is a change to a
+    profile row and is said as one. (b) Getting back
     into groups is part of v0.2.0; its design belongs to the persona-identity plan's IF.2,
     whose Goal names "a restored one" (its question 6 covers a lost root); the build tasks are
     written here, from the stub IF.7a files, before M3.5b, and the archive
@@ -1871,7 +2117,13 @@ questions 4 and 12.
     card at all. The persona-identity plan's IF.3 table has the row "the card's chat section"
     with its signer not yet filled, and its question 1 (is the root in daily use) bounds the
     answer. Since that plan's Pass 3 it is asked by name, as a cell of its question 8's walk
-    (IF.3), in its own message. Walked there. Open. **PHASE-GATED
+    (IF.3), in its own message. Walked there. **Narrowed 2026-12-22 by the spec**, on the
+    same lines as open question 7: the client that shows the card signs its chat section
+    with its own key, and a reader traces that key to the root through the root-signed
+    credential (P2:192, P2:194; TU:94). So a second phone can show a card whether or not it
+    holds the root. What is left with the owner: whether a root signature is added beyond
+    that, and whether a "primary device" mark enters the spec (that plan's question 13).
+    Open for those points. **PHASE-GATED
     (M3.2b).**
 15. **What happens to a persona already on the phone when an archive is restored?** M3.1d makes
     a root at first launch, so every restore meets one. Options: replace it after asking when
@@ -1908,7 +2160,11 @@ Decided by agent (listed so the owner can override):
    bytes, and signing and verifying happen at the FFI, because that crate states it must know
    nothing about MLS (V9).
 5. Decided by agent: the invitation decision is a pure function in `core/chat-core`, because the
-   core rules forbid a clock and "fresh" can be passed in as a fact.
+   core rules forbid a clock and the fourth fact can be passed in as a fact. Reworded at the
+   spec alignment pass (2026-12-22): that fact is "still good", meaning not replayed and not
+   lapsed, and the session reads it from stored state (its redeemed invitations, and the
+   seat in the folded record). It is never a freshness the shell computes from a clock: an
+   invitation has no wall-clock lifetime (P2:1813, P2:1827).
 6. Decided by agent: the archive adapter is a new crate, `ports/key-custody`, because ADR-0003
    Decision 5 forbids growing an export surface on `KeyLayer`.
 7. Decided by agent: every Android file name is re-read at D4, because the social-app plan
@@ -1945,7 +2201,12 @@ Decided by agent (listed so the owner can override):
 17. Decided by agent (Pass 2): the archive has a versioned section for identity mappings that
     holds no entries in v0.2.0, because no task in the family creates a mapping before the
     persona-identity plan's IF.5 and what a mapping is is that plan's question 14; the entry
-    format arrives later as a new format version.
+    format arrives later as a new format version. Said against the true-up (spec alignment,
+    2026-12-22): true-up decision 42 says "the archive carries the root and the signed
+    identity mappings" (TU:123). v0.2.0 meets the first half and carries the second as a
+    section with no entries, because no mapping exists yet; that is declared in the release
+    note and is not a claim that mappings are backed up. What else the archive does not
+    hold is listed in M3.5.
 18. Decided by agent (Pass 2): a table's use in `local.rs` and its declaration and `ALL_TABLES`
     entry in `tables.rs` are one unit of a write-set, because the store's own test refuses a
     table that is declared and not listed.
@@ -2589,6 +2850,80 @@ entry). Only this file was edited. No design question was answered and no task i
   out of `ffi/`): an engineering choice that depends on the walker as merged and on whether
   the owner overrides D10; left to D7.
 - The restructure candidates of the Pass 3 entry are untouched.
+
+### Spec alignment pass — 2026-12-22
+
+Applied from `ALIGNMENT-ITEMS.md` (the worktree root), one line per item. Every spec line
+cited was opened and the quoted words found there. No task id changed and no task was added,
+merged or removed.
+
+- AL-4: M3.4a declares the pairing time as a clock use (this device's own clock, context
+  only, never sent, an input to no decision), hands its row to the messaging-spec-proposals
+  plan's M0.4, and gains the test `a_pairing_time_changes_nothing_the_session_accepts` and a
+  grep in its Verification.
+- AL-17 and Minor 12: M3.7 row four reads "from a person you have not paired with" in place
+  of "unvouched"; a note under the table says no row implies the system verified anyone.
+- AL-22, option (a): M3.2 says each showing of the card carries a new key package and a
+  second use of one showing is refused with words; M3.2b gains two named tests and its
+  Done-when names them.
+- AL-23: M3.7's fourth column is "still good" (not replayed, not lapsed), row five's
+  "expired" is gone, and the note under the table gives the two cases and where each is
+  read. M3.7b no longer takes a "fresh" fact a shell computed, and its Verification greps
+  the module for any word for time. M3.7c gains three tests (replayed, lapsed, no clock
+  value changes an outcome). Agent decision 5 reworded. Open question 6 marked answered by
+  citation (P2:1802, P2:1813, P2:1827), with the declared dial (profile:127) left for the
+  owner to confirm. Reasoning, M3.7's lead, M3.10 and the out-of-scope paragraph updated to
+  match. No time limit on an invitation or on admission remains offered anywhere in this
+  plan, and no shell clock decides admission.
+- AL-24: M3.7 row two says accepting redeems an admission already decided and committed;
+  the note says rows three and four can lapse while held; M3.7c gains the test that
+  accepting authors no proposal.
+- AL-25: open questions 7 and 14 narrowed (the client signs; the root certifies clients);
+  M3.2's lead and M3.7a's Changes carry the same answer. Left with the owner: an added root
+  signature, and the primary-device mark.
+- AL-26: M3.7a states how the package relates to A1, to the invitation fact and to the
+  admission fact, and that the at-join token is not minted here; D4 is to read which code
+  emits the facts; M3.7c gains the admission-fact test, or the declared gap against the
+  parent's E163.
+- AL-27: M3.5's lead, M3.5b's wiring test and Done-when, M3.5c's limit sentence and open
+  question 13 now say the live-plane keys are not restored and that reading earlier
+  history is intended by the spec and not built here. "Can never open" is kept only where
+  the lead quotes the first draft.
+- AL-28: open question 4 narrowed (attestation is the spec's add-a-device path; the backup
+  is for losing every device), with the two reports' difference in strength recorded and
+  not settled; M3.9 says the task the answer adds is expected to be an attest exchange.
+- AL-29: open question 9 narrowed (two-phase expulsion of the lost client, counted by
+  persona; "revoked", not "banned"); release timing stays the owner's.
+- AL-30: open question 13 and M3.5's lead say that return is the member's own right and
+  that "a member must add the new client" is this code's state, not the design; option (a)
+  is worded as declaring door C on the profile.
+- AL-31: M3.1 says the device-Group is an ordinary Group with lineage-restricted admission
+  by default, that no ring is recorded as its own fact, and that a ring before M3.1 is the
+  interim non-conformance of TU:93.
+- AL-32 (decided by the owner 2026-12-22, after this pass began: "root key is the identity,
+  DID is an address"; true-up decision 13, TU:94, stands, and P2:510's wording is being
+  corrected through the messaging-spec-proposals plan). M3.1 and M3.1c call `PrincipalId` =
+  root public key "this version's realization", file its mapping to the spec's lineage
+  identifier with the persona-identity plan, and state that the root key is the identity
+  and a DID an address; the HAVE line on the shipped OAuth proof and the published-record
+  line under the Exit say the same.
+- AL-36 and Minor 13: M3.5 lists what the archive holds and does not hold; agent decision
+  17 is said against TU:123; M3.5b gains the pin
+  `the_archive_holds_the_root_the_records_and_an_empty_mappings_section_and_nothing_else`.
+
+Nothing is awaiting the owner. The five items first held were decided on 2026-12-22
+(`grounding/align-apply/ADDENDUM.md` in the worktree). AL-32 is applied above. AL-5 (seal
+late, then never again), AL-42 and AL-43 (personal inboxes only; the outer seal built
+first) and AL-44 (the relay as fallback carriage for chat, behind a stub admission) name
+no task of this plan and change no line of it: no task here holds, seals or re-seals a
+message, runs a helper, or touches relay admission. M3.5b's pin that a message sealed
+before an import does not open on the restored client is unaffected by AL-5, since it is
+about which keys a restored client holds and not about when a message is sealed.
+
+Not applied, and why: AL-52's labelling of loopback results does not name this plan, so
+M3.1's "`Verified` at loopback grade (rung A)" was left as it reads; it is reported to the main
+session. AL-23's parent-side edit (row 32) and AL-26's line in the parent's backlog row E163
+and on the profile are other files' edits.
 
 ## Execution Log
 

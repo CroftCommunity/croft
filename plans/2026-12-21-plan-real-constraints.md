@@ -15,8 +15,13 @@ parent's log), the open questions and the learnings. Read it first.
 **Waits on:** nothing in the work itself for MR.0–MR.8; they use the existing social app or a probe app and none of the new queue code. Runs side by side with the test rig. By the owner's answer of 2026-12-21 (Open Question 1): MR.0 (the owner-witnessed run of today's app) and the tasks that only read or only look at the phones as they are (D1, D2, D4, MR.8, and the part of D3 that is reading) may start before the parent is ACCEPTED. The probe app (MR.Pa to MR.Pf), the part of D3 that needs probe code, and every measurement that depends on a probe part wait on ACCEPTED.
 **Standing principle (first line of every milestone):** all with local authority, REQUIRING no
 central authority or processing, BUT able to leverage it when desired.
-**Evidence:** every Success and Exit states `tag (fidelity rung, stand-ins)` in the spec's A.9
-terms (plan decision 23). **Paths:** paths are relative to this repository (croft) unless they start `alpha/` or `beta/`, which are in discovery; `§` and `P2:` cite the Drystone spec in discovery `beta/drystone-spec/`.
+**Evidence:** every Success and Exit states `tag (fidelity rung, stand-ins)` (plan decision
+23). The tag is one of the spec's A.9 status flags (P2:23-33); `Measured` is one of them, "an
+empirical or benchmark measurement" (P2:27). The rung is the methodology note's separate
+scale, not an A.9 term. A claim that rests on a vendor's documentation is tagged as anchored
+to that source, the way the spec anchors Apple's push guidance (P2:804), or `[confirm]`; it
+is never tagged `Design`, which in A.9 means "a design decision the part commits to" (P2:31)
+(spec alignment pass, 2026-12-22, AL-54). **Paths:** paths are relative to this repository (croft) unless they start `alpha/` or `beta/`, which are in discovery; `§` and `P2:` cite the Drystone spec in discovery `beta/drystone-spec/`.
 
 ## Problem Statement
 
@@ -383,6 +388,47 @@ documentation are Verified Assumptions 13 to 21, as documentation and not as beh
 phones; the rest are assigned to D1, D3 or D4 below, by name, and no experiment relies on a
 rule before its discovery task has answered.
 
+**What the spec requires whatever the phones allow** (added by the spec alignment pass,
+2026-12-22; minor item 27, AL-50, AL-57). The spec says nothing about measuring phones, and
+this plan cited no spec line, so nothing tied its tables to the requirements they bear on.
+These are the ones:
+
+| # | Requirement | Where |
+|---|---|---|
+| 1 | "Participation **MUST** be possible on a bare node"; "the no-helper path **MUST** stay exercised and real" | P1:478, P1:495 |
+| 2 | Direct carriage is "**first-class, not a degraded mode**"; every cell's fallback "is always **D-self with P-none**, direct carriage, participant durability, and recipient-polls presence" | P2:696, P2:842 |
+| 3 | "the protocol must never allow *invisible* loss"; a send with nobody connected, "the sender MUST treat it as not sent" | P2:714, TU:102 (true-up decision 21) |
+| 4 | "Silence **MUST NOT** be rendered as currency"; a participant tracks time-since-last-heard "*locally*" | P2:1180 |
+| 5 | Mobile wake is "**not a requirement of the design**"; a wake "must be able to carry nothing of substance" | P2:798-800 |
+| 6 | A hot Group with fewer than 250 live members "**MUST** enforce periodic key-refreshing Updates" (Croft declares a 24 h cadence) | P2:2140, profile:136 |
+| 7 | The clock rule, settled 2026-12-22: a node may use its own clock only as "a private input to the mechanics of exchange (leases, timeouts, freshness windows, retry); such uses MUST be few, declared on the profile, and able to affect only whether and when a node is heard, never the authority or validity of what it says" | P2:1860 (T7), P2:154 |
+
+A measured number can change a default or a row of the profile sheet. It cannot remove any
+of rows 1 to 7; that takes a spec proposal, through the spec-proposals plan.
+Two words, so the tables are not misread against the profile (AL-57). The spec's deployment
+modes are Mode 1, relay and meer, and Mode 2, direct peer-to-peer on a local network
+(P2:946, P2:958); the profile declares Mode 1 for Croft (profile:133). MR.4's local
+discovery and MR.5's room with no internet are Mode 2 conditions, and each table's heading
+in `docs/PLATFORM-POSTURE.md` names the mode it was measured in and the plane it bears on
+(carriage, durability or presence), so a reader does not take a Mode 2 figure for a
+statement about the declared Mode 1 deployment. MR.9's close-out reads every table heading
+for the two names. "Posture" in this plan is an Android
+battery state of the probe (default, exempt, foreground service); the profile uses the
+word for other dials (profile:59, profile:136), and no table here is a profile posture.
+**The relay, stated** (AL-44, decided by the owner on 2026-12-22: "I think it's 2 but we stub
+it for now and allow any folks for chat and integrating the authN part comes after"). The
+relay is fallback carriage for chat: "When a direct path will not form (NAT, mobility, or
+firewall), an **iroh relay** forwards the encrypted packets so carriage still succeeds"
+(P2:702). This plan never treated the relay as a meeting point only, and it measures no
+relayed path: every experiment here runs with the relay off (Verified Assumption 5; MR.4,
+MR.5), so it has no direct-versus-relayed comparison of its own. What it does produce is
+how often, and for what size of exchange, a direct path fails to form or to re-form on
+these phones. Those figures are an input to the relay's byte budget, which the helpers
+plan sets; they are not an input to a decision whether the relay carries, which is made.
+The chat relay is a separate open listener or instance with a byte budget, stood up by its
+own owner-authorized deploy step in the helpers plan; no task of this plan contacts it,
+and none touches the production calling relay, which stays on enforce.
+
 **Tasks.** Each states its fast variant (forced state or clock) and whether a real-time run is
 needed (plan decision 38). Exact adb commands are confirmed against Android's documentation and on
 both phones by discovery task D1 before any experiment uses one. Each task that needs a phone
@@ -494,7 +540,20 @@ and into `ops/RUNBOOK-real-constraints.md` when MR.Pd creates it.
         the screen is on, and that its background network is blocked. Every TICK line carries
         what these return (MR.Pa); without them a tick cannot tell a granted window from a
         process that happens to be running because the owner is using the phone.
-  - **Success criteria:** each of the ten confirmed with a URL, or corrected in § Grounding
+    11. (added by the spec alignment pass, 2026-12-22, AL-4) which of Android's clocks the
+        Rust core's timers read. Android has one clock that keeps counting while the phone
+        sleeps and one that stops; the probe logs the first (the log format above). Which
+        one a timer in the shared library reads decides whether a hold window or a retry
+        interval advances while the phone sleeps. Not verified by any pass: the alignment
+        report that raised it marks it unverified. Read from Android's documentation of the
+        two clocks and from the Rust standard library's and the async runtime's
+        documentation of what their timers read on Android. The answer is one line in the
+        runbook, and it is handed to the spec-proposals plan's M0.4, because the settled
+        clock rule requires each use of a node's own clock to be "declared on the profile"
+        and a declared use that does not say which clock cannot be checked. If the reading
+        does not settle it, MR.Pc's device check observes it: a timer armed before forced
+        idle, read after.
+  - **Success criteria:** each of the eleven confirmed with a URL, or corrected in § Grounding
     and in the task that relied on it, with the correction logged. A rule that cannot be
     sourced is marked unsourced and the experiment that needs it measures it instead.
   - **Disposition:** `throwaway` (reading only).
@@ -846,7 +905,8 @@ platform allows, and the table labels it so.
   **Write-set:** `ops/RUNBOOK-real-constraints.md` (with `ops/JOURNAL.md`);
   `ops/real-constraints/summarize.py`; `ops/real-constraints/fixtures/known-answers.log` (all
   cases in one file).
-  **Risks:** a wrong overlap figure becomes the answer to "is phone-to-phone a product posture";
+  **Risks:** a wrong overlap figure becomes the answer to "does no-helper exchange work with
+  both apps in the background" (reworded by the spec alignment pass, AL-50);
   clock difference between the two phones shifts the overlap (each read-out records both phones'
   clocks against the laptop's and the entry states the difference).
   A wall time left in a committed file is publication in a public repository and cannot be
@@ -999,14 +1059,23 @@ platform allows, and the table labels it so.
      the other phone. One of three things is then on the sender's screen, and the entry records
      which: (a) the line appears with nothing saying it did not arrive, which is what the code
      read predicts (Verified Assumption 8); (b) the line appears and a notice says the send
-     failed; (c) the line does not appear.
+     failed; (c) the line does not appear. Outcome (a) is not a neutral limit (spec alignment
+     pass, 2026-12-22, AL-14). With the only other member stopped the sender has nobody
+     connected, and true-up decision 21 settles that case: "swarm empty: accepted, zero
+     neighbours, nothing left the device, and the sender MUST treat it as not sent", with
+     the check it asks of croft, "is state 3 surfaced to the user or only logged?" (TU:102).
+     So the entry records outcome (a) as failing TU:102 and "the protocol must never allow
+     *invisible* loss" (P2:714), and names this step as that decision's croft check, run on
+     hardware. The fix is the delivery-engine plan's M1.4a.
   (3) *Not found again.* The stopped app is opened. The message from step 2 has not arrived and
      does not arrive, and the two phones exchange nothing until the codes are exchanged again.
      The runbook calls this "expected, and not a defect" (line 275); the entry keeps that word
      and records it as a known limit of today's app.
   *Output:* a dated, owner-witnessed entry in the S2 runbook; `Verified (rung A, two named
   phones, witnessed)` for what works, and the two known limits recorded as the baseline the
-  delivery engine is measured against.
+  delivery engine is measured against. Of the two, only step (3) is a limit in the plain
+  sense; step (2), if it ends in outcome (a), is recorded as a spec requirement today's app
+  does not meet (TU:102, P2:714), in those words (AL-14).
   (The numbered steps are written `(1)`, not `1.`, so the device queue reads this task as one
   item.) [device: android x2]
   **Call chain:** the owner's thumbs → `SocialActivity` → `SocialSurface.pairWith`
@@ -1044,7 +1113,8 @@ platform allows, and the table labels it so.
   arrive each way, a message lost with no warning, and two phones that cannot find each other
   after a restart. *Verification:* the dated entry exists under the runbook's rungs, names both
   phones and the build commit, says which of outcomes (a), (b), (c) was seen, and quotes the
-  owner's confirmation.
+  owner's confirmation; if the outcome was (a), the entry holds the line "fails TU:102
+  (true-up decision 21) and P2:714; owed by delivery-engine M1.4a" (AL-14).
   **Validation:** moderate (a person exercises the real app). **Disposition:** `keep-as-fixture`.
 - [ ] **MR.1 Wake budget per posture.** Default; battery-optimization exemption granted; a
   foreground service (type `dataSync`, never location; a `shortService` is tried once, started
@@ -1101,6 +1171,18 @@ platform allows, and the table labels it so.
   *Stand-in, stated:* no range pull exists in today's code (Verified Assumption 6), so "pull a
   small range" is one sealed-size artifact sent and one received. The entry says so, and
   delivery-engine M1.13 re-times the real pull when it exists.
+  *What these numbers are to the spec, stated* (spec alignment pass, 2026-12-22, from the
+  session's read of Part 2). The spec lists a measurement it calls "***Load-bearing,
+  unearned***": "Per-commit and fan-out cost at hot-N = 500 / 1000 / 2000, on representative
+  hardware" (P2:2621-2623). Its own record of what has been measured ends "the figures are on
+  **loopback, not representative hardware at hot-N = 500+**" (P2:2625). This plan's phone
+  measurements (this task's step times, and MR.4's and MR.5's exchanges) are the first
+  numbers at hardware scale that bear on that measurement: real iroh between two real
+  phones. They are at a very small group size, two endpoints, and they time a link and one
+  artifact, not a commit or a fan-out. So the tables say exactly that: "first hardware-scale
+  figures for P2:2623; N = 2; does not earn the measurement", in the table's own heading
+  line, and MR.9 hands the tables to the spec-proposals plan as an input to that entry and
+  not as its result.
   **Call chain:** as MR.Pc.
   **Wiring check:** the step times in the table recompute from the committed log; the table is
   cited by delivery-engine M1.3 where it sizes the offer session.
@@ -1120,12 +1202,26 @@ platform allows, and the table labels it so.
   numbers printed side by side. *Verification:* the entry's command and whole output,
   reproduced with `diff` from the committed log; at least ten COMPLETED exchanges per posture
   per phone, with the count of starts not completed beside it; a posture with fewer than ten
-  completed is reported as "not established", not as a time.
+  completed is reported as "not established", not as a time. The table's heading line holds
+  the words "first hardware-scale figures for P2:2623; N = 2; does not earn the measurement"
+  (`grep -n 'P2:2623' docs/PLATFORM-POSTURE.md` finds it).
   **Validation:** broad. **Disposition:** `keep-as-fixture`.
 - [ ] **MR.3 How often two phones are awake together.** Both backgrounded 48 h, windows logged on
   each, overlap computed; variant with one phone foreground. No fast variant: this is the OS's own
   timing. Bluetooth as a wake is a note only. *Output:* P(both awake) per posture pair, expected
-  hours to first overlap → whether phone-to-phone with no helper is a product posture or a demo.
+  hours to first overlap → whether no-helper exchange works with both apps in the background,
+  or only with one in the foreground. Reworded by the spec alignment pass (2026-12-22, AL-50)
+  from "whether phone-to-phone with no helper is a product posture or a demo": the no-helper
+  path is not this measurement's to keep or drop. "The no-helper path **MUST** stay exercised
+  and real" (P1:495) and every cell's fallback "is always **D-self with P-none**" (P2:842).
+  The figure can change the product default (what the app does first when helpers are
+  available), which is the owner's, and a row of the profile; removing the path would be a
+  spec proposal.
+  *Clocks, stated* (same pass, minor item 26): the read-out compares both phones' clocks
+  with the laptop's (MR.Pd), in the analysis only, to line the two logs up. No code under
+  test reads that comparison and no decision about standing, order or validity rests on
+  it, so the clock rule (requirement 7) is not engaged; every other time in this plan is
+  one device's own clock.
   *One window, one pair, stated:* a 48-hour run holds one posture on each phone, so it measures
   one posture pair. Three postures on two phones, plus the foreground variant, is more runs
   than the one window Open Question 2 asks for. The pair measured in real time is default on
@@ -1173,7 +1269,14 @@ platform allows, and the table labels it so.
   after a reboot or an app restart the saved address of that phone is stale whatever the OS
   does. This task then measures, with today's code, the cases where the listening process stays up
   (Wi-Fi roam, DHCP change on either side), and measures local-network service announcement and
-  discovery with the platform's own API from the probe, foreground and background. Reconnecting
+  discovery with the platform's own API from the probe, foreground and background. The
+  table names the mechanism measured (spec alignment pass, 2026-12-22, minor item 24): it is
+  Android's own announcement API, not the spec's realization of local discovery, which is
+  the `iroh-mdns-address-lookup` crate (P2:904) and which the true-up lists under "Not
+  realized" (TU:96). A row here says what the platform allows an app to announce and find
+  in the background; it does not say the spec's mechanism works on these phones, and the
+  delivery-engine plan's M2.1, which cites "as MR.4 found it", is told so in the table's
+  first line. Reconnecting
   after a reboot is recorded as "not measurable until M2.1's stable port" and handed to M2.1.
   If the first step finds the port unchanged, the bound falls away, reboot reconnection is
   measured here, and agent decision 10 is withdrawn in the same commit.
@@ -1317,20 +1420,31 @@ platform allows, and the table labels it so.
   plan states the iOS options honestly (foreground-only exchange plus opportunistic sync;
   Bluetooth proximity; a content-free wake hint as a declared helper). Rung C.
   No device.
+  *Two corrections from the spec alignment pass (2026-12-22).* (i) Minor item 25: Bluetooth
+  proximity is not one of the spec's four presence sources (P-none, P-gossip, P-meer,
+  P-push; P2:776-782) and not one of its helper roles, a set the spec closes (P2:107). The
+  paragraph may describe it as something iOS offers; adopting it would be a spec proposal
+  through the spec-proposals plan, and the paragraph says so beside it. (ii) AL-54: the tag
+  on this task's sentences is not `Design`. Each is anchored to the page it quotes, as the
+  spec does for Apple's push guidance (P2:804), or marked `[confirm]` where the sentence
+  could not be found.
   **Call chain:** none; reading Apple's developer documentation and sweep G's iOS section.
   **Wiring check:** the iOS paragraph is cited by the parent's proxies table row for iOS and by
   the helpers plan ("MR.8 states what iOS grants").
   **Depends on:** nothing.
   **Write-set:** `docs/PLATFORM-POSTURE.md`.
-  **Risks:** documentation states policy, not behaviour; every sentence is tagged `Design`
-  (rung C) and none is written as measured. The iOS section already there (from line 34) is extended, not
+  **Risks:** documentation states policy, not behaviour; every sentence is tagged as
+  anchored to its source (rung C), never `Design` (which in A.9 is "a design decision the
+  part commits to", P2:31; corrected by the spec alignment pass, AL-54), and none is written
+  as measured. The iOS section already there (from line 34) is extended, not
   rewritten, and the promise above it (owner decision, 2026-08-11) is untouched.
   **Done when:** *Behavioural:* a reader can see which three iOS options exist for an app with
   no server and no push, and what each cannot do. *Verification:* each claim in the new
   paragraph carries its source URL and the words quoted from it, so a reader can open the
   page and find the sentence; a claim whose sentence cannot be found is removed or marked
   unsourced; no sentence in the paragraph says "measured" or gives a number without its
-  source.
+  source; `grep -n 'Design' docs/PLATFORM-POSTURE.md` finds no line in the new paragraph;
+  the Bluetooth sentence carries the words "not a presence source of the spec (P2:776-782)".
   **Validation:** narrow. **Disposition:** `keep-as-fixture`.
 
 Moved out by the owner's answer (b), 2026-12-21: push as a measured helper goes to M5.5; the
@@ -1346,7 +1460,31 @@ multi-day hold stays after the queue exists (M4.5).
   confirmed BEFORE the probe is uninstalled; the parent's family table has this plan's State cell updated (a discovery pull
   request, since the parent lives there); and Discoveries, each answering "which pass should
   have caught this?".
-  **Depends on:** MR.0–MR.8. **Write-set:** this plan; the probe's removal as one unit (the
+  Added by the spec alignment pass (2026-12-22). (i) AL-51: the spec states some platform
+  facts as given, "a backgrounded mobile OS forbids a live connection and only a push can
+  wake the app" (P2:782) and "the OS drops it from the swarm" (P2:798), and MR.1 tests
+  exactly those; this plan's own reading already has jobs and alarms waking an app with no
+  push. So the close-out reads every Measured row against P2:776-804, and any row that
+  contradicts a sentence there is filed through the spec-proposals plan (its M0.1 to M0.4)
+  with the row and the sentence side by side. Such a filing changes the spec's wording and
+  never the rule that wake is "**not a requirement of the design**" (P2:798). (ii) AL-50: no
+  result of this plan retires the no-helper path (§ Grounding's table, rows 1 and 2); the
+  Outcome summary says what the numbers change, a default or a profile row, in those
+  terms. (iii) The hardware-scale tables (MR.2, MR.4, MR.5) are handed to the
+  spec-proposals plan as an input to the spec's unearned measurement at P2:2621-2625,
+  labelled N = 2. (iv) Every table heading is read for its mode and plane names (AL-57),
+  and D4 item 11's answer is confirmed handed to M0.4 (AL-4). (v) AL-44, decided by the
+  owner on 2026-12-22: the relay is fallback carriage for chat when a direct path will
+  not form (P2:702; § Grounding, "The relay, stated"). The counts this plan records of a
+  direct path not forming or not re-forming (MR.2's starts not completed, MR.4's rows "not
+  found", MR.5's failures), with the artifact sizes beside them, are handed to the helpers
+  plan as an input to the relay's byte budget. They are not offered as evidence for or
+  against carrying.
+  **Depends on:** MR.0–MR.8. **Done when, for the alignment additions:** the Outcome summary
+  has a line "Measured rows against P2:776-804:" followed by either "none contradicts" or
+  the list of rows filed, each with its spec-proposals entry; and a line "Handed to the
+  helpers plan for the relay's byte budget:" followed by the rows handed over, or "none
+  recorded". **Write-set:** this plan; the probe's removal as one unit (the
   module directory, its `settings.gradle.kts` line, its rows in
   `env/build-croft-ffi-android.sh` and `.gitignore`); `README.md`. **Done when:** *Behavioural:* `main` carries the numbers and their logs and no
   probe code. *Verification:* `make gate` green after the removal; before the removal commit,
@@ -1362,7 +1500,10 @@ multi-day hold stays after the queue exists (M4.5).
   then both phones read). **Disposition:** not applicable (it removes the throwaway parts).
 
 **Exit.** A dated table per experiment in `docs/PLATFORM-POSTURE.md`, each row `Measured (rung A
-on the named device; n = runs and valid hours stated)`, MR.8 `Design` (rung C); the wake
+on the named device; n = runs and valid hours stated)`, MR.8 anchored to its sources (rung
+C; not `Design`, AL-54); each table's heading names its mode and plane, and the
+hardware-scale tables carry "first hardware-scale figures for P2:2623; N = 2; does not earn
+the measurement"; the wake
 model's parameters handed to the test-rig plan's M1.2c, and the address-change timing from MR.4
 to the same part.
 
@@ -1381,7 +1522,8 @@ Owner-owned, to be walked by the main session one per message:
    and removed, and mobile data switched off for the hotspot test?** Rationale: the Pixel is the
    owner's personal phone, borrowed per run, and MR.3 cannot be done with one phone.
    Recommendation: yes for one 48-hour window chosen by the owner; if not, MR.3 and MR.6 are
-   recorded as not run and phone-to-phone with no helper stays an open question.
+   recorded as not run and how often two backgrounded phones meet with no helper stays
+   unmeasured (reworded by the spec alignment pass, AL-50: the path itself is not in question).
    Added in Pass 2, the same question made honest: (a) the Pixel will be charged in 48 hours,
    so "unattended and off the cable" was never achievable; charging hours are excluded and the
    valid hours reported; (b) one window measures one posture pair (default on both phones);
@@ -1412,6 +1554,12 @@ Owner-owned, to be walked by the main session one per message:
    posture or a demo"?** Rationale: `n = 1` on two phones in one house. Recommendation: treat
    the result as the direction and repeat once after the queue exists (M4.5 already holds
    real days).
+   Narrowed by the spec alignment pass (2026-12-22, AL-50). "Or a demo" is not on offer: the
+   no-helper path stays whatever the sample says (P1:478, P1:495, P2:696, P2:842). The
+   question that is yours reads: is one 48-hour sample enough to set the product default,
+   meaning what the app does first when helpers are available, and to say whether
+   no-helper exchange works with both apps in the background or only with one in the
+   foreground? The recommendation is unchanged.
 5. **ADVISORY — Sibling plans cite line ranges of `docs/PLATFORM-POSTURE.md` that this plan's
    tables will move.** Not an owner decision; the delivery-engine and helpers plans should cite
    that file by section heading. (The other half of this item, that no sibling cited MR.0's
@@ -2023,6 +2171,63 @@ the probe parts wait on the parent's ACCEPTED). No BLOCKING question is open. PH
 Open Question 2 (the Pixel's windows), Open Question 3 (how long the Samsung is held) and
 Open Question 34 (the Pixel's device row, its column of D1's table, MR.5's entry).
 ADVISORY: 4 and 5.
+
+### Spec alignment pass — 2026-12-22
+Run by a fresh agent under the main session's brief
+(`worktrees/drystone-apply/grounding/align-apply/BRIEF.md` and its `ADDENDUM.md`), from
+`worktrees/drystone-apply/ALIGNMENT-ITEMS.md`; this file only, no git write, nothing built or
+run, no phone touched. Every spec line cited by an edit was opened and its words found there.
+No task id was added, removed or renamed; device tags are still bare. One line per item:
+
+- AL-4: D4 gains item 11, which Android clock the Rust core's timers read (it decides whether
+  a hold window advances while the phone sleeps), handed to the spec-proposals plan's M0.4;
+  the note it came from is unverified and the item says so. Where: D4 Probe and Success
+  criteria; MR.9.
+- AL-14: MR.0 step (2), outcome (a), is recorded as failing TU:102 (true-up decision 21) and
+  P2:714, and as that decision's croft check, not as a neutral known limit. Where: MR.0 step
+  (2), Output, Done-when.
+- AL-44 (decided by the owner 2026-12-22, from the addendum): the relay is fallback carriage
+  for chat. This plan had no "meeting point only" wording and measures no relayed path; its
+  counts of a direct path not forming feed the relay's byte budget in the helpers plan, not
+  a decision whether to carry. Where: § Grounding, "The relay, stated"; MR.9 (v) and its
+  Done-when.
+- AL-50: MR.3's output reworded to "whether no-helper exchange works with both apps in the
+  background, or only with one in the foreground"; the no-helper path is not this plan's to
+  keep or drop (P1:495, P2:842). Where: MR.3 Output; MR.Pd Risks; Open Questions 2 and 4;
+  MR.9 (ii).
+- AL-51: any Measured row that contradicts P2:776-804 is filed through the spec-proposals
+  plan; it changes wording and never the rule that wake is optional. Where: MR.9 (i) and its
+  Done-when.
+- AL-54: documentation reading is tagged as anchored to its source or `[confirm]`, never
+  `Design`; `Measured` is an A.9 status flag and the rung is a separate scale. Where: header
+  Evidence line; MR.8; § Exit.
+- AL-57: each table names the spec mode and plane it was measured in; "posture" here is an
+  Android battery state, not a profile dial. Where: § Grounding; § Exit; MR.9 (iv).
+- Minor item 24: MR.4's table names the mechanism measured, Android's own API, not the
+  `iroh-mdns-address-lookup` crate (P2:904; TU:96). Where: MR.4.
+- Minor item 25: Bluetooth proximity is not a presence source or helper role of the spec;
+  adopting it is a spec proposal. Where: MR.8.
+- Minor item 26: the comparison of both phones' clocks with the laptop's is analysis only.
+  Where: MR.3.
+- Minor item 27: the seven requirements the spec sets whatever the phones allow, with their
+  lines. Where: § Grounding's new table.
+- From the session's own read of Part 2: the phone measurements are the first
+  hardware-scale figures for the spec's unearned measurement (P2:2621-2625, measured so far
+  at loopback only), at N = 2, and do not earn it. Where: MR.2; § Exit; MR.9 (iii).
+
+**Owner decisions of 2026-12-22 that do not touch this plan:** AL-5 (seal late, then never
+again: this plan builds no queue and seals nothing), AL-32, AL-42, AL-43.
+
+**Not applied, with the reason:** agent decision 23 still says "both known limits" for
+MR.0's two steps; it is a dated decision about which action is used, and MR.0's own text
+now says which of the two is a limit. Minor item 27's line for the clock rule is cited at
+P2:1860 and P2:154 with the settled wording, since the alignment report's seventh row
+pointed at the ledger.
+
+**Items found wrong on re-check:** none. One thing the coordinator's addendum assumed and
+this plan does not have: a direct-versus-relayed measurement. Every experiment here runs
+with the relay off, so what is handed to the relay's byte budget is the direct path's
+failure counts and sizes, and a relayed timing would be a new task for the helpers plan.
 
 ## Execution Log
 

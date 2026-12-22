@@ -14,8 +14,14 @@ parent's log), the open questions and the learnings. Read it first.
 **Gates:** the delivery-engine plan's M1 gates on this plan's Exit as § Exit now defines it (walk item P1-8): the rig exits with the invariants checkable today and at the group size today's code can form (two members; V19), and the rest arrive with the code they check. "Gate" in this plan means a CI check that goes red. Since 2026-12-22 `gate`, `core-purity` and `ports-and-ffi` are required checks on croft `main`: a red run blocks the merge (the repository's admin can override) (Open Question 8, answered; V33). Every other check, `helpers-off` included, turns red and blocks nothing (Open Question 10).
 **Standing principle (first line of every milestone):** all with local authority, REQUIRING no
 central authority or processing, BUT able to leverage it when desired.
-**Evidence:** every Success and Exit states `tag (fidelity rung, stand-ins)` in the spec's A.9
-terms (plan decision 23). **Paths:** paths are relative to this repository (croft) unless they start `alpha/` or `beta/`, which are in discovery; `§` and `P2:` cite the Drystone spec in discovery `beta/drystone-spec/`.
+**Evidence:** every Success and Exit states `tag (fidelity rung, stand-ins)` (plan decision
+23). The tag is one of the spec's A.9 status flags (P2:23-33 lists them); the rung is not an
+A.9 term, it comes from the methodology note the parent's evidence terms cite, a separate
+scale. A result that ran at loopback is `Modeled` (P2:824, P2:1301). The one exception follows
+the spec's own usage at P2:1920: where real cryptography runs over a real connection with
+nothing stood in, the tag may read "`Verified` at loopback grade", and it then names what is
+still owed, the relay and real-NAT path (X1, P2:1678). A result the harness shaped (an
+injected fault, a block, a stand-in client) is never that exception. **Paths:** paths are relative to this repository (croft) unless they start `alpha/` or `beta/`, which are in discovery; `§` and `P2:` cite the Drystone spec in discovery `beta/drystone-spec/`.
 
 ## Problem Statement
 
@@ -339,6 +345,12 @@ Read-only probes and throwaway spikes, run before the task that cites them. Find
     other two and record, per pair, whether `receive_sealed` returns `Err(Refused)`, `Ok(false)`
     or `Ok(true)`, and the reason text. Two cases matter: C, seated at n+1, offered m1 (a seal
     from a past epoch), and B, left at n, offered m2 (a seal from an epoch it never reached).
+    The two are not the same kind of result (spec alignment pass, 2026-12-22, AL-55). C joined
+    after m1 was sealed, and the spec requires that C cannot read it: the read right is "for
+    the period of your membership" (P2:276) and "the live plane wants a later joiner to gain
+    no old keys" (P2:520). So a refusal in the first case is recorded as "refused, as the spec
+    requires", and `Ok(true)` there would be the defect. Only the second case, a member left
+    behind by a dropped Add commit, is a delivery defect when it is refused.
     The first draft's wording, "B is offered A's epoch-n seal", is not a stale seal: B is still
     at n and the seal is current for it. This is not the same probe as the delivery-engine
     plan's M1.10, which tests `OpenMlsKeyLayer::seal` and `open` in
@@ -352,11 +364,16 @@ Read-only probes and throwaway spikes, run before the task that cites them. Find
   - **Success criteria:** the observed result for each of the two cases, one epoch apart and
     two.
   - **Disposition:** keep-as-fixture; it becomes MH.1's scenario. What MH.1 does with each
-    outcome: `Err(Refused)` or `Ok(false)` for a case makes that case MH.1's must-catch (the
-    message is not read); `Ok(true)` for a case means that seal is not stale on today's code,
-    the case is dropped from MH.1 and recorded in `HARNESS.md`; if both cases return
-    `Ok(true)`, MH.1 has no must-catch, this plan is changed before MH.1 starts, and the
-    delivery-engine plan is told by task id.
+    outcome, per case (reworded by the spec alignment pass, AL-55; the earlier wording made
+    either refused case a must-catch). The second case (B, left at n, offered m2):
+    `Err(Refused)` or `Ok(false)` makes it MH.1's must-catch (the message is not read, and
+    that is the defect); `Ok(true)` means that seal is not stale on today's code, the case is
+    dropped from MH.1 and recorded in `HARNESS.md`, MH.1 then has no must-catch, this plan is
+    changed before MH.1 starts, and the delivery-engine plan is told by task id. The first
+    case (C, seated at n+1, offered m1): `Err(Refused)` or `Ok(false)` is the spec's required
+    outcome and becomes an assertion MH.1 expects to pass ("a client that joined after a
+    message was sealed does not read it"); `Ok(true)` is a finding against P2:520, recorded
+    in `HARNESS.md` and handed to the delivery-engine plan by task id before MH.1 starts.
 - [ ] **D4: What can be read from iroh-gossip's own simulator?** RESOLVED BY READING in Pass 3
   (2026-12-21): V28. It is prior art for the shape and not a T1 carriage; no feature is turned
   on and the lockfile does not change.
@@ -473,7 +490,19 @@ Each task keeps its text; the fields under it are this pass's additions.
   scenario and assertion, pass / fail / tolerated, agent-readable; every failure prints the seed
   as a one-line re-run command. *Success:* B0 runs twice to the same logical end state and fails
   when its invariant is inverted (VERIFICATION shape 3); `Modeled (rung A for the seal, rung B
-  for the carriage: a function stands in for the transport)`. *Disposition:* promote to
+  for the carriage: a function stands in for the transport)`. Which half is real, per claim
+  (spec alignment pass, minor item 33): the seal and the open are real openmls, so A.9's
+  `Modeled`, "not yet backed by real crypto" (P2:25), under-claims for them; the tag stays
+  `Modeled` because the carriage is stood in, and a claim about delivery rests on that half.
+  The primary flag is a delivery-acknowledgement and presentation convention only (AL-19):
+  the spec's device group "adds no leaf-to-leaf hierarchy" (P2:764), so no scenario and no
+  invariant reads the flag as authority, and the field's doc comment and `HARNESS.md` say
+  so. Until the identity-and-pairing plan's M3 lands lineage, the code counts a principal
+  per device, which the true-up records as "non-conformant on §4.5 until the lineage work
+  lands" (TU:93). So no scenario of this plan or of the library before M3 puts two clients of
+  one persona into one governance threshold, and no tag earned before M3 cites §4.5, §5.7 or
+  the admission clause of §6.6.5 (AL-35). M1.1d's export test builds two personas with two
+  clients each as a value to round-trip; it runs no threshold. *Disposition:* promote to
   `croft/harness/`. *Gates:* M0.6.
   - **M1.1a — the scenario value and the T1 runner, running B0.**
     - **Changes:** a new workspace crate `croft-harness` in `harness/`: the `Scenario` type and
@@ -533,6 +562,17 @@ Each task keeps its text; the fields under it are this pass's additions.
       sessions, real MLS, a function for the carriage), what it cannot prove, and the note that
       `README.md`'s "workflow harness" is the Android journey harness, a different thing. The
       sentences M1.1a added to `README.md` and `CLAUDE.md` gain their link to it here.
+      Added by the spec alignment pass (2026-12-22), four statements under a heading "What
+      this rig is not, and how its results are tagged": (i) the rig is not the spec's §9
+      conformance suite ("A conformant implementation **MUST** pass the conformance vectors and
+      must-reject cases", P2:1686); the §9 fold vectors are run against croft's fold by the
+      delivery-engine plan (at its M1.9; that plan names the part), and the other §9 categories are a backlog row in the parent
+      that names who runs them and what triggers it (AL-53); (ii) the tagging rule of this
+      plan's header: loopback is `Modeled`, "`Verified` at loopback grade" only for real
+      cryptography over a real connection with nothing stood in, and no tier here claims the
+      relay or real-NAT path (AL-52); (iii) the primary flag carries no authority (P2:764,
+      AL-19); (iv) before M3 no scenario counts two clients of one persona in one threshold
+      (TU:93, AL-35).
     - **Call chain:** not code. The check that the document is connected: `README.md:21` and
       `CLAUDE.md` link to it (added by this part), and every later task that adds a tier, a
       fault or an invariant writes its section here.
@@ -540,7 +580,9 @@ Each task keeps its text; the fields under it are this pass's additions.
       recorded: `grep -n 'HARNESS.md' README.md CLAUDE.md` returns one line in each, and each
       sentence of the T1 section is set beside the line of M1.1a's Execution Log entry that
       shows it ran; a sentence with no such line is removed. The close-out repeats the read for
-      the whole file.
+      the whole file. For the four statements the alignment pass added:
+      `grep -n -e 'P2:1686' -e 'P2:1920' -e 'P2:764' -e 'TU:93' HARNESS.md` returns at least
+      one line for each of the four citations.
     - **Depends on:** M1.1a.
     - **Write-set:** `HARNESS.md`; `README.md`; `CLAUDE.md` (the link in each).
     - **Risks:** a document that says more than has run breaks G2; the T1 section is written
@@ -549,7 +591,9 @@ Each task keeps its text; the fields under it are this pass's additions.
       show; (2) the links from `README.md` and `CLAUDE.md` resolve.
     - **Validation:** narrow.
   - **M1.1b — the event and fault vocabulary, with honest refusal.**
-    - **Changes:** the thirteen events and four faults as typed values; `run_t1` executes the
+    - **Changes:** the thirteen events and four faults as typed values (five since the spec
+      alignment pass: tamper is declared here beside the four and executed from MH.3b-i,
+      AL-53); `run_t1` executes the
       ones D1 found a call for and refuses, by name and with a reason, a scenario that uses one
       it cannot execute. D1's table goes into `HARNESS.md`.
     - **Call chain:** `harness/tests/events.rs` → `Scenario` builder → `run_t1` → the event's
@@ -664,7 +708,20 @@ Each task keeps its text; the fields under it are this pass's additions.
       and says "match" or "diverge, because"; Pass 3 read it, and the answer the ADR records
       is V29's. The clock port returns a plain integer or a `Duration`, never `SystemTime` or
       `Instant`: the lint this task turns on disallows those types in a core (V25). Which of
-      the two, and the unit, is fixed by the ADR before the trait is written. `trait Clock` and a seeded-randomness port beside `LamportSource`
+      the two, and the unit, is fixed by the ADR before the trait is written. Added by the
+      spec alignment pass (2026-12-22, AL-4): whichever it is, the port returns it wrapped in
+      a type of its own, so a clock reading cannot be passed where a `LamportSource` value
+      goes; the port sits beside the logical counter and a bare integer has that counter's
+      shape. The ADR also carries the list of what may read the port, because the settled
+      clock rule (2026-12-22) lets a node use its own clock only as "a private input to the
+      mechanics of exchange (leases, timeouts, freshness windows, retry); such uses MUST be
+      few, declared on the profile, and able to affect only whether and when a node is
+      heard, never the authority or validity of what it says", and a wall-clock "**MUST
+      NOT** appear in any identity, ordering, or authority-bearing computation" (P2:154). At
+      this part the list has one entry, the harness's `WakeClock` (a scheduler of the test,
+      not a node's decision); no core reads the port yet. Each later task that adds a read
+      adds its row to the ADR's list in the same PR, and the list is handed to the
+      spec-proposals plan's M0.4 as the profile rows it declares. `trait Clock` and a seeded-randomness port beside `LamportSource`
       (`core/social-tree-core/src/ports/mod.rs:108`) with mocks beside the existing mocks; a
       `clippy.toml` for `chat-core` with the clock lints; `core-purity` gains `chat-core`'s
       clippy and fmt steps.
@@ -681,7 +738,9 @@ Each task keeps its text; the fields under it are this pass's additions.
       get a pin beside the existing mocks' pins before the traits are written (a mock clock
       returns what it was set to and does not move by itself; two seeded sources with one seed
       give the same sequence and with two seeds differ), in the test module of
-      `core/social-tree-core/src/ports/mod.rs`.
+      `core/social-tree-core/src/ports/mod.rs`. The clock value's own type is pinned in the
+      same file (AL-4): a `compile_fail` doc test on the clock value's type, in which a clock
+      reading handed to a function that takes the Lamport value does not compile.
     - **Depends on:** D2, D11.
     - **Write-set:** `core/social-tree-core/src/ports/mod.rs`; `core/chat-core/clippy.toml`;
       `.github/workflows/ci.yml`. The ADR file is its own commit ahead, as in MH.3a.
@@ -695,7 +754,11 @@ Each task keeps its text; the fields under it are this pass's additions.
       can override; V33); (2) the two CI runs above,
       plus `make gate` green locally; and the meta-repo PR that adds one pointer line to the
       workspace's `DECISIONS.md` § Deterministic time (croft's port and its ADR; V29) is open
-      and cited. No `SHARED-CODE.md` row: nothing is copied.
+      and cited. No `SHARED-CODE.md` row: nothing is copied. (3) Added by the spec alignment
+      pass (AL-4): the ADR holds a section "What may read the clock" with one row per use,
+      each saying what the read can affect, and the spec-proposals plan's M0.4 cites that
+      section by path; the `compile_fail` doc test above runs under `cargo test -p
+      social-tree-core --doc`, and was watched failing once with the wrapper removed.
     - **Validation:** moderate — the refusal is watched in CI, not inferred from the config.
   - **M1.2b — the wake-model clock drives the runner.**
     - **Changes:** a `WakeClock` in the harness implementing `Clock`, advancing only as the
@@ -764,7 +827,14 @@ Each task keeps its text; the fields under it are this pass's additions.
   - **Wiring test:** `harness/tests/stale_seal.rs::
     a_seal_the_receiver_cannot_open_fails_the_read_assertion` (must catch; one case per
     direction D3 found refused) and `::a_seal_from_the_receivers_own_epoch_passes_it` (must
-    pass). The assertion named is the scenario's own, the one B0 uses ("the message sent is
+    pass). Corrected by the spec alignment pass (2026-12-22, AL-55): the must-catch is the
+    direction that is a defect, B left at n by the dropped Add commit and offered m2. The
+    other direction, C seated at n+1 and offered m1 sealed at n, is not a caught failure: a
+    later joiner not reading earlier mail is what the spec requires (P2:276, "for the period
+    of your membership"; P2:520, "the live plane wants a later joiner to gain no old keys").
+    It gets a test of its own, `::a_late_joiner_does_not_read_a_message_sealed_before_it_joined`,
+    which passes when C's read is refused and whose report line reads "refused, as the spec
+    requires"; it fails if C opens m1. The assertion named is the scenario's own, the one B0 uses ("the message sent is
     read on the receiving client"), with its id from M1.1c; it is not one of MH.2's global
     invariants, which do not exist when this task runs. The must-catch asserts that this
     assertion failed and that set-up and every other assertion passed. Edges named: the seal
@@ -777,11 +847,16 @@ Each task keeps its text; the fields under it are this pass's additions.
   - **Write-set:** `harness/tests/stale_seal.rs`; `harness/src/lib.rs`.
   - **Risks:** the delivery-engine plan's M1.9 (the late-accept rule) and M1.10 (its MLS probe)
     change what a stale seal does; this scenario is then re-pointed by that plan's M1.14b, which
-    owns the edit to `harness/tests/stale_seal.rs`, and is not deleted. Two runs differ in ciphertext; the comparison is
+    owns the edit to `harness/tests/stale_seal.rs`, and is not deleted. For that plan's M1.14b
+    (AL-55): only the left-behind direction is a defect for its scenarios to close; the
+    late-joiner direction stays refused after M1.9 and M1.10, and its test here must stay
+    green. Two runs differ in ciphertext; the comparison is
     of messages, order and end state. Which direction is the must-catch is D3's finding, with a
     stated disposition for each outcome, including the one in which no seal is refused.
   - **Done when:** (1) the rig reports the stale seal as a message not read, naming the
-    assertion; (2) `cargo test -p croft-harness --test stale_seal`.
+    assertion, for the left-behind direction, and reports the late joiner's non-read as
+    "refused, as the spec requires" and not as a failure (AL-55); (2) `cargo test -p
+    croft-harness --test stale_seal`.
   - **Validation:** narrow.
 - [ ] **MH.2 A global invariant checker under every scenario.** The checker runs after every
   scenario and carries, at MH's Exit, the two invariants that can be checked against the code
@@ -795,16 +870,56 @@ Each task keeps its text; the fields under it are this pass's additions.
   added to this checker, with its must-catch and must-pass fixture, by the task that builds the
   code it checks:
 
-  | # | Invariant | Checkable when | Added by |
-  |---|---|---|---|
-  | 1 | No duplicate delivery | today | this task |
-  | 2 | Fold determinism | today | this task |
-  | 3 | Every message that was ever `held` ends in exactly one resting state, never two and never none | the queue and the statuses exist | the delivery-engine plan's M1.3e-i (statuses and the hold), widened by its M1.15d and M1.4b; `lapsed` arrives with its M1.3d |
-  | 4 | No status shown without its evidence | acknowledgement exists | the delivery-engine plan's M1.3e-i, widened by its M1.15d (acknowledgement) and M1.4b |
-  | 5 | Ring convergence | one persona runs on several clients | the delivery-engine plan's M1.13d |
+  | # | Invariant | Checkable when | Added by | Spec clause |
+  |---|---|---|---|---|
+  | 1 | No duplicate delivery | today | this task | P2:758 (a duplicate is recognised "on its content hash"); TU:107 |
+  | 2 | Fold determinism | today | this task | P2:2774 ("permutation-invariance of the fold"), the half that is not load-bearing |
+  | 3 | Every message that was ever `held` ends in exactly one resting state, never two and never none | the queue and the statuses exist | the delivery-engine plan's M1.3e-i (statuses and the hold), widened by its M1.15d and M1.4b; `lapsed` arrives with its M1.3d | P2:714 ("the protocol must never allow *invisible* loss") |
+  | 4 | No status shown without its evidence | acknowledgement exists | the delivery-engine plan's M1.3e-i, widened by its M1.15d (acknowledgement) and M1.4b | TU:112 (true-up decision 31) |
+  | 5 | Ring convergence | one persona runs on several clients | the delivery-engine plan's M1.13d | cited by the task that adds it |
+  | 6 | After a drop or a split the receiver names the gap: a missing message is reported as missing, never skipped in silence | the receiver records what it expects next | the delivery-engine plan's M1.9 (its M1.9c reports the outcomes); must-catch: a stand-in client that skips a missing message and carries on | P2:2774 ("the load-bearing half, gap-detection"); P2:714 |
+  | 7 | A missing predecessor is marked as a gap and nothing is folded past it; the held fact is applied when the predecessor arrives | the fold holds an early fact | the delivery-engine plan's M1.9 for governance facts and its M1.11d for commits; must-catch: a stand-in that folds past the gap | P2:1060 ("absence of a predecessor is a gap"); P2:2368 |
+  | 8 | A view that is behind is never shown as current | the freshness state exists (caught up, and heard recently) | the delivery-engine plan's task that adds that state, surfaced by its M1.16; must-catch: a stand-in that reports "current" with no beacon heard | P2:1180 ("Silence **MUST NOT** be rendered as currency"); P1:250 ("stale-but-honest") |
+  | 9 | Skewing any peer's clock changes no folded state, order, id or validity | a queue reads time, and the `clock skew` event has an executor | the delivery-engine plan's task whose queue first reads time (its M1.3d, by this plan's reading), which also builds the `clock skew` executor (V26); must-catch: a stand-in that orders by clock | P2:154 (a wall-clock "**MUST NOT** appear in any identity, ordering, or authority-bearing computation") |
+  | 10 | A send with no neighbour is reported as not sent | the three-state send exists | the delivery-engine plan's M1.4a; must-catch: a stand-in that reports the message sent with zero neighbours | TU:102 (true-up decision 21: "the sender MUST treat it as not sent"); P2:714 |
+  | 11 | A message is sealed once and never again: every copy of one message that leaves a client, to any peer and on any retry, is byte-identical | the hold and the retry exist | the delivery-engine plan's M1.3 (the hold) and M1.14 (the push), as that plan rewrites them to the rule; must-catch: a stand-in sender that seals afresh on each retry | P2:724 ("buffers the sealed bytes and retries"); P2:676 ("wrapped **once, at origin**"); P2:736 ("byte-identical sealed messages, never re-sealed copies") |
 
   The delivery-engine plan names the exact part in each case; this table says what this plan
   hands over and is corrected to that plan's ids if they differ.
+  Rows 6 to 11 and the "Spec clause" column were added by the spec alignment pass
+  (2026-12-22; AL-56, AL-14, AL-18, AL-59, and row 11 for AL-5). Like rows 3 to 5 they are owed, not built here:
+  each arrives with its must-catch and must-pass fixture in the task that builds the code it
+  checks, under the owner's answer to P1-8 quoted above, and none joins this plan's Exit.
+  They are listed because invariant 2 is permutation-invariance only and stays silent when
+  clients hold different sets, so a client that quietly skips a missing message passes every
+  check this task builds, as long as every client skips it the same way; the spec calls
+  gap-detection the load-bearing half (P2:2774). Row 8 is the test-rig half of the parent's
+  missing ladder rung for the freshness rule (AL-59). Row 9's event is declared in the
+  scenario format from M1.1b and refused by name until its executor exists.
+  Row 11 is the owner's rule of 2026-12-22 (AL-5): "yes seal late then never again seems
+  like a good starting rule to work from". A message stays the signed record only until the
+  first moment it goes out to anyone; it is sealed then, at the sender's current epoch, and
+  that one envelope is what is held and retried. No scenario or invariant of this rig
+  assumes a re-sealed push; none did in this plan's text, and the rule is written here so
+  that none is added. What the scenarios that arrive with the queue assume, each stated in
+  the delivery-engine task that adds it and listed here so the hand-over is two-sided:
+  (a) one envelope: the bytes offered on a retry equal the bytes of the first offer, which
+  is what row 11 compares, per message and per sender, across every frame the run saw;
+  (b) the partial-send case: one peer received the envelope and another did not, and the
+  SAME envelope is held for the other, so the two receivers end with byte-identical copies
+  (the fixture needs three members, so it arrives after that plan's M1.11);
+  (c) a recipient that was behind is handed the commits it missed BEFORE the messages, and
+  the held envelope opens once it has replayed them in order ("every commit is processable
+  later, forward, in order", P2:2158); with no helper that is the new ground of MH.6's note;
+  (d) a sender that wrote while behind has sealed nothing yet and seals after catching up,
+  so no stale envelope exists for a scenario to offer;
+  (e) a recipient ahead of the envelope's epoch accepts it only inside a kept-key window
+  (openmls's `max_past_epochs`, which croft does not set today and which becomes a declared
+  value; keeping keys is a forward-secrecy cost the spec requires to be explicit, P2:1720),
+  and past the window the message arrives by history reconciliation. A scenario states the
+  window it ran under.
+  This does not change AL-55: a client that joined after a message was sealed holds no key
+  for that epoch at any window, so MH.1's late-joiner test stays as written.
   Invariant 3 is reworded from the first draft's "delivered or lapsed, never both, never
   neither", which disagreed with the status words. The spec-proposals plan's M0.1 is the
   authority for the eight words, and under them a `held` message may also rest at `received on
@@ -829,7 +944,13 @@ Each task keeps its text; the fields under it are this pass's additions.
     (a) What each invariant says, so a test can be wrong about it. Invariant 1: no client's
     timeline holds the same message id twice. Identity is the id, not the body: two different
     messages with the same text are not a duplicate, and one message present on two clients is
-    delivery, not duplication. Invariant 2: two clients that hold the same set of records end
+    delivery, not duplication. Which id (spec alignment pass, minor item 35): the identity of
+    the record as the session's timeline exposes it, the same ids M1.1a's end-state comparison
+    uses; M1.1a fixes the field and `HARNESS.md` names it. It is not gossip's frame id and
+    not a hash of the sealed bytes. The spec's own dedup is a layer lower, "on its content
+    hash" (P2:758), and on the outermost sealed bytes it "MUST precede MLS" (TU:107); that
+    layer is what MH.3b-ii's duplicate fault exercises, and this invariant checks the
+    timeline above it. Invariant 2: two clients that hold the same set of records end
     in the same folded state whatever order the records arrived in; clients holding different
     sets are not compared, and the invariant must stay silent for them.
     (b) Where the violations come from. Today's session declines a second copy (V27) and its
@@ -854,8 +975,9 @@ Each task keeps its text; the fields under it are this pass's additions.
   - **Write-set:** `harness/src/invariants.rs`; `harness/tests/invariants.rs`;
     `harness/src/lib.rs` (the `mod` line and `run_t1`'s call to the checker).
   - **Risks:** invariants 3 to 5 are owed by other tasks, and a hand-over nobody collects is a
-    silent gap; the registration guard above and the table in `HARNESS.md` (seven rows, each
-    "present" or "owed by <task id>"; see the end of these Risks) are the two checks, and this plan's close-out reads
+    silent gap; the registration guard above and the table in `HARNESS.md` (thirteen rows since
+    the spec alignment pass, each "present" or "owed by <task id>"; see the end of these
+    Risks) are the two checks, and this plan's close-out reads
     that table. V17 still holds: no status word exists in code today. The parent's decision 6
     item 2 also has the harness run the integrity replay on every scenario; the replay is the
     delivery-engine plan's M1.7a (`verify_integrity`), and that plan's M1.7c registers it with
@@ -868,7 +990,10 @@ Each task keeps its text; the fields under it are this pass's additions.
     write-set stays at three, and the table of what is present and what is owed goes into
     `HARNESS.md` with M2.2c's edit of that file. It has seven rows: the five invariants above,
     the integrity replay, and the helper-dependency fixture, each "present" or "owed by <plan
-    and task id>".
+    and task id>". Since the spec alignment pass (2026-12-22) it has thirteen: those seven and
+    invariants 6 to 11 of the table above, and it carries the "Spec clause" column, so every
+    row names the line it answers to (the integrity replay and the helper-dependency fixture
+    take theirs from the delivery-engine task that registers each).
   - **Done when:** (1) duplicate delivery and a non-deterministic fold are each caught, by name,
     by a scenario built to commit them, and an invariant offered without a must-catch is refused;
     (2) `cargo test -p croft-harness --test invariants`, and then `cargo test -p croft-harness`
@@ -953,7 +1078,24 @@ Each task keeps its text; the fields under it are this pass's additions.
       unchanged and of a two-frame list is swapped; duplicate yields exactly two copies, both
       byte-equal to the original; two faults scheduled on one frame apply in the stated
       order; one seed gives one schedule twice and two seeds give two schedules (a layer that
-      ignores the seed fails here). From this part on, `run_t1`'s carriage passes its frames
+      ignores the seed fails here). Added by the spec alignment pass (2026-12-22, AL-53,
+      option (a)): a fifth fault, tamper, which flips one byte of a received frame at a
+      scheduled index. The first draft's set was four (drop, delay, reorder, duplicate), and
+      the "four faults" of M1.1, M1.1b, M1.1d and MH.3's own heading count that set; tamper
+      is declared as a typed fault beside them from M1.1b, so M1.1d's exhaustive export match
+      covers it, and like the others it is refused at T1 until this part. Its layer test:
+      the frame at the scheduled index differs from the original in exactly one byte and
+      every other frame is byte-equal. Its pair runs through `run_t1`:
+      `::a_tampered_seal_is_not_read_and_is_reported_refused` (must pass: the real session,
+      offered the altered bytes, puts nothing on the timeline and the report names the
+      refusal) and `::a_client_that_accepts_altered_bytes_is_caught` (must catch: a stand-in
+      client, through the client trait of MH.2, that records a delivery from the altered
+      frame; the assertion "no frame altered in carriage is read" fails by id and every
+      other one passes). The clause it answers to: "a receiver **MUST** reject a branch with
+      a broken chain" (P2:174). Tamper is exercised at T1 only: the T2 set of MH.3b-ii stays
+      the four, because a fifth pair would take the eight lock-holding tests to ten and past
+      the 180 s total of Decided by agent 22. `HARNESS.md` says tamper is not run at T2, and
+      a forged-author fault is not built by this plan. From this part on, `run_t1`'s carriage passes its frames
       through the layer, so a fault schedule is no longer refused at T1 (Decided by agent 23):
       `::a_drop_fault_at_t1_fails_the_read_assertion_and_no_other` and
       `::the_same_scenario_with_an_empty_schedule_passes`, and M1.1b's refusal case (d) is
@@ -965,7 +1107,8 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Risks:** the same seed gives the same schedule; it does not give the same arrival order
       at T2 (M1.1c), so a fault "on the third frame" may hit a different frame on a second run.
     - **Done when:** (1) each of the four faults does to a known list of frames what its
-      schedule says; (2) `cargo test -p croft-harness --test fault_layer`.
+      schedule says, and so does tamper, with its must-catch and must-pass at T1 (AL-53);
+      (2) `cargo test -p croft-harness --test fault_layer`.
     - **Validation:** narrow. Mutation step (see § Phases).
   - **MH.3b-ii — the faults at T2, each with a must-catch and a must-pass.**
     - **Changes:** `croft-peer` wraps its transport in the fault layer when its scenario has a
@@ -990,7 +1133,11 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Risks:** the task text says "Gates: none", but the faults cannot be exercised without the
       T2 runner; this part is ordered after M2.2c. A layer above gossip cannot partition (the
       § Grounding point), which is why separation is MH.4's job and not a fifth fault here.
-      Eight swarm-forming tests are added to the queue behind `SwarmLock` (V21, D10).
+      Eight swarm-forming tests are added to the queue behind `SwarmLock` (V21, D10). The
+      fifth fault, tamper (MH.3b-i, AL-53), has no pair here: it is exercised at T1 only, and
+      `HARNESS.md`'s T2 section says so in this part's edit. Evidence for this part's results
+      (AL-52): `Modeled (rung A; real MLS, real iroh, loopback, one host; the harness injects
+      the fault)`, as the spec graded the same shape at P2:1301.
     - **Done when:** (1) each fault, injected, is caught by its must-catch scenario and tolerated
       by its must-pass one; (2) `cargo test -p croft-peer --test faults`, with the summed time
       the eight tests held the lock recorded, alone and under `make gate`, against the 180 s
@@ -1069,7 +1216,14 @@ Each task keeps its text; the fields under it are this pass's additions.
       measured delivery time and says so. Whether a message sent DURING the split arrives after
       heal is not asserted here: there is no queue today, and what gossip does with it is
       recorded as observed in `HARNESS.md`; asserting it is the delivery-engine plan's (its
-      M1.5c). Whether the block can leave a relay reachable is D5's answer and the helpers
+      M1.5c). What the sender must make of that message is not open (spec alignment pass,
+      2026-12-22, AL-14): a two-peer split leaves the sender with zero neighbours, and true-up
+      decision 21 settles the case, "swarm empty: accepted, zero neighbours, nothing left the
+      device, and the sender MUST treat it as not sent" (TU:102). So the `HARNESS.md` entry
+      records today's behaviour as a requirement not yet met, with that line beside it, and
+      not as a neutral observation; the check is invariant 10 of MH.2's table, owed by the
+      delivery-engine plan's M1.4a. Evidence for this part's results (AL-52): `Modeled (rung
+      A; real MLS, real iroh, loopback, one host; the harness makes the split)`. Whether the block can leave a relay reachable is D5's answer and the helpers
       plan's need (its M5.1e), not this part's.
     - **Done when:** (1) two peers are split, a message sent on one side is absent on the other
       for the stated bound, both sides see `NeighborDown`, and after heal both see `NeighborUp`
@@ -1117,6 +1271,29 @@ Each task keeps its text; the fields under it are this pass's additions.
   plan has since written M1.3c-iii, which depends on this task and is watched red through a
   pushed PR there.) It is listed as owed in `HARNESS.md`'s table (M2.2c) until it lands. What
   the job asserts in between is Open Question 5, still open.
+  Added by the spec alignment pass (2026-12-22, AL-50). That this path stays is not a
+  question: "the no-helper path **MUST** stay exercised and real" (P1:495), direct carriage is
+  "**first-class, not a degraded mode**" (P2:696), and the spec names what the path consists
+  of, "it is always **D-self with P-none**, direct carriage, participant durability, and
+  recipient-polls presence" (P2:842). This job is how croft keeps it exercised, whatever the
+  phones measure; a measurement can change a default or a profile row and cannot retire the
+  job. What stays the owner's is narrower: the interim assertion (Open Question 5) and
+  whether the check is required (Open Question 10).
+  New ground, labelled as such (same pass). Once the delivery-engine plan carries commits and
+  reconciles history (its M1.11d and M1.13), a library scenario in which a member goes absent
+  and returns, with every helper off, has another member retain and serve what the absent one
+  missed. The spec says of exactly that path that "no-meer **phase-1** catch-up additionally
+  requires some member to retain and serve the commit stream, a mechanism no experiment has
+  exercised" (P2:2160). Under the owner's seal-late rule of 2026-12-22 (AL-5; MH.2's row 11)
+  this is the path a held envelope depends on: the returning phone is handed the commits it
+  missed before the messages, replays them in order (P2:2158), and only then can open the
+  envelope that was sealed while it was away. So those scenarios do not re-earn an existing result; they are its
+  first exercise. Each one is marked "new ground (P2:2160)" in the library's list in
+  `HARNESS.md` by the task that adds it, its evidence tag says "first exercise" and never
+  "re-earned", and a result that departs from what the spec expects of the path is filed
+  through the spec-proposals plan, not absorbed as a test fix. No scenario of this plan's own
+  Exit is one of them: today's code queues nothing, so `go-absent` and `return` lose what was
+  sent meanwhile (V26).
   Split in two by Pass 2: the library and its job, then the scheduled sweep.
   - **MH.6a — the library and the `helpers-off` check.**
     - **Changes:** the library as a named list of scenarios with fixed seeds, run at T1 and,
@@ -1156,7 +1333,10 @@ Each task keeps its text; the fields under it are this pass's additions.
       later rung. Open Question 5 before the job's assertion is written.
     - **Write-set:** `harness/tests/library.rs` + `bin/croft-peer/tests/library_t2.rs` (one
       unit: the library's two entry points); `.github/workflows/ci.yml`; `HARNESS.md`.
-    - **Risks:** a red job on an inverted invariant proves the job is wired; it does not stop a
+    - **Risks:** the library's list in `HARNESS.md` has a column for the "new ground
+      (P2:2160)" mark from this part on, empty for B0; `grep -n 'P2:2160' HARNESS.md` returns
+      the column's heading line, so a later task has a place to put the mark and a reader can
+      find every scenario that carries it. A red job on an inverted invariant proves the job is wired; it does not stop a
       merge, because `helpers-off` is not a required check (V33), and it does not prove that
       a helper dependency is caught. `HARNESS.md` says both until Open Question 10 is
       answered and the delivery-engine plan's fixture lands.
@@ -1391,7 +1571,14 @@ Each task keeps its text; the fields under it are this pass's additions.
   `ChatSession` surfaces (not `croft-arc`), driven by the M1.1 scenario export, reporting states
   as JSON lines, with per-peer logs and a seven-peer orchestrator. It is also the extra client of
   the M3 ring (plan decision 27). *Success:* two peers run B0 over loopback with
-  `RelayMode::Disabled`; `Verified (rung A; real MLS, real iroh, loopback, one host)`.
+  `RelayMode::Disabled`; "`Verified` at loopback grade (rung A; real MLS over real iroh, one
+  host, nothing stood in; the relay and real-NAT path, X1, still owed)". Reworded by the spec
+  alignment pass (2026-12-22, AL-52) from `Verified (rung A; real MLS, real iroh, loopback,
+  one host)`: the spec grades a loopback run `Modeled` (P2:824, P2:1301) and uses "`Verified`
+  at **loopback grade**" for one shape only, real cryptography over a real connection
+  (P2:1920). B0 between two `croft-peer` processes is that shape. The T2 results the harness
+  shapes are not: the faults of MH.3b-ii, the split of MH.4b and the comparison of MH.5 are
+  `Modeled`.
   *Gates:* M1.1.
   - **M2.2a — the binary, two peers, B0 over loopback.**
     - **Changes:** a workspace crate `bin/croft-peer`: reads a scenario export and its own peer
@@ -1433,8 +1620,9 @@ Each task keeps its text; the fields under it are this pass's additions.
       D10's answer decides whether the T2 tests stay in `cargo test --workspace`.
     - **Done when:** (1) two processes on one host run B0 with no relay contacted; (2) `cargo
       test -p croft-peer --test b0_loopback`, with the measured time the test held the lock
-      recorded in the Execution Log, alone and under `make gate`; evidence `Verified (rung A;
-      real MLS, real iroh, loopback, one host)`.
+      recorded in the Execution Log, alone and under `make gate`; evidence "`Verified` at
+      loopback grade (rung A; real MLS over real iroh, one host, nothing stood in; the relay
+      and real-NAT path, X1, still owed)" (AL-52; the rule is in this plan's header).
     - **Validation:** moderate — run the two processes by hand once and read both logs.
   - **M2.2b — per-peer logs and the JSON-lines contract.**
     - **Changes:** one log file per peer; the state lines' fields fixed and pinned.
@@ -1479,7 +1667,11 @@ Each task keeps its text; the fields under it are this pass's additions.
       that passes its deadline fails the run by the peer's name; none is skipped. A scenario asking for a group larger than the code can form is refused by name
       with the reason (D9's fixture), the same honest refusal as an unexecutable event.
       `HARNESS.md` gains the T2 section, the table of owed invariants and fixtures (MH.2), the
-      rule for a failure that does not repeat, and what a seed reproduces at each tier.
+      rule for a failure that does not repeat, and what a seed reproduces at each tier. The T2
+      section states what T2 cannot claim (spec alignment pass, AL-52): it is several
+      processes on one host over loopback, so it proves nothing about the relay or the
+      real-NAT path, which the spec itself lists as "**not** yet proven over the **relay +
+      holepunch (real-NAT)** path" (P2:1678, X1).
     - **Call chain:** `bin/croft-peer/tests/t2_b0.rs` → `croft_harness::run_t2(env!(
       "CARGO_BIN_EXE_croft-peer"), …)` → N × `croft-peer`. The test lives in `croft-peer`'s
       package because cargo gives a test the path of its own package's binary only (V22); a
@@ -1558,8 +1750,13 @@ orchestrator, the faults, the split and the tier comparison are all proven at tw
 group of seven, the 4|3 split and any scenario that needs more than two members in one group
 arrive with the delivery-engine plan's M1.11 (the scenarios at its M1.11f, re-run with
 sealed traffic by its M1.5b and M1.5c), in that plan (Decided by agent 10). `Modeled (rung A for the seal,
-rung B for the carriage)` at T1 and `Verified (rung A; real MLS, real iroh, loopback, one host)`
-at T2, as the tasks state.
+rung B for the carriage)` at T1. At T2, as the tasks state since the spec alignment pass of
+2026-12-22 (AL-52): B0 between two real peers is "`Verified` at loopback grade (rung A; real
+MLS over real iroh, one host, nothing stood in)", and the faults, the split and the tier
+comparison are `Modeled (rung A; real MLS, real iroh, loopback, one host; the harness shapes
+the run)`. No result at this Exit claims the relay or the real-NAT path (X1, P2:1678). The
+owed table in `HARNESS.md` has thirteen rows at this Exit, two present (invariants 1 and 2)
+and eleven owed, each with its task and its spec clause (MH.2).
 
 This is the exit the delivery-engine plan's M1 gates on (owner, 2026-12-21, walk item P1-8:
 "Accept all as recommended"). It needs nothing M1 builds, so the two milestones no longer wait
@@ -1601,6 +1798,15 @@ Owner-owned, to be walked one per message before the pass that needs each.
    (asserted from the transport's `RelayMode::Disabled`), with the helper switch added by M5?
    The answer to Open Question 2 settled when the helper-dependency refusal arrives (with the
    queue, in M1); it did not settle this.
+   Narrowed by the spec alignment pass (2026-12-22, AL-50). What "every helper off" means is
+   not open: the spec names the cell, "**Every cell has a named no-helper fallback** ... it
+   is always **D-self with P-none**, direct carriage, participant durability, and
+   recipient-polls presence" (P2:842). "No relay contacted" asserts the carriage part of
+   that and nothing else: the relay is one of the six helper roles the spec lists
+   (P2:111-121), and durability and presence cannot be asserted until the queue exists. So
+   the question left for you is only the interim: until the queue exists, does the job
+   assert the carriage half alone and say so in `HARNESS.md`, with the other halves listed
+   as owed? The path itself staying exercised is the spec's MUST (P1:495), not a choice.
 6. **PHASE-GATED (before MH.8b).** MH.8b edits `android/social`, which the social-app plan
    rebuilds in place. Does tracing land in today's dev surface first, or wait and land in the
    rebuilt app's first task?
@@ -1635,7 +1841,10 @@ Owner-owned, to be walked one per message before the pass that needs each.
     and parent decision 34 calls that library a "permanent CI gate". When the job is live on
     `main`, does it join the required checks, or stay a check that turns red and blocks
     nothing? *Why it is yours:* it changes what can merge into your repository. Until it is
-    answered this plan words `helpers-off` as not required.
+    answered this plan words `helpers-off` as not required. Beside the choice (spec
+    alignment pass, 2026-12-22, AL-50): the spec says "the no-helper path **MUST** stay
+    exercised and real" (P1:495). The job running on every pull request is what exercises
+    it; whether a red run also blocks is still yours.
 
 Decided by agent (yours to override):
 
@@ -2152,6 +2361,32 @@ Run by a fresh agent with no prior context, under the main session's reconcile b
 - Settled in the siblings while this reconcile ran, and the two notes here that called them open were reworded (D3, M2.2b Risks): the delivery-engine plan's M1.10 now says it and D3 are two probes at two layers; its M1.7a-ii write-set now names `bin/croft-peer/src/args.rs`; the parent now names M1.2c as the receiver of the wake numbers.
 
 **Confirmed:** ready as the Pass 3 entry of 2026-12-21 says, to start when the parent is ACCEPTED. No BLOCKING owner question is open. PHASE-GATED: Open Questions 1, 5, 6, 9. ADVISORY: 3, 4, 7, 10.
+
+### Spec alignment pass — 2026-12-22
+Run by a fresh agent under the main session's brief (`worktrees/drystone-apply/grounding/align-apply/BRIEF.md`), from `worktrees/drystone-apply/ALIGNMENT-ITEMS.md`; this file only, no git write, nothing built or run. Every spec line cited by an edit was opened and its words found at that line. No task id was added, removed or renamed; device tags are still bare. One line per item applied:
+
+- AL-4: the clock port returns a type of its own, pinned by a `compile_fail` doc test; the ADR gains "What may read the clock", handed to the spec-proposals plan's M0.4. Where: M1.2a Changes, Wiring test, Done-when (3).
+- AL-14: a send during a two-peer split is a send with zero neighbours, which TU:102 says is not sent; recorded as a requirement not yet met, and owed as invariant 10 by the delivery-engine plan's M1.4a. Where: MH.4b Risks; MH.2's table.
+- AL-18 and AL-59: "a view that is behind is never shown as current" is owed row 8 (P2:1180), the rig's half of the parent's missing rung. Where: MH.2's table.
+- AL-19: the primary flag is a delivery-acknowledgement and presentation convention with no authority (P2:764). Where: M1.1 task text; M1.1e's `HARNESS.md` statements.
+- AL-35: before M3 no scenario puts two clients of one persona in one threshold, and no tag cites §4.5, §5.7 or the admission clause of §6.6.5 (TU:93). Where: M1.1 task text; M1.1e.
+- AL-50: the no-helper path staying exercised is the spec's MUST (P1:495, P2:696, P2:842); Open Question 5 narrowed to the interim assertion, and Open Question 10 given the citation. Both stay the owner's. Where: MH.6's note; Open Questions 5 and 10.
+- AL-52 (as the brief resolves it): loopback is `Modeled`; "`Verified` at loopback grade" only for real cryptography over a real connection with nothing stood in (P2:1920; P2:824, P2:1301). B0 between two peers takes the second form; the faults, the split and the tier comparison are `Modeled`; `HARNESS.md` says T2 cannot claim the relay or real-NAT path (P2:1678). Where: header Evidence line; M2.2 Success; M2.2a Done-when; M2.2c Changes; MH.3b-ii Risks; MH.4b Risks; § Exit.
+- AL-53 (option (a) for the fold vectors, (b) for the rest): the rig gains a fifth fault, tamper, declared in M1.1b and built with its must-catch and must-pass at T1 in MH.3b-i; `HARNESS.md` states the rig is not the §9 suite (P2:1686). Where: M1.1b Changes; MH.3b-i Wiring test and Done-when; MH.3b-ii Risks; M1.1e Changes and Wiring check. Decided by agent, yours to override: tamper is not run at T2, because a fifth pair would pass the 180 s lock total of Decided by agent 22; no forged-author fault is built here. Running the §9 fold vectors is the delivery-engine plan's.
+- AL-54 and minor item 34: A.9 defines the tags; the rungs are the methodology note's separate scale. Where: header Evidence line.
+- AL-55: a late joiner not reading a message sealed before it joined is "refused, as the spec requires" (P2:276, P2:520), with a test that passes on the refusal; only the left-behind direction is a must-catch. Where: D3 Probe and Disposition; MH.1 Wiring test, Risks (the note for the delivery-engine plan's M1.14b), Done-when.
+- AL-56: the owed table gains rows 6 to 9 (the gap is named; a missing predecessor is marked and not folded past; a behind view is never current; clock skew changes nothing), each with the owing task and a broken stand-in it must catch, and a "Spec clause" column on every row. `HARNESS.md`'s table goes from seven rows to thirteen, with row 11 below. Where: MH.2's table and the paragraph under it, MH.2 Risks, § Exit.
+- Minor item 33: which half of the T1 tag is real. Where: M1.1 task text.
+- Minor item 35: which id invariant 1 compares, against P2:758 and TU:107. Where: MH.2 Wiring test (a).
+- From the session's own read of Part 2: the no-helper catch-up in which a member retains and serves what an absent member missed is, in the spec's words, "a mechanism no experiment has exercised" (P2:2160); the library scenarios that exercise it are marked new ground, never "re-earned". Where: MH.6's note; MH.6a Risks.
+
+- AL-5 (decided by the owner 2026-12-22, from the brief's addendum: "seal late, then never again"): owed row 11, every copy of one message that leaves a client is byte-identical (P2:724, P2:676, P2:736), with a stand-in that re-seals on retry as its must-catch; and the five things later scenarios assume (one envelope, the partial-send case, commits handed over before messages, a sender behind seals after catching up, the kept-key window). No scenario of this plan assumed a re-sealed push, so nothing was removed. Where: MH.2's table and the paragraph under it; MH.6's new-ground note; § Exit's row count.
+
+**Owner decisions of 2026-12-22 that do not touch this plan:** AL-32 (the root key is the identity, a DID is an address), AL-42 and AL-43 (personal inboxes only, the outer seal first), AL-44 (the relay is fallback carriage for chat). The rig has no helper actor at its Exit (Decided by agent 11) and names no identifier type. One consequence is noted for the helpers plan, not built here: once a chat relay exists, a relay-on variant of `croft-peer` is that plan's M5.1e, and `helpers-off` still asserts no relay contacted.
+
+**Items found wrong on re-check:** none. One citation is carried differently from the list: the alignment list's AL-56 quotes P2:2774 for "permutation-invariance of the fold and, the load-bearing half, gap-detection", which is there; the test-rig report's P2:176 and P2:742 for a tamper fault are about authorship and peer reconciliation, so tamper cites P2:174 here.
+
+**For other plans (not edited here):** the delivery-engine plan owes invariants 6 to 11 by the ids this table guesses (M1.9, M1.9c, M1.11d, the freshness state and M1.16, M1.3d, M1.4a, and M1.3 with M1.14 for row 11), and the `clock skew` executor; its M1.14b should treat only the left-behind direction as a defect. The spec-proposals plan's M0.4 receives the clock ADR's list. The parent's backlog names who runs the §9 categories other than the fold vectors.
 
 ## Execution Log
 
