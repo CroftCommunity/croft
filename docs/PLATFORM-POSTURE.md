@@ -64,6 +64,68 @@ Other iOS facts that bite:
   `file_handlers`, Background Sync, Periodic Background Sync,
   `navigator.connection`, File System Access pickers.
 
+### What iOS grants an app with no server and no push (read 2026-12-22)
+
+Read from Apple's own pages for the real-constraints plan (MR.8). **Nothing here was
+measured and no iPhone was used**; no iPhone is registered. Each sentence is anchored to the
+page it quotes. The full reading, with every quote, the pages read, the pages that could not
+be read and what was not found, is `docs/PLATFORM-POSTURE-ios-reading-2026-12-22.md`. Three
+options exist, and none of them is chosen here.
+
+**(a) Exchange in the foreground, plus whatever background refresh the system grants.**
+In the foreground the app may browse, advertise and connect on the local network once the
+person has allowed it. In the background it is at the system's discretion: "The system
+decides the best time to launch your background task, and provides your app up to 30 seconds
+of background runtime"
+(`developer.apple.com/documentation/backgroundtasks/choosing-background-strategies-for-your-app`).
+It cannot keep listening: Apple's own instruction for the move to the background is to
+"Unregister from Bonjour services and close any listening sockets associated with them"
+(`developer.apple.com/documentation/uikit/preparing-your-ui-to-run-in-the-background`), and
+the time it has to finish is bounded: "Apps running background tasks have a finite amount of
+time in which to run them … If you don't call `endBackgroundTask(_:)` for each task before
+time expires, the system kills the app"
+(`developer.apple.com/documentation/uikit/uiapplication/beginbackgroundtask(expirationhandler:)`).
+What it cannot do: choose when it runs, or count on running at all in Low Power Mode or
+with Background App Refresh turned off. Unsourced: how often a refresh is granted (Apple
+gives no number), and whether a refresh still runs after the person force-quits the app.
+
+**(b) Bluetooth proximity between nearby devices.** This is something iOS offers; it is
+not a presence source of the spec (P2:776-782) and not one of its helper roles, so adopting
+it would be a proposal to the spec through the spec-proposals plan, not a choice this
+repository can make by building it. With the Bluetooth background modes declared, the
+system wakes a suspended app for Bluetooth events, briefly: "Upon being woken up, an app has
+around 10 seconds to complete a task"
+(Apple's Core Bluetooth background guide, an archive page of 2013, no longer updated).
+A backgrounded iPhone advertises in a reduced form: "While your app is in the background,
+the local name isn't advertised and all service UUIDs are in the overflow area"
+(`developer.apple.com/documentation/corebluetooth/cbperipheralmanager/startadvertising(_:)`),
+which Apple says is discoverable only by an iOS device explicitly scanning for it. And it
+does not survive the person closing the app: Apple's table of when Bluetooth state
+restoration relaunches an app answers "App Force Quit by the user" with "NO"
+(`developer.apple.com/library/archive/qa/qa1962/_index.html`, 2017, archive). Unsourced:
+what an Android phone sees of a backgrounded iPhone's advertisement, and how much data the
+path carries.
+
+**(c) A content-free wake hint, sent by a declared helper.** A silent push can wake the app
+for thirty seconds to attempt (a) or (b). It is not dependable: "The system treats
+background notifications as low priority: you can use them to refresh your app's content,
+but the system doesn't guarantee their delivery. In addition, the system may throttle the
+delivery of background notifications if the total number becomes excessive … don't try to
+send more than two or three per hour"
+(`developer.apple.com/documentation/usernotifications/pushing-background-updates-to-your-app`).
+It does not reach a closed app: "the system does not automatically launch your app if the
+user has force-quit it. In that situation, the user must relaunch your app or restart the
+device before the system attempts to launch your app automatically again"
+(`developer.apple.com/documentation/uikit/uiapplicationdelegate/application(_:didreceiveremotenotification:fetchcompletionhandler:)`).
+And it needs something outside the two phones to ask Apple's push service to send it. That
+sender is a helper, to be declared like any other, and with it this option is no longer "no
+server at all".
+
+**What follows for the promise above.** On iOS, two phones with no helper exchange messages
+when both apps are open, and otherwise when the system happens to grant a window on both at
+once. The pages give no figure for how often that is, so nothing here says it. The meer as
+the dependable path on iOS, stated above, stands.
+
 ## Android — first target, and more forgiving
 
 Foreground services + WorkManager give a workable background story — materially
