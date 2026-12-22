@@ -1,14 +1,14 @@
 # Helpers — relay and meer as declared options, with the base case still passing
 
 date: 2026-12-21
-**Status: DRAFT.** Pass 3 done 2026-12-21: not ready as a whole (open question 9 is BLOCKING for M5.2c; every task waits on the parent ACCEPTED, on M4.7 and on Phase 0); per-task readiness is in the Pass 3 Review Log entry and in Next pass. The cross-plan reconcile of 2026-12-22 is applied (its Review Log entry); it changes no readiness. (Pass 1, its gap-analysis step and Pass 2 were done the same day, with the owner's walk answers applied.) Nothing below is started. This is one plan of a family; it was split out of
+**Status: DRAFT.** Pass 3 done 2026-12-21: not ready as a whole (open question 9 is BLOCKING for M5.2c; every task waits on M4.7 and on Phase 0; the parent was ACCEPTED by the owner on 2026-12-22, so that gate is met); per-task readiness is in the Pass 3 Review Log entry and in Next pass. The cross-plan reconcile of 2026-12-22 is applied (its Review Log entry); it changes no readiness. The spec alignment pass of 2026-12-22 is applied (its Review Log entry): it narrows open questions 2, 4, 9 and 11, answers open question 1 for the relay (fallback carriage for chat, through an open stub listener, authentication later), adds the task M5.2-seal as a gate of M5.2a, scopes M5.2 to the personal inbox, releases M5.2c from the clock rule's hold, and adds test cases and profile fields; it starts nothing. (Pass 1, its gap-analysis step and Pass 2 were done the same day, with the owner's walk answers applied.) Nothing below is started. This is one plan of a family; it was split out of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision.
 **Parent:** discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the scene, the standing principle, the scenario ladder
 (B0…B+8), the milestone order, the Decision log ("plan decision N" below means a row of the
 parent's log), the open questions and the learnings. Read it first.
 **Serves:** parent milestone M5.
-**Waits on:** the parent plan ACCEPTED (the owner, 2026-12-21, on what may start before it: "12", that is, looking may start and building waits; nothing in this plan is among the looking that may start, so all of it, Phase 0 included, waits); M4.7; an ADR for relay in the social transport; the camping-pass prerequisite; the CISS meer plan and its croft-stack items. The cycle this line used to state is settled (open question 7, ANSWERED): the relay-dependent cellular leg of the delivery-engine plan's M4.4 is now this plan's M5.1f, so M4.7 no longer waits on anything here.
+**Waits on:** the parent plan ACCEPTED, which it was on 2026-12-22 (the parent's Status line; before that the owner, 2026-12-21, on what may start before it: "12", that is, looking may start and building waits; nothing in this plan was among the looking that may start); M4.7; an ADR for relay in the social transport; the open chat listener of the relay (croft-stack's work, its own owner-authorized deploy step; M5.1b), which replaces the camping-pass prerequisite for chat (owner, 2026-12-22); the CISS meer plan and its croft-stack items. The cycle this line used to state is settled (open question 7, ANSWERED): the relay-dependent cellular leg of the delivery-engine plan's M4.4 is now this plan's M5.1f, so M4.7 no longer waits on anything here.
 **Standing principle (first line of every milestone):** all with local authority, REQUIRING no
 central authority or processing, BUT able to leverage it when desired.
 **Evidence:** every Success and Exit states `tag (fidelity rung, stand-ins)` in the spec's A.9
@@ -68,7 +68,7 @@ Anything not listed here is unverified and is carried by a discovery task or an 
 | V13 | No push dependency exists in the Android build | `grep -rniE 'firebase|fcm|google-services' android --include='*.kts' --include='*.toml' --include='*.xml'` returns 0 lines |
 | V14 | croft CI has no `schedule:` trigger on the gate workflow | `.github/workflows/ci.yml:10` (`pull_request`); `schedule` appears only in `security.yml:24` |
 | V15 | The admission service accepts two proof kinds for a camping pass, and the atproto one also requires a published record | croft-stack `relay/source/crates/croft-relay-admit/src/camp.rs`: `:6-19` (two backends, atproto service-auth for production and a local keypair for "dev/staging"); `:152-159` (`CampProof` with `serviceAuth` and `localKey`); `:140` and `:151` (`deny_unknown_fields` on the request and on the proof, so an unknown proof field is refused at parse); `:215-217` (`localKey` returns `ProofUnsupported` when no local key is configured); `:268-282` (the proven DID's published `ing.croft.iroh.endpoint` records must list the camping endpoint, else `EndpointUnbound`). The social transport's endpoint id is derived from the key passed to `GossipTransport::start` (`ffi/src/link.rs:108`, `ports/transport-iroh/src/transport.rs:189-190`) |
-| V16 | A camper who is not a member is carried on a byte budget, then dropped | croft-stack `camp.rs:284-293` (`is_member` gives `Sponsorship::Unlimited`, otherwise `Sponsorship::introduction()`); `sponsorship.rs:33` (`INTRODUCTION_BUDGET_BYTES = 256 * 1024`), `:13-17` (a placeholder, "not to deploy as a product promise"), `:27` ("a byte allowance, then a clean drop") |
+| V16 | A camper that is not a sponsored endpoint is carried on a byte budget, then dropped. "Sponsored endpoint" is this plan's word for what the relay's source calls a member (`is_member`): an endpoint the relay's fabric admission sponsors without a budget. It is fabric admission and says nothing about membership of any Group (true-up decisions 16 and 19, TU:97, TU:100; a Group member is "any client in the MLS tree", P2:2014) | croft-stack `camp.rs:284-293` (`is_member` gives `Sponsorship::Unlimited`, otherwise `Sponsorship::introduction()`); `sponsorship.rs:33` (`INTRODUCTION_BUDGET_BYTES = 256 * 1024`), `:13-17` (a placeholder, "not to deploy as a product promise"), `:27` ("a byte allowance, then a clean drop") |
 | V17 | CISS forbids, under test, the combination the meer's queue is specified as | The true-up's owner decision 27 (`:108`) puts owner-declared retention "on the `queue` chain kind" with erasure a MUST. CISS `src/kind_spec.rs:150-156`: `Chain` retention with `Erasable` erasure is "self-contradictory"; the test at `:218-221` asserts it |
 | V18 | Nothing a peer is handed today can carry a relay, and nothing the social transport exposes can show one | `ports/transport-iroh/src/transport.rs:280-296`: `dial_card()` keeps `TransportAddr::Ip` and drops every other address (`_ => None`); `:79-84` (`DialCard.addrs` is "`ip:port`. Never relay URLs"); `:424-429` (a card address that does not parse as a socket address is refused, `BadDialCard`); `ffi/src/link.rs:27-32` (the FFI record, "Never a relay URL"); `ports/transport-iroh/src/pairing.rs:39` (`BLOB_VERSION = 2`, pinned by `tests/pairing_pins.rs`). The public methods of `GossipTransport` are `start`, `dial_card`, `add_peer`, `neighbour_count`, `wait_for_peer`, `broadcast`, `next_artifact`, `endpoint_id_short` and `shutdown` (`grep -n 'pub fn' transport.rs`): none returns the endpoint's own address set or its relay state. The calling port does read relay state from the endpoint (`ports/call-transport-iroh/src/endpoint.rs:112`, `:300-309`, `home_relay_status()` and `online()`) |
 | V19 | As read 2026-12-21, and no longer true (V27): croft `main` had no branch protection and the repository had no rulesets | `gh api repos/CroftCommunity/croft/branches/main/protection` returns 404 "Branch not protected"; `gh api repos/CroftCommunity/croft/rulesets` returns `[]` (2026-12-21). The release-path plan's V3 records the same reading of that date |
@@ -167,7 +167,7 @@ files outside `plans/`), `croft-social-v0.4.0` (2 hits, both this file).
   MH.6a builds it is open question 13). For those, a red job holds a merge only because the
   person or session merging reads the checks first, and every "green on the PR" in this plan
   still means read before the merge command, on the commit being merged.
-- **Test first, in every part that changes code** (M5.1b, M5.1c, M5.1g, M5.1d, M5.1e, M5.2b,
+- **Test first, in every part that changes code** (M5.1b, M5.1c, M5.1g, M5.1d, M5.1e, M5.2-seal, M5.2b,
   M5.2c, M5.2d, and M5.3's check). The order inside a part is fixed: the wiring test and the
   named cases of its **Test first** line are written and each is seen to fail for the stated
   reason; then the least code that passes them; then `make gate`, named in the output, with
@@ -175,7 +175,7 @@ files outside `plans/`), `croft-social-v0.4.0` (2 hits, both this file).
   or dropped, not kept. Where a part's file names wait on a discovery task, the behaviours and
   boundary cases are still named in the part today; the discovery task supplies names and
   files, never the cases.
-- **Mutation step.** M5.1b (if its client rule changes), M5.1c, M5.1g, M5.2b and M5.2c each
+- **Mutation step.** M5.1b (if its client rule changes), M5.1c, M5.1g, M5.2-seal, M5.2b and M5.2c each
   end with `cargo mutants -p <crate> -f <the changed source file>` (V24) before the part is
   called done, run in a detached scratch worktree with no `CARGO_TARGET_DIR` override (a
   shared target directory gives false survivors). The green state is committed before the
@@ -204,22 +204,26 @@ files outside `plans/`), `croft-social-v0.4.0` (2 hits, both this file).
   external-write tier (a dry run that shows exactly what would be written; a small supervised
   live run with every write read back; only then the full run), with the owner present for
   the supervised run on production:
-  1. *A pass minted by the production admit* (M5.1b, and every later phone run). Dry run: the
+  1. *A pass minted by the production admit* (not used for chat in this iteration: chat goes
+     through the open chat listener, § Production; kept for the authentication follow-on).
+     As written for M5.1b and every later phone run: Dry run: the
      request printed with the proof redacted (endpoint id, proof kind), and the same request
      sent to staging. Supervised run: one device, one mint; read back the admit's journal line
      for it. Rerun: safe, a fresh proof each time (a replayed one is refused `Replay`, V22).
      Rollback: the pass ends by its lifetime (documented as 43200 s, V23); nothing else is
      kept.
-  2. *A record published under a person's account* (M5.1b, only if open question 1 is
-     answered with the atproto proof). Dry run: the record shown whole (collection
+  2. *A record published under a person's account* (not used in this iteration: open
+     question 1 was answered with the stub, so nothing is published; kept for the
+     authentication follow-on, and then only if it uses the atproto proof). Dry run: the record shown whole (collection
      `ing.croft.iroh.endpoint`, V15, its key and the endpoint id) to the owner before it is
      written, on a test account from the test bed. Supervised run: one record; read back by
      listing the account's records. Rollback: the record deleted and the delete read back the
      same way. It is public while it exists, and D2 says what else reads it.
-  3. *An attach to the production relay and bytes carried through it* (M5.1d's phone step,
+  3. *An attach to the open chat listener and bytes carried through it* (never
+     `relay.croft.ing:8443`; § Production) (M5.1d's phone step,
      M5.1e, M5.1f, M5.2d, M5.4). Dry run: the same run against staging, for what staging
      shows (Production, below). Before the supervised run the entry states how many messages
-     of what size will be sent and compares the total with the non-member budget (V16).
+     of what size will be sent and compares the total with the introduction budget (V16).
      Supervised run: one message each way; read back the relay journal's attach line and its
      usage line for each device. Rerun: safe. Rollback: turning the setting off; the relay
      keeps journal lines only.
@@ -233,13 +237,28 @@ files outside `plans/`), `croft-social-v0.4.0` (2 hits, both this file).
   6. *A tag and a release* (M5.4). The release-path plan's dry-run tag is the dry run.
   7. *A project, a key and messages at a push provider* (M5.5). Spelled out in M5.5.
 - **Device runs.** A `testbed--<resource>` claim and a seat in the device queue
-  (`bash .claude/bin/device-queue.sh --have samsung`) before any phone run; re-sign-in is step 0
-  only if the helper needs an account (open question 1). M5.1f needs the Pixel, which is
+  (`bash .claude/bin/device-queue.sh --have samsung`) before any phone run; re-sign-in is not
+  a step for the relay in this iteration (the chat stub asks for no account; open question 1)
+  and is step 0 for the meer only if its drain needs an account (open question 1, meer half). M5.1f needs the Pixel, which is
   borrowed and is the only cellular device; a device tag in this plan is written bare, never
   inside a code span, because the queue's parser skips a tag that follows a backtick. Every
   part with a phone step carries its tag on the first line of its bullet: M5.1b, M5.1d, M5.1e,
   M5.1f, M5.2d, M5.4 and M5.5 (the parent's M0.7 item 5 left these to this pass).
-- **Production.** M5.1 attaches a new kind of client to `relay.croft.ing:8443`, which runs
+- **Production.** Changed by the owner's decision of 2026-12-22 (alignment item AL-44): the
+  relay is fallback carriage for chat, and for now chat is let onto it by a stub that admits
+  anyone; tying that to real authentication comes after. The guard: the stub is never made
+  by lowering admission on the production calling relay. `relay.croft.ing:8443` stays
+  `enforce` and no chat run in this plan attaches to it. The stub is a separate open
+  listener or instance with a byte budget, built in croft-stack under that repository's own
+  plan and staging-first run, and standing it up is its own deploy step that the owner
+  authorizes; nothing in this plan deploys it or changes the relay or its admission. So
+  wherever a part below says "the production relay" for a chat run, read the open chat
+  listener, by the address D2 records; and wherever it says "the budget of V16", read that
+  listener's byte budget, whose figure D2 records (V16's 256 KiB is the calling relay's
+  introduction budget and stands in only until the figure is known). The rest of this
+  paragraph describes the enforcing calling relay and its two proof kinds; it stays true of
+  calling, and it applies to chat again only when the authentication follow-on is built.
+  The paragraph as written before the decision: M5.1 attaches a new kind of client to `relay.croft.ing:8443`, which runs
   under enforce. Nothing in this plan changes the relay or its admission; if open question 1 is
   answered with a new proof kind, that is croft-stack work with its own staging-first run. A
   staging run proves less than it looks: the admission source describes the local-key proof as
@@ -262,7 +281,8 @@ files outside `plans/`), `croft-social-v0.4.0` (2 hits, both this file).
 ## Concurrency Map
 
 All tasks sequential: each helper's variants are added to the scenario library the previous task
-left green, and M5.2's selector change reads what M5.1's setting wrote. M5.1g (how a peer
+left green, and M5.2's selector change reads what M5.1's setting wrote. M5.2-seal (added
+2026-12-22) runs after M5.1e and before M5.2a, which it gates. M5.1g (how a peer
 learns the relay) runs after M5.1c and before M5.1d, out of letter order, because the letter was
 the next free one when Pass 2 added it and the setting cannot be honest before a second peer
 can use it. M5.1f (the relay cellular
@@ -282,12 +302,22 @@ the all-off run passes after each is added.
 - HAVE: the relay live on production under enforce for calling (`relay.croft.ing:8443`,
   croft-stack); `call-transport-iroh` attaches to it; the social transport has relay disabled by
   construction. The relay's admission takes two proof kinds, and the production one needs both
-  an atproto proof and a published endpoint record (V15); a camper who is not a member is
-  carried for 256 KiB and then dropped, a figure its own source calls a placeholder (V16). So
-  the Goal's "a user may prefer them for everything" holds for the relay only for a member, or
-  with a different budget: for anyone else a chat that stays relayed stops at the budget. That
-  is part of open question 1, and until it is answered the relay is described on screen and in
-  the profile as a meeting point, not a carriage. The meer is designed as a CISS custodian-queue mode (owner decision 2026-08-07),
+  an atproto proof and a published endpoint record (V15); a camper that is not a sponsored
+  endpoint is carried for 256 KiB and then dropped, a figure its own source calls a placeholder
+  (V16). Being let onto the relay is fabric admission, never Group admission, and a relay pass
+  is never evidence of standing in a Group (TU:97, TU:100). So
+  the Goal's "a user may prefer them for everything" holds for the relay only for a sponsored
+  endpoint, or with a different budget: for anyone else a chat that stays relayed stops at the budget. That
+  was part of open question 1, answered by the owner on 2026-12-22 (alignment item AL-44):
+  the relay is fallback carriage for chat, as the spec has it ("When a direct path will not
+  form (NAT, mobility, or firewall), an **iroh relay** forwards the encrypted packets so
+  carriage still succeeds", P2:702; T3, "a **fallback relay** when direct fails", P2:1856).
+  For now chat is admitted by a stub that lets anyone through, on a separate open listener
+  with a byte budget; authentication is later work (§ Delivery shape, Production; M5.1b).
+  This supersedes "meeting point only" in the parent's decision rows 11 and 20, and the
+  relay is described on screen and in the profile as what carries chat when no direct path
+  forms. The facts above about the calling relay's proof kinds and budget stay true of
+  calling. The meer is designed as a CISS custodian-queue mode (owner decision 2026-08-07),
   spiked at Rung A (`meer-queue/`), not implemented; CISS has no object DELETE, no `queue` kind, no
   GroupInfo channel (true-up l.1241). Retention settled 2026-11-29 (the true-up's owner decision
   27, true-up l.108; not row 27 of the parent's Decision log): erasure at the
@@ -300,7 +330,9 @@ the all-off run passes after each is added.
 - PRACTICALS VS PROTOCOL: the owner 2026-11-29: iroh's meeting point is "foundational to our
   tunneling and point to point … an intermediary, a helper, a more foundational one … be clear about
   when it's needed and when it's not, what does it give you." This milestone writes that sentence
-  into the profile as a declared row per helper.
+  into the profile as a declared row per helper. The owner 2026-12-22, asked whether our
+  relay is a meeting point only or the fallback that carries chat: "I think it's 2 but we
+  stub it for now and allow any folks for chat and integrating the authN part comes after".
 
 **Phase 0 — Discovery (no production code).** This plan is the farthest of the family: most of
 what its tasks change is built by earlier plans and does not exist today. Each task below cites
@@ -317,7 +349,12 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     `:300-309`), and the transport seam the test-rig plan's MH.3a left, with its ADR.
   - **Success criteria:** the ADR draft names, in order: (1) one construction (a second
     constructor, a sibling port, or a parameter of the seam) and the type that carries the
-    choice. (2) The signal that proves the default path has no relay, read from the endpoint
+    choice. Whichever it is, the relay is a value held in configuration and handed to the
+    construction, never a constant in code: the spec already requires that a default must not
+    "calcify into a structural assumption that forecloses the alternative" (P1:448-449), that
+    "any persona or group can re-home elsewhere without permission" (P1:711), and that a relay
+    is "redundant and revocable" (P2:704). What the first screen offers is open question 2;
+    whether another relay can be used without a new build is not open. (2) The signal that proves the default path has no relay, read from the endpoint
     and not from the dial card. No existing test is that proof: both tests of V2 read
     `dial_card()`, which drops every non-IP address (V18), so they stay green with a relay
     attached. The draft names the accessor (none exists on `GossipTransport` today, V18), and
@@ -363,12 +400,16 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     what publishing the social endpoint id under a person's account would require (the record
     is connect's contract, a claimed surface; the account state is the session-state plan's
     `core/account-core`, accepted and not built) and what it would make public; what a
-    non-member's budget is at that date and what the relay does when it is spent (V16), read
+    introduction budget is at that date and what the relay does when it is spent (V16), read
     from source; which proof staging is configured for, so M5.1b's staging step says which half
     it proves. Failure behaviour of the admit for an unknown proof (refused at parse today,
     V15) is read from source and marked "not observed live". And M5.1b's write-set, call
     chain and wiring-test name for each answer open question 1 can take, so that the part is
-    ready the day the answer comes.
+    ready the day the answer comes. Since the answer of 2026-12-22 (the chat stub): what the
+    open chat listener asks of a client, its address on staging and as deployed, its byte
+    budget and what it does when the budget is spent, each read from croft-stack's source
+    and plan as they then stand; and that no path in the client can hand the chat setting
+    the calling relay's address.
   - **Ready:** the source half can be run the day the parent is ACCEPTED and M4.7 has
     shipped, and most of it is already in V15, V16, V22 and V23. The staging read needs the
     host. The half about "the identity M3.1 built" has nothing to open until M3.1 is on
@@ -437,13 +478,24 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     social app that has no account of any kind (V6); (c) what a meer returns to the author's
     device when it accepts a message, and whether an author's device can later ask "is it still
     there" (decision 27 gives a returning member a binary presence; it does not say an author
-    may ask).
+    may ask). Both the accept receipt and an author's presence read are artifacts the spec
+    does not have, beside what it does have (the dial-home pull and binary presence, TU:108
+    call 4). If either exists as built, or M5.2c is to rest on one, it is filed as an entry
+    in the spec-proposals plan before M5.2c builds on it, and an author's read is used only
+    as there or not there at the moment it was asked, never as an account of the past; (d)
+    whose meer a person's inbox is on (ours, or one the person names) and whether a person
+    who has declared one can change it to another, with what happens to mail the first one
+    already holds. The spec requires the move to be possible: "members **MUST** be able to
+    shift their blind-availability reliance to a different node" (P2:462), and mail is
+    "redundantly held" (P2:728).
   - **Success criteria:** each item is present with a named test that exercises it, or M5.2
     stays gated and the missing items are listed in the Execution Log. For (a): how CISS as
     built reconciles erasure with the chain invariant, by file and test. For (b): the identity
     the drain accepts and whether the social app as built holds one. For (c): the accept
     receipt by name, and yes or no on the author's presence read, since M5.2c's status rests on
-    them. And, for the fakes: every refusal a meer returns to an offer and to a drain, by
+    them, and for each whether a spec-proposals entry is owed. For (d): whose meer, yes or no
+    on changing it, and the record by which other people's devices learn of the change, since
+    M5.2b's case (8) rests on it. And, for the fakes: every refusal a meer returns to an offer and to a drain, by
     name and status, as built (today the custodial write is refused 403, V9), so the
     modelled holder of M5.2b and M5.2d refuses what the real one refuses; and whether a
     staging meer exists to dry-run M5.2d against.
@@ -458,15 +510,23 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
   - **Success criteria:** the function a meer offer plugs into, the status value for helper
     custody as the code spells it, and confirmation that the value set includes it; whose
     declaration the selector reads (decision 27: the recipient's for a personal inbox, the
-    group's governance value for a group queue) and by what record an author's device learns
+    group's governance value for a group queue; the group queue is not offered in this iteration, owner 2026-12-22; that decision fixes whose retention a meer
+    honours, and the rule that only the recipient's declared meer is offered to is this plan's
+    own choice, M5.2b) and by what record an author's device learns
     that a recipient has declared a meer before the recipient goes absent; and where the
     author's own clock is compared with a declared window (M0.1's `lapsed` does this for the
-    author's own hold), and which instant the window is counted from (the author's clock when
-    the accept receipt arrives, or a time the receipt carries). That last one is not this
-    plan's to choose: whose clock measures a window is the true-up's item 39, held open, and
-    the spec-proposals plan's M0.2 carries it.
+    author's own hold), and the line of code where the window's start is taken. Which instant
+    that is was open and is now settled (the clock rule, true-up item 39, settled by the
+    owner 2026-12-22): the window runs on the author's own clock from the moment the accept
+    receipt arrived on the author's device. A time the receipt carries is the meer's
+    assertion and is never the start, because "between nodes a time is only an assertion"
+    and a node may use "its own clock as a private input to the mechanics of exchange
+    (leases, timeouts, freshness windows, retry)" (the settled wording); P2:1180 says the same
+    of liveness, "a local measurement, never trust in another participant's wall-clock".
+    D5 confirms the code does this and names the line.
   - **Ready:** not before the delivery-engine plan's M1.3, M1.13 and M1.14 and the
-    spec-proposals plan's M0.1 and M0.2 have landed. Answerable then.
+    spec-proposals plan's M0.1 have landed. Its M0.2 is no longer waited on: the clock rule
+    it writes into the true-up is settled. Answerable then.
   - **Disposition:** throwaway.
 - [ ] **D6: What shape is a profile row after M0.4?**
   - **Probe:** read discovery `beta/drystone-spec/implementation-profile.md` as it stands at M5
@@ -484,9 +544,10 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
   transport guards by construction that "nothing in src/ may construct a relay-attaching
   endpoint" (`ports/transport-iroh/Cargo.toml:50-54`), and `RelayMode::Custom` reverses it. The
   camping pass needs an identity the social app cannot obtain today (no atproto identity); that
-  is a named prerequisite. A setting; B0/B+1 across two networks, at T2 and then on phones.
+  was a named prerequisite, and for chat it is replaced by the open chat listener (owner,
+  2026-12-22; M5.1b). A setting; B0/B+1 across two networks, at T2 and then on phones.
   *Success:* helper-on variants pass BESIDE the helpers-off gate (MH.6a), which stays green.
-  *Gates:* M4.7; the ADR; the pass prerequisite. Split into seven lettered parts: five because its
+  *Gates:* M4.7; the ADR; the open chat listener (M5.1b). Split into seven lettered parts: five because its
   honest write-set is far more than three files; a sixth, M5.1f, that arrived from the
   delivery-engine plan's M4.4 by the owner's answer to open question 7; and a seventh, M5.1g,
   added in Pass 2 for how a second peer learns the relay, which runs between M5.1c and M5.1d:
@@ -503,11 +564,43 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     proves it, and that test is a new one read from the endpoint, because the two that exist
     read the dial card and cannot fail (V2, V18). **Done when:** behavioural: a reader can say
     which code may construct a relay-attaching endpoint and which may not, how a second peer
-    learns the relay, and what signal shows the default path has none; verification: the file is on main, accepted by
+    learns the relay, and what signal shows the default path has none; and the ADR states that
+    the relay is a configuration value, never a constant in code (D1 item 1; P1:448-449,
+    P1:711, P2:704), which M5.1c's case (2) proves by attaching to two different relay
+    addresses; verification: the file is on main, accepted by
     the owner, before any M5.1c commit. **Validation:** narrow (review by the owner; the adr
     agent records it).
-  - [ ] **M5.1b The pass prerequisite.** [device: android] How a social-app user is admitted
-    by an enforcing relay. **Call chain / Wiring test / Write-set:** not answerable today; they
+  - [ ] **M5.1b The pass prerequisite.** [device: android] *Reshaped 2026-12-22 by the owner's
+    answer to open question 1 (alignment item AL-44); the id is kept.* How a social-app user
+    gets onto the relay for chat in this iteration: through an open chat listener that
+    admits anyone, with a byte budget, and not through the enforcing calling relay. Two
+    halves. The server half is croft-stack's: a separate open listener or instance (never a
+    lowered admission on `relay.croft.ing:8443`, which stays `enforce`), built and proven on
+    staging under croft-stack's own plan, and stood up as its own deploy step that the
+    owner authorizes. This plan files the ask in croft-stack `TODO.md` in M5.1a's pull
+    request and waits on it; it writes no relay code and deploys nothing. The client half
+    is this part: the social app attaches to that listener by the address the setting
+    carries, presenting whatever the stub asks for, which D2 reads (nothing, or a pass
+    minted without proof). Authentication for chat is a follow-on, filed as a row in croft
+    `TODO.md` in the same pull request and not built here; until it lands the profile row
+    says admission for chat is open (M5.3). Cases as reshaped, each through the FFI-facing
+    entry point against a fake listener that keeps a list of every request it received:
+    (a) setting off: nothing is sent to any relay or admit, after start, after a send and
+    after a restart; (b) setting on: the endpoint attaches to the listener the setting
+    names, and the list of hosts contacted, as a set, does not contain the calling relay's
+    address; (c) the listener refuses or is unreachable: its words on the surface, no
+    attach, a bounded number of attempts in a fixed span with the count asserted, and the
+    base case still passes; (d) the byte budget spent in the middle of a chat: the surface
+    says in words that the relay has stopped carrying (a relay "**MUST** degrade *visibly*
+    under stress and never silently", P2:702), every message not yet acknowledged still
+    reads as held and is retried when a path returns, and none is shown as sent; (e) only
+    if the stub mints a pass with a lifetime: case (4) below, unchanged. Cases (2), (3)
+    and (5) below are written for the enforcing admit and its eight refusals; they are
+    kept for the authentication follow-on and are not built in this iteration, except
+    that (5)'s bounded-attempts rule is case (c). A stub client that always reports
+    "attached" fails (c) and (d); one that attaches to the calling relay fails (b).
+    The text below is the part as written before the decision.
+    **Call chain / Wiring test / Write-set:** not answerable today; they
     depend on open question 1 and D2. If the answer is a new proof kind, the server half is
     croft-stack's work and this part shrinks to the client half. Whatever the answer, the
     write-set includes the enforcement-matrix rows for the refusals this part adds (no proof,
@@ -524,7 +617,13 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     request (the planning rule today is `camp_plan`, `ffi/src/rules.rs:163`); (5) the admit
     unreachable: `Unavailable` in words and a bounded number of requests in a fixed span, the
     count asserted (the calling app's own defect of this shape was ten refusals in ten
-    seconds). A stub that always returns a pass fails (1), (3), (4) and (5). **Logging:**
+    seconds). A stub that always returns a pass fails (1), (3), (4) and (5). Cases (4) and (5)
+    are two uses of this device's own clock, and the settled clock rule allows them only as
+    declared ones: the pass's end counted on the client's clock from the wire's lifetime, and
+    the span over which admit retries are bounded. The minted pass is a reachability lease
+    (owner, 2026-12-22): admit mints it, the relay checks it, and the phone only counts the
+    lifetime on its own clock; it decides whether this endpoint is heard on the relay and is
+    never evidence of standing in a Group. M5.3 hands both rows to the profile. **Logging:**
     `info` when a pass is asked for and when one is held (endpoint short id, proof kind, the
     time it ends); `warn` with the refusal name; never the proof or the pass. **Depends on:** D2; open question 1;
     M3.1; delivery-engine D10 and identity-and-pairing D7 for where the matrix rows go.
@@ -532,14 +631,23 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     still need none. The atproto proof is more than a sign-in: it publishes the social
     endpoint id under the person's account, where today a peer is learned only from a carried
     pairing code (V15); that is a privacy cost the owner weighs in open question 1, not one
-    this part accepts on its own. A pass for a non-member carries 256 KiB (V16): a chat that
+    this part accepts on its own. A pass for an endpoint that is not sponsored carries 256 KiB
+    (V16): a chat that
     stays relayed stops there, so this part's screen wording cannot promise carriage.
-    **Done when:** behavioural: the social app, with the relay setting on, holds a pass the
+    **Done when:** (as reshaped) behavioural: the social app, with the relay setting on, attaches
+    to the open chat listener and never to the calling relay, and with the setting off
+    contacts nothing; a refusal, an unreachable listener and a spent budget are each shown in
+    words and each has its matrix row; the follow-on row for authentication is in `TODO.md`;
+    verification: cases (a) to (d) under the titles D2 gives them, each seen to fail first,
+    and the matrix walker for the new rows, seen red once with one row's pin removed. As
+    written before the decision: behavioural: the social app, with the relay setting on, holds a pass the
     production relay admits, and with the setting off asks for nothing; each refusal the admit
     can return is shown in words and has its matrix row; verification: named after D2, and it
     includes the matrix walker for the new rows, seen red once with one row's pin removed.
-    **Validation:** broad, with the external-write tier (Delivery shape, External writes 1
-    and 2). Staging first, for what staging can show (the transport attaching
+    **Validation:** broad, with the external-write tier (Delivery shape, External writes 3;
+    1 and 2 are not used in this iteration). The open listener on staging first, then the
+    deployed one, once the owner has authorized that deploy and it has been read back. As
+    written before the decision: Staging first, for what staging can show (the transport attaching
     under enforce, and the refusal words); then production, where alone the production proof is
     seen accepted, with the admit's journal line read back (Delivery shape, Production).
   - [ ] **M5.1c The transport change.** **Call chain:** `ffi/src/link.rs:108`
@@ -556,7 +664,9 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     seen to fail before the construction exists: (1) started without the option: the signal
     says no relay was asked for, read at once and again after the patience the on half uses,
     so a late attach cannot slip past; (2) started with the option and the relay D1 item (5)
-    names: the signal says attached, and names that relay; (3) started with the option and a
+    names: the signal says attached, and names that relay; the case is run twice, with two
+    different loopback relay addresses handed in as the option's value, and each run's signal
+    names its own, so a relay fixed in code fails it (D1 item 1); (3) started with the option and a
     relay that refuses (the probe-only listener of V25): the signal says asked and not
     attached, with the reason, the start does not fail, and the transport still pairs over a
     direct address; (4) started with the option and an address that is not a relay address:
@@ -645,7 +755,12 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     their words: direct, through the relay, no path; (5) on, restart, relay gone meanwhile:
     after restart the surface reads the signal again and says not admitted; (6) off: the
     signal returns to none asked within a stated wait, and the fake admit of M5.1b receives
-    nothing after it. **Logging:** `info` when the setting changes and when the path kind to
+    nothing after it; (7) the words are about the fabric and never about a Group: the set of
+    strings the surface can produce for the relay's state and for a peer's path contains no
+    "member", "membership" or "joined", asserted over every state of (2) to (5). "Admitted"
+    on this surface means fabric admission, the relay letting this endpoint attach (true-up
+    decision 16, TU:97); a relay pass says nothing about whether anyone is in a Group, and
+    "a helper accelerates, it never adjudicates" (P2:2191). **Logging:** `info` when the setting changes and when the path kind to
     a peer changes (peer short id, the kind).
     **Depends on:** M5.1b, M5.1c, M5.1g; D3; social-app A5b-i (the relay part) follows this part's
     wiring and both are done before M5.1e's phone run. **Risks:** a stored "relay on"
@@ -693,7 +808,7 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     **Depends on:** M5.1d; social-app A5b-i; the test-rig plan's MH.6a, MH.4a and MH.4b; D7. **Risks:** the
     variant replaces a helpers-off scenario instead of joining it; a relayed pass hides a broken
     direct path; a T2 variant with the direct path blocked sends every byte through the relay,
-    so a run against a relay that budgets a non-member (V16) stops at 256 KiB, and the relay
+    so a run against a relay that budgets an endpoint it does not sponsor (V16) stops at 256 KiB, and the relay
     D7 names for T2 has to be one that does not, or the variant keeps under it and says so.
     **Done when:** behavioural: the two variants, the mixed variant and the on-then-off rung
     pass, the `helpers-off` job is green on the same commit, and that job has been seen red on
@@ -707,10 +822,11 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     M5.1f does and the two are run in one borrowing. *Evidence:* the T2 half is tagged with
     its stand-ins (peers on one host, the relay D7 names); the phone half is
     `Verified (rung A, two phones)` with the relay named as ours and real, not a stand-in.
-  - [ ] **M5.1f The cellular leg with our relay as a meeting point only (plan decision 20).** [device: android=pixel]
+  - [ ] **M5.1f The cellular leg with our relay on (plan decision 20; its "meeting point only" is superseded by the owner's decision of 2026-12-22: the relay is fallback carriage).** [device: android=pixel]
     Moved here from the delivery-engine plan's M4.4, where it was leg 2. A measurement, not a
     feature; it adds no code. *Probe:* Pixel on LTE, Samsung on Wi-Fi, the relay setting of
-    M5.1d on, on both phones: our relay as a meeting point only, messages direct. n0's discovery
+    M5.1d on, on both phones: our relay helps the two phones find a path, messages go direct
+    when a direct path forms and through the relay when one does not. n0's discovery
     service is not tested.
     *Success:* the measurement is recorded with carrier and date: whether the two phones found
     a path, and whether the messages then went direct or stayed on the relay (read from the
@@ -730,19 +846,21 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     (1) not admitted (the admit's journal shows a refusal, or no attach line): the leg was not
     run; it is recorded as "not run, refused" with the refusal word, never as "no path", and
     M5.1b is reopened.
-    (2) admitted, no path: recorded as measured; the relay's profile row says a meeting point
-    did not give a path on this carrier.
+    (2) admitted, no path: recorded as measured; the relay's profile row says the relay gave
+    no path on this carrier. With the relay as fallback carriage this result is a defect to
+    look into, not an expected outcome, and it reopens M5.1c and M5.1g.
     (3) admitted, path became direct: recorded as measured, with how long it took; the profile
-    row says meeting point only.
-    (4) admitted, stayed relayed: recorded as measured, with the byte count sent. This is not
-    "meeting point only", and the profile row may not say it is. For a non-member the relay
-    drops at 256 KiB (V16); whether the run reached that, and what the screen said when it did,
+    row says the relay was used to find the path and carried nothing after.
+    (4) admitted, stayed relayed: recorded as measured, with the byte count sent. This is the
+    fallback carriage doing what the spec describes (P2:702), and the profile row says the
+    chat was carried by the relay on this carrier. For an endpoint that is not
+    sponsored the relay drops at 256 KiB (V16); whether the run reached that, and what the screen said when it did,
     is recorded.
     (5) mixed (some messages direct, some relayed): recorded per message, as (3) and (4).
     None of the five blocks `croft-social-v0.4.0` by itself: the release carries the setting
-    with a row that says what was measured. Result (4) or (5) is put to the owner with open
-    question 1 before M5.3 writes the row, because what a relayed chat is allowed to cost is
-    part of that question.
+    with a row that says what was measured. Result (4) or (5) in which the listener's byte budget was reached is put to the owner
+    before M5.3 writes the row, because what a relayed chat is allowed to cost is the one
+    part of open question 1 the stub leaves open.
     **Call chain:** none new; the run drives the path M5.1b to M5.1d built, through the app.
     **Wiring test:** none (a measurement; Discovery Exemption). The check that the result is
     connected is that M5.3's profile row for the relay cites this runbook entry by date.
@@ -766,46 +884,180 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
 - [ ] **M5.2 Meer as a declared option.** *Probe:* CISS `queue` kind with owner-declared retention
   (MUST) and manifest release (MAY); the selector offers to the meer when declared; dial-home
   pull; missed-mail service level declared and shown. A meer necessarily holds sealed bytes and
-  inherits their limits (the contrast with plan decision 15, which keeps sealed bytes out of the
-  phone's own queue; a meer is not a member, so sealed bytes are all it can hold); the spec states them. Status on the author's screen
+  inherits their limits (a meer is not a member, so sealed bytes are all it can hold); the spec states them.
+  What it holds is the same one envelope the author's phone holds. The rule is the owner's
+  of 2026-12-22, "seal late then never again" (alignment item AL-5), which supersedes the
+  "re-sealed push" reading of plan decision 15: a message stays an unsealed signed record
+  only until the first moment it goes out to anyone; it is sealed then, at the sender's
+  current epoch, and that one envelope is what is held, retried, pushed directly and
+  offered to a meer from then on, never sealed again. So the spec's rules hold as written:
+  the envelope is "wrapped **once, at origin**" (P2:676), "the meer stores byte-identical
+  sealed messages, never re-sealed copies" (P2:736), and the same message arriving by two
+  routes is "**deduplicated on its content hash**" (P2:758). If one peer received the
+  envelope and another did not, the same envelope is what is held for the other and what
+  the meer is offered. Status on the author's screen
   is `held by <helper>`, never delivered, and never past the helper's declared window (M5.2c).
   *Success:* B+8 at T2 and on the phones: one member
   uses the meer, others do not; a message held past the window is gone (storage checked) and
   the author's screen no longer says it is held; helpers-off gate green. *Gates:* M5.1; the items outside croft listed in the true-up
   (`:1240` croft-stack T-C-1; `:1241` CISS: custodial write, object DELETE with retention, the
   queue kind, the `GroupInfo` channel), each a gate, and the CISS plan's two open owner
-  questions. Two more gates Pass 2 found, neither in the true-up's rows: an identity the
+  questions. And one gate added by the owner's decision of 2026-12-22 ("3"; alignment items AL-42 and
+  AL-43): the outer seal is built first, as the named task M5.2-seal below, and passes before
+  a meer is switched on for any group; and this milestone offers the personal inbox only.
+  A queue per group is not offered in this iteration (its backlog row is filed in discovery
+  `alpha/ROADMAP_TODO.md` by the discovery side of this alignment pass), and no group is
+  chartered `carrier-visible`. Two more gates Pass 2 found, neither in the true-up's rows: an identity the
   meer's drain accepts, which the social app does not have (D4 item b; the second half of open
   question 1), and CISS's tested rule that a chain kind cannot offer erasure, which the
   erasable `queue` chain kind has to be reconciled with in CISS before "gone, storage checked"
-  can be true (V17, D4 item a). Split into four lettered parts:
+  can be true (V17, D4 item a). Split into four lettered parts, with M5.2-seal ahead of them:
+  - [ ] **M5.2-seal The outer seal, before any meer holds a group's mail.** Added 2026-12-22
+    by the owner's decision (AL-42); a gate of M5.2a. The id is new and renames nothing.
+    *Why.* MLS's own framing puts `group_id`, `epoch` and `content_type` beside the
+    ciphertext, so anything that stores a group's envelopes can sort them by conversation
+    and watch its keys roll (P2:672). The spec closes that with an outer seal and makes it
+    a MUST where it applies: "The sealing posture, adopted as an attribute-conditioned MUST
+    — no SHOULD on this surface" (P2:674); sealing is "ON for any confidentiality-regime
+    group whose scope includes non-member carriers" and "Default OFF where every carrier is
+    a member" (P2:678). A person's inbox on a meer holds that person's mail from their
+    groups, so the first meer switched on puts a non-member storage helper in those
+    groups' scope. Croft has no outer seal outside a spike ("no outer seal in
+    `core`/`ports`/`ffi`; exists only in the meer-queue spike", TU:1224).
+    **Goal:** every envelope a group's members hand to anything outside the group is
+    wrapped by the outer seal, under the spec's two wrapping rules, whenever that group's
+    scope includes a non-member storage helper; and not otherwise.
+    **Test first,** each case seen to fail before the seal exists, through the FFI-facing
+    entry point: (1) the mechanism: a sealed object does not parse as an MLS message and
+    the group's id is not readable from it without the group's keys, while a member opens
+    it to the same message (P2:672); (2) the epoch rule: "an object is wrapped with the key
+    of the epoch whose **queue** carries it, so the commit that *closes* an epoch is
+    wrapped at the epoch it closes" (P2:676): a device three epochs behind walks forward
+    through sealed commits to the present, and the same walk with the rule reversed is
+    seen to stall, so the test can tell the two apart; (3) the wrap-once rule: "an object
+    is wrapped **once, at origin**, and the wrapped bytes are the identity every path
+    carries" (P2:676): the bytes handed to a direct push, to the relay and to the modelled
+    holder for one message are equal by content hash, across a retry and across a restart,
+    and the count of wrap calls for that message is one; this is the owner's seal-late
+    rule seen from the outside, and a client that wraps again per path fails it; (4) the
+    condition: with a meer declared by any member of a group, that group's envelopes are
+    sealed; in a group where every carrier is a member (no helper on), they are not, by
+    the spec's own condition (P2:678); nothing in the code or the profile lets a group be
+    marked `carrier-visible`; (5) a meer offer for a group whose envelopes are not sealed
+    is refused in words before any byte leaves, which is what makes this task a gate and
+    not a convention; (6) the all-helpers-off library still passes.
+    **Call chain / Wiring test / Write-set:** not nameable today. The seal sits where the
+    delivery engine seals and hands out an envelope, which the delivery-engine plan is
+    reshaping to the seal-late rule; D5 names the function, the files (three at most a
+    part; this task is split and logged if its honest write-set is larger) and the test
+    titles. The spike to read first is discovery `alpha/experiments/meer-queue/` (its S7
+    and S17, which the spec cites as the measurements); no code is copied from it without
+    re-earning its tests here.
+    **Logging:** `debug` per wrap (message short id, the epoch); `warn` on a refused
+    unsealed offer; never a key or a body.
+    **Depends on:** the delivery-engine plan's seal-late hold as landed (its M1.3 and
+    M1.14, reshaped under AL-5); D5; M5.1e. **Risks:** the epoch rule got backwards stalls
+    silently and looks like corruption (the spec's own warning, P2:676), which is why case
+    (2) runs the reversed rule too; a second wrap anywhere breaks the content-hash
+    deduplication; the seal does not hide everything, and the profile row says so ("the
+    queue name ... remains a per-epoch conversation selector", P2:682). Whether a relay
+    alone, with no meer, puts a group under the ON condition is not settled by this task:
+    a relay is a non-member carrier in the spec's words (P2:71) and sees no group framing
+    (P2:666), and the owner's decision names the storage helper; the question is handed to
+    the spec-proposals plan's M0.4, which words the sealing row.
+    **Done when:** behavioural: with a meer declared, nothing a holder stores can be sorted
+    by group from the bytes alone, and a returning member still opens all of it;
+    verification: cases (1) to (6) under the titles D5 gives them, under `make gate`; then
+    the mutation step on the source file that holds the wrap, where a survivor on the
+    choice of epoch is a gap, not an equivalent. **Validation:** broad, on the laptop and
+    in CI; no deployed service is written to.
   - [ ] **M5.2a The outside gates confirmed.** Produces a record and no code: D4's result
-    written into the Execution Log. **Depends on:** D4; open question 3; open question 1 (its
+    written into the Execution Log. **Depends on:** M5.2-seal, passed and on `main` (the
+    owner's gate of 2026-12-22: no meer is switched on for a group before the outer seal);
+    D4; open question 3; open question 1 (its
     meer half: what account a person presents to a meer). **Write-set:** this
-    plan file. **Done when:** every item in D4, its items (a) to (c) included, is present with
+    plan file. **Done when:** every item in D4, its items (a) to (d) included, is present with
     a test, or the task stops here. If it stops, M5.2b to M5.2d do not start, and whether
     `croft-social-v0.4.0` then ships with the relay alone is open question 10; this task does
     not decide it and records that the question was put. **Validation:** narrow.
   - [ ] **M5.2b The offer and the pull.** The selector offers a held message to the meer the
     recipient has declared, and a returning device pulls from its own meer. Whose declaration
     governs is the true-up's decision 27: the recipient's for a personal inbox (the CISS plan's
-    default is a queue per person), the group's governance value for a group queue. An author
+    default is a queue per person), the group's governance value for a group queue. Only the
+    first is built: this milestone offers the personal inbox, and a queue per group is not
+    offered in this iteration (owner, 2026-12-22, AL-43). That
+    decision fixes whose retention a meer honours (TU:108); it does not say which meer may be
+    offered to. The next rule is this plan's own choice for this iteration, not decision
+    27's, and the owner may override it: an author
     who has declared a meer and writes to someone who has not gets no meer offer for that
-    message. How the author's device learns of the recipient's declaration is D5's to find.
+    message, so a meer holds mail only for someone who declared it. The spec introduces the
+    meer from the sender's need ("Alice does not want to stay online holding his mail",
+    P2:728), so it does not rule out an author's meer holding for a recipient who has none;
+    that is not offered here because it needs two answers this plan does not have (how the
+    recipient's device learns where to pull from, and whose retention applies).
+    How the author's device learns of the recipient's declaration is D5's to find.
+    *What is offered, and for whom.* Only a durable message is offered: the application
+    classifies each payload and "the selector never guesses" (P2:846); the self-destruct
+    class opts "out of the meer" (P2:854), and session control is "real-time, never durable"
+    (true-up decision 24, TU:105). And only for a recipient who is a current member of the
+    Group the message belongs to: "Current membership only, exit is final" (P2:752).
+    In this iteration a meer is offered held messages and nothing else. Missed key-update
+    commits and group decisions are not offered to it: a returning device gets those from
+    its peers, by the delivery-engine plan's catch-up path (its M1.11d for commits, and the
+    governance catch-up that plan carries from alignment item AL-12). The spec's return path
+    through a meer carries both ("drain missed governance commits and retained dataplane
+    backlog", P2:952; the "`(G, D)` cursor", P2:1186), so peer-served catch-up is a limit of
+    this iteration, written on the meer's profile row by M5.3; case (7) below is its test.
     **Test first:** at T2 against a modelled holder the rig runs on the laptop, which refuses
     what the real meer refuses as D4 reads it (a custodial write is refused 403 today, V9)
     and erases at its window; no deployed meer is written to in this part. The cases, each
     seen to fail before the offer exists: (1) recipient declared, recipient absent: the meer
-    takes it and returns the accept receipt; (2) recipient not declared, author declared: no
-    offer is made, read from the holder's request list being empty; (3) a group queue: the
-    group's governance value governs, not either person's; (4) the meer refuses, and the
+    takes it and returns the accept receipt, and the bytes it took are the envelope the
+    author's device holds, compared by content hash (seal late, then never again); a second
+    offer of the same message after a restart sends the same bytes; (2) recipient not declared, author declared: no
+    offer is made, read from the holder's request list being empty; (3) NOT OFFERED in this iteration (owner, 2026-12-22, AL-43); the id is kept and the case
+    as written is not built or run: a group queue: the
+    group's governance value governs, not either person's. What is tested under this id
+    instead: a scenario or a setting that declares a queue for a group is refused in words
+    that say it is not offered, and no offer is made to it; (4) the meer refuses, and the
     meer is unreachable: the message stays in the author's own hold with the author's own
     status word, and delivery to a peer who is present is not delayed by a single tick (the
     queue does not wait); (5) the pull: a returning device gets its own messages and nobody
     else's, compared as sets; an empty queue; a pull after the window returns nothing and
-    the surface says so; (6) off after a message is held: no offer and no pull from then on.
-    A selector that offers to any declared meer fails (2) and (3); one that waits for the
-    receipt fails (4). **Logging:** `info` for an offer, an accept, a pull (message short
+    the surface says so; (6) off after a message is held: no offer and no pull from then on;
+    (7) a pulled message sealed at an epoch the returning device has not reached (the
+    recipient is behind, case A of the seal-late rule), the commits
+    between being with a peer and not with the meer: the message is kept and reads as waiting
+    on missed key updates; it is not dropped, not shown as failed and not counted as read;
+    and it opens, with nothing tapped, once the commits arrive from a peer and are replayed
+    in order (a reconnecting peer hands over missed commits before messages). The envelope
+    is never asked for again in another sealing. The other direction, an envelope from an
+    epoch the recipient has already moved past, is the delivery-engine plan's to build (a
+    declared kept-key window, then history reconciliation) and is not tested against a meer
+    here. A pull that
+    discards what it cannot yet open fails it;
+    (8) a move (D4 item d): the recipient changes the declared meer from holder A to holder B
+    while A holds one message. The next offer goes to B and nothing more to A, read from both
+    holders' request lists; the returning device pulls from both until A's declared window
+    has passed and gets both messages, compared as sets. A selector that keeps offering to A,
+    or a pull that forgets A, fails it (P2:462);
+    (9) the holder is not trusted. Against a modelled holder that returns the queue in a
+    different order, and one that returns a message with one byte changed and one attributed
+    to another author (the tamper fault the test-rig plan adds under alignment item AL-53; D7
+    confirms it exists, and reports to that plan if it does not): the reordered pull shows
+    the same lines in the same order as an honest pull; each altered message is refused in
+    words and never shown; the honest messages beside it still arrive, compared as sets. A
+    pull that shows whatever the holder returns fails it. And duplicates: a holder that returns one message
+    twice, and a message that arrives both by a direct push and from the meer, each show as
+    one line, recognised by the content hash of the identical sealed bytes (P2:758; the
+    owner's seal-late rule, AL-5, is what makes the two copies identical). A device that
+    shows two lines, or that sealed the meer's copy separately, fails it.
+    A selector that offers to any declared meer fails (2) and the refusal of (3); one that waits for the
+    receipt fails (4).
+    Case (9) is not the spec's conformance suite ("A conformant implementation **MUST** pass
+    the conformance vectors and must-reject cases", P2:1686) and is never reported as
+    running it; by AL-53 the fold vectors are run by a named task outside this plan and the
+    other categories are a backlog row. **Logging:** `info` for an offer, an accept, a pull (message short
     id, helper name, the window's end); `warn` for a refusal with the meer's refusal name;
     never message bytes.
     **Call chain / Wiring test /
@@ -815,14 +1067,17 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     and watches the `helpers-off` job go red, through a pushed PR on a throwaway branch, on a
     change that makes the queue wait on the meer. The meer learning group membership from
     what is presented at drain (the CISS plan authorizes on account identity, never MLS
-    identity). A meer turned off while it holds copies, or while other people's devices still
+    identity). That stops a credential adding a disclosure; it does not stop a holder
+    sorting envelopes by group from MLS's own framing, and the spec says it "**MUST NOT** be
+    presented as doing so" (P2:672). What closes that is the outer seal, M5.2-seal. A meer turned off while it holds copies, or while other people's devices still
     know of it: turning it off stops this device offering to it and pulling from it at once;
     copies it already holds stay until its declared window unless released, and whether "off"
     also releases them is open question 11. **Done when:** behavioural: with a meer declared
     by the recipient, a message to an absent member is taken by the meer and pulled on return;
     with none declared the path is unchanged; with the meer turned off again, nothing is
     offered or pulled and the screen says what is still held and until when; the `helpers-off`
-    job has been seen red on a queue made to wait; verification: named by D5, plus the two
+    job has been seen red on a queue made to wait; cases (7), (8) and (9) pass under the titles
+    D5 gives them, each seen to fail first; verification: named by D5, plus the two
     pushed-PR run URLs in the Execution Log (External writes 5); then the mutation step on
     the selector's source file D5 names. **Validation:** broad, on the laptop and in CI; the
     deployed meer is M5.2d's.
@@ -846,6 +1101,14 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     may not, a meer that accepts and then drops, or goes down, is not visible to the author
     before the window; the plan says so and does not hide it, and what the screen should
     claim in that stretch is the second half of open question 9.
+    The rule under both halves is fixed and is not asked (alignment item AL-16): the words
+    start and end only on events this device observed, which are the meer's accept receipt
+    arriving, the recipient's acknowledgement arriving, and the declared window counted on
+    this device's own clock from the receipt's arrival. No word comes from the helper's
+    account of the past: "Any belief about another node's state is **comparative** ... or
+    **asserted** ... never canonical" (P1:233-237), and a meer "cannot honestly state
+    historical status" (TU:108, call 4); what is knowable is that the hold duration is
+    "*declared and readable*" (call 3). Only the wording is the owner's (M0.1).
     **Test first:** the status is a small state machine over an injected clock (the core
     reads no clock), and its edges are named before it is written. With W the instant the
     declared window closes: (1) the offer sent and no receipt: not `held by`; (2) the receipt
@@ -857,15 +1120,24 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     that rule gives; (6) restart between receipt and W, and restart after W with the app
     closed across it: the status on reopening is computed from the stored receipt and the
     clock now, never from the status last shown; (7) no moment at which the word is
-    "delivered" without an acknowledgement, asserted over every step of (1) to (6). The
+    "delivered" without an acknowledgement, asserted over every step of (1) to (6). (8) only what this device saw: between (2) and W the modelled holder drops
+    the message, and in a second run goes down, with no event reaching the author's device;
+    the status is the same as in the run where it did neither, and the status rule takes the
+    stored receipt, the acknowledgement and the injected clock and no state of the holder;
+    (9) W's start: W is the receipt's arrival on this device, by the injected clock, plus the
+    declared window; a receipt that carries a time of its own, earlier or later, gives the
+    same W. A rule that starts the window from a time the receipt carries fails it. The
     expected words come from M0.1 as landed and open question 9's answer, not from the code.
-    From which instant W is counted is the true-up's item 39 (D5). **Logging:** `info` on
+    From which instant W is counted was the true-up's item 39 and is settled (owner,
+    2026-12-22; D5): on the author's own clock, from the receipt's arrival. It is one of the
+    few declared uses of a device's own clock the settled rule allows, it can change only
+    what the author's own screen says, and M5.3 hands its row to the profile. **Logging:** `info` on
     each status change (message short id, from, to, the reason: receipt, acknowledgement or
     window).
     **Call chain / Wiring
-    test / Write-set:** D3 and D5. **Depends on:** M5.2b, M0.1's vocabulary as landed; the
-    spec-proposals plan's M0.2 (item 39, whose clock); open
-    question 9; D4 item c; social-app A5b-ii follows.
+    test / Write-set:** D3 and D5. **Depends on:** M5.2b, M0.1's vocabulary as landed; open
+    question 9; D4 item c; social-app A5b-ii follows. The spec-proposals plan's M0.2 is no
+    longer a dependency: the clock rule it writes into the true-up was settled on 2026-12-22.
     **Risks:** helper custody rendered as delivery; custody rendered after the helper has
     erased, which is a stored fact shown as a live one (croft `CLAUDE.md`, the claiming rule).
     **Done when:** behavioural: the author sees
@@ -889,7 +1161,8 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     first: a scenario naming a holder is refused today and must then run, and the holder
     erases at its window by the rig's clock. **Test first:** B+8 written at T2 and seen to
     fail before the actor exists; it asserts, as sets, which members' messages the meer
-    held and which it never saw, that storage holds nothing of the message after the window
+    held and which it never saw, that every byte string the holder stored is sealed by the
+    outer seal (none parses as an MLS message; M5.2-seal), that storage holds nothing of the message after the window
     (read from the holder's storage, not from the client), and the author's status at that
     moment.
     **Call chain / Wiring test / Write-set:** D7. **Depends on:** M5.2c; D4; D7;
@@ -897,9 +1170,9 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
     from the client and not from storage; "gone" from storage with the author's screen still
     saying held; a window too long to wait for (the wake-model clock of
     the rig, and a short declared window on the phones). A short window is only allowed where
-    decision 27 allows it: a group queue's window is at least the group's liveness window, so
-    the phone run uses a personal inbox with a short declared window, or a group whose liveness
-    window is itself short, and says which. **Done when:** behavioural: as the
+    decision 27 allows it: a group queue's window is at least the group's liveness window, and
+    a group queue is not offered in this iteration (owner, 2026-12-22, AL-43), so
+    the phone run uses a personal inbox with a short declared window. **Done when:** behavioural: as the
     Success above, the author's screen after the window and the off-then-base-case rung
     included; verification: the rig command D7 names, the storage read-back, and the screen
     read at the same moment.
@@ -932,6 +1205,48 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
   evidence is the delivery-engine plan's M4.4, and the relay leg's is this plan's M5.1f.
   Three rows already speak for helpers (V20), so this task amends them as well as adding rows:
   D6 says which, and no helper fact is left stated twice with two values.
+  *Added by the spec alignment pass, 2026-12-22.* Five things the rows carry beside the three
+  fields above:
+  (a) A fourth field on every helper row, **what it can see** (AL-48). The relay's is read
+  from P2:111 ("It sees endpoint identifiers, timing, and size, never content"); the meer's
+  from P2:115 ("It sees ciphertext and delivery metadata, never content") and P2:2362 ("who
+  has mail waiting, roughly how much"). It is required, not optional: the meer's metadata
+  surface "**MUST** be surfaced, not hidden" (P2:1650), and the store-and-forward
+  observation point "**MUST** be stated as such wherever delivery robustness is described"
+  (P2:2362). The profile-reading check fails on a helper row whose field is missing or empty.
+  (b) The rows use the spec's own names (AL-57): the relay as the carriage helper, the meer
+  as D-meer, the no-helper floor as "D-self with P-none" (P2:842), and each row says which
+  of the spec's deployment modes it describes (the profile declares "Mode 1" for the whole
+  client today, V11, and running with no relay is the spec's Mode 2, P2:704). D6 reads how
+  the spec-proposals plan's M0.4 has worded the modes and the D-peer dial and follows it.
+  (c) Three declared uses of a device's own clock, handed to the profile's list of clock
+  uses that M0.4 carries (AL-4; the settled rule: "such uses MUST be few, declared on the
+  profile, and able to affect only whether and when a node is heard, never the authority or
+  validity of what it says"): the relay pass's end, counted on the client's clock from the
+  wire's lifetime (M5.1b case 4); the span over which admit retries are bounded (M5.1b
+  case 5); and the meer's window W, counted on the author's clock from the receipt's
+  arrival (M5.2c). Each row names what reads the clock and what it can change. The two pass rows are
+  written only if the chat stub issues a pass (D2 reads it; open question 1 as answered);
+  if it issues none they are recorded here as owed by the authentication follow-on, and the
+  Done-when's count is then one row, W. The pass's
+  row says it is a reachability lease and never evidence of standing in a Group (owner,
+  2026-12-22, AL-1); the call grant in the published record is the same kind of lease with
+  a row of its own, which is not this plan's to write.
+  (d) The limit M5.2b states: in this iteration a meer is offered messages only, and missed
+  commits and group decisions are peer-served (AL-12; P2:952).
+  (e) If a discovery row is written at all (open question 4), its form is the true-up's
+  decision 15: the five mechanisms of §6.9.2, "each marked realized / not realized by the
+  reference" (TU:96).
+  (f) By the owner's decisions of 2026-12-22. The relay's row says it is fallback carriage
+  for chat (P2:702; T3, P2:1856), that admission for chat is open for now, through a
+  separate listener with a byte budget whose figure is given, and that authentication is
+  not yet built; it says what M5.1f measured on one carrier. The sealing row reads ON
+  where a group's scope includes a non-member storage helper and OFF, by the spec's own
+  condition, where every carrier is a member (P2:678), with M5.2-seal named as what
+  realizes it; no group is chartered `carrier-visible`, and no row offers that. The meer's
+  row says personal inbox only, and a row for the queue per group reads "not offered" in
+  the form D6 fixes, citing its backlog row. The check's set of helpers follows: a queue
+  per group is a row that says not offered, never a helper the app offers.
   **Test first:** the check is written before the rows. It is red at the start for the
   right reason (helpers the app offers with no row), green when the rows are in, and red
   again with one row removed; it compares two sets and fails in both directions (a helper
@@ -947,7 +1262,10 @@ when M4.7 has shipped, and it may change the tasks below; a change is logged in 
   **Risks:** a row for a helper nothing offers; a check that compares the profile with a list
   written for the check and not with what the app offers. **Done when:** behavioural: a reader
   finds, per helper, what it gives, when it is needed and the floor without it; verification:
-  the profile-reading check green on the PR after it was seen red with a row removed, and
+  the profile-reading check green on the PR after it was seen red with a row removed and
+  again with one row's "what it can see" field emptied; `grep -c` over the profile for each
+  of the three clock rows of (c) by its name prints 1 or more, with the names written in the
+  Execution Log entry; and
   discovery's gate green on the same PR. **Validation:** narrow.
 - [ ] **M5.5 Push as a wake hint, measured (moved from the experiment set).** [device: android] *Probe:* only if
   the owner wants the number: high-priority FCM into a dozing phone; latency and downgrade rate.
@@ -1020,7 +1338,19 @@ once for each helper left on (M5.1e, M5.2b); the relay cellular leg recorded
 
 ## Open Questions
 
-1. **PHASE-GATED (M5.1b, and M5.2a for its meer half), owner.** How is a social-app user
+1. **ANSWERED 2026-12-22 for the relay (alignment item AL-44); still PHASE-GATED (M5.2a) for
+   its meer half, owner.** Put to the owner as whether our relay is a meeting point only or
+   the fallback that carries chat, the answer, verbatim: "I think it's 2 but we stub it for
+   now and allow any folks for chat and integrating the authN part comes after". Read as:
+   the relay carries chat when a direct path will not form (P2:702; T3, P2:1856); admission
+   for chat is a stub that lets anyone through, on a separate open listener or instance
+   with a byte budget, never a lowered admission on `relay.croft.ing:8443`, which stays
+   `enforce`; standing that listener up is its own owner-authorized deploy step in
+   croft-stack; and authentication for chat is later work, a follow-on row (M5.1b). Left
+   open inside it: the listener's byte budget, which is croft-stack's figure, put to the
+   owner at that deploy step; and, for the follow-on, which of the proofs below chat then
+   uses. Still open as asked: the meer half (what account a person presents to a meer's
+   drain). The question as it stood, kept for the follow-on: How is a social-app user
    admitted by our enforcing relay: by signing in with an atproto account as the calling app
    does, by a new proof the admission service would have to learn (the persona root of M3.1),
    or not at all on our relay?
@@ -1034,26 +1364,40 @@ once for each helper left on (M5.1e, M5.2b); the relay cellular leg recorded
    unbound. That links a public account to a social device, where today a peer is learned
    only from a pairing code a person carries; the record belongs to connect's contract, and
    the account state to the session-state plan's `core/account-core`, accepted and not built.
-   (c) A person who is not a member is carried for 256 KiB and then dropped, a figure the
-   source calls a placeholder; so "prefer the relay for everything" is true only for a member
-   or under a different budget, and who counts as a member for chat, and what a relayed chat
-   may cost, are part of this question. The same question stands for the meer: its drain
+   (c) An endpoint that is not sponsored is carried for 256 KiB and then dropped, a figure the
+   source calls a placeholder; so "prefer the relay for everything" is true only for a
+   sponsored endpoint or under a different budget, and which endpoints the relay sponsors for
+   chat, and what a relayed chat may cost, are part of this question. Whatever the answer, it
+   is fabric admission and not Group admission (true-up decision 16, TU:97), and the relay's
+   sponsorship is never shown or used as standing in a Group: true-up decision 19 keeps the
+   two mechanisms apart with the rationale "never sell reachability as standing" (TU:100).
+   ("Member" in the relay's source, `is_member`, means sponsored on the fabric; V16.) The same question stands for the meer: its drain
    authorizes on a CISS account identity (the CISS plan, `:33-39`), and the social app has no
    account of any kind. What a persona root is
    and what it can sign is designed in the persona-identity plan (discovery
    `alpha/plans/2026-12-21-plan-identity-flows-from-the-persona.md`, tasks IF.1 to IF.8), which
    M3.1 is gated on; that plan asks nothing about relay admission, so this question stays here
    and stays open.
-2. **PHASE-GATED (M5.1a), owner.** Does the relay setting mean our relay only, or may a person
-   name a relay of their own? Rationale: the ADR has to state it, and it changes what "declared"
-   says on screen.
+2. **PHASE-GATED (M5.1a), owner. Narrowed 2026-12-22 by the spec alignment pass (AL-47).**
+   Does the first relay screen offer our relay only, or may a person name a relay of their
+   own on it? Rationale: the ADR has to state it, and it changes what "declared" says on
+   screen. The half that is not the owner's to choose is already answered by the spec: the
+   design may never hard-wire one relay. "never let a default calcify into a structural
+   assumption that forecloses the alternative" (P1:448-449); "any persona or group can re-home
+   elsewhere without permission" (P1:711); a relay is "redundant and revocable" (P2:704). So
+   D1 item (1) and M5.1a record the relay as a value in configuration, and M5.1c proves it
+   with two addresses, whichever way this question is answered. What stays open is only what
+   the first screen offers.
 3. **PHASE-GATED (M5.2a), owner.** The CISS meer plan's two unresolved questions (who mints the
    custodian grant; the meter retention bound) are the owner's and are asked in that plan.
    Rationale: M5.2 cannot start until they are answered there.
 4. **PHASE-GATED (M5.3), owner.** M5.3 names three helpers (relay, meer, discovery) and no task
    here builds a discovery helper. Is a discovery setting in scope for this milestone, or does
    its row say "not offered"? Rationale: a profile row for something nothing offers is a claim
-   without a run.
+   without a run. *Narrowed 2026-12-22 (spec alignment pass).* The form of the row is not
+   open: true-up decision 15 lists the five discovery mechanisms of §6.9.2, "each marked
+   realized / not realized by the reference" (TU:96), and M5.3 writes the row that way. What
+   stays the owner's is whether this milestone builds a discovery setting.
 5. **PHASE-GATED (M5.5), owner.** The go-ahead for the push measurement, already a gate in the
    task. Rationale: it adds a large-provider dependency, even for a probe.
 6. **ADVISORY.** The parent's open question 7 (push-to-wake and the principle) stays with the
@@ -1088,6 +1432,20 @@ once for each helper left on (M5.1e, M5.2b); the relay cellular leg recorded
    should the words say only what is known? Rationale: a status that outlives the thing it
    reports is the defect croft's claiming rule exists for, and the words a person sees are the
    owner's. Raised as a BLOCKER by Pass 2 (lens A).
+   *Narrowed 2026-12-22 (spec alignment pass, AL-16).* The rule is fixed by the spec and by
+   decision 27, and only the wording is asked. The words start and end on events this phone
+   observed (the helper's accept receipt, the recipient's acknowledgement, the declared
+   window counted on this phone's own clock), and no word comes from the helper's account
+   of the past: "Any belief about another node's state is **comparative** ... or
+   **asserted** ... never canonical" (P1:233-237); a meer "cannot honestly state historical
+   status" (TU:108, call 4); the hold duration is "*declared and readable*" (call 3). So (b)
+   is a choice of words inside that rule: they may say what this phone saw (the helper
+   accepted it, and it declares it keeps mail for so long) and may not say what the helper
+   holds now. From which instant the window runs is also no longer open: this phone's own
+   clock, from the receipt's arrival (the clock rule, settled 2026-12-22). The accept
+   receipt and an "is it still there" read are artifacts the spec does not have; if either
+   is built it is a spec-proposals entry first (D4 item c). The question stays BLOCKING for
+   M5.2c because the words are still the owner's.
 10. **PHASE-GATED (M5.2a), owner.** If the meer's outside pieces are not built when the relay
    work is finished, may `croft-social-v0.4.0` ship with the relay alone and the meer's
    profile row reading "not offered", or does the release wait for the meer? Rationale: as
@@ -1097,6 +1455,11 @@ once for each helper left on (M5.1e, M5.2b); the relay cellular leg recorded
    already holds released at once (the manifest release decision 27 allows as a MAY), or left
    until the declared window? Rationale: "removable" is this plan's promise for every helper;
    for the relay, off is immediate, and for a meer there is something left behind either way.
+   *Narrowed 2026-12-22 (alignment item AL-43).* The question is about a personal inbox
+   only. A queue per group is not offered in this iteration, and for one the answer is
+   already fixed: the retention it honours is "the Group's governance value", "never
+   shortened below what was declared" (TU:108, call 2), so one member turning their setting
+   off could not release a group's copies.
 12. **ANSWERED 2026-12-22, owner (was ADVISORY here; one family-wide question, put by the main
    session).** The question: croft `main` had no branch protection (V19), so no job in this
    plan could stop a merge by itself; should `main` get required checks, and if so which
@@ -1521,6 +1884,46 @@ Run by a fresh agent with no prior context, under the main session's final recon
 - Not applied, and why: the owner's answer 3 of 2026-12-22 ("let's assume any PR we put up is the for the purpose of being merged") is read by the ledger as "merge once its checks are green without asking", while the workspace's committed coordination rule still says ask; Next pass keeps "merge only on the owner's word" because the brief for this entry did not list that change and the rule file is the owner's to change.
 - Still owed by other plans, unchanged: the delivery-engine plan's M4.4 write-set says "the runbook" without the file name; the social-app plan's A5b-i still says M5.1e's Depends-on "does not name A5b today".
 
+### Spec alignment pass — 2026-12-22
+Run by a fresh agent under the brief `grounding/align-apply/BRIEF.md`, from the de-duplicated list `ALIGNMENT-ITEMS.md` (worktree root); this file only, no git write, nothing built or run. Every spec line cited below was opened and read before it was written here. No task id changed and no task was added, merged or removed. Earlier Review Log entries are left as written: the Pass 3 entry still says the true-up's item 39 is "held open", which was true on 2026-12-21 and is not now.
+**Applied:**
+- AL-1: the minted relay pass is a reachability lease, with its own profile row, and never evidence of standing in a Group. M5.1b (after its Test first cases); M5.3 item (c).
+- AL-3: the clock rule is settled, so "held" and "gated on item 39" are replaced. W runs on the author's own clock from the receipt's arrival. D5 (success criteria and Ready), M5.2c (Test first case 9, the sentence on W, Depends on, which drops the spec-proposals plan's M0.2), open question 9, Next pass.
+- AL-4: three uses of a device's own clock are declared and handed to the profile's list: the pass's end, the admit retry span, and W. M5.1b; M5.2c; M5.3 item (c) and its Done-when.
+- AL-12: a meer is offered messages only in this iteration, and commit and governance catch-up stays peer-served, stated as a limit against P2:952 and P2:1186, with one test. M5.2b (the paragraph "What is offered, and for whom", case 7); M5.3 item (d).
+- AL-16: the status words rest only on what this phone saw; the accept receipt and the "is it still there" read are new artifacts that go through spec-proposals if built. D4 item (c), M5.2c (the rule, case 8), open question 9 (narrowed to wording; still BLOCKING for M5.2c).
+- AL-45, option (a): the rule "no meer offer when only the author has declared one" is kept and labelled as this plan's own choice, not decision 27's. M5.2b; D5.
+- AL-46: "member" and "non-member" for the relay became "sponsored endpoint" and "an endpoint that is not sponsored"; being let onto the relay is called fabric admission; question 1(c) cites TU:100. V16, Delivery shape (External writes 3), Grounding, D2, M5.1b, M5.1d (case 7), M5.1e, M5.1f, open question 1.
+- AL-47: the relay is a value in configuration, never a constant in code. D1 item (1), M5.1a (Done when), M5.1c (case 2, run with two addresses), open question 2 (narrowed to what the first screen offers).
+- AL-48: every helper row gains a fourth field, what the helper can see, and the profile-reading check fails without it. M5.3 item (a) and its Done-when.
+- AL-49: moving to a different meer is asked and tested. D4 item (d), M5.2a (items a to d), M5.2b (case 8).
+- AL-53: a pull against a holder that reorders and tampers is a test case, said plainly not to be the spec's conformance suite. M5.2b (case 9), with the duplicate half written to the seal-late rule (AL-5, below).
+- AL-57: the rows use the spec's names (D-meer, "D-self with P-none", the deployment modes). M5.3 item (b); the sealing and relay rows AL-57 lists are M5.3 item (f).
+- Minor 5: the header no longer says the parent awaits acceptance. Status, Waits on, Next pass.
+- Minor 9: which payloads go to a meer and for whom, cited to P2:846, P2:854, TU:105 and P2:752. M5.2b.
+- Minor 10: the form of a discovery row is fixed by true-up decision 15 (TU:96). Open question 4 (narrowed); M5.3 item (e).
+- Minor 11: with AL-16. D4 item (c); open question 9.
+**Applied from the addendum (`grounding/align-apply/ADDENDUM.md`; the owner decided these the same day, while this pass was running, so the brief's "what not to apply" list no longer holds):**
+- AL-5, "seal late then never again": the passage that set a meer's sealed bytes against a phone queue of unsealed records is rewritten to one envelope, sealed once when the message first goes out and byte-identical on every path (P2:676, P2:736, P2:758). M5.2 (Probe), M5.2b (case 1, the duplicate half of case 9, case 7 named as the recipient-behind case), M5.2-seal (case 3).
+- AL-44, owner: "I think it's 2 but we stub it for now and allow any folks for chat and integrating the authN part comes after". The relay is fallback carriage for chat; chat is admitted by an open stub on a separate listener with a byte budget; `relay.croft.ing:8443` stays `enforce`; standing the listener up is croft-stack's own owner-authorized deploy step; authentication is a follow-on row. Header (Waits on), Delivery shape (Production, External writes 1 to 3, Device runs), Grounding, M5.1 (intro and Gates), M5.1b (reshaped, id kept, the earlier text kept below the new), D2, M5.1f (title, Probe, results 2 to 4), M5.3 item (f), open question 1 (ANSWERED for the relay), Next pass.
+- AL-42 and AL-43, owner: "3". The outer seal is the new task M5.2-seal, a gate of M5.2a; M5.2 is the personal inbox only; the group-queue case, M5.2b case (3), is marked not offered with its id kept and a refusal tested in its place; no group is chartered `carrier-visible`. M5.2 (Gates and the split line), M5.2-seal (new), M5.2a (Depends on), M5.2b, D5, M5.2d (the window and one assertion), M5.3 item (f), open question 11 (narrowed to the personal inbox), Delivery shape (Test first, Mutation step), Concurrency Map, Next pass.
+- AL-32, "root key is the identity, DID is an address": nothing in this plan asks which is which; no edit.
+**Awaiting the owner:** none of the alignment items that touch this plan.
+**Not this plan's to write, and owed elsewhere:**
+- The open chat listener and its deploy step: croft-stack. This plan files the ask in croft-stack `TODO.md` in M5.1a's pull request and waits.
+- The backlog row for a queue per group: discovery `alpha/ROADMAP_TODO.md`, id allocated by the discovery side of this pass. M5.3's "not offered" row cites it once it has an id.
+- The superseding rows for parent decisions 11, 15 and 20: the parent plan.
+- The kept-key window for an envelope older than the recipient's epoch, and commits handed over before messages on reconnect: the delivery-engine plan.
+**Two items on one passage, and how each was settled:**
+- AL-46 and AL-44, on the Grounding sentence and open question 1(c): the noun is now "sponsored endpoint", and "a meeting point, not a carriage" is replaced by the owner's fallback-carriage answer. The facts about the calling relay's proof kinds and its 256 KiB introduction budget are kept, as facts about calling.
+- AL-44 and M5.1b's existing cases: the eight-refusal and pass-lifetime cases describe the enforcing admit, which chat does not use in this iteration. They are kept under the part for the authentication follow-on and marked not built now, and five reshaped cases (a) to (e) stand in front of them. This is the one place a part's description was rewritten and not only added to.
+- AL-45 and AL-43, on whose declaration governs: the rule is labelled as this plan's own, and the group-queue clause beside it is marked not offered.
+- AL-12 and AL-5: case (7) of M5.2b is the recipient-behind case of the seal-late rule; the peer-served limit on commits stands.
+- AL-1 and AL-44: the relay pass is a reachability lease with a profile row, but chat mints no pass in this iteration unless the stub issues one, so M5.3's pass row and the two pass clock rows are written only if D2 finds the stub does; otherwise they are recorded as owed by the authentication follow-on.
+**Found while applying, for the owner or another plan:**
+- Whether a relay alone, with no meer, puts a group under the sealing ON condition. The spec's words are "non-member carriers" (P2:678), a relay is one (P2:71) and sees no group framing (P2:666); the owner's decision names the storage helper. Handed to the spec-proposals plan's M0.4; M5.2-seal does not decide it.
+- "Sponsored endpoint" was the list's word for the relay's `is_member`. In the source every admitted endpoint has a sponsorship, unlimited or the introduction budget (V16), so the plan defines the word in V16 as the unlimited kind.
+
 ## Execution Log
 
 (empty)
@@ -1551,34 +1954,42 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
   and P1-6 (the relay cellular leg is M5.1f); the true-up's owner decision 27 (erasure at the
   window is a MUST; presence is binary), settled and not reopened; the CISS decision of
   2026-08-07; helper status is `held by <helper>`, never delivered; every helper is off by
-  default and removable.
+  default and removable. And the owner's decisions of 2026-12-22: the relay is fallback
+  carriage for chat, admitted for now by an open stub on a separate listener while
+  `relay.croft.ing:8443` stays `enforce`; seal late, then never again; the outer seal
+  before any meer; personal inboxes only, no queue per group, no `carrier-visible` group;
+  the clock rule as settled.
 - **Before the first task starts, all of these:**
   1. The parent plan is ACCEPTED (owner, ledger P1-1, "12": nothing of this plan starts
-     before it, the discovery tasks included).
+     before it, the discovery tasks included). Met: the parent was ACCEPTED on 2026-12-22.
   2. `croft-social-v0.3.0` has shipped (M4.7), and the test-rig plan's MH.3a, MH.4a, MH.4b,
      MH.6a and MH.8b are on `main`.
   3. Open question 9 is walked with the owner (BLOCKING; it holds M5.2c and what follows,
      and the plan is not "ready" while it is open). M5.1 may be started with 9 still open
      only if the owner says so.
-  4. Open question 2 is answered before M5.1a; open question 1 before M5.1b.
+  4. Open question 2 is answered before M5.1a. Open question 1 is answered for the relay
+     (2026-12-22); its meer half is answered before M5.2a.
 - **Order of the first tasks:** the opening commit (`FEATURE.md`) → D1 and D2 (reading; D2's
   staging read needs the host) → their results into Verified Assumptions and the Review Log
   → M5.1a, the ADR, alone in its pull request with the `TODO.md` rows, accepted by the owner
   → M5.1c: the three-state tests, each seen to fail, then the construction, the red run of
   the off half, `make gate` named in the output, the mutation step → M5.1g the same way → D3
-  and D7 → M5.1b (if open question 1 is answered) → M5.1d → A5b-i (the social-app plan) →
+  and D7 → M5.1b (when the open chat listener exists) → M5.1d → A5b-i (the social-app plan) →
   M5.1e → M5.1f. Phase 0's results are a decision point: if D1, D2, D3 or D7 changes a
   task's shape or adds a lettered part, the owner reviews before the build goes on, and a
   part that was added gets the gap-analysis step and Pass 3 on itself.
 - **Not executable yet, and what unblocks each:**
-  - M5.1b: open question 1 and D2. Its call chain, wiring-test name and write-set are not
-    written; its cases are.
+  - M5.1b: D2, and the open chat listener in croft-stack, built and stood up as its own
+    owner-authorized deploy step (open question 1, answered 2026-12-22 for the relay). Its
+    call chain, wiring-test name and write-set are not written; its cases are.
   - M5.1d, M5.1e: D3 and D7; each is likely to split (the path signal; the relay actor and
     the relay-on peer of V26). Open question 13 (is `helpers-off` a required check) before
     M5.1e.
   - M5.2a to M5.2d: D4 finding every outside piece built (today none is, V8, V9, V17), open
-    questions 1 (the meer's account), 3, 9 and 11, and the true-up's item 39 for the window's
-    start. If M5.2a stops, open question 10 is put to the owner.
+    questions 1 (the meer's account), 3, 9 and 11. The window's start no longer waits on the
+    true-up's item 39: it was settled on 2026-12-22, and W runs on the author's own clock from
+    the receipt's arrival (M5.2c). M5.2a also waits on M5.2-seal (the outer seal), which
+    waits on the delivery-engine plan's seal-late hold and on D5. If M5.2a stops, open question 10 is put to the owner.
   - M5.3: D6, D7, open question 4, the spec-proposals plan's open question 12, M5.1f.
   - M5.5: open question 5 (the owner's go-ahead).
 - **Open items carried to other plans:** the spec-proposals plan's M0.1 gains whatever word

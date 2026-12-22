@@ -55,7 +55,7 @@ independent implementations of the calling contract's matcher (connect `docs/con
 
 | Where | Language | Role | How it learns "mutual" |
 |---|---|---|---|
-| croft-stack `croft-relay-admit/src/caps.rs` + `mint.rs:428–443` | Rust | **the authority** — mints or refuses | `resolver.mutuals()` → AppView `getRelationships` |
+| croft-stack `croft-relay-admit/src/caps.rs` + `mint.rs:428–443` | Rust | **the admit helper**, running the callee's own grant: mints or refuses a pass to be heard (a fabric helper; it decides nothing about any Group, TU:97, TU:100, P2:2191) | `resolver.mutuals()` → AppView `getRelationships` |
 | croft `android/app/.../caps/Callability.kt` (`areMutuals`, l.86–95) | Kotlin | courtesy pre-check (greys the button, says why) | AppView `getRelationships` |
 | connect `web/resolver.js` | JS | the reference engine; the invite page | AppView `getRelationships` |
 
@@ -750,6 +750,20 @@ answer requires joins the write-set of C2a (splitting it if that passes three fi
     `burnOnSuccess` holds at 0 and fails at 1; an unknown rule fails; an empty rule list
     holds.
   Dates in rows are built from the row's own `now`, never written as calendar dates.
+  Recorded against this parked task at the spec alignment pass, 2026-12-22 (alignment items
+  AL-1 and AL-4; the owner's answer to AL-1 that day: "I agree"). The comparison of
+  `expires.at` with `now` is allowed because the call grant is a reachability lease, not an
+  authority. The date in the published record is the issuer's assertion, read by the helper
+  acting for her; the `now` it is compared with is that helper's own clock. The same holds
+  for the pass admit mints and the relay checks, where the phone only counts `expiresIn` on
+  its own clock. Each is a declared clock use with its own row on the profile, handed to the
+  messaging-spec-proposals plan's M0.4, and each can affect only whether a call is heard,
+  "never the authority or validity of what it says" (the settled clock rule, true-up item
+  39). Neither the grant nor the pass is ever evidence of standing in a Group. A grant
+  otherwise ends when its issuer deletes or rotates it (TU:122). When this plan is revived,
+  C2a's Done-when gains: the row for the call grant's date exists in M0.4's list, and a
+  `grant_rows` case shows that an expired grant changes only the admit answer and no
+  folded fact.
 - **Logging:** none in the core. The refusal reason is a value the caller logs (C3a, C4b).
 - **Risks:** `call-core` gains its first dependency (today it has none) and must stay
   wasm32-clean; if P0.7 moves parsing and hashing in, it also gains `serde`, `sha2` and
@@ -1262,6 +1276,11 @@ things must exist first, and neither does (Verified Assumption 10): a stored mut
 mute that lapses on restart would be a call block that silently stops working; and a path
 from the social app, where a mute is set, to the calling app, which is a separate
 application with its own store. Both are stated in Open Question 7.
+Recorded at the spec alignment pass, 2026-12-22 (alignment item AL-40): when this part is
+written it is a check on the callee's own device and never an admit rule. A mute "changes
+no shared state" and "announces nothing", and "affects only what the muting persona
+renders, on its own device" (P2:1349), so admit refuses nothing because of it, the caller
+hears what any caller hears, and nothing outside the callee's device records the mute.
 
 ### C7 — Close-out
 
@@ -1281,6 +1300,13 @@ Owner-owned unless marked. Tags are proposed.
    be a previous callee's answer (Verified Assumption 6). When the lookup answers with no
    relationship entry, both say *not mutual*. Recommended: `Unknown` everywhere, rendered
    as words — but it is the owner's.
+   **Narrowed 2026-12-22 by the true-up (spec alignment, item AL-18).** Whether the client
+   must show `Unknown` is answered: "a client MUST NOT present an identity, reachability or
+   admission state it has not confirmed against a live signal" (true-up decision 31,
+   TU:112), and a view that is not current must surface as "behind" or "unverified", since
+   "Silence MUST NOT be rendered as currency" (P2:1180). So the callee card never keeps a
+   previous answer when the lookup fails; it says in words that the answer is not known.
+   What stays the owner's: what the `Unknown` row gives at admit (refuse, as today).
 2. **`expires.at` malformed** — **RESOLVED BY EVENTS (was PHASE-GATED, C2a); confirmed
    2026-12-21.** The question was "admit denies, the reference engine admits; which is the
    contract?" connect had already answered it before this plan was drafted: the contract
@@ -1296,8 +1322,27 @@ Owner-owned unless marked. Tags are proposed.
 3. **`SubjectId`** — **PHASE-GATED (C1a):** a fresh opaque newtype over a hashed DID, or reuse
    `PrincipalId`? The E120 binding (later plan) is what eventually relates the two; reusing
    now would pre-empt it. Recommended: a fresh newtype.
+   **Recorded 2026-12-22 (spec alignment, item AL-32; the owner's decision that day: "root
+   key is the identity, DID is an address").** True-up decision 13 stands: "DID = locator,
+   root = standing" (TU:94). The older sentence at P2:510, which calls the DID the
+   identity, is being corrected through the messaging-spec-proposals plan; its point that
+   identity and locator "are separate axes" stays. For this module that settles the first
+   half of the question: it uses its own `SubjectId` and never `PrincipalId`. `PrincipalId`
+   is a persona's identity (in this version, its root public key, the identity-and-pairing
+   plan's M3.1). A `SubjectId` over a hashed DID names an address, which is the right thing
+   for a rule about follows between atproto accounts, and it is labelled as an address in
+   the type's doc comment: two `SubjectId`s being equal says the same account, never the
+   same person, and an account that moves or a person with two accounts is not resolved in
+   this module. What relates an address to an identity is the mapping the persona-identity
+   plan designs (its task IF.5; E120). The tag is unchanged; what is left open is the type's
+   exact form (hashed or not), which is engineering for C1a.
 4. **A muted caller (C6c)** — **PHASE-GATED (C6c):** does the call fail, ring silently, or go
    unanswered with no signal? Each says something different to Alice.
+   **Narrowed 2026-12-22 by the spec (alignment item AL-40).** A mute "announces nothing"
+   and "affects only what the muting persona renders, on its own device" (P2:1349). So
+   "the call fails" is struck: a refusal would tell Alice. Admit refuses nothing, Alice
+   hears what any caller hears, and Bob's phone stays silent. What is left is only how
+   Bob's own phone records the missed call for him.
 5. **The lexicon questions from connect #10** — **PHASE-GATED (C2a):** connect #10 is merged;
    its seven questions are roadmap E161 and still open (`type` vs `$type`, datetime format,
    rkey kinds). They touch the same records; settle them before C2a freezes a parser.
@@ -1346,6 +1391,16 @@ Owner-owned unless marked. Tags are proposed.
    calling app has nothing to read. How a mute reaches the calling app (one app, a shared
    store, a record the person publishes, or calling keeping its own) is part of what the
    owner decides here; no option is chosen in this plan.
+   **Narrowed 2026-12-22 by the spec (alignment item AL-40).** "A record the person
+   publishes" is struck: a mute "changes no shared state" and "announces nothing"
+   (P2:1349), which this plan's own C6 already says ("never folded, never sent"). The
+   options left all keep the mute on the callee's device: one app, a shared local store, or
+   calling keeping its own. Where it is stored is the people plan's Open Question 4.
+   Recorded the same day (item AL-32, the owner: "root key is the identity, DID is an
+   address"): the gap this question starts from is exactly that one. The chat mute is keyed
+   by an identity (a persona's root key) and a call arrives from an address (a DID). An
+   address is never read as an identity; only a mapping relates them (TU:94; the
+   persona-identity plan's IF.5).
    C6c stays unwritable until both are answered.
 8. **Where the grant matcher lives, against ADR-0002** — **BLOCKING (before C2a; C2a, C2b,
    C3a, C3f and C4a cite it).** Found by Pass 2. C2 puts the calling contract's matcher in
@@ -1467,7 +1522,9 @@ that differs from letter order is three chances to disagree.
 ## Adjacent, explicitly OUT of scope
 
 E120's binding fact and contract v3 (the next consumers); radius beyond one hop (E146:
-a background walk with an "as of" stamp, not a slider stop); forage's ring (TS; Track A
+a background walk with an "as of" stamp, not a slider stop; when it is taken up, a second
+hop grants nothing by itself, because signals between people "MUST NOT be treated as
+automatically transitive or as an automatic grant", P1:172-173); forage's ring (TS; Track A
 question 1); R5–R8 of the one-stream plan; publishing `ing.croft.*` lexicons (#22).
 
 ## Documentation Impact
@@ -1895,6 +1952,46 @@ number here is from 2026-12-21. PHASE-GATED, with the task each gates: Open Ques
 (C2a, C4b); 3 (C1a, C6a); 5 (C2a); 4 and 7 (C6c); 10 (C4c); 11 (C3c). C5 is not startable
 until what is left of P0.6 is answered and its split is approved; C6b is not startable
 end to end until something can set a mute.
+
+### Spec alignment pass — 2026-12-22
+
+The plan is PARKED and stays PARKED; its Status line and every question's tag are unchanged.
+The items below from `ALIGNMENT-ITEMS.md` (the worktree root) are recorded against it, each
+as a dated note at the place it bears on, so that whoever revives the plan meets them. Every
+spec line cited was opened and the quoted words found there.
+
+- AL-1: C2a. The call grant and the minted relay pass are reachability leases; the grant's
+  date is the issuer's assertion, read by the helper acting for her; neither is ever
+  evidence of standing in a Group. Recorded under the `expires.at` rows.
+- AL-4: C2a. The grant's date and the pass's `expiresIn` are declared clock uses, each
+  with its own profile row, handed to the messaging-spec-proposals plan's M0.4. The
+  Done-when clause C2a gains on revival is written there.
+- AL-18: Open Question 1. That the client must show `Unknown` in words is answered
+  (TU:112, P2:1180); what the row gives at admit stays the owner's.
+- AL-32 (decided by the owner 2026-12-22: "root key is the identity, DID is an address";
+  true-up decision 13, TU:94, stands, and P2:510's wording is being corrected through the
+  messaging-spec-proposals plan): Open Question 3 says this module uses its own
+  `SubjectId`, never `PrincipalId`, and that a `SubjectId` over a DID names an address and
+  not a person; Open Question 7 names its gap as identity against address.
+- AL-40: Open Questions 4 and 7 and C6c. "The call fails" and "a record the person
+  publishes" are struck; C6c is a check on the callee's device, never an admit rule.
+- AL-46: the Problem Statement's table. Admit is "the admit helper, running the callee's
+  own grant", not "the authority".
+- Minor 22: the out-of-scope line on radius cites P1:172-173 (not automatically
+  transitive).
+- Minor 23: recorded, no text changed. The table row says this plan calls a mute that
+  lapses on restart "a standing rule" at `:240-247`. Re-read 2026-12-22: Verified
+  Assumption 10 there says the set "is not stored today" and "a mute does not survive a
+  restart", and the words "standing rule" are nowhere in this file (`grep -n -i standing`
+  gives five lines, none about mute). The point behind the row holds and is kept here for
+  the revival: until C6a and C6b store it, this mute is not a standing preference in the
+  sense of P2:1357, and no text should call it one.
+
+The owner's other decisions of 2026-12-22 (AL-5, seal late and never again; AL-42 and AL-43,
+personal inboxes only and the outer seal first; AL-44, the relay as fallback carriage for
+chat behind a stub admission) name no task of this plan and change no line of it. One note
+for the revival, from AL-44: the chat stub is a separate open listener and never a lowering
+of admission on the calling relay, so C3's admit work is untouched by it.
 
 ## Execution Log
 

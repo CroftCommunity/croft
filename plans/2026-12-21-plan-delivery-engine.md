@@ -1,7 +1,7 @@
 # The delivery engine — late messages, the offline queue, reconciliation, and finding the peer again
 
 date: 2026-12-21
-**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21, with a cross-plan re-check and the owner's walk answers applied the same day. Pass 2 done 2026-12-21. Pass 3 done 2026-12-21: ready to execute once the parent plan is ACCEPTED, with the owner questions listed in § Next pass each gating a named part. A cross-plan reconcile was applied 2026-12-22 (the newest Review Log entry). This is one plan of a family; it was split out of
+**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21, with a cross-plan re-check and the owner's walk answers applied the same day. Pass 2 done 2026-12-21. Pass 3 done 2026-12-21: ready to execute once the parent plan is ACCEPTED, with the owner questions listed in § Next pass each gating a named part. A cross-plan reconcile was applied 2026-12-22, and after it a spec alignment pass the same day (the newest Review Log entry), which changed the fields of M1.9, M1.11d, M1.13, M1.3, M1.14, M1.16 and M2.7. This is one plan of a family; it was split out of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision. The family
 is twelve plans: the parent, nine children, the people plan and the persona-identity plan.
@@ -9,7 +9,7 @@ is twelve plans: the parent, nine children, the people plan and the persona-iden
 (B0…B+8), the milestone order, the Decision log ("plan decision N" below means a row of the
 parent's log), the open questions and the learnings. Read it first.
 **Serves:** parent milestones M1, M2 and M4.
-**Waits on:** the parent plan ACCEPTED, for every task and discovery task here (the owner's answer of 2026-12-21, "12": looking may start, building waits; the looking that may start is the real-constraints plan's witnessed run and reading tasks, none of it this plan's; Open Questions 15); the test rig's exit (MH), which by the owner's answer is the rig with the invariants checkable today (Open Questions 16); the real-constraints results (MR.2, MR.4, MR.5); the spec proposals for the status words (M0.1) and follow rules (M0.3), and through M0.1 on that plan's M0.2, which is true-up item 39 (T7, whose clock), held open: `lapsed`, the hold window (M1.3d) and the 24 h refresh cadence (M1.11d) rest on it; M0.1 also carries the evidence rule for `delivered to <persona>` that M1.15c waits on; the persona-identity plan's IF.4 walk for the ring work (M1.15a, M1.5a; Open Questions 3); the release path (M0.5) for M2.6; the social-app plan's A3 for M2.6 and A5a for M4.3b and M4.7 (A5a waits on this plan's M2.1c-i, which builds the no-path state, and on M4.3a; M4.4 waits on nothing of A5a); the people plan's PP.1b through A3; the identity-and-pairing plan (M3.3, the QR, and M3.7, the persona-bound invite) for M4.6. Nothing here waits on the helpers plan: the relay-dependent cellular leg moved into M5 (Open Questions 4).
+**Waits on:** the parent plan ACCEPTED, for every task and discovery task here (the owner's answer of 2026-12-21, "12": looking may start, building waits; the looking that may start is the real-constraints plan's witnessed run and reading tasks, none of it this plan's; Open Questions 15); the test rig's exit (MH), which by the owner's answer is the rig with the invariants checkable today (Open Questions 16); the real-constraints results (MR.2, MR.4, MR.5); the spec proposals for the status words (M0.1) and follow rules (M0.3), true-up item 39 (T7, whose clock) was settled by the owner on 2026-12-22, so nothing here waits on that plan's M0.2 any longer: `lapsed`, the hold window (M1.3d) and the 24 h refresh cadence (M1.11d) are each counted by a device on its own clock, a private input declared on the profile (that plan's M0.4), and none of them is ever a fact another device judges; M0.1 also carries the evidence rule for `delivered to <persona>` that M1.15c waits on; the persona-identity plan's IF.4 walk for the ring work (M1.15a, M1.5a; Open Questions 3); the release path (M0.5) for M2.6; the social-app plan's A3 for M2.6 and A5a for M4.3b and M4.7 (A5a waits on this plan's M2.1c-i, which builds the no-path state, and on M4.3a; M4.4 waits on nothing of A5a); the people plan's PP.1b through A3; the identity-and-pairing plan (M3.3, the QR, and M3.7, the persona-bound invite) for M4.6. Nothing here waits on the helpers plan: the relay-dependent cellular leg moved into M5 (Open Questions 4).
 **Standing principle (first line of every milestone):** all with local authority, REQUIRING no
 central authority or processing, BUT able to leverage it when desired.
 **Evidence:** every Success and Exit states `tag (fidelity rung, stand-ins)` in the spec's A.9
@@ -28,10 +28,23 @@ Problem Statement has the full list with citations.
 ## Approach
 
 One acceptance rule under several delivery techniques. The client accepts a late chat record
-when its signature verifies and the slot is empty; governance keeps strict order. A robust
-offline queue holds the author's signed plaintext record, never sealed bytes, with owner-declared
-bounds. History reconciliation between two trusted clients is the complete mechanism; a push
-re-sealed under the current epoch fits a short wake window. Status is reported in the words of
+when its signature verifies. A different record for a position already held is kept beside the
+first, each under its own content address, and the sender is shown to have said two things
+(P2:1593; the owner's instruction of 2026-12-22, alignment item AL-6). An order-required fact
+that arrives before its predecessor is held as a named gap and applied when the predecessor
+arrives; it is never refused for lateness (P2:1060, P2:2368; AL-8). A robust
+offline queue, with owner-declared bounds, follows the rule the owner set on 2026-12-22 (AL-5):
+"seal late then never again". A message stays unsealed (the signed record) only until the
+first moment it actually goes out to anyone. It is sealed then, once, at the sender's current
+epoch, after the sender has caught up with the peer it is connected to, and that one sealed
+envelope is what is held and retried from then on. It is never sealed again. Exceptions, if
+found, are worked backwards from the outcome and recorded. This replaces the first reading of
+parent decision 15 ("`Hold` holds the signed plaintext record, never sealed bytes", with a
+re-sealed push); the owner's quoted words in that row stand. So the spec's floor holds as
+written: the device "buffers the sealed bytes and retries" (P2:724), a message is wrapped
+"**once, at origin**" (P2:676), every copy is byte-identical (P2:736), and duplicates are
+recognised "on its content hash" (P2:758). History reconciliation between two trusted clients
+is the complete mechanism; a push of the held envelope fits a short wake window. Status is reported in the words of
 the spec-proposals plan. Then the same on real copies, on two phones, and in the real world.
 
 ## Reasoning
@@ -281,13 +294,16 @@ record offer); `PairingRecord` 0 / 1 / 1.
   is edited here.
 - discovery `alpha/experiments/SPEC-DIVERGENCE-REGISTER.md` — the late-record divergence row,
   filed in M1.9a and closed in M1.9c-ii; a row for each departure D7 finds from P2:754 and
-  P2:764 (M1.13a). Discovery PRs of their own.
-- `docs/ENFORCEMENT-SCENARIOS.md` — new rows for every refusal this plan adds: a full slot
-  (M1.9c-ii), a queue at its bound (M1.3d-i), a removed peer (M2.7b). The file's walker today covers
+  P2:764 (M1.13a); a row for the governance-generation stamp if D4 (e) finds the envelope
+  carries none (P2:1233; filed by M1.11d); a row for each §9 fold vector croft's fold fails
+  (M1.9d). Discovery PRs of their own.
+- `docs/ENFORCEMENT-SCENARIOS.md` — new rows for every refusal this plan adds: a late record
+  with a bad signature (M1.9c-ii; a different record for a held position is kept, not refused,
+  so it has no row), a queue at its bound (M1.3d-i), a removed peer (M2.7b). The file's walker today covers
   `call-core` and the calling app only (`RUST:` pins are relative to `core/call-core`). D10 was
   answered in Pass 3 (Verified Assumptions 31): the social side gets its own matrix,
   `docs/ENFORCEMENT-SCENARIOS-social.md`, walked by `ffi/tests/enforcement_matrix.rs`, both
-  created by M1.9c-ii with the first row (a different record for an occupied slot); M1.3d-i
+  created by M1.9c-ii with the first row (a late record with a bad signature); M1.3d-i
   and M2.7b add their rows to it. The calling matrix and its two walkers are not touched.
 - `docs/PLATFORM-POSTURE.md` — the posture strings and the measured table (M4.3b). This plan
   cites the file by section heading ("Android — first target, and more forgiving"; "The push
@@ -364,8 +380,8 @@ record offer); `PairingRecord` 0 / 1 / 1.
   MH.6 lands. A new dependency (an mDNS crate at M2.1b) goes through `SUPPLY-CHAIN.md` first.
 - **Mutation audits** run in a detached scratch worktree with no shared `CARGO_TARGET_DIR`,
   after the green state is committed, each scoped to the file (and with `-F` to the function)
-  the part changed: M1.9c-ii (the acceptance rule, the store's slot lookup, the session's
-  three outcomes), M1.11d (the drain), M1.13a (the reconciler), M1.3c-i (the offer schedule),
+  the part changed: M1.9c-ii (the acceptance rule, the store's position lookup, the session's
+  three outcomes and the equivocation mark), M1.11d (the drain), M1.13a (the reconciler), M1.3c-i (the offer schedule),
   M1.3e-ii (the queue), M1.4a-i and M1.15c-i (the status derivation), M2.1c-i (the no-path
   state), M2.4a (the seen-set), M2.7a (the removed-peer check). Each survivor is triaged in
   the Execution Log as equivalent or a real gap, and a real gap gets a test before the part
@@ -498,14 +514,30 @@ tasks that cite it re-read before they start.
   2, three things this plan must not invent: (a) the evidence rule for
   `delivered to <persona>`, which that plan's Verified Assumptions row 29 says must be that
   the peer holds this message's position, never that its high-water mark is past it, and how
-  the author learns that holding (M1.15c is built from this answer); (b) whether a `lapsed`
-  message that reconciliation later delivers leaves `lapsed`, or is withheld from
-  reconciliation, since a message with two resting states fails M1.3e-i on an honest run
-  (the test-rig plan's hand-over says only that a delivered message never becomes `lapsed`);
-  (c) what the sender sees for a swarm-empty send (that plan's Open Question 11, which M1.4a
-  waits on). *Success:* a closed
+  the author learns that holding (M1.15c is built from this answer); (b) which word a `lapsed`
+  message shows once reconciliation later delivers it, since a message with two resting
+  states fails M1.3e-i on an honest run (the test-rig plan's hand-over says only that a
+  delivered message never becomes `lapsed`). The other half of this question, whether a
+  `lapsed` message may be withheld from reconciliation, is closed by the spec (2026-12-22,
+  AL-9): it may not. A member has "the history of a Group you are a member of, for the
+  period of your membership" (P2:276), "the protocol must never allow *invisible* loss"
+  (P2:714), "a real message is never silently treated as throwaway" (P2:846), and later
+  messages chain over the lapsed one so its absence is a nameable gap (P2:174). `lapsed`
+  means the author's phone stopped actively retrying, never that the message left the
+  history. The one class the spec lets opt out is self-destruct (P2:854), which this plan
+  does not build;
+  (c) the word the sender sees for a swarm-empty send (that plan's Open Question 11, which
+  M1.4a waits on); the rule under the word is fixed by true-up decision 21 (TU:102): nothing
+  left the device, the sender "MUST treat it as not sent", so the word may not imply the
+  message was sent and the message stays held (AL-14);
+  (d) added 2026-12-22 (AL-19): what `delivered to <persona>` reads under each of the three
+  device fan-out models true-up decision 23 lists (TU:104: race delivery, deliver-once via
+  the device group, pull-on-wake), and what a row reads when no acknowledgement can ever
+  exist, because the group does not allow peer reconciliation (P2:754) or the recipient has
+  left ("Current membership only, exit is final", P2:752). M1.15c reads both from here.
+  *Success:* a closed
   list the `chat-core` status type matches one to one; any word in this plan that is not on it
-  is corrected; (a), (b) and (c) each answered from the applied text, or the task that needs
+  is corrected; (a), (b), (c) and (d) each answered from the applied text, or the task that needs
   the answer stays blocked and says so. *Disposition:* throwaway.
 - [ ] **D3: What did MR measure?** *When:* at MR exit, and re-read at M1.3c, M2.1b and M4.8.
   *Probe:* read the real-constraints plan's results where it records them, the Measured tables
@@ -516,18 +548,49 @@ tasks that cite it re-read before they start.
 - [ ] **D4: Who keeps the commits an absent client missed, and in what order are they drained?**
   *When:* inside M1.11, before M1.11d. *Probe:* with M1.10's table in hand, write the design:
   where commits are retained (a store table, and whose), for how long, and how a returning
-  client asks for them when no meer exists. Added in Pass 2, because nothing in the plan
-  covered them: (a) two members who each refresh while apart produce two commits on one epoch;
-  say which wins, what the other client does with its own, and what a person sees; (b) the
+  client asks for them when no meer exists. The spec fixes the floor of "how long"
+  (2026-12-22, AL-10): "retention ≥ the liveness window, a per-Group governance value and
+  never a service constant" (P2:2158; profile:85), with the margin above the floor set later
+  by measurement (profile:85); and it fixes that serving is not a duty: "acting as a sync
+  peer is a service a member opts into" (P2:754). The design reads the window as the group's
+  value and writes no constant. Added in Pass 2, because nothing in the plan
+  covered them: (a) two members who each refresh while apart produce two commits on one epoch.
+  Which wins is answered by the spec (2026-12-22, AL-11): "genuinely distinct concurrent
+  commits are ordered by the same deterministic governance order and content-address
+  tiebreak every node computes rather than by a referee" (P2:1593), and "a loser rebuilt on
+  the winner's epoch finds nothing left to do" (P2:1118). The design says how the client
+  computes that order; what a person sees when their refresh loses is wording for the
+  status-words task (the spec-proposals plan's M0.1) and is not decided here; (b) the
   order of work when a neighbour appears, since five things fire on `NeighborUp` (the commit
   drain of M1.11d, reconciliation M1.13c, the push M1.14a, the implicit acknowledgement
   M1.15c, the no-path state M2.1c-i) and a push sealed before the drain is sealed under a
   stale epoch: the drain comes first unless this probe finds a reason against, and the order
-  is written into the driver ADR (M1.3c); (c) which clock the 24 h cadence reads, which is
-  the spec-proposals plan's M0.2 (true-up item 39, held open) and is not decided here.
-  *Success:* an ADR section a test can be written against, with (a) and (b) each a named
-  scenario (`both-refresh-while-apart`; `returning-after-refresh-then-push`); the
-  retention-duty question stays out of scope as the plan says. *Disposition:* promote (the
+  is written into the driver ADR (M1.3c); (c) which clock the 24 h cadence reads. Settled
+  2026-12-22 (true-up item 39, AL-3): the device's own clock, as a private input. The
+  settled wording: "A node MAY use its own clock as a private input to the mechanics of
+  exchange (leases, timeouts, freshness windows, retry); such uses MUST be few, declared on
+  the profile, and able to affect only whether and when a node is heard, never the authority
+  or validity of what it says." The spec already said "Liveness is measured locally as a
+  private input only" (P2:1646). The cadence is one such use (the spec's own figure is
+  "cadence 24h", P2:2580) and is declared on the profile through the spec-proposals plan's
+  M0.4; no device judges another's refresh by a time stamped on it.
+  Added 2026-12-22 (AL-12), because no task carried them: (d) how a returner receives the
+  governance facts it missed (adds, removals, rule changes). The spec's path: the returner
+  "reports a **`(G, D)` cursor**" and "drains what it missed from that cursor forward"
+  (P2:1186), from "reachable peers in Mode 2" (P2:1186); what is barred is only governance
+  state "accepted  from another peer member's assertion" (P2:748). The design names the path
+  by which signed governance facts travel to a returner (each accepted on its own signature
+  and fold, in any arrival order, a fact ahead of its predecessor held as a gap per M1.9),
+  and who serves it; (e) whether the envelope carries the governance-generation stamp
+  ("Each data-plane entry **MUST** carry a governance-generation stamp", P2:1233; a reader
+  behind it "**MUST** converge the missing governance before treating the entry as
+  authoritative", P2:1235). If it does not, the design does not invent one: M1.11d files a
+  SPEC-DIVERGENCE row naming P2:1233 and hands the spec-proposals plan's M0.4 a profile row.
+  *Success:* an ADR section a test can be written against, with (a), (b) and (d) each a
+  named scenario (`both-refresh-while-apart`; `returning-after-refresh-then-push`;
+  `returning-after-membership-change`), and (e) answered yes or no with the envelope field
+  named. Who is obliged to retain is answered above (nobody is obliged; a member who opted
+  in serves what it holds, for at least the group's liveness window). *Disposition:* promote (the
   design becomes M1.11d).
 - [x] **D5: Can one iroh endpoint carry several gossip topics, and one stream protocol beside
   gossip?** *Answered in Pass 3 by reading (Verified Assumptions 27): yes to both, with
@@ -549,8 +612,15 @@ tasks that cite it re-read before they start.
   Added in Pass 2, three questions the spec already has words on (Verified Assumptions 26):
   (a) who reconciles with whom: P2:754 makes sync-peer service something a member opts into
   and the Group allows, while M1.13c as drafted reconciles on every connect and M1.5b's
-  `three-of-seven` uses it between personae; (b) P2:764-766 treat a persona's devices as an
-  ordinary Group that moves sealed bytes, while M1.13b leaves protection open; (c) the membership
+  `three-of-seven` uses it between personae. The shape of the answer is the spec's
+  (2026-12-22, AL-10): the Group sets whether it is allowed, each member enrolls, and
+  whether it defaults on is "a **per-Group threat-model dial** (on for small high-trust
+  Groups, opt-in for large contested ones" (P2:754); only the default for Croft's small
+  groups is left to the owner (Open Questions 19); (b) P2:764-766 treat a persona's devices as an
+  ordinary Group that moves sealed bytes, while M1.13b leaves protection open (since
+  2026-12-22 a held message that has gone out once exists as one sealed envelope, AL-5, so
+  "moves sealed bytes" is available to the design for those; what stays open is a record
+  never sent to anyone and an envelope past the kept-key window); (c) the membership
   check behind "a stranger's stream is refused": current members only, read from the fold.
   Each place the design departs from the spec gets a SPEC-DIVERGENCE row or an item handed to
   the proposals document, in M1.13a; a setting or profile row the answer needs is the owner's
@@ -572,6 +642,10 @@ tasks that cite it re-read before they start.
   *When:* before M2.1. *Probe:* read iroh 1.1's endpoint builder for binding a fixed port and
   what happens when it is taken; evaluate a Rust mDNS crate against Android's own NSD (which
   needs a shell-side port and a multicast permission), using D3's background finding.
+  Whichever mechanism is chosen, Android's own included, the announced record stays
+  "self-signed by the endpoint's own key" (P2:898), so a resolver or the platform's service
+  can withhold a record and can never forge one; the probe says how each candidate keeps
+  that.
   *Success:* the bind call named; the announcement mechanism chosen with its reason and, if a
   crate, its `SUPPLY-CHAIN.md` check; and whether `GossipLink::start`'s FFI signature changes
   to carry the port, with the Kotlin callers named if it does (M2.1a's write-set follows).
@@ -596,22 +670,37 @@ tasks that cite it re-read before they start.
   (Added in Pass 2.) *When:* before M1.9b-ii. *Probe:* today one counter stamps both planes
   and the mark is the device's highest lamport over every record in every group (Verified
   Assumptions 3). Once M1.9 admits late chat records, a governance fact that arrives after a
-  later chat record of the same device is below that mark and is refused for good, and M1.13
-  never carries governance. Read how the governance log is keyed and what it records of the
+  later chat record of the same device is below that mark and would be refused for good,
+  which the spec does not allow (2026-12-22, AL-8): "Absence of a target is a no-op; absence
+  of a predecessor is a gap; neither is ever a fold-time rejection" (P2:1060), and the
+  governance result is "a function of the folded set, not delivery order" (P2:1593; P2:2316).
+  So the question is no longer which mark refuses a late governance fact, but how one that
+  arrives ahead of its predecessor is held and later applied. Read how the governance log is keyed and what it records of the
   author's device and lamport (`group_governance_log`, `fold_derived.rs`; `update.rs:1373`
   onward), and whether a mark over the device's governance facts alone can be computed at the
   five `FoldContext` sites. *Read in Pass 3 (Verified Assumptions 28):* the log each site
   already passes carries every governance envelope with its device and lamport, so a
   governance-only mark for a device in a group can be computed inside `evaluate` with no new
-  field. What is left for this task: (a) confirm that mark is the one to use (the candidate:
-  a governance fact is refused when its lamport is not above the highest lamport among the
-  same device's facts already in this group's governance log); (b) the rebuild site, which
-  applies no lamport check today, would then apply this one on replay: read `merge_cmp` and
-  say whether replay can present one device's governance facts out of lamport order, and if
-  it can, how the rule is kept off the rebuild path without a second rule. *Success:* the mark named, with the pin
-  `a_governance_fact_that_arrives_after_a_later_chat_record_of_its_device_is_judged_on_governance_order`;
-  or, if only the all-records mark is workable, the loss stated in the ADR with the path by
-  which the governance fact is recovered. *Disposition:* promote (into M1.9b-ii).
+  field. What is left for this task, restated 2026-12-22 (AL-8; the first candidate, "a
+  governance fact is refused when its lamport is not above the highest lamport among the
+  same device's facts already in this group's governance log", is withdrawn, because it
+  refuses for lateness): (a) name what a governance fact's predecessor is in today's
+  envelope (a causal reference, or the same device's previous governance fact by lamport),
+  so "ahead of its predecessor" can be decided inside `evaluate` from the governance log,
+  with chat records never counted; (b) name where a held fact waits (the store, since the
+  core is pure and keeps nothing between calls) and what applies it when the predecessor
+  arrives; if that adds a table or a file to M1.9b-ii or M1.9b-iii, that step splits before
+  it starts and the layout joins D13's table; (c) the rebuild site, which applies no lamport
+  check today: read `merge_cmp` and say whether replay can present one device's governance
+  facts ahead of their predecessors, and confirm that replay then holds and applies them
+  exactly as the live fold does, with one rule and no second one. *Success:* the predecessor
+  named and the holding place named, with two pins:
+  `a_governance_fact_that_arrives_after_a_later_chat_record_of_its_device_is_judged_on_governance_order`
+  and
+  `a_governance_fact_that_arrives_before_its_predecessor_is_held_as_a_gap_and_applied_when_the_predecessor_arrives`.
+  No outcome of this task is a refusal for lateness; if the probe finds one cannot be
+  avoided on today's envelope, execution stops and the finding goes to the owner as a
+  departure from P2:1060, not into the ADR as an accepted loss. *Disposition:* promote (into M1.9b-ii).
 - [ ] **D13: What a store written by a released build looks like to the next build.** (Added in
   Pass 2.) *When:* at M2.6c, and read at every later task that changes a stored layout.
   *Probe:* M1.8 versions the `Hold` table only; later parts add or change layouts with no
@@ -663,21 +752,35 @@ decision 24), each RED-first. Decision 24's group also names M1.16; it sits late
 because it depends on M1.3 and M1.15, and it is still a prerequisite of the first phone run.
 - [ ] **M1.9 The acceptance rule for a late record (plan decision 14; first task).** *Probe:*
   RED-first on the fold: a dataplane record below its device's high-water mark is accepted when
-  its signature verifies and that slot is empty; governance facts keep strict order. Decide the
+  its signature verifies. A different record for a position already held is not refused: both
+  are kept, each under its own content address, and the position is marked so the sender is
+  shown to have said two things, because "the content plane converges by set union over
+  content-addressed chains (order-insensitive, `Design`)" (P2:1593) and first-arrival-wins
+  leaves two honest phones holding different records for good (the owner's instruction of
+  2026-12-22, AL-6 option (a); parent decision 14's "the slot is empty" is read as this). A
+  governance fact that arrives ahead of its predecessor is held as a named gap and applied
+  when the predecessor arrives; it is never refused for lateness (P2:1060, P2:2366; AL-8).
+  Decide the
   reconciliation key in the same task: `(group, device, lamport)` or a per-group sequence, since
   one counter per device across groups leaves gaps a reconciler cannot tell from loss. The
   session reports three outcomes for a record from the swarm, new, a repeat, and refused (Pass
   2: the classifier at `ffi/src/session.rs:1014` sits inside a debug assertion and decides
-  nothing, so it is not what changes). Which mark governance is measured against is D12.
+  nothing, so it is not what changes). What a governance fact's predecessor is, and where a
+  held one waits, is D12.
   Record the divergence in SPEC-DIVERGENCE-REGISTER until it lands. *Success:* message 6 then
   message 5 both fold, in T1 and T2; the same record 5 arriving again is a repeat, not a
-  refusal; a different record for slot 5 is refused; a governance fact out of governance order
-  is still refused; mutation audit on the rule; `Verified (rung A, loopback)`.
+  refusal; a different record for position 5 is kept beside the first and the position reads
+  as equivocated on every client that holds both; a governance fact that arrives before its
+  predecessor is held, changes nothing while held, and is applied when the predecessor
+  arrives, giving the same folded state as in-order arrival; the spec's §9 fold vectors run
+  against croft's fold (M1.9d); mutation audit on the rule; `Verified` at loopback grade (rung A).
   *Gates:* MH exit, meaning the rig with the invariants checkable today (no duplicate delivery,
   fold determinism); the invariants about code M1 builds are added by the M1 tasks that build
   it (Open Questions 16, answered).
   *Phase fields (Pass 1; re-cut in Pass 2).* M1.9a stands; M1.9b is three steps and M1.9c
-  two, each within three files and each leaving `make gate` green.
+  two, each within three files and each leaving `make gate` green. The spec alignment pass of
+  2026-12-22 added M1.9c-iii (the gap invariants join the rig) and M1.9d (the §9 fold
+  vectors), after the existing steps and with no id changed.
   - **M1.9a The divergence row, filed first.** **Call chain:** none (a document). **Wiring
     test:** none; the check that it is connected is discovery's `build + broken-ref gate` and
     the row's own pointer to this task. **Depends on:** parent ACCEPTED (Open Questions 15, answered: building waits). **Write-set:** discovery
@@ -719,37 +822,62 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
       and every other existing test pass unedited. No test file gains or loses a test in
       this step. **Validation:** narrow.
     - **M1.9b-ii The rule in the core.** **Changes:** the lamport check
-      (`update.rs:1422-1431`) becomes: a governance fact is judged against the mark D12 names;
-      a dataplane record below the mark is admitted when its slot is known to be empty, and
-      refused when the slot is occupied or not known. The two `social-tree-core` test
+      (`update.rs:1422-1431`) becomes: a governance fact is never judged against the
+      all-records mark; it folds when its predecessor (as D12 names it) is in the governance
+      log, and when the predecessor is absent the outcome is "held as a gap", which names the
+      missing predecessor, changes no folded state, and is not a refusal (P2:1060; AL-8);
+      a dataplane record below the mark is admitted when its slot is known to be empty;
+      when the slot is known to be occupied by a different record it is also admitted, with
+      an outcome that says the position now holds two records (AL-6 option (a); P2:1593);
+      it is refused only when the slot is "not known", which is today's strict check and is
+      what callers that have not been moved still pass. The two `social-tree-core` test
       harnesses supply slot occupancy from the records they hold. **Call chain:** as M1.9b-i;
       in production the store still passes "not known" after this step, so nothing a person
       can reach changes yet. **Wiring test:** `core/social-tree-core/tests/fold_pins.rs`:
       `a_late_dataplane_record_is_admitted_into_an_empty_slot` (RED today:
-      `LamportViolation`), `a_second_record_for_an_occupied_slot_is_refused`, and D12's pin
+      `LamportViolation`),
+      `a_second_different_record_for_a_held_position_is_kept_and_the_position_is_marked`
+      (RED today: `LamportViolation`), and D12's two pins
       for governance. These prove the rule, not its wiring; the wiring test is M1.9b-iii's.
       *Boundary cases, each its own pin in `fold_pins.rs`, written before the rule:* with a
       device's mark at 6, a dataplane record at lamport 7 is admitted as today (above the
-      mark, slot not consulted); at 6 with a different hash it is refused (the slot at the
-      mark is by definition occupied); at 5 with the slot known empty it is admitted; at 5
-      with the slot known occupied it is refused; at 5 with the slot "not known" it is
+      mark, slot not consulted); at 6 with a different hash it is admitted and the position
+      is marked as holding two records (the slot at the mark is by definition occupied); at
+      5 with the slot known empty it is admitted; at 5 with the slot known occupied by a
+      different record it is admitted and marked; the same two records arriving in the other
+      order give the same pair and the same mark (the result does not depend on which came
+      first); at 5 with the slot "not known" it is
       refused, which is today's behaviour and is what the store still passes after this
       step; a device with no mark at all admits its first record at any lamport, 0 included;
       a late record with a bad signature is refused for the signature, not admitted for the
-      empty slot; a governance fact at 5 with an empty slot is still refused (the empty-slot
-      rule is for dataplane types only, and the pin names each dataplane assertion type the
-      rule covers so a type added later is not admitted by default). Expected values come
-      from decision 14's sentence, not from running the code. **Depends on:** M1.9b-i; D12. **Write-set:** `core/social-tree-core/src/update.rs`;
+      empty slot, and a second record for a held position with a bad signature is refused
+      the same way and leaves no mark; a governance fact at 5 whose predecessor is present
+      folds; one whose predecessor is absent is held, the folded state is unchanged while it
+      is held, and when the predecessor is then given both are applied and the state equals
+      the state of in-order arrival (compared whole, not by a count); the same held fact
+      offered twice is held once; the dataplane rule is for dataplane types only, and the
+      pin names each dataplane assertion type the rule covers so a type added later is not
+      admitted by default. Expected values come
+      from decision 14's sentence as the alignment pass of 2026-12-22 reads it and from
+      P2:1060 and P2:1593, not from running the code. **Depends on:** M1.9b-i; D12. **Write-set:** `core/social-tree-core/src/update.rs`;
       `core/social-tree-core/tests/fold_pins.rs`; `core/social-tree-core/tests/common/mod.rs`.
       *Decided by agent:* the key layer's harness (`fold_harness/mod.rs`) keeps "not known",
       because no test there sends a late record; the first that does changes it, in its own
-      write-set. *Decided by agent:* the occupied-slot refusal stays
-      `FoldError::LamportViolation` (it already names the device and the lamport), because a
-      new variant breaks two exhaustive matches, the store's mirror enum
-      (`fold_derived.rs:58,132`) and the session's (`session.rs:1009-1022`), for wording
-      alone. **Risks:** a slot test keyed on `(device, lamport)` cannot tell a gap from a
+      write-set. *Decided by agent (Pass 2), superseded 2026-12-22 by AL-6 and AL-8:* the
+      first cut kept an occupied-slot refusal as `FoldError::LamportViolation`. No
+      occupied-slot refusal remains, so the question it answered is gone. What remains is
+      the "not known" refusal, which keeps `LamportViolation` as today. The two new outcomes
+      (a position holding two records; a governance fact held as a gap) are successes with
+      information, not errors, so they are carried on the fold's success value and add no
+      `FoldError` variant; if the RED step shows the success type cannot carry them without
+      touching the store's mirror enum (`fold_derived.rs:58,132`) or the session's
+      (`session.rs:1009-1022`), the step splits before it goes on. **Risks:** a slot test
+      keyed on `(device, lamport)` cannot tell a gap from a
       record sent to another group (Verified Assumptions 3); three hand copies of one slot
-      rule in test harnesses drift from the store's. **Done when:** the three pins pass and
+      rule in test harnesses drift from the store's; a held governance fact that is never
+      applied because nothing re-offers it when its predecessor lands (D12 (b) names what
+      applies it, and the in-order-equality pin above is what catches this). **Done when:**
+      the pins above pass and
       the store's behaviour is unchanged; verification:
       `cargo test -p social-tree-core --test fold_pins`, then `make gate`. **Validation:**
       narrow.
@@ -761,14 +889,25 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
       `evaluate`. **Wiring test:** `ffi/tests/sealed_timeline_pins.rs`
       `message_six_then_five_both_land_in_the_timeline` (RED today: the second returns
       `false`), which goes green on this step with `session.rs` untouched (Pass 2, Lens C);
-      in the store, `adversarial_lamport_collision` restated as "a different record for an
-      occupied slot is refused" and `a_late_dataplane_record_is_admitted_into_an_empty_slot`
+      in the store, `adversarial_lamport_collision` restated as "a different record for a
+      held position is kept beside the first, both read back, and the position is marked"
+      (the test's adversary no longer wins or loses by arriving first) and
+      `a_late_dataplane_record_is_admitted_into_an_empty_slot`
       through the store's public ingest. *Boundary cases at the store:* the lookup is
       exact on `(device, lamport)`: with records 4 and 6 held, 5 is empty and 4 and 6 are
       occupied; a slot held by another device at the same lamport does not occupy this
       device's; a record this device sent to another group at lamport 5 does occupy it under
       today's key (Verified Assumptions 3), and the pin says so in its name, so the key
-      decision is made with that case on the table. *Log:* the admitted late record is one
+      decision is made with that case on the table: under AL-6 a record for another group at
+      the same `(device, lamport)` would read as an equivocation, which it is not, and that
+      false mark is the strongest reason yet for a key with the group in it. Two stores
+      given the same two records for one position in opposite orders read back the same
+      pair and the same mark (compared as sets of record hashes). The spec's term for the
+      position is "`seq`, a per-branch counter and not a clock" (P2:166); the key decision
+      says how croft's `lamport` maps to it. Keeping two records at one position means the
+      device index (`DeviceId(32) || lamport(8)`, one row per position today) can no longer
+      be one row per position; the changed layout is entered in the register and in D13's
+      table. *Log:* the admitted late record is one
       `debug` line (`device`, `lamport`, `mark`, "admitted below the mark"); the refusal
       keeps the `warn` at `session.rs:843`. **Depends on:** M1.9b-ii; M1.10, whose table
       must show that a message opens after its successor has been opened (the wiring test
@@ -779,14 +918,16 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
       `ports/store-redb/src/fold_derived.rs` with `ports/store-redb/src/tests_stage7.rs` (the
       store and its inline pins, one unit); `ffi/tests/sealed_timeline_pins.rs`;
       `core/social-tree-core/WIRE-REGISTER.md` for the key decision. If the key becomes
-      per-group, `tables.rs` joins and this step splits again before it starts; and because
+      per-group, or the index layout changes to hold two records at one position (which
+      AL-6 makes likely), `tables.rs` joins and this step splits again before it starts; and because
       P2:824 names the key space as `(device, lamport)`, a different key also files a
       divergence row and hands the proposals document an item (Documentation Impact).
       **Risks:** rebuild evaluates governance only (Verified Assumptions 2), so it cannot
       disagree with the live fold about a late chat record; what to watch instead is that
       rebuild applies no lamport check to governance at all, which D12's answer must not make
-      worse. **Done when:** a store that has device D's record 6 admits D's record 5 and
-      refuses a different record 5, and two sessions exchanging 6 then 5 both show both;
+      worse. **Done when:** a store that has device D's record 6 admits D's record 5, keeps
+      a different record 5 beside it with the position marked, and two sessions exchanging 6
+      then 5 both show both;
       verification: `cargo test -p store-redb late_dataplane`,
       `cargo test -p croft-ffi --test sealed_timeline_pins`, then `make gate`.
       **Validation:** narrow.
@@ -796,28 +937,42 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
       returns `Ok(Duplicate)` from the store and the session reports it as `true`, against its
       own doc comment (Verified Assumptions 5). A repeat is the ordinary result of a re-push
       after a lost acknowledgement and must never read as a refusal, or a delivered message
-      would later lapse (Pass 2, Lens A); a different record for an occupied slot is refused
-      with a sentence. `accept_record` keeps aborting on any refusal and
-      `fold_refusal_is_fatal` is left alone: a record offered as a complete inline set that
-      collides is a real refusal. **Call chain:** swarm frame → `GossipLink` → shell →
+      would later lapse (Pass 2, Lens A); a different record for a held position is new, is
+      kept, and carries the equivocation mark into the timeline's data, so the view can show
+      that this sender said two things at one position (AL-6 option (a)); a governance fact
+      held as a gap is reported as held, with the missing predecessor named, and is not a
+      refusal (AL-8). The sentence a person reads for either is the social-app plan's and is
+      not written here. `accept_record` keeps aborting on any refusal and
+      `fold_refusal_is_fatal` is left alone; a record offered as a complete inline set that
+      holds two records for one position is no longer a refusal, and the accept reports the
+      mark. **Call chain:** swarm frame → `GossipLink` → shell →
       `ChatSession::receive_sealed` (`ffi/src/lib.rs:549`) → `Session::receive_sealed` →
       timeline reload (`session.rs:852-855`). **Wiring test:**
       `ffi/tests/sealed_timeline_pins.rs`
-      `the_same_record_twice_is_a_repeat_and_a_different_record_for_its_slot_is_refused`
-      (RED today: the repeat reads as accepted, and no sentence exists for the collision).
+      `the_same_record_twice_is_a_repeat_and_a_different_record_for_its_position_is_kept_and_marked`
+      (RED today: the repeat reads as accepted, and the second record is refused), and
+      `a_late_record_with_a_bad_signature_is_refused_and_the_timeline_is_unchanged`, the
+      refusal that guards the new admission and the pin of the social matrix's first row.
       *Boundary cases:* a record seen for the first time is new, and the timeline grows by
       one; the same sealed bytes again are a repeat, and the timeline is unchanged; the same
       record sealed a second time (different bytes, same envelope) is a repeat; a different
-      record for the slot is refused with the sentence, the timeline is unchanged, and the
-      first record is still there; a repeat arriving after a restart of the receiver is
-      still a repeat (the store's hash check, not memory). *Log:* new is `debug`; a repeat is
-      `debug` with `device` and `lamport`, never `warn` (a repeat is ordinary);  a refusal
+      record for the position is new, the timeline holds both, each line carries the mark,
+      and the first record is still there; two sessions given the two records in opposite
+      orders end with the same two lines and the same mark; either of the two arriving again
+      is a repeat; a repeat arriving after a restart of the receiver is
+      still a repeat (the store's hash check, not memory), and the mark survives the restart.
+      *Log:* new is `debug`; a repeat is
+      `debug` with `device` and `lamport`, never `warn` (a repeat is ordinary); a position
+      found holding two records is a `warn` with `device`, `lamport` and both short hashes
+      (it is not a refusal, and it is not ordinary); a refusal
       is the existing `warn`, with `device`, `lamport` and the reason. **Depends on:** M1.9b-iii. **Write-set:** `ffi/src/session.rs` (with the doc comment at
       `:812-822`); `ffi/src/lib.rs`; `ffi/tests/sealed_timeline_pins.rs`. *Decided by agent:*
       the value crossing the FFI stays a boolean, true only for a new record, because the
       Kotlin callers (`SocialSurface.kt:204`, `GossipWiringTest.kt:134`) read a boolean and a
       changed type would pull both Kotlin files into this step; the three-valued outcome is
-      Rust-side until a shell needs it (M1.15b). **Risks:** an existing pin that relied on a
+      Rust-side until a shell needs it (M1.15b). If carrying the mark to the view's data
+      needs `core/chat-core/src/project.rs` or `view.rs`, that is a fourth file and the mark
+      lands as this step's second PR. **Risks:** an existing pin that relied on a
       repeat reading `true`; the RED step lists them and each is restated, not deleted.
       **Done when:** as the test name says, and a late record is placed in the timeline by
       the sort on re-read (`ports/store-redb/src/read.rs:122`), not appended; verification:
@@ -825,10 +980,14 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
       **Validation:** narrow.
     - **M1.9c-ii The scenario, the enforcement row, the audit, the row closed.** **Wiring
       test:** scenario `late-record` at T1 and T2 with its inverted twin (path per D1; the
-      twin sends a different record for slot 5 and must end with one timeline short). The
-      refusal M1.9 added (a different record for an occupied slot) is enforcement, so it
+      twin withholds record 5 from one peer and must end with that timeline one short; the
+      first cut's twin sent a different record for slot 5, which under AL-6 is no longer a
+      failure and is M1.13d's `equivocation-converges` scenario instead). Under AL-6 a
+      different record for a held position is kept, so M1.9 adds no occupied-slot refusal.
+      The refusal that guards the new admission, a late record with a bad signature, is
+      enforcement, so it
       gets its row and the row gets a walker (D10, answered): `docs/ENFORCEMENT-SCENARIOS-social.md`
-      with that one row, pinned to M1.9c-i's test, and `ffi/tests/enforcement_matrix.rs`,
+      with that one row, pinned to M1.9c-i's bad-signature test, and `ffi/tests/enforcement_matrix.rs`,
       which fails when a row's pin names a test that does not exist. The walker is watched
       both ways through the thing that runs it: `make gate` red with the pin misspelt, green
       with it right, both outputs in the Execution Log, and the misspelling never committed.
@@ -843,8 +1002,67 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
       (32 mutants today, Verified Assumptions 33; the whole file is 318 and is not this
       task's to audit); `cargo mutants -p store-redb -f ports/store-redb/src/fold_derived.rs -F <the slot lookup's function>`;
       `cargo mutants -p croft-ffi -f ffi/src/session.rs -F receive_sealed`. A surviving
-      mutant of `<=` to `<` at the mark, or of the occupied test, is a real gap by
-      definition, since M1.9b-ii names those edges. **Validation:** moderate.
+      mutant of `<=` to `<` at the mark, of the occupied test, of the equivocation mark, or
+      one that turns "held as a gap" into a fold or a refusal, is a real gap by
+      definition, since M1.9b-ii names those edges. The register row is closed as aligned
+      with §11.9 and P2:1593 only if no path keeps one of two records by arrival order; if
+      one does, the row stays open and says which. **Validation:** moderate.
+    - **M1.9c-iii The gap invariants join the rig's checker** (added 2026-12-22, AL-56; a
+      new step after the existing two, so M1.9c-ii stays within its write-set). **Changes:**
+      two of the four invariants the test-rig plan's owed table gains, each with a
+      must-catch and a must-pass fixture, added here because M1.9 builds what they check
+      (Open Questions 16). (1) *A missing predecessor is marked and never folded past*
+      ("absence of a predecessor is a gap", P2:1060): the must-catch is a stand-in fold
+      that applies a governance fact whose predecessor is absent. (2) *After a drop the
+      receiver names the gap* ("the protocol must never allow *invisible* loss", P2:714;
+      the convergence experiment's "gap-detection", P2:2774): a client that holds a
+      device's record 6 and not 5 reports position 5 as missing through the fold's
+      `completeness_ahead` projection, and the must-catch is a stand-in that skips the
+      missing position and reports nothing. **Call chain:** every scenario run → the rig's
+      checker (test-rig MH.2) → the two invariants. **Wiring test:** the rig's invariant
+      test file, the two must-catch fixtures RED until the invariants are added.
+      **Depends on:** M1.9c-ii; D1; test-rig MH.2. **Write-set:** the rig's checker with its
+      invariant test (`harness/src/invariants.rs` and `harness/tests/invariants.rs`, one
+      unit, confirmed by D1). **Risks:** if the fold's projection does not yet name a
+      dataplane gap in a form the checker can read, the step stops and says so; it does not
+      add a projection without a task. **Done when:** both must-catch fixtures fail the run
+      and both must-pass fixtures pass; verification: the rig's invariant test command
+      (D1). **Validation:** narrow.
+  - **M1.9d The spec's §9 fold vectors run against croft's fold** (added 2026-12-22, AL-53
+    option (a): the fold vectors in this iteration; the suite's other categories are not run
+    by this plan and their owner and trigger are the parent's backlog row, option (b)).
+    The spec: "A conformant implementation **MUST** pass the conformance vectors and
+    must-reject cases" (P2:1686); the true-up files that croft has not ("croft gap filed (§9
+    fold vectors)", TU:89). **First step, reading only:** open the reference suite the spec
+    names (discovery `alpha/Proofs/lineage-groups/crates/conformance`, P2:1920), list which
+    of its categories are fold vectors and fold must-reject cases, the form they are
+    emitted in, and whether croft's envelope can express each; the list goes into Verified
+    Assumptions before any test is written, and a vector croft's envelope cannot express is
+    named as such, not skipped silently. **Call chain:** test → the vectors, as committed
+    copies → `social_tree_core::update::evaluate` and the fold, through the same public
+    entry the `fold_pins` harness uses. **Wiring test:**
+    `core/social-tree-core/tests/conformance_fold_vectors.rs`
+    `every_spec_fold_vector_folds_to_its_stated_result` and
+    `every_spec_must_reject_case_is_rejected`, each iterating the committed vectors and
+    naming the vector in its failure message. RED first: the file is written against the
+    vectors before any fold change, and its first run is recorded as it falls, vector by
+    vector. The walker is watched both ways: one vector's expected result is altered by
+    hand, the run goes red naming that vector, and the alteration is never committed.
+    **Depends on:** M1.9c-ii (the rule AL-8 changed is the thing under test). **Write-set:**
+    the test file; the committed vectors beside it (one unit, with their source commit
+    recorded in the file's header); `CroftC/.claude/SHARED-CODE.md` gains a register row for
+    the copy, as a workspace PR of its own. **Risks:** the suite covers "the §4, §5, and §6
+    proven layer, while the §7.3 through §7.5 governance-resolution vectors depend on the
+    `[gates-release]` encodings in Appendix B and are not yet in the suite" (P2:1686), so
+    the fold vectors that exist may not reach the governance order AL-8 changed; the part
+    says exactly which categories ran, and claims nothing for the ones that do not exist.
+    A vector croft's fold fails is not edited to pass: it is fixed in the fold under its
+    own failing test, or filed as a SPEC-DIVERGENCE row naming the vector. **Done when:**
+    every fold vector and fold must-reject case the first step listed is run by the test,
+    each passes or has its divergence row, and the count run is stated beside the count
+    that exists; verification:
+    `cargo test -p social-tree-core --test conformance_fold_vectors`, then `make gate`.
+    **Validation:** moderate.
 - [ ] **M1.10 The MLS probe.** *Probe:* one test before `Hold` is shaped: seal, advance the epoch
   and the ratchet, open late and out of order; record what opens. This turns "the epoch window"
   from a library default the review saw reported (out-of-order tolerance 5, forward distance
@@ -986,27 +1204,51 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     are filled from it before it starts. So that the part is RED-first below the rig (Pass
     3), D4's ADR also names, and this part writes first: one `ffi/tests/session_pins.rs`
     pin for the drain (two sessions, the second absent across three refreshes, handed the
-    missed commits in order and then out of order: in order it reads new traffic, out of
-    order it refuses with words and reads again once handed the right one), and the edges
+    missed commits in order and then out of order: in order it reads new traffic; out of
+    order it holds the early commit unapplied, refuses nothing, and applies it by itself
+    once its predecessor arrives, with no second hand-over of the held commit, because "A
+    commit received out of sequence **MUST** be held unapplied until its cryptographic
+    predecessor is present" (P2:2368; AL-8). The pin asserts three things: the epoch does
+    not move while the commit is held; after the predecessor alone is handed over the epoch
+    has advanced past both; and new traffic then opens), and the edges
     of N: absent across zero refreshes (nothing to drain, nothing asked), one, and more
-    than the retention D4 sets (the returning client is told it cannot catch up by commits,
-    in words, and is not left silently unable to read). Who calls the drain before the peer
+    than the retention D4 reads from the group's value (the returning client is told it
+    cannot catch up by commits, in words, and is not left silently unable to read; past
+    retention the spec treats rebuilding as the normal return path, P2:2158, which is the
+    re-entry work that left M1, Open Questions 5). Who calls the drain before the peer
     driver exists (M1.3c) is the session's caller, as in M1.13c, and the driver takes it
     over at M1.3c-ii. The cadence half is a pure function of a time passed in: due at
     exactly the interval, not due one tick before, and due once, not once per tick, after a
     long absence. *Log:* the drain logs how many commits it asked for and applied, and the
     epoch before and after; the cadence logs each refresh it makes. The part ends with a
     mutation run on the file D4's design puts the drain and the cadence in. The cadence is data computed from a clock parameter
-    (the test-rig plan's M1.2), never a timer in a core; which clock that is, and whether 24
-    hours is declared on the profile, is the spec-proposals plan's M0.2 (true-up item 39,
-    held open) and M0.4, and this part does not start its cadence half before M0.2 is
-    accepted. **Wiring test:** scenarios `absent-across-refreshes`,
-    `both-refresh-while-apart` and `returning-after-refresh-then-push` (D4), at T1 and T2
-    (path per D1), RED until this part lands. **Depends on:** M1.11c-ii; D4; D1; the
-    spec-proposals plan's M0.2 for the cadence. **Risks:** this is the mechanism the spec
-    says no experiment has exercised; expect D4 to change the task, and to split it. **Done
+    (the test-rig plan's M1.2), never a timer in a core. Which clock that is was settled on
+    2026-12-22 (true-up item 39; D4 (c)): this device's own, a private input that decides
+    only when this device refreshes and never whether anything another device says is
+    valid. The cadence half no longer waits on the spec-proposals plan's M0.2; the use is
+    handed to that plan's M0.4 as a profile row (the declared clock uses "MUST be few,
+    declared on the profile"), and the pin
+    `a_peer_whose_clock_is_a_day_off_changes_no_commit_this_client_accepts` shows that a
+    peer's clock, skewed either way, changes nothing this client accepts or refuses.
+    The governance half (D4 (d), added 2026-12-22, AL-12): the returner also drains the
+    governance facts it missed, by the path D4 names, each accepted on its own signature and
+    fold; and if D4 (e) finds no governance-generation stamp, this part's first step files
+    the SPEC-DIVERGENCE row for P2:1233 (a discovery PR) and builds no stamp.
+    **Wiring test:** scenarios `absent-across-refreshes`,
+    `both-refresh-while-apart`, `returning-after-refresh-then-push` and
+    `returning-after-membership-change` (D4), at T1 and T2
+    (path per D1), RED until this part lands. `both-refresh-while-apart` asserts the winner
+    both clients compute is the same one, by the order P2:1593 gives, and that the loser's
+    own refresh "finds nothing left to do" (P2:1118): no third commit is made.
+    `returning-after-membership-change`: a client absent while one member is removed and
+    another added returns and ends with the same member list as a client that stayed
+    (compared as sets), and its twin, with the governance path cut, ends a member list
+    behind. **Depends on:** M1.11c-ii; D4; D1. **Risks:** this is the mechanism the spec
+    says no experiment has exercised; expect D4 to change the task, and to split it; the
+    governance half is new to this part and is the likeliest split. **Done
     when:** a client absent across N refreshes returns and reads new traffic at both tiers,
-    and two members who each refreshed while apart end on one epoch with both able to read;
+    two members who each refreshed while apart end on one epoch with both able to read, and
+    a returner absent across a membership change holds the membership the others hold;
     verification: the D1 commands. **Validation:** moderate.
   - **M1.11e-i The Add commit is kept and handed on.** **Changes:** `Session::invite` stops
     dropping `commit_wire` (`ffi/src/session.rs:972`): the Welcome is returned as today and
@@ -1147,23 +1389,54 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     (RED today: the view says `Seated` and no fork whatever the fold holds, since both are
     constants), with its opposite, `a_group_with_no_contest_reaches_the_view_as_seated_with_no_fork`,
     so the constants are not swapped for the other constant.
+    What the view's data must carry is mostly fixed by the spec (2026-12-22, AL-15, AL-21),
+    and each point is a pin in `session_pins.rs`: the subject of an open contradiction is
+    "neither member nor not-member but `CONTESTED`" and is "Visible by default, not a dial"
+    (P2:1066), so `the_subject_of_a_contest_is_neither_seated_nor_removed_in_the_view` and
+    `a_member_count_does_not_silently_include_a_contested_subject`; the parties are shown
+    "both parties and no presumed wrongdoer" (P2:1289), so
+    `the_view_names_both_parties_of_a_mutual_expulsion_and_orders_neither_as_the_wrongdoer`
+    (the two parties compared as a set); the contested state survives a restart of the
+    session (read from the fold, not from memory). And a contest must not switch off sending
+    (AL-13): "Reads and content-plane operations **MUST** use best-known state and **MUST
+    NOT** be gated" (P2:1080); the gate "**MUST NOT** be extended to reads or to the content
+    plane" (P2:1150; true-up decision 44, TU:125). So
+    `a_send_in_a_contested_group_is_still_authored_and_folded`: with the CONTESTED entry
+    held, a send authors and folds as in an uncontested group, and nothing in the view's
+    data marks the composer as off; what is held is the contested decision itself.
     **Depends on:** M1.12c. **Write-set:** `ffi/src/session.rs`;
     `core/chat-core/src/project.rs`; `ffi/tests/session_pins.rs`. **Risks:** the Android
     renderer (`Rendering.kt`) has never drawn a fork, and no task in the family draws one
     until the M0.3 walk adds it (Open Questions 17); until then the contested state reaches
-    the view's data and no screen.
-    **Done when:** a fold holding a CONTESTED entry yields a view that says so; verification:
+    the view's data and no screen, which means the spec's "Visible by default" (P2:1066) is
+    not met by a release cut in that state: M2.6a and M4.7 each write that one sentence into
+    their release section if no fork screen has landed by then. This part projects the
+    contradiction shape only; the spec's second escalation shape, "**Under-determination:
+    too few valid claims.** A required Group Role vacant with no valid grant available"
+    (P2:1293), has no projection here and no task in this plan, and the rung for it is the
+    parent's to place (AL-59).
+    **Done when:** a fold holding a CONTESTED entry yields a view that says so, with the
+    pins above; verification:
     `cargo test -p croft-ffi --test session_pins`. **Validation:** narrow.
 - [ ] **M1.13 History reconciliation between two clients (was M2.3; plan decisions 15, 22).**
   *Probe:* this is a new two-party wire protocol, not a port: the discovery reconciler is one
   function holding both peers' data. Its own probe first, then a Negentropy-style
   one-dimensional reconciler over M1.9's key, run on connect and on `NeighborUp`; every record
-  accepted only on its own signature and fold (§6.6.5); history only, never governance. How
+  accepted only on its own signature and fold (§6.6.5); this path carries message history and
+  no asserted state: governance state is "never accepted  from another peer member's assertion"
+  (P2:748), and signed governance facts travel by their own path, the one D4 (d) names and
+  M1.11d builds (reworded 2026-12-22, AL-12; the first wording, "history only, never
+  governance", read as if a returner had no route to missed governance at all). How
   reconciled records are protected on the wire between the two clients is decided here and
   recorded. The wire fingerprint is `[gates-release]` (Appendix B). *Success:* a ring sibling a
   simulated week behind catches up shipping only the divergence; a tampered record from a sibling
-  is rejected; `Verified (rung A, loopback)` — the first earning of §6.6.5 and §6.8.1 on a real
+  is rejected; `Verified` at loopback grade (rung A) — the first earning of §6.6.5 and §6.8.1 on a real
   stack (plan decision 22), with P2:822 and P2:824 added to the application pass's retag list.
+  What is earned is the two convergence invariants. Until the identity-and-pairing plan's
+  M3 lands, a principal in this code is a device, and croft is "non-conformant on §4.5 until
+  the lineage work lands" (true-up decision 12, TU:93); so no tag this task earns cites
+  §4.5, §5.7 or the lineage-restricted admission clause of §6.6.5, and the evidence line of
+  M1.13d says so in those words (2026-12-22, AL-35).
   *Gates:* M1.9, M1.12.
   *Phase fields (Pass 1).* Split in four; D7 runs first and may correct these.
   - **M1.13a The pure reconciler over M1.9's key.** **Call chain:** none into a shell yet; the
@@ -1177,8 +1450,11 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     record missing at the lowest key, at the highest key, and in the middle; each side
     holding a record the other lacks; a key range with gaps (the lamport gaps M1.9's key
     leaves, Verified Assumptions 3) that must not read as loss; two records that differ
-    only in hash at one key (the fingerprints differ, and the reconciler reports the key
-    and does not choose). What is shipped is compared as a set of record hashes against the
+    only in hash at one key: the fingerprints differ, the reconciler ships each side the
+    record it lacks, and both sides end holding both, each under its own content address
+    (AL-6 option (a); the first cut had the reconciler report the key and not choose, which
+    left the two sides different for good); a side that already holds both ships nothing
+    more. What is shipped is compared as a set of record hashes against the
     set difference computed independently in the test, never as a count. The seeds of any
     failing property case are committed, as `fold_pins` does.
     **Risks:** built and unwired if M1.13c slips; the two parts land in consecutive PRs.
@@ -1218,16 +1494,24 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     `a_sibling_a_week_behind_catches_up_shipping_only_what_it_lacks` (the records received
     are compared as a set with the set the sibling lacked),
     `a_tampered_record_offered_in_reconciliation_is_refused_and_the_rest_still_land`, and
-    `a_governance_fact_offered_through_reconciliation_is_refused`. RED today: no
+    `a_governance_fact_offered_through_reconciliation_is_refused` (the name is kept; since
+    2026-12-22 it asserts two things: the fact is not folded from this path, and the same
+    fact given afterward by the governance path of M1.11d folds, so the refusal here is of
+    the path and leaves no mark against the fact, AL-8 and AL-12). RED today: no
     reconciliation call exists; the first assertion failure is "the sibling is still
     behind". *Log:* one `debug` at the start (peer, the range offered) and one at the end
     (records received, admitted, repeats, refused, bytes each way, milliseconds); each
     refused record is a `warn` with device and lamport. The end line is what the timing
     below is read from.
-    **Risks:** governance must never ride this path (history only); the test offers a governance
-    fact and asserts refusal. Whether a client reconciles with every member it meets or only
-    with those who opted in is D7 (a) and, where it needs a setting, Open Questions 19; this
-    part builds what D7's ADR says and nothing wider. A round cut short must leave nothing
+    **Risks:** this path carries no asserted governance state (P2:748), and the dataplane
+    key space is not the governance-fact surface (P2:824), so a governance fact offered here
+    is not folded from here; the test offers one and asserts that, and asserts it is not
+    thereby lost. Whether a client reconciles with every member it meets or only
+    with those who opted in is D7 (a): the spec's answer is that the Group allows it and
+    each member enrolls (P2:754), and only the default for Croft's small groups is the
+    owner's (Open Questions 19); this
+    part builds what D7's ADR says and nothing wider. A reconciliation partner is a current
+    member only (P2:752), so a member who has left is not served and not asked. A round cut short must leave nothing
     half-applied: each record is accepted alone on its signature and fold, and no status
     moves on a session that did not finish (pinned in M1.13d). **Done when:** as the three test names say, and the real pull is timed
     against the connect-and-sync window the real-constraints plan's MR.2 measured with a
@@ -1245,9 +1529,17 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     at T1 and T2 with its inverted twin (D1), and `reconcile-interrupted` (a peer killed in
     the middle of a round: the records already accepted stay, no status advances on the
     unfinished session, and the next round ships only what is still missing; added in Pass
-    2); in the rig's invariant test file, one must-catch
-    and one must-pass for ring convergence, RED until the invariant is added. **Depends on:**
-    M1.13c; D1; test-rig MH.2 (the checker it joins). **Write-set:** the two scenario files; the
+    2), and `equivocation-converges` (added 2026-12-22, AL-6 option (a): a faulty device
+    gives record X to one sibling and a different record Y to another as the same position;
+    after reconciliation every client holds both X and Y, compared as sets of record hashes,
+    and every view marks that position as equivocated; its twin runs a stand-in that keeps
+    the first arrival and must fail ring convergence); in the rig's invariant test file, one must-catch
+    and one must-pass for ring convergence, RED until the invariant is added. The invariant
+    has no exception for an equivocated position: two clients holding different records for
+    one position is a failure of it. **Depends on:**
+    M1.13c; D1; test-rig MH.2 (the checker it joins). **Write-set:** the three scenario files
+    (two before 2026-12-22; if the third takes this part past three files with the checker,
+    `equivocation-converges` lands as this part's second PR); the
     rig's checker with its invariant test (`harness/src/invariants.rs` and
     `harness/tests/invariants.rs` as the test-rig plan names them, one unit, confirmed by D1).
     The evidence line handed to the application pass for the retag list is a discovery PR of
@@ -1255,26 +1547,70 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     task of the spec-proposals plan).
     **Risks:** a ring needs more than one client of one persona in a scenario; if D8 and the
     persona-identity plan's IF.4 put the ring type behind M1.15a, the scenario and the invariant
-    use whatever M1.13 itself treats as a sibling, and say so. **Done when:** the scenario
-    ships only the divergence (bytes asserted) at both tiers, and the must-catch fixture fails
+    use whatever M1.13 itself treats as a sibling, and say so. Before M3 a "sibling" here
+    is a device the scenario declares to be one, not a client proven to share a root
+    (TU:93), so the evidence line claims convergence between declared siblings and does not
+    cite §4.5, §5.7 or the admission clause of §6.6.5 (AL-35). **Done when:** the scenario
+    ships only the divergence (bytes asserted) at both tiers, `equivocation-converges`
+    passes and its twin fails, and the must-catch fixture fails
     the run; verification: the D1 command and the rig's invariant test command (D1).
-    **Validation:** moderate; `Verified (rung A, loopback)` is claimed only from T2.
+    **Validation:** moderate; `Verified` at loopback grade (rung A) is claimed only from T2.
 - [ ] **M1.3 The robust offline queue in chat-core and store-redb (plan decisions 15, 32).**
   *Probe:* RED-first on M0.1's statuses. `Intent::SendMessage` yields `held` and a `Hold` record
-  in `local.rs` holding the author's **signed plaintext record**, never sealed bytes (the
-  envelope is already durable and indexed, `session.rs:371`), with payload class, hold schedule,
+  in `local.rs`, with payload class, hold schedule,
   hold window, attempts, and a persisted last-successful-exchange time from which the next offer
   is computed from disk (sweep G row 5). The offer session is time-boxed to what MR.2 measured.
+  **What the `Hold` holds: seal late, then never again** (the owner, 2026-12-22, AL-5: "yes
+  seal late then never again seems like a good starting rule to work from, there may be
+  exceptinso but I agree from this dicussion it's where we shoudl start and work backwards
+  from on outcome"; this replaces the first cut's "signed plaintext record, never sealed
+  bytes"). A `Hold` has two states. *Unsealed:* from the send until the first moment the
+  message actually goes out to anyone, the row points at the author's signed record (the
+  envelope, already durable and indexed, `session.rs:371`) and holds no sealed bytes.
+  *Sealed:* at that first moment the record is sealed once, at the sender's current epoch,
+  after the sender has caught up with the peer it is connected to (the commit drain comes
+  first, D4 (b)); the row then holds that one sealed envelope, the epoch it was sealed
+  under, and for each recipient whether it is known to have it. Every later offer or push,
+  to anyone, sends those same bytes. Nothing seals a held message a second time.
+  *The partial-send case:* in a group, one peer receives the envelope and another does not;
+  the same envelope is held for the other and sent to it later, byte for byte, and the
+  `Hold` is released per recipient, not all at once. The three cases the rule serves:
+  (A) *the recipient is behind* (its phone was off while the group's keys moved on): the
+  held envelope opens after the recipient replays the commits it missed, in order, and the
+  reconnecting phone hands over missed commits before messages (the spec's phase 1, "every
+  commit is processable later, forward, in order", P2:2158). With no helper this is new
+  ground: the spec calls it "a mechanism no experiment has exercised" (P2:2160), and M1.11d
+  is where it is first exercised. (B) *the sender is behind* (it wrote with no connection
+  and the group moved on): nothing was sealed yet, so the record is sealed after the sender
+  catches up; no stale envelope exists. (C) *the recipient is ahead of the envelope's
+  epoch* (the envelope went to one peer, and the other has since moved past its epoch): it
+  is accepted within a kept-key window, and beyond the window the message arrives by
+  history reconciliation (M1.13). The kept-key window is openmls 0.8.1's `max_past_epochs`,
+  which croft does not set today (Verified Assumptions 10); it becomes a declared value
+  (M1.14a-iii), and it is key retention, a forward-secrecy cost the spec requires to be
+  made "explicit and tunable" (P2:1720). So the spec's floor holds as written (P2:724,
+  P2:676, P2:736, P2:758), and no spec-change proposal and no divergence row exists for a
+  re-sealed push: there is none.
   **Bounds, owner-declared with defaults:** hold depth, bytes, per-peer rate; the default values
   are put to the owner when this task is written, informed by MR. At a bound the author is told;
   nothing is dropped silently. `lapsed` surfaces to the author. Payload class decides retention.
-  `lapsed`, the hold window and whose clock measures it rest on the spec-proposals plan's
-  M0.1, which itself waits on its M0.2 (true-up item 39, T7, held open): while item 39 is
-  held, M1.3d does not start, and that plan says the same of this task.
+  Whose clock measures the hold window was settled on 2026-12-22 (true-up item 39, T7;
+  AL-3): this device's own, as a private input to its own retry. `lapsed` is a local record
+  on the author's device, or a value the author asserts in a payload, and never a chain
+  fact; no device judges another's message by a time stamped on it ("timestamps cannot
+  enter any computation that must converge or resolve authority", P1:192-193). So M1.3d no
+  longer waits on that plan's M0.2; M1.3d-ii still waits on its M0.1, through D2, for the
+  word. How long the window is, by the owner's instruction of 2026-12-22 (AL-7 option (b)),
+  is the group's value and not an author's setting, because "Loss-tolerance is a Group
+  dial" (P2:714); a device may stop retrying earlier than the group's window only for its
+  own battery or storage, and then says so in words that differ from the group window
+  ending. The depth, byte and rate bounds above stay this device's own, owner-declared.
   *Success:* B+1 at N=2 in T1 and T2: a message held across 365 simulated days under MR's wake
-  model, delivered on the peer's return or lapsed with the author told; the queue survives kill
-  and restart; a full queue refuses with the stated reason; mutation audit on the state machine;
-  `Verified (rung A, loopback)` for delivery, `Modeled` for the year (simulated time).
+  model, delivered on the peer's return or lapsed with the author told; the bytes offered on
+  the second and every later attempt equal the bytes of the first, compared byte for byte;
+  the queue survives kill
+  and restart, sealed envelope included; a full queue refuses with the stated reason; mutation audit on the state machine;
+  `Verified` at loopback grade (rung A) for delivery, `Modeled` for the year (simulated time).
   *Gates:* M1.9, M1.10, M0.1.
   *Phase fields (Pass 1).* Split in five; M1.3e is in two steps since the walk answers.
   - **M1.3a Statuses and the hold in `chat-core`.** **Call chain:** `ChatSession::dispatch`
@@ -1305,9 +1641,14 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     `ports/store-redb/tests/db_pins.rs`
     `a_hold_written_before_a_kill_is_read_back_after_reopen`. **Depends on:** M1.3a.
     **Write-set:** `ports/store-redb/src/local.rs`; `ports/store-redb/src/tables.rs`;
-    `ports/store-redb/tests/db_pins.rs`. **Risks:** the row holds the signed plaintext
-    envelope's hash and schedule, never sealed bytes; the envelope itself is already durable
-    (`session.rs:371`). That durability is also the gap Pass 2 found: `author` commits the
+    `ports/store-redb/tests/db_pins.rs`. **Risks:** the row has two states (rewritten
+    2026-12-22, AL-5). Unsealed, it holds the signed record's hash and the schedule and no
+    sealed bytes; the envelope itself is already durable (`session.rs:371`). Sealed, it
+    also holds the one sealed envelope, the epoch it was sealed under and the set of
+    recipients known to have it. The move from unsealed to sealed happens once and is never
+    undone or repeated: a second write of sealed bytes to a row that has them is refused by
+    the table's own function, with words, so no caller can re-seal by accident. The
+    envelope's durability is also the gap Pass 2 found: `author` commits the
     envelope in its own transaction (Verified Assumptions 5) and the Hold is written after it
     from `perform`, so a kill between the two leaves a line on the author's screen with no
     status that is never offered, and no invariant over held messages can see it. This part
@@ -1330,10 +1671,25 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     named one; a hold is read back with every field it was written with; two holds for one
     peer come back in the order written; a hold removed is gone after reopen; a row with an
     unknown version byte is refused with words and never read as empty (the byte and its
-    refusal are written here, so M1.8 has something to register). Built and unwired for one
-    PR. **M1.3b-ii, the session writes it:** `ffi/src/session.rs`;
+    refusal are written here, so M1.8 has something to register). Added 2026-12-22 (AL-5),
+    each a pin in `db_pins.rs`: an unsealed hold reads back with no sealed bytes; a hold
+    given its sealed envelope reads back the same bytes and the epoch after reopen
+    (`a_sealed_hold_reads_back_byte_for_byte_after_a_kill`); a second, different sealed
+    envelope for the same hold is refused and the first is still there
+    (`a_hold_is_sealed_once_and_a_second_seal_is_refused`); marking one of two recipients
+    as having it leaves the hold in place for the other, and marking the last removes it
+    (`a_hold_is_released_per_recipient`). Built and unwired for one
+    PR. **M1.3b-ii, the session writes it, and seals it once:** `ffi/src/session.rs`;
     `ffi/tests/session_pins.rs` (`a_send_with_no_peer_leaves_a_hold_that_survives_reopen`,
-    RED: no Hold row exists after a send; and the kill-between test below);
+    RED: no Hold row exists after a send; the kill-between test below; and, added
+    2026-12-22, the session call the driver will use to get what to send for a due hold:
+    the first call seals the record at the current epoch, stores the envelope in the hold
+    and returns it, and every later call returns the stored bytes without touching the key
+    layer, pinned by
+    `a_held_record_is_sealed_at_its_first_send_and_the_same_bytes_come_back_every_time_after`,
+    which compares the bytes and asserts the key layer's ratchet moved once, not twice;
+    with no send at all the hold stays unsealed across a reopen,
+    `a_hold_never_sent_is_still_unsealed_after_reopen`);
     `ports/store-redb/src/local.rs` (the sweep and its marker). The kill-between test goes
     through `Session`: a store holding an own chat record at or above the marker with
     neither a Hold nor a resting status (built by authoring through the store's public
@@ -1370,8 +1726,15 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     the next offer is due at exactly T+S, not at T+S-1; a restart in between changes
     nothing, since the time is read from disk; a last-exchange time equal to now, one tick
     ahead of now, and a year ahead of now (the clock went backward) each give a next offer
-    no later than now+S and no more than one offer per step. *Log:* each offer is a `debug`
-    (`device`, `lamport`, attempt number, the neighbour count read); a clock found behind
+    no later than now+S and no more than one offer per step. Added 2026-12-22 (AL-5), in
+    the same test file: the first offer is the first send, so it is where the record is
+    sealed (through M1.3b-ii's call), and it is made only after the commit drain for that
+    neighbour has run (D4 (b); before M1.11d's drain is moved onto the driver the test
+    stands the drain in and asserts the order); the second and third offers of one hold
+    carry bytes equal to the first (`every_offer_of_one_hold_after_the_first_sends_the_same_bytes`);
+    a hold with nothing ever offered is still unsealed. *Log:* each offer is a `debug`
+    (`device`, `lamport`, attempt number, the neighbour count read, the epoch the envelope
+    was sealed under, and whether this offer sealed it or resent it); a clock found behind
     the stored time is a `warn`, once per open. M1.3c-i ends with a mutation run on the
     driver's schedule file. *Decided by
     agent:* the loop lives in a Rust-side driver that owns both the session and the link, on the
@@ -1405,9 +1768,10 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     `lapsed` on the author's line. **Wiring test:** `ffi/tests/session_pins.rs`
     `a_full_queue_refuses_with_the_stated_reason_and_drops_nothing`. **Depends on:** M1.3c; the
     owner's default bounds (Open Questions 1); D10 (answered); D2, which waits on the spec-proposals
-    plan's M0.1 and through it on M0.2 (true-up item 39): the hold window is measured on a
-    clock, and whose clock is that item. The bounds half may land first if item 39 is still
-    held; the `lapsed` half does not, and no stand-in window is written. Pass 3 makes the two
+    plan's M0.1. True-up item 39 was settled on 2026-12-22, so nothing here waits on that
+    plan's M0.2: the hold window is counted on this device's own clock, passed in. The
+    bounds half may land before M0.1 is walked; the `lapsed` half does not, and no stand-in
+    window or word is written. Pass 3 makes the two
     halves two steps, since they wait on different things. **M1.3d-i, the bounds:** a
     refusal is enforcement, so it has a fixture it must refuse and one it must pass, at each
     bound: with a depth bound of N, send N succeeds and reads held, send N+1 is refused
@@ -1423,7 +1787,21 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     written to (Open Questions 1), never repeated as literals in tests: the tests set small
     bounds of their own. **M1.3d-ii, `lapsed`:** at the window's end, with time passed in:
     one tick before the end the line reads held; at the end it reads `lapsed`; a message
-    delivered one tick before the end never reads `lapsed` afterward. **Write-set:** `core/chat-core/src/update.rs`
+    delivered one tick before the end never reads `lapsed` afterward. Added 2026-12-22: the
+    window's length is the group's value (AL-7 option (b)), read from where D2 says M0.1
+    puts it and never from a per-author setting, with two pins: two authors in one group see
+    the same window end for messages held at the same tick
+    (`two_authors_in_one_group_share_one_hold_window`), and a device that stops retrying
+    before the group's window ends reads the early-stop word D2 records and not the
+    group-window word (`a_device_that_stops_early_says_so_and_does_not_read_as_the_groups_window_ending`).
+    The clock is this device's own (AL-3): a pin hands the pond a peer-stamped time a year
+    off in each direction and the line's status does not change
+    (`a_time_stamped_by_a_peer_never_moves_a_line_to_lapsed`). And `lapsed` withholds
+    nothing from reconciliation (AL-9): a `lapsed` record is still served to a peer that
+    asks for it, asserted in M1.13c's file once that exists
+    (`a_lapsed_record_is_still_served_in_reconciliation`). If Croft's groups have no place
+    for a group hold-window value when this step starts, the step stops and says so; it
+    does not fall back to an author's setting. **Write-set:** `core/chat-core/src/update.rs`
     (inline tests) and `ffi/tests/session_pins.rs` in both steps; the social matrix in
     M1.3d-i; and, if the counts the bound needs reach the pond through the session,
     `ffi/src/session.rs` in M1.3d-i, which is then at four files and lands its matrix row
@@ -1449,7 +1827,10 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
       each caught; RED until the invariants are added. **Depends on:** M1.3d; D1, D2; test-rig
       MH.2. **Write-set:** the rig's checker with its invariant test
       (`harness/src/invariants.rs` and `harness/tests/invariants.rs` as the test-rig plan names
-      them, one unit, confirmed by D1). **Risks:** a message still inside its hold window when
+      them, one unit, confirmed by D1). **Risks:** since 2026-12-22 (AL-9) a `lapsed` message
+      is never withheld from reconciliation, so it can still be delivered after it lapsed;
+      whether `lapsed` is then a resting state at all, or a state a line can leave once, is
+      D2 (b), and invariant (1) is written from that answer and not from this sentence; a message still inside its hold window when
       a scenario ends is not at rest; the invariant is checked at the scenario's declared end
       of time, and a scenario that ends early says so. **Done when:** the three fixtures fail
       the run and the must-pass fixtures pass; verification: the rig's invariant test command
@@ -1464,48 +1845,127 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
       queue's state machine) with survivors triaged in the Execution Log; a surviving
       mutant at a bound comparison or at the window's end is a real gap, since M1.3d names
       those edges.
-      **Validation:** moderate; delivery `Verified (rung A, loopback)` from T2, the year
+      **Validation:** moderate; delivery `Verified` at loopback grade (rung A) from T2, the year
       `Modeled`.
-- [ ] **M1.14 The re-sealed push.** *Probe:* a second delivery technique beside reconciliation:
-  when a peer appears, the held record is sealed under the **current** epoch and pushed once.
-  It feeds the same acceptance rule (M1.9) and the same statuses. The delivery layer is a small
-  set of techniques selected by need, declared on the profile (M0.4). *Success:* a push inside a
+- [ ] **M1.14 The push of the held envelope: sealed late, then never again** (titled "The
+  re-sealed push" until 2026-12-22; the id is kept and the task rewritten to the owner's rule,
+  AL-5). *Probe:* a second delivery technique beside reconciliation: when a peer appears, the
+  held message is pushed once. If it has never gone out to anyone it is sealed now, at the
+  sender's current epoch and after the commit drain, and that envelope is stored in the
+  `Hold` (M1.3b-ii's call); if it has gone out before, the stored envelope is pushed again,
+  byte for byte. Nothing is sealed a second time. The push feeds the same acceptance rule
+  (M1.9) and the same statuses. The delivery layer is a small
+  set of techniques selected by need, declared on the profile (M0.4). The three cases of the
+  rule are proven here, one named test each: (A) the recipient is behind; (B) the sender is
+  behind; (C) the recipient is ahead of the envelope's epoch, inside and outside the kept-key
+  window. *Success:* a push inside a
   single short wake window delivers where a multi-round reconciliation would not have finished;
-  a push and a later reconciliation of the same record deliver it exactly once. *Gates:* M1.3.
-  *Phase fields (Pass 1).* **Call chain:** `NeighborUp` → peer driver (M1.3c) → `Session`:
-  the held envelope is sealed under the current epoch (`seal`, `session.rs:541`) and offered
-  once; the receiver's path is `receive_sealed` and M1.9's rule, unchanged. **Wiring test:**
-  `ffi/tests/sealed_timeline_pins.rs`
-  `a_held_record_sealed_before_an_epoch_change_is_pushed_under_the_new_epoch_and_delivered_once`;
-  scenario `push-then-reconcile` (D1). **Depends on:** M1.3; M1.10's table; M1.13 for the
+  a push and a later reconciliation of the same record deliver it exactly once; the envelope a
+  second recipient gets later is byte-identical to the one the first recipient got. *Gates:* M1.3.
+  *Phase fields (Pass 1; rewritten 2026-12-22).* **Call chain:** `NeighborUp` → peer driver
+  (M1.3c) → the commit drain (M1.11d) → `Session`: the due hold's envelope (sealed now if
+  never sent, the stored bytes if sent before) → offered once to that neighbour; the
+  receiver's path is `receive_sealed` and M1.9's rule, unchanged. **Wiring test:**
+  `ffi/tests/sealed_timeline_pins.rs`, three tests, which replace the first cut's
+  `a_held_record_sealed_before_an_epoch_change_is_pushed_under_the_new_epoch_and_delivered_once`:
+  case B, `a_record_written_with_no_connection_is_sealed_under_the_epoch_the_sender_has_caught_up_to`
+  (the sender writes at epoch n with nobody connected, the group moves to n+2, the sender
+  drains the two commits and only then sends: the envelope is of epoch n+2, the recipient
+  opens it, and no envelope of epoch n was ever made, asserted on the key layer's ratchet);
+  case A, `an_envelope_opens_after_the_recipient_replays_the_commits_it_missed_in_order`
+  (the recipient is two epochs behind; handed the envelope first it does not open it and
+  does not drop it for good; handed the two commits in order and then the same envelope, it
+  opens); and the partial-send case,
+  `one_recipient_has_the_envelope_and_the_other_is_sent_the_same_bytes_later` (three
+  members: the envelope reaches one, the other is away; when it returns it is sent bytes
+  equal to the first send, it opens them, and the hold is released only then). Scenario
+  `push-then-reconcile` (D1). **Depends on:** M1.3; M1.10's table; M1.11d (the drain that
+  goes before the push, and case A's replay); M1.13 for the
   exactly-once half; D1. **Write-set (M1.14a, the code):** the driver source; `ffi/src/session.rs`;
-  `ffi/tests/sealed_timeline_pins.rs`. The session test above proves the re-seal and not
-  that anything pushes on `NeighborUp`, so the driver gets its own test and M1.14a is two
-  steps (Pass 3): **M1.14a-i** the session re-seals a held record under the current epoch
+  `ffi/tests/sealed_timeline_pins.rs`. The session tests above prove the rule and not
+  that anything pushes on `NeighborUp`, so the driver gets its own test and M1.14a is three
+  steps (two since Pass 3; the third added 2026-12-22): **M1.14a-i** the session keeps the
+  rule across epoch changes, cases A and B and the partial send
   (`ffi/src/session.rs`; `ffi/tests/sealed_timeline_pins.rs`); **M1.14a-ii** the driver
   pushes (the driver source and its test:
-  `on_neighbour_up_a_held_record_is_pushed_once_and_only_after_the_commit_drain`).
-  *Boundary cases:* a record held with no epoch change in between is pushed under the same
-  epoch and delivered once; held across one epoch change and across three; a neighbour
-  that appears, goes and appears again gets one push per appearance and the receiver still
-  shows one line (the second is a repeat); nothing is pushed to a neighbour when nothing is
-  held; a record that reached a resting state is never pushed again. *Log:* each push is a
-  `debug` with `device`, `lamport`, the epoch it was first sealed under and the epoch it
-  is pushed under; that pair is what a device run reads to tell a re-seal from a resend. **M1.14b, the scenarios:** `push-then-reconcile`, and the
+  `on_neighbour_up_a_held_record_is_pushed_once_and_only_after_the_commit_drain`, which also
+  compares the bytes of two pushes of one hold to two different neighbours and finds them
+  equal); **M1.14a-iii** the kept-key window, case C
+  (`ports/keylayer-openmls/src/lib.rs`, where the group config sets no past-epoch value
+  today, `lib.rs:50-56`; `ports/keylayer-openmls/tests/epoch_window_probe.rs`, M1.10's
+  file, which gains the rows at the declared value; `ffi/tests/sealed_timeline_pins.rs`).
+  The window is openmls 0.8.1's `max_past_epochs`. It becomes one named value W, set in one
+  place and read by the tests from that place. *Decided by agent, for override:* W is 2
+  until a measurement says otherwise, the smallest value that covers a partial send
+  followed by one refresh on each side; the owner may set any other value in one line. Its
+  cost is stated where it is set and handed to the spec-proposals plan's M0.4 as a profile
+  row, because keeping past-epoch keys is key retention and the spec requires a mechanism
+  to "make the retention cost explicit and tunable" (P2:1720): a device that is seized or
+  compromised can open messages of the last W epochs that it could not have opened with a
+  window of 0. Pins, at the edges: an envelope sealed W epochs back opens
+  (`an_envelope_w_epochs_behind_the_recipient_opens_inside_the_kept_key_window`); one
+  sealed W+1 back does not open by MLS, is not shown as an error to the person, and the
+  message then arrives by history reconciliation and reads once
+  (`an_envelope_past_the_kept_key_window_arrives_by_reconciliation_instead`); with W set
+  to 0 in a test the W-back envelope does not open, so the pin cannot pass by accident of
+  a library default. RED today: `max_past_epochs` is unset and M1.10 records what the
+  default does.
+  *Boundary cases (M1.14a-i and -ii):* a record held with no epoch change in between is
+  sealed at first send and delivered once; written before one epoch change and before three,
+  never sent, then sent (case B each time, one envelope each time); a neighbour
+  that appears, goes and appears again gets one push per appearance, each the same bytes,
+  and the receiver still
+  shows one line (the second is a repeat, caught on the sealed bytes by M2.4a's seen-set
+  once that lands and by the store's hash check before it); nothing is pushed to a
+  neighbour when nothing is
+  held; a record that reached a resting state is never pushed again; a hold whose envelope
+  was sealed and whose sender then restarts pushes the stored bytes after the restart and
+  does not seal again. *Log:* each push is a
+  `debug` with `device`, `lamport`, the epoch the envelope was sealed under, the sender's
+  epoch now, and "sealed now" or "resent"; a device run reads that line to see that no
+  hold is ever sealed twice. **M1.14b, the scenarios:** `push-then-reconcile`;
+  `partial-send-then-return` (added 2026-12-22: in a group of three the envelope reaches
+  one member, the third returns after a refresh and gets the same envelope, at T1 and T2,
+  with a twin in which the hold is released at the first delivery and the third member
+  never gets the message); and the
   test-rig plan's MH.1 stale-seal scenario re-pointed, not deleted: before this task it asserts
-  "a stale seal is an undelivered message"; after it, a record held across an epoch change is
-  re-sealed and delivered, and a seal that really is stale is still refused. This plan owns that
-  re-pointing; **Depends on:** M1.14a, test-rig MH.1, D1; **Write-set:** the two scenario files. **Risks:** exactly-once
-  rests on the store's hash check, not on the slot rule and not on gossip's dedup (corrected
-  in Pass 2): re-sealing changes the sealed bytes but not the envelope inside, so the second
+  "a stale seal is an undelivered message"; after it, a held envelope older than the
+  recipient's epoch is delivered inside the kept-key window (case C) or by reconciliation
+  beyond it, a record written and never sent is sealed late (case B), and a seal the
+  recipient has no key for and no right to is still refused. The re-pointed
+  scenario keeps the two directions apart (2026-12-22, AL-55): a device that joined later
+  and cannot open a message sealed before it joined is refused, as the spec requires (the
+  read right is "for the period of your membership", P2:276; "the live plane wants a later
+  joiner to gain no old keys", P2:520), and the scenario asserts that refusal as its pass;
+  a member seated all along who cannot open a message because an Add commit never reached
+  it is the delivery defect, and that direction is M1.11f's must-catch. This plan owns that
+  re-pointing; **Depends on:** M1.14a, test-rig MH.1, D1; **Write-set:** the three scenario
+  files. **Risks:** exactly-once
+  no longer leans on the record inside a second sealing: a retried envelope is the same
+  bytes, so the same message by two routes "is recognized as one and **deduplicated on its
+  content hash**" (P2:758), first on the sealed bytes (M2.4a, true-up decision 26) and in
+  any case at the store, where the second
   arrival of the same record is `Ok(Duplicate)` before the lamport check is reached
-  (Verified Assumptions 5); the slot rule is what refuses a different record for that slot.
-  The push is sealed only after the commit drain (D4 (b)), or it is sealed under an epoch the
-  peer has left. **Done when:** a push inside one short window delivers, and a
+  (Verified Assumptions 5); a different record for that position is not a repeat: M1.9
+  keeps it beside the first and marks the position (AL-6).
+  The first seal is made only after the commit drain (D4 (b)), or it is made under an epoch
+  the peer has left, and under this rule that mistake cannot be repaired by sealing again:
+  the order is asserted in the driver's test, and a surviving mutant that moves the seal
+  ahead of the drain is a real gap. Case A with no helper is the mechanism the spec says
+  "no experiment has exercised" (P2:2160); it is new ground and is labelled so in the
+  Execution Log entry. An exception to the rule, if a run finds one (a held envelope no
+  path can ever deliver), is not patched with a second seal here: it is worked backwards
+  from the outcome and recorded for the owner, as the owner's answer says. **Done when:**
+  a push inside one short window delivers; a
   later reconciliation of the same record adds nothing and is reported as a repeat (the test
   asserts the outcome of the second delivery, M1.9c-i's three-valued result, not only the
-  timeline); verification:
-  `cargo test -p croft-ffi --test sealed_timeline_pins` and the D1 command.
+  timeline); the three session tests and the three kept-key pins pass; and across every
+  test and scenario of this task no hold is sealed more than once (asserted from the key
+  layer's ratchet count in the session tests and from the push log line in the scenarios);
+  verification:
+  `cargo test -p croft-ffi --test sealed_timeline_pins`,
+  `cargo test -p keylayer-openmls --test epoch_window_probe`, the D1 commands, then
+  `make gate`.
   **Validation:** moderate.
 - [ ] **M1.15 Acknowledgement and the primary-device rule.** *Probe:* build M0.1's evidence: the
   primary-device fact and opt-in in the ring; a non-primary acknowledgement shown as its own
@@ -1520,7 +1980,14 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     today: no ring type exists in the client (Verified Assumptions 22) and the fact's shape is
     M0.1's. D8 and D2 fill these. What a ring is before signed credentials exist, and whether
     the primary-device fact is written into the spec and who states it, are design questions of
-    the persona-identity plan (its IF.4; its questions 12 and 13), walked there. **Wiring test:** `ffi/tests/session_pins.rs`
+    the persona-identity plan (its IF.4; its questions 12 and 13), walked there. Whatever
+    shape the fact takes, "primary" is a presentation and acknowledgement convention and
+    carries no authority (2026-12-22, AL-19): a persona's device group "adds no leaf-to-leaf
+    hierarchy" (P2:764), and "acknowledging on behalf of a principal" is authority-bearing
+    and "roots in a *living* principal's standing" (P2:370). So a device signs only what it
+    itself holds, under its own key; no device, primary or not, signs "the persona has it".
+    The pin `an_acknowledgement_names_the_device_that_holds_the_message_and_never_the_persona`
+    joins M1.15b's file. **Wiring test:** `ffi/tests/session_pins.rs`
     `a_ring_names_one_primary_and_a_second_claim_is_refused_or_supersedes`, RED until built.
     **Depends on:** M1.13; D2, D8 (persona-identity IF.D2); the persona-identity plan's IF.4 walked
     (its question 12). **Risks:** if D8 finds the ring needs the identity-and-pairing plan's
@@ -1580,7 +2047,13 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     acknowledged; all acknowledged; two acknowledgements from two devices of one member
     count once; an acknowledgement from a member removed since does not count and the
     denominator follows the membership the message was sent to, as D2 says; the count
-    never exceeds the denominator. The expected numbers are written from the membership
+    never exceeds the denominator. Added 2026-12-22 (AL-19), each read from D2 (d) and not
+    guessed: under each of the three fan-out models (TU:104) `delivered to <persona>` reads
+    what M0.1's table says for that model, one pin per model the profile declares; a
+    recipient who has left the group reconciles nothing ("Current membership only, exit is
+    final", P2:752), so no implicit acknowledgement can arrive, and the row reads the word
+    D2 (d) gives for "no acknowledgement can exist" and never stays at a word that promises
+    one; the same where the group does not allow peer reconciliation (P2:754). The expected numbers are written from the membership
     the test set up, as sets of members, before the code runs. M1.15c-i ends with
     `cargo mutants -p chat-core -f core/chat-core/src/project.rs` in a scratch worktree,
     survivors triaged; a surviving mutant that turns a weaker word into a stronger one is
@@ -1607,8 +2080,10 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     later message of the author's with a gap at this one and the view still reads
     `delivered to <persona>` for the gap (the must-catch Pass 2 added: evidence is for this
     message); and, as the test-rig plan's hand-over words invariant 3, a message that reached
-    `delivered to <persona>` and later reads `lapsed` is caught. Whether the reverse, a
-    `lapsed` message later delivered, is a violation is D2 (b) and is not fixed here. RED
+    `delivered to <persona>` and later reads `lapsed` is caught. The reverse, a `lapsed`
+    message later delivered, can happen on an honest run, since a lapsed message is never
+    withheld from reconciliation (AL-9; P2:276, P2:714); which word it then reads is D2 (b),
+    and the invariant follows that answer. RED
     until widened. **Depends on:** M1.15c; D1,
     D2. **Write-set:** the rig's checker with its invariant test (one unit, as in M1.3e-i).
     **Risks:** the stronger word shown on the weaker evidence is the exact defect M1.15 exists
@@ -1632,7 +2107,15 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
   its source is a fourth file the first cut left out; two steps (Pass 3). **M1.4a-i, the
   pond:** `model.rs` and `update.rs` with inline tests at the edge: a count of 0 never
   reads `offered`; a count of 1 does; a line that read `offered` at 1 and then sees 0 reads
-  what D2 (c) says it reads, which the test takes from D2 and this plan does not guess; a
+  what D2 (c) says it reads, which the test takes from D2 and this plan does not guess. The
+  rule under that word is not open (2026-12-22, AL-14; true-up decision 21, TU:102): with
+  zero neighbours "nothing left the device, and the sender MUST treat it as not sent", so
+  whatever the word is, the test asserts three things that do not depend on it: the line's
+  status is not one of the statuses D2 lists as "sent or later"; the hold is still there
+  and, under AL-5, still unsealed if this was its first attempt (a send into an empty swarm
+  is not the first moment the message goes out to anyone); and the message is offered again
+  when a neighbour appears
+  (`a_send_into_an_empty_swarm_is_not_sent_stays_held_and_is_offered_on_the_next_neighbour`); a
   count is an input on every tick, never remembered (the claim is derived from the live
   signal, not from the last one seen). Ends with the mutation run of M1.3e-ii repeated on
   `update.rs`. **M1.4a-ii, the driver:** the driver source and its test, the wiring test
@@ -1641,7 +2124,11 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
   invariant:** the `zero-neighbours` scenario file (named above but in no write-set until
   now), and the `offered` case of "no status without its evidence" with its must-catch fixture
   in the rig's checker (one unit, as in M1.3e-i; the owner's answer, Open Questions 16): a view
-  that reads `offered` with a neighbour count of zero is caught. **Depends on (M1.4b):** M1.4a;
+  that reads `offered` with a neighbour count of zero is caught. This is the row the
+  test-rig plan's owed-invariants table carries for a swarm-empty send (AL-14) and for
+  "loss is never silent" (AL-56; "the protocol must never allow *invisible* loss",
+  P2:714); that table names M1.4a as the task that owes it, and the fixture lands in this
+  lettered part of the same task. **Depends on (M1.4b):** M1.4a;
   D1. **Risks:** the name `Offer` already means
   a record offer in the transport (`RecordOffer`, `record.rs:52`). *Decided by agent:* the
   chat-core state and effect are named for the held message (`OfferHeld`), because two
@@ -1675,6 +2162,53 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
   `held` then `delivered to <persona>`, in exactly the words D2 records; verification: `make bindings` then
   `cd android && ./gradlew :social:testDebugUnitTest --tests '*SocialJourneyTest*'`, then
   `make gate`. **Validation:** moderate; `CHANGELOG.md` `[Unreleased]` in the same PR.
+  - **M1.16c The view's freshness state** (added 2026-12-22, AL-18; a new lettered part, after
+    the binding, since M1.16a and M1.16b are the conditional split named above). The spec:
+    a participant "**MUST NOT** display a view as "current" unless it is both caught up to
+    the best-seen tip **and** has heard a beacon within the tier's freshness horizon;
+    otherwise the view **MUST** surface as "behind" or "unverified." Silence **MUST NOT** be
+    rendered as currency" (P2:1180). No plan of the family had a state for this; the state
+    is this plan's, the word is the spec-proposals plan's M0.1 (read through D2), and the
+    screen is the social-app plan's. **What is built:** each group's view carries one
+    freshness state with three values, current, behind, unverified, derived on every read
+    from live signals and never stored: *behind* when the client knows of a position it
+    does not hold (a named gap, M1.9c-iii, or a reconciliation that did not finish);
+    *unverified* when it knows of no gap but has heard nothing from any member within the
+    horizon; *current* only when neither holds. "Heard" is counted on this device's own
+    clock, passed in (AL-3), and the horizon is one more declared clock use handed to the
+    spec-proposals plan's M0.4. *Decided by agent, for override:* the spec's signal is a
+    signed tip beacon, which the client does not send or read today; until one exists the
+    signal used is a reconciliation exchange with a current member that ran to its end
+    (M1.13c's end line), and the part files that stand-in as a SPEC-DIVERGENCE row naming
+    P2:1180 instead of calling the requirement met. **Call chain:** `ChatSession::view` →
+    `Session::snapshot` → `chat_core::project` with the time passed in → the state on the
+    group's view. **Wiring test:** `ffi/tests/session_pins.rs`
+    `a_view_that_has_heard_nobody_since_open_reads_unverified_and_never_current` (RED today:
+    the view has no such state), with its opposite,
+    `a_view_caught_up_and_heard_inside_the_horizon_reads_current`. *Boundary cases, in
+    `project.rs`'s inline tests with time passed in:* heard exactly at the horizon reads
+    current and one tick past it reads unverified; a known gap reads behind however
+    recently a peer was heard; a client with no group members but itself reads current (it
+    has nobody to be behind); a peer's stamped time, a year off either way, moves nothing.
+    **Depends on:** M1.13c; M1.9c-iii; D2 (the words); the binding of M1.16. **Write-set:**
+    `core/chat-core/src/view.rs` with `core/chat-core/src/project.rs` (the view and what
+    builds it, one unit); `ffi/src/session.rs`; `ffi/tests/session_pins.rs`. **Risks:** a
+    state nobody draws; the social-app plan's A2 draws it, and until it does a release
+    says in its section that a stale view is not marked (P2:1180 not met). **Done when:**
+    both session tests and the boundary pins pass; verification: `cargo test -p chat-core`,
+    `cargo test -p croft-ffi --test session_pins freshness`, then `make gate`, then
+    `cargo mutants -p chat-core -f core/chat-core/src/project.rs` scoped to the function
+    that derives the state; a survivor that turns unverified or behind into current is a
+    real gap. **Validation:** narrow.
+  - **M1.16d The rig checks that a behind view is never shown as current** (added
+    2026-12-22, AL-56; the test-rig plan's owed table names M1.16 for it). One invariant
+    with a must-catch and a must-pass in the rig's checker: at every step of every
+    scenario, a client that lacks a record another client has been shown to hold, or that
+    has heard nobody inside the horizon, does not read current. The must-catch is a
+    stand-in projection that always answers current. **Depends on:** M1.16c; D1; test-rig
+    MH.2. **Write-set:** the rig's checker with its invariant test (one unit, as in
+    M1.3e-i). **Done when:** the must-catch fails the run and the must-pass passes;
+    verification: the rig's invariant test command (D1). **Validation:** narrow.
 - [ ] **M1.5 Self ring and group in T1 and T2 (B+2 … B+6, and the departure-against-ban half
   of B+7).** *Probe:* N=3 one persona (ring), N=7
   distinct personae. Governance: mutual expulsion → CONTESTED → fork projected as two lineages →
@@ -1690,7 +2224,13 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
   with an inverted twin, paths and commands per D1. No production code is expected for a, b, c and e; a
   scenario that cannot pass without one stops and adds a task. M1.5d is the known exception: a
   seat's follow rule does not exist in code and no task builds it until M0.3 is walked (Open
-  Questions 17).
+  Questions 17). One rule for every part, added 2026-12-22 (AL-35): until the
+  identity-and-pairing plan's M3 lands this code cannot tell that two devices are one
+  person, and thresholds "**MUST** count distinct personae by lineage, never clients"
+  (P1:384-386; croft is "non-conformant on §4.5 until the lineage work lands", TU:93). So
+  no scenario of M1 or M2 puts two devices of one persona into one governance threshold,
+  each scenario file that has both a ring and a vote says so in its header, and no tag
+  earned here cites §4.5 or §5.7.
   - **M1.5a B+2, the ring** (`ring-three-clients`, `ring-week-off`). **Depends on:** M1.13,
     M1.15; D8.
   - **M1.5b B+3 and B+4, seven form and three of seven are present** (`seven-form`, which is
@@ -1702,20 +2242,49 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     seven-peer scenario (its M2.2c) first runs with sealed traffic in one group.
   - **M1.5c B+5, partition and heal** (`four-three-split`, the test-rig plan's MH.4 split
     with seven members of one sealed group; the test-rig plan builds the split mechanism and
-    exercises it at two peers only).
+    exercises it at two peers only). The heal is the spec's re-plant at its smallest arity:
+    "A fork is not a distinct mechanism from a heal or a routine re-key; all three are the
+    **same operation at different arity**, which the delivery layer calls **re-plant**"
+    (P2:1301; cited 2026-12-22, AL-59). The scenario says which arity it runs, and that
+    this client has no re-plant operation of its own today: the heal here is reconciliation
+    plus the commit drain, and the scenario does not claim §7.6.2.
     **Depends on:** MH.4; M1.11f.
   - **M1.5d B+6, mutual expulsion to fork to follow rule** (`mutual-expulsion-fork`, asserting
     bystanders see both lineages, the subject is not offered "both", and John ends in exactly
     the lineage his rule names). **Depends on:** M1.12e; the spec-proposals plan's M0.3, and the rule task that
     walk adds to this plan (Open Questions 17); without it the scenario can show the fork and
-    both lineages but not "John ends in the lineage his rule names".
+    both lineages but not "John ends in the lineage his rule names". Added 2026-12-22, each
+    an assertion of this scenario and each from a spec line. (1) Sending is not switched
+    off by the contest (AL-13): a bystander writes while the expulsion is contested and the
+    message is delivered to every member, because the gate "**MUST NOT** be extended to
+    reads or to the content plane" (P2:1150) and a hold "holds the *decision*" and
+    "**suspends enactment**" (P2:1381); the twin gates the composer and must fail. (2) What
+    each view carries is M1.12e's (AL-15): both parties, no presumed wrongdoer (P2:1289),
+    the subject `CONTESTED` (P2:1066), the subject not given "both" (P2:1369), and the cause
+    stated as fact, which "**MUST** state the disagreement factually" (P2:1371); the
+    scenario reads these from the view's data, since no screen draws them yet. (3) A
+    message written before the split and still held belongs to both sides (AL-11, which
+    answers Open Questions 7): "A Drystone fork carries the full shared history up to the
+    point of departure onto every side" (P2:1333); the scenario holds one message across
+    the fork and finds it in both lineages. (4) The fork is re-plant at arity two (P2:1301,
+    AL-59), named as such, with the same caveat as M1.5c. (5) The freshness precondition
+    (AL-59): "To originate or co-sign an add, remove, or policy-change, a participant
+    **MUST** be (a) caught up and (b) corroborated-fresh" (P2:1184; the spec tags it
+    "tests specified, not yet run"). The scenario `stale-returner-does-not-cosign` is named
+    here: a member a week behind is not able to co-sign a removal until it has caught up.
+    No code enforces that today and no task of this plan builds it, so by this task's
+    standing rule the scenario stops at its first run, a task is added, and the owner is
+    told; it is listed here so the rung has a carrier and is not forgotten.
   - **M1.5e The departure-against-ban half of B+7** (`departure-vs-ban`): a member who leaves
     and a member who is banned end in different, named states, and neither is taken for the
     other. **Depends on:** M1.5d. Nothing here proposes or effects dormancy, and nothing
     re-enters: those two halves of B+7 left M1 by the owner's answer (Open Questions 5). Rung 7
     of the S2 runbook ("not built", croft `CLAUDE.md`) is the departure and token-return arc;
     if `departure-vs-ban` cannot pass without the token-return code, the standing rule of this
-    task applies: the scenario stops and a task is added, with the owner told.
+    task applies: the scenario stops and a task is added, with the owner told. A removal
+    in this scenario is followed by a re-key, which is re-plant at arity one (P2:1301,
+    AL-59); the scenario names it so, and does not claim the under-determination shape
+    (P2:1293), for which this plan has no scenario.
   **Call chain (all parts):** scenario runner → peers → the code of M1.9 to M1.15. **Wiring
   test:** the scenarios named. **Write-set:** the scenario files of each part (two or three).
   **Risks:** the largest scenario set in the plan; the departure half of B+7 may still hide
@@ -1776,7 +2345,18 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     **Write-set:** the rig's checker with its invariant test (one unit, as in M1.3e-i).
     Once registered, its must-catch and must-pass are also run by
     the test-rig plan's registry self-test (its MH.2, `every_registered_invariant_is_caught_by_its_own_fixtures`).
-    **Done when:** the must-catch fails the run; verification: the rig's invariant test
+    Added 2026-12-22 (AL-56), the fourth of the rows the test-rig plan's owed table gains:
+    *skewing any peer's clock changes no folded state, order, id or validity* ("a
+    wall-clock value ... **MUST NOT** appear in any identity, ordering, or
+    authority-bearing computation", P2:154). It lands here because the replay is what
+    compares two folds whole: the same scenario is run twice, once with one peer's clock
+    skewed a year, and the exports of the two runs must agree on every folded table, every
+    record id and every order; the must-catch is a stand-in fold that reads a clock to
+    break a tie. The rig's `clock skew` event has no executor today, so by this plan's
+    rule for executors this part builds it and counts it in its write-set, splitting if
+    that passes three files.
+    **Done when:** the must-catch fails the run, and the clock-skew must-catch fails it
+    too; verification: the rig's invariant test
     command (D1). **Validation:** narrow.
   - **M1.7b The round trip.** **Wiring test:** harness test `any-scenario-export-reimports`
     (D1): export after a scenario, import into a fresh store, same projections. **Depends on:**
@@ -1821,14 +2401,22 @@ Whether one acceptance rule serves both techniques without a special case. What 
 costs to detect when the primary is rarely the device that receives first.
 
 **Questions this milestone is expected to raise.** The default bounds (to the owner at M1.3). A
-held message to a forked group: offered to which lineage? Recommendation: the lineage the
-author's own rule follows. Should `lapsed` be re-armable by the author?
+held message to a forked group: offered to which lineage? Answered by the spec on 2026-12-22
+(AL-11): a message from before the split is shared history and belongs to every side
+(P2:1333); the first recommendation, "the lineage the author's own rule follows", is
+withdrawn. Should `lapsed` be re-armable by the author?
 
 **Out of scope here, with the reason (plan decision 32).** A member flooding a small swarm: the
 per-peer rate bound is the only defence in this plan; anything stronger is governance. Who is
-obliged to retain history and commits for absent members, and for how long: D-peer is opt-in per
-member (P2:754); recommendation, any present member serves what it holds, and the profile says
-so; an open question for the spec, not a task here.
+obliged to retain history and commits for absent members, and for how long, is not an open
+question for the spec, as this paragraph first said; the spec answers it (2026-12-22, AL-10).
+Nobody is obliged: "acting as a sync peer is a service a member opts into, not a duty the
+Group imposes. The **Group** sets whether D-peer is allowed at all; within that, members
+enroll individually" (P2:754). For how long: "retention ≥ the liveness window, a per-Group
+governance value and never a service constant" (P2:2158; profile:85). What is left is the
+owner's default for Croft's small groups (Open Questions 19; the spec's own suggestion for
+small high-trust groups is on) and the margin above the window, which the profile marks as
+set later by measurement. Neither is a task here; D4 and D7 read both lines.
 
 **Later work, moved out of M1 by the owner (2026-12-21, Open Questions 5).** Dormancy as a
 Group act and re-entry with a peer serving the group's state, the two halves of rung B+7 that
@@ -1841,8 +2429,13 @@ M2.4 runs B0 to B+5, and M4.6 B+3 to B+6.
 the helpers-off gate green and its helper-dependency must-catch (M1.3c-iii) watched red once;
 the rig's invariants for group size, the queue, the status words, ring convergence and the
 integrity replay added by M1.11f, M1.13d, M1.3e-i, M1.15d, M1.4b and M1.7c, each with a
-must-catch that has failed once; §6.6.5 / §6.8.1
-`Verified (rung A, loopback, one host)`; the year `Modeled`; export/replay round trip; mutation
+must-catch that has failed once; the four invariants the alignment pass of 2026-12-22 added
+(a missing predecessor is never folded past and a gap is named, M1.9c-iii; a behind view is
+never shown as current, M1.16d; a skewed clock changes nothing folded, M1.7c), each with its
+must-catch failed once; the §9 fold vectors run against croft's fold, with the count run
+beside the count that exists (M1.9d); no held message sealed more than once in any scenario
+(M1.14); §6.6.5 / §6.8.1
+`Verified` at loopback grade (rung A, one host); the year `Modeled`; export/replay round trip; mutation
 audits on the acceptance rule and the queue with survivors triaged. No release.
 
 ### M2 — Real copies, finding the peer again, first release
@@ -1880,9 +2473,11 @@ faults; peers survive a restart and find each other again; the first social APK 
   local network (mDNS/NSD: no server, nothing leaves the network), as MR.4 found it to behave in
   the background. On `NeighborUp`, reconcile (M1.13). The floor is stated plainly in the profile
   and on the screen: on different networks with no helper, the pair waits until it shares one,
-  or a declared helper finds the peer. *Success:* kill -9 both peers, restart, B0 resumes without
+  or a declared helper finds the peer or carries for it (since 2026-12-22 the relay is
+  fallback carriage for chat, AL-44; that is the helpers plan's work and no part of this
+  task). *Success:* kill -9 both peers, restart, B0 resumes without
   re-pairing; an address change mid-conversation (the MH event) recovers; the held message from
-  B+1 is delivered after the peer's restart; `Verified (rung A, loopback)`. *Gates:* M1.13, MR.4.
+  B+1 is delivered after the peer's restart; `Verified` at loopback grade (rung A). *Gates:* M1.13, MR.4.
   *Phase fields (Pass 1; M2.1c cut in two in Pass 2).* Split in five; D9 runs first.
   - **M2.1a A stable port and a persisted peer.** **Call chain:** `GossipLink::start`
     (`ffi/src/link.rs:91`) → `GossipTransport::start` (`transport.rs:118`), whose bind
@@ -1973,11 +2568,11 @@ faults; peers survive a restart and find each other again; the first social APK 
     with inverted twins. T2 only, the stated reason plan decision 31 asks for: a process kill, a
     kept port and an address change are facts of real sockets, which T1 does not have. **Depends on:** M2.1c; D1. **Write-set:** two scenario files. **Done
     when:** both pass; verification: the D1 commands. **Validation:** moderate;
-    `Verified (rung A, loopback)`.
+    `Verified` at loopback grade (rung A).
 - [ ] **M2.4 Faults at N=2 and 7.** *Probe:* B0–B+5 under each MH fault alone and combined,
   including the real 4|3 partition; dedup on the outermost sealed bytes before MLS (true-up
   decision 26), with the duplicate injected on receive so the new dedup, not gossip's, catches
-  it. *Success:* every rung passes; `Verified (rung A, loopback; faults injected, not real
+  it. *Success:* every rung passes; `Modeled (rung A, loopback; faults injected, not real
   networks)`. *Gates:* MH exit, M1.5.
   *Phase fields (Pass 1).* Split in three.
   - **M2.4a Dedup on the outermost sealed bytes, before MLS.** **Call chain:**
@@ -1991,10 +2586,18 @@ faults; peers survive a restart and find each other again; the first social APK 
     check still catches every repeat (Verified Assumptions 5), so a stored set would buy
     only the skipped MLS open and would cost a new layout with a version (D13). "Reported as a repeat" is the repeat outcome M1.9c-i already
     gives a record the store holds; this part adds the earlier, cheaper check on sealed
-    bytes, and a re-sealed copy of a held record still reaches the store's check. *Boundary cases:* the same bytes twice (the second never reaches MLS: the
+    bytes. Since 2026-12-22 (AL-5) a held message is retried as the same envelope, so a
+    retry is exactly what this check catches, which is the spec's own order: "dedup on the
+    outermost sealed bytes MUST precede MLS" (true-up decision 26). *Boundary cases:* the same bytes twice (the second never reaches MLS: the
     test asserts the key layer's epoch and ratchet did not move, not only the outcome);
-    bytes that differ in one bit are not a repeat and go on to MLS; the same record sealed
-    twice (M1.14's re-seal) is not caught here and is still a repeat at the store; the
+    bytes that differ in one bit are not a repeat and go on to MLS; an envelope that could
+    not be opened yet, because this client is behind its epoch (M1.14's case A), is not
+    entered in the seen-set, so the same bytes offered again after the commits are replayed
+    are opened and not dropped as a repeat
+    (`an_envelope_that_did_not_open_yet_is_not_remembered_as_seen`; without this the rule
+    "the same envelope is retried" and this check would together lose the message); the same record under
+    two different sealings (which this client's own queue no longer produces, and which
+    the test builds by hand) is not caught here and is still a repeat at the store; the
     seen-set has a declared size, and the pin fills it past that size and shows that a
     forgotten entry is still a repeat at the store, so forgetting costs work and never
     shows a line twice. RED today: the second copy reaches `open_sealed`. *Log:* a repeat
@@ -2010,7 +2613,7 @@ faults; peers survive a restart and find each other again; the first social APK 
   **Wiring test (b, c):** the scenarios. **Risks:** faults that never fire report green; each
   fault's must-catch scenario (the test-rig plan) is run in the same job. **Done when:** every
   rung passes under every fault; verification: the D1 commands. **Validation:** moderate;
-  `Verified (rung A, loopback; faults injected, not real networks)`.
+  `Modeled (rung A, loopback; faults injected, not real networks)`.
 - [ ] **M2.5 The 7 / 14 / 21 sweep** (owner: "just to see what we see"). *Probe:* star and mesh
   bootstrap; `live_sent`, resync bytes, time to head convergence, time to full settle, with
   M1.13 in place. *Success:* a table against FANOUT-M1's; the N≈8 flag closed or re-filed.
@@ -2029,29 +2632,57 @@ faults; peers survive a restart and find each other again; the first social APK 
   paired peer on their own phone; their client then stops accepting from that peer and stops
   reconciling with them. A local act, no server, built on the pairing the app has today so that
   no release offers pairing without it; M3.4's pairing record inherits it. Removal from a shared Group is a governance act
-  and stays with B+6/B+7. *Success:* after take-back the removed peer's offers and reconciliation
-  attempts are refused with a reason (ENFORCEMENT row), at T1, T2 and on the phones. *Gates:* M2.1.
+  and stays with B+6/B+7. What the local act does depends on where the removed person's
+  message arrives (the owner's instruction of 2026-12-22, AL-37 option (a)). *In the
+  two-person chat with them:* their messages are dropped before the record, as first
+  written. *In a group shared with others, where they are still a member:* their messages
+  are recorded as normal, so this phone's history of the group stays the same as every
+  other member's; they are not shown, which is a mute ("affects only what the muting
+  persona renders, on its own device", P2:1349); and this phone stops offering them
+  history, which is its right, since serving is "a service a member opts into" (P2:754). A
+  private drop inside a shared group is none of the spec's responses and would leave this
+  phone unable to agree with the others about what was said. *Success:* after take-back the
+  removed peer's offers in the two-person chat and their reconciliation
+  attempts are refused with a reason (ENFORCEMENT row), and in a shared group this phone's
+  record set still equals a third member's while the removed person's lines are not shown,
+  at T1, T2 and on the phones. *Gates:* M2.1.
   *Phase fields (Pass 1).* Split in four.
   - **M2.7a The local act and the refusal.** **Call chain:** `ChatSession` new remove-peer call
     → `Session` → `store_redb::local` (a removed-peers set). Where the check sits, corrected
     in Pass 2: the author of a sealed message is inside the envelope
     (`session.rs:823-833` opens, then decodes), so `receive_sealed` checks the set after MLS
-    has opened the bytes and before the fold; the reconciliation start (M1.13c) checks the
-    peer's identity before the first round; and the driver offers and pushes nothing to a
-    removed peer (M1.3c, M1.14a), whose held messages stop being offered. What those held
+    has opened the bytes and before the fold, and what it does there depends on the group
+    the message is for (AL-37 option (a), 2026-12-22): in the two-person chat with the
+    removed peer it refuses before the fold; in a group with other members it folds the
+    record as normal and marks the line as not shown, a local mark in `store_redb::local`
+    that is never folded and never sent (P2:1349). The reconciliation start (M1.13c) checks
+    the peer's identity before the first round and serves a removed peer nothing, in any
+    group; and the driver offers and pushes nothing directly to a
+    removed peer (M1.3c, M1.14a), whose held two-person messages stop being offered. A
+    message this phone holds for a shared group is still sent to the group's other members,
+    and the removed person, being a member, may receive it from them. What those held
     messages then read, whether the removed person's phone is told, and whether a take-back
     can be undone are the owner's (Open Questions 20), and this part does not start before
     that answer. **Wiring test:** `ffi/tests/session_pins.rs`
     `after_take_back_the_removed_peers_offer_and_reconciliation_are_refused_with_a_reason`.
     This is enforcement, so it is proven both ways and at every door (Pass 3). Must refuse,
-    each its own pin: a sealed message from the removed peer (refused after MLS opens it
+    each its own pin: a sealed message from the removed peer in the two-person chat (refused
+    after MLS opens it
     and before the fold: the timeline and the store are unchanged, compared as sets of
     record hashes); a reconciliation start from them (refused before the first round); a
     push or an offer to them (the driver sends nothing: the link's sent count does not
-    move). Must pass: a peer who was never removed is accepted exactly as before, in the
+    move). Must record and not show, added 2026-12-22 (AL-37 option (a)):
+    `a_removed_persons_message_in_a_shared_group_is_recorded_and_not_shown`, three members,
+    in which after the removal this session's set of record hashes for the group equals
+    the third member's, the removed person's line is absent from the view, and a later
+    reconciliation between this session and the third member ships nothing for that
+    message (it is already held); and
+    `removing_someone_leaves_no_hole_another_member_can_see`, in which the third member
+    asks this session for the group's history and receives the removed person's records
+    too. Must pass: a peer who was never removed is accepted exactly as before, in the
     same test, so the check cannot pass by refusing everyone; a second person in the same
     group is unaffected by the removal of the first; the removal survives a restart (the
-    set is read from disk, not from memory). What an undo does is asserted only as Open
+    set is read from disk, not from memory), and so does the not-shown mark. What an undo does is asserted only as Open
     Questions 20 is answered. *Log:* a refusal is a `warn` that names the door (sealed,
     reconciliation, offer) and a shortened peer id, never the message; the removal itself
     is a `debug`. The part ends with a mutation run scoped to the removed-peer check
@@ -2060,8 +2691,12 @@ faults; peers survive a restart and find each other again; the first social APK 
     close.
     **Depends on:** M2.1 (the persisted peer it removes); Open Questions 20. **Write-set:** `ffi/src/session.rs`;
     `ports/store-redb/src/local.rs`; `ffi/tests/session_pins.rs`. **Risks:** two people in one
-    MLS group: local take-back stops acceptance but the removed peer can still open traffic
-    until a governance removal; the screen says which is which. The removed-peers set has a
+    MLS group: local take-back stops this phone showing them and serving them, but the
+    removed peer is still a member, their records are still part of the group's history on
+    this phone, and they can still open traffic
+    until a governance removal; the screen says which is which. The local mute this part
+    writes for a shared group is the first mute in the client; a general mute a person can
+    set by itself is the people plan's, and this part exposes no such control. The removed-peers set has a
     second reader: the people plan's PP.1b reads it, with M2.1a's persisted peers, to build
     the list of people (that plan is the home of the social graph for messaging, by the
     owner's answer of 2026-12-21; the connections plan stays parked as the calling-side
@@ -2079,7 +2714,9 @@ faults; peers survive a restart and find each other again; the first social APK 
     **Validation:** narrow.
   - **M2.7b The enforcement row.** **Write-set:** `docs/ENFORCEMENT-SCENARIOS-social.md` (D10,
     answered; the walker `ffi/tests/enforcement_matrix.rs` exists since M1.9c-ii and is not
-    edited). One row per door of M2.7a, each pinned to its test. These rows pin the
+    edited). One row per door of M2.7a, each pinned to its test. The shared-group case is
+    not a refusal (the record is kept), so it has no refusal row; the reconciliation door's
+    row covers "serves a removed peer nothing" in a shared group as well as a pair. These rows pin the
     behaviour the people plan's PP.3 reads as "the behaviour today"; if PP.3's answers add
     or change a refusal, that plan updates the rows with its change.
     **Wiring test:** the walker fails when a row's pin names a test that does not exist.
@@ -2100,8 +2737,14 @@ faults; peers survive a restart and find each other again; the first social APK 
     then `make gate`; `CHANGELOG.md` `[Unreleased]` in the same PR.
   - **M2.7d The scenario, on the laptop.** `take-back` at T1 and T2 (D1), with its inverted
     twin: after take-back the removed peer's offers and reconciliation attempts are refused,
-    and nothing held for them is pushed. **Depends on:** M2.7c; D1. **Write-set:** the
-    scenario file. The phone rung is not here: it is a rung of M2.6b's run on the dry-run
+    and nothing held for them is pushed. Added 2026-12-22 (AL-37 option (a)):
+    `take-back-in-a-shared-group`, three members, at T1 and T2: after one removes another,
+    all three hold the same records for the group (the ring-convergence check's comparison,
+    applied across the three), the remover's view shows none of the removed person's lines,
+    and the third member's view is unchanged; its twin drops the removed person's records
+    before the fold on the remover's side and must fail the comparison. **Depends on:**
+    M2.7c; D1. **Write-set:** the two
+    scenario files. The phone rung is not here: it is a rung of M2.6b's run on the dry-run
     build. The first cut had this part run "as part of M2.6b's run" while M2.6b depended on
     M2.7 "through M2.7d", so neither could finish first (Pass 2, Lens A).
   **Done when (c, d):** the JVM journey shows that after "remove" the other session's next
@@ -2126,7 +2769,13 @@ faults; peers survive a restart and find each other again; the first social APK 
     "DEV-ONLY" comment corrected, with `android/settings.gradle.kts:25` (the two Gradle files,
     one unit); croft `CLAUDE.md:74` and `README.md:87` (one doc unit); `CHANGELOG.md`, where
     `[Unreleased]`'s social entries move under `## [croft-social 0.1.0] — <date>` (the split
-    rule is the release-path plan's M0.5f) and a fresh `[Unreleased]` stays above. The
+    rule is the release-path plan's M0.5f) and a fresh `[Unreleased]` stays above. Added
+    2026-12-22 (AL-15, AL-18): the release section says, one sentence each and only if
+    still true at the cut, that a contested group is not shown on any screen (the spec's
+    "Visible by default", P2:1066, is not met by this release) and that a view that may be
+    behind is not marked as such on any screen (P2:1180 not met); the check is
+    `grep -n 'P2:1066\|P2:1180' CHANGELOG.md` printing a line for each that applies, and
+    M4.7 repeats it for its own section. The
     release-path plan hands this wording over because this release is what makes it false.
     **Call chain / Wiring test:** none in code; the check is the release workflow's version
     refusal on M2.6b's dry-run tag (`croft-social-dry-v0.1.0-rc.<N>`). **Depends on:** M0.5; M2.7c. **Done when:** no file calls
@@ -2160,7 +2809,7 @@ faults; peers survive a restart and find each other again; the first social APK 
     digest matches the one the release-path plan recorded, before either phone installs
     it. *What is read on each rung:* the screen, and in `make logcat` the lines the M1 and
     M2 parts added (the Hold written, each offer with its attempt number, the push with
-    both epochs, the reconciliation end line with its counts, the no-path state, the
+    the epoch its envelope was sealed under and "sealed now" or "resent", the reconciliation end line with its counts, the no-path state, the
     take-back refusal with its door), so a rung that fails says where. Each rung's entry
     quotes the lines. A rung whose screen is right and whose log is missing the line is
     recorded as not verified. **Done when:** both phones, on one dry-run build, run B0, B+1 (an hour off;
@@ -2213,8 +2862,8 @@ Whether a stable port plus local announcement is enough on one Wi-Fi after a res
 platform has no local announcement in the background (recommendation: §6.9.2 lists mDNS as one
 realization; persisted address plus pull-on-connect is the floor every profile MUST have).
 
-**Exit.** B0–B+5 at N=7 over real sockets under faults including partition, `Verified (rung A,
-loopback)`; the 7/14/21 table (`Measured`, numbers only); the first published social release
+**Exit.** B0–B+5 at N=7 over real sockets under faults including partition, `Modeled (rung A,
+loopback; faults injected, not real networks)`; the 7/14/21 table (`Measured`, numbers only); the first published social release
 (`croft-social-v0.1.0`, or the patch release that superseded it) installed from the release
 page on both phones, with B0, B+1, restart-and-recover and local take-back shown on both
 phones on the dry-run build of the same commit before the tag.
@@ -2325,7 +2974,15 @@ M4.7, since the real tag follows one green build.
 - [ ] **M4.4 The cellular leg with no helper (plan decision 20; the relay leg is run in M5).** [device: android=pixel]
   *Probe:* Pixel on LTE, Samsung on Wi-Fi, no helper (expected: no path; an interface address
   does not route across carrier NAT). Plan decision 20 declares two legs; this task runs the
-  one that needs no relay. The second, our relay as a meeting point only with messages direct,
+  one that needs no relay. The second was first declared as our relay as a meeting point only
+  with messages direct. The owner superseded that on 2026-12-22 (AL-44: "I think it's 2 but
+  we stub it for now and allow any folks for chat and integrating the authN part comes
+  after"): the relay is fallback carriage for chat when a direct path will not form (P2:702;
+  T3, "a **fallback relay** when direct fails", P2:1856). Admission for chat is a stub that
+  lets anyone through for now, on a separate open listener or instance with a byte budget,
+  never by lowering admission on the production calling relay (`relay.croft.ing:8443` stays
+  `enforce`), and standing it up is its own owner-authorized deploy step; all of that is the
+  helpers plan's, not this task's. That leg
   needs relay code the helpers plan's M5.1 builds, and by the owner's answer of 2026-12-21 it
   moved into M5, beside M5.1, where the helpers plan carries it as its M5.1f with its own
   fields (Open Questions 4); M5.1f reads this task's result beside its own. n0's discovery service is not tested. *Success:* the
@@ -2408,8 +3065,9 @@ always, until both phones share a network). What the honest product strings are.
 
 **Questions this milestone is expected to raise.** Whether the spec should state a minimum
 dial-home cadence (recommendation: no number; the profile declares, the client reports what it
-achieved). Whether a foreground service is a helper (recommendation: no, it is the device's own
-resource).
+achieved). Whether a foreground service is a helper: answered by the spec (2026-12-22, AL-11),
+no. "A **resource** is what a **node has**" (P2:288), and the helper roles are a closed set of
+other nodes' roles into which "no section introduces a helper role not named here" (P2:107).
 
 **Exit.** Rungs 8–10 and the hotspot rung green on both phones; the posture strings; the
 no-helper cellular leg measured with the no-path state read true and false (the relay leg is the helpers plan's, in M5); the multi-day hold; seven on the desk; `croft-social-v0.3.0`.
@@ -2422,7 +3080,9 @@ no-helper cellular leg measured with the no-path state read true and false (the 
   open questions by name (dormancy and re-entry, moved out of M1 on 2026-12-21, among it if
   still unscheduled); every divergence-register row this plan filed confirmed closed or handed
   on by name; the rig's `HARNESS.md` invariant table confirmed to show every invariant this
-  plan owed as present (group size, the queue's two, ring convergence, the integrity replay)
+  plan owed as present (group size, the queue's two, ring convergence, the integrity replay,
+  and the four added 2026-12-22: the missing predecessor, the named gap, the behind view,
+  the skewed clock)
   and the helper-dependency fixture in the gate's list; `WIRE-REGISTER.md`
   entries confirmed present for every format this plan added, with D13's table of layouts; the worktree removed; the parent's family table State cell for this plan updated;
   and a
@@ -2436,7 +3096,13 @@ Owner-owned, to be walked one per message by the main session:
 
 1. **PHASE-GATED (M1.3d).** What are the default bounds of the offline queue: how many held
    messages, how many bytes, how many per peer per hour? The plan already says these are the
-   owner's, informed by MR; they cannot be set before MR reports.
+   owner's, informed by MR; they cannot be set before MR reports. Narrowed 2026-12-22
+   (AL-7 option (b)): the hold window is not one of these bounds. How long an undelivered
+   message keeps being retried is the group's value ("Loss-tolerance is a Group dial",
+   P2:714); a device may stop earlier only for its own battery or storage and says so.
+   This question is about depth, bytes and rate, which are this device's own. Added by
+   AL-5: the kept-key window W (M1.14a-iii), set to 2 by the agent for override, is also
+   the owner's to change, with its forward-secrecy cost stated beside it.
 2. **PHASE-GATED (M4.3a).** May the social app ship a foreground service and a battery-exemption
    request behind a setting that is off by default? M4.3 and M4.7 assume it; no task built it
    and `docs/PLATFORM-POSTURE.md` leaves it as the owner's question.
@@ -2463,16 +3129,23 @@ Owner-owned, to be walked one per message by the main session:
    "Later work" paragraph in M1.
 6. **PHASE-GATED (M4.5).** Which dates may the borrowed Pixel be held for the real-time
    multi-day run?
-7. **PHASE-GATED (M1.5d).** A held message to a group that has forked: offered to which
-   lineage? Recommendation carried from the plan: the one the author's own rule follows.
+7. **ANSWERED by the spec (alignment pass, 2026-12-22, AL-11).** A held message to a group
+   that has forked: offered to which lineage? Both: "A Drystone fork carries the full
+   shared history up to the point of departure onto every side" (P2:1333), and a message
+   written before the split is part of that history. The recommendation first carried
+   here, the lineage the author's own rule follows, is withdrawn. Applied to M1.5d.
 8. **ADVISORY.** Should the author be able to re-arm a `lapsed` message? Related, and not
-   this plan's to answer: whether a `lapsed` message that is later delivered by
-   reconciliation leaves `lapsed` is a status-word rule, read through D2 (b) from the
-   spec-proposals plan's M0.1.
+   this plan's to answer: which word a `lapsed` message reads once reconciliation later
+   delivers it is a status-word rule, read through D2 (b) from the
+   spec-proposals plan's M0.1. That it can be delivered is not open (AL-9, 2026-12-22): a
+   lapsed message is never withheld from reconciliation (P2:276, P2:714, P2:846). Open
+   only if the owner wants it: whether a self-destruct class of message (P2:854), the one
+   class the spec lets opt out, exists in this iteration; this plan builds none.
 9. **ADVISORY.** Should the spec state a minimum dial-home cadence? Recommendation carried: no
    number; the profile declares, the client reports what it achieved.
-10. **ADVISORY.** Is a foreground service a helper? Recommendation carried: no, it is the
-    device's own resource.
+10. **ANSWERED by the spec (alignment pass, 2026-12-22, AL-11).** Is a foreground service a
+    helper? No: it is the device's own resource. "A **resource** is what a **node has**"
+    (P2:288); helpers are roles of other nodes, a closed set (P2:107).
 11. **ADVISORY.** What does the spec say about discovery where a platform has no local
     announcement in the background? Recommendation carried: persisted address plus
     pull-on-connect is the floor every profile must have.
@@ -2495,7 +3168,15 @@ Owner-owned, to be walked one per message by the main session:
     builder. The spec-proposals plan's M0.3 hands them to "M1.5 and the social-app plan's fork
     surface"; M1.5 here is scenarios only, and the social-app plan has no task that changes the
     fork screen. After the M0.3 walk this plan gains the rule task and the social-app plan the
-    screen task. No task is invented before that walk.
+    screen task. No task is invented before that walk. Narrowed 2026-12-22 (AL-15): most
+    of the fork screen is fixed by the spec and is not for the walk to decide: the subject
+    reads `CONTESTED`, "Visible by default, not a dial" (P2:1066); both parties and no
+    presumed wrongdoer (P2:1289); the cause stated factually (P2:1371); the subject not
+    given "both" (P2:1369); standing preferences "overridable in the moment" (P2:1357);
+    two exits, "a `Resolution` by the Group, or the fork" (true-up decision 33, TU:114).
+    M1.12e already carries those into the view's data. What the walk decides is the
+    default follow rules and their worked examples. And a contest does not switch off
+    sending (AL-13; P2:1150), which M1.12e and M1.5d now assert.
 
 18. **ANSWERED 2026-12-22, verbatim: "sure, I'm fine w/ turning on branch protection, but
     it's just us for now so it's not a huge deal".** The question, asked once for the whole
@@ -2514,6 +3195,13 @@ Owner-owned, to be walked one per message by the main session:
     people. Between one person's own devices it is always on. D7 (a) brings the facts;
     recommendation to carry into the walk: on by default in a pair and in the small groups of
     this plan, declared on the profile, with the switch built when a larger group needs it.
+    Narrowed 2026-12-22 (AL-10): the shape is the spec's and is not asked. It is never a
+    duty; the Group sets whether it is allowed at all; each member enrolls; and whether it
+    defaults on is "a **per-Group threat-model dial** (on for small high-trust Groups,
+    opt-in for large contested ones" (P2:754). The one thing left for the owner is the
+    default for Croft's small groups, where the spec's own suggestion is on, which is the
+    recommendation above. How long what is served is kept is also answered: at least the
+    group's liveness window (P2:2158; profile:85).
 20. **PHASE-GATED (before M2.7a).** When you remove a paired person on your phone: (a) is
     their phone told, so that they see "removed" beside what they send, or do their messages
     simply never show as delivered; (b) what do your own messages still waiting for them
@@ -2522,7 +3210,12 @@ Owner-owned, to be walked one per message by the main session:
     which needs a refusal sent back to the removed person's phone that no task builds, and
     telling them is a privacy choice. Recommendation to carry into the walk: tell them
     nothing (their side reads as not delivered), keep your own waiting messages and mark
-    them as not being sent, and allow undo.
+    them as not being sent, and allow undo. Decided around these three on 2026-12-22 (AL-37
+    option (a)), and applied to M2.7: in the two-person chat the removed person's messages
+    are dropped; in a group shared with others they are recorded as normal, not shown, and
+    this phone stops serving that person history. (a), (b) and (c) stay open for the owner
+    and M2.7a still waits on them. They are the same three the people plan's Open Question
+    2 carries (AL-39), and are asked once.
 
 Between plans, for the main session to settle (not the owner's unless it says so):
 
@@ -2553,7 +3246,9 @@ Decided by agent (listed for override):
   so M1.9b is now three steps and only the first (M1.9b-i, one field, one value, no logic)
   is the five-file unit.
 - (Pass 2, each for override.) The occupied-slot refusal stays `FoldError::LamportViolation`,
-  because a new variant breaks two exhaustive matches for wording alone.
+  because a new variant breaks two exhaustive matches for wording alone. (Superseded
+  2026-12-22: under AL-6 no occupied-slot refusal remains; see the alignment-pass lines at
+  the end of this list.)
 - `fold_refusal_is_fatal` is not edited by M1.9, because it sits inside a debug assertion and
   decides nothing; the session change is the three-valued outcome of `receive_sealed`
   (M1.9c-i), and the boolean crossing the FFI is kept, true only for a new record, because
@@ -2647,6 +3342,29 @@ Decided by agent (listed for override):
 - Mutation runs are added to M1.11d, M1.13a, M1.3c-i, M1.4a-i, M1.15c-i, M2.1c-i, M2.4a and
   M2.7a, and M1.9c-ii's is scoped to three functions, because each of those parts builds a
   rule, a reconciler, a schedule or a status derivation.
+- (Spec alignment pass, 2026-12-22, each for override.) The two new fold outcomes, a
+  position holding two records and a governance fact held as a gap, ride on the fold's
+  success value and add no `FoldError` variant, because neither is an error.
+- The social enforcement matrix's first row is the bad-signature refusal of a late record,
+  because AL-6 removed the occupied-slot refusal the row was first written for and the
+  matrix and its walker are still needed by M1.3d-i and M2.7b.
+- `late-record`'s twin withholds a record; the equivocation case moved to M1.13d's
+  `equivocation-converges`, because it needs reconciliation to show convergence.
+- New ids, none renumbering an old one: M1.9c-iii, M1.9d, M1.14a-iii, M1.16c, M1.16d; and
+  D2 (d), D4 (d) and (e) as new letters of existing discovery tasks.
+- The kept-key window W is 2 until measured (M1.14a-iii), because it is the smallest value
+  that covers a partial send followed by one refresh on each side.
+- The freshness state uses a finished reconciliation exchange as its "heard" signal and
+  files the missing tip beacon as a divergence (M1.16c), because no beacon exists and
+  building one is a wire change.
+- The clock-skew invariant sits in M1.7c and the two gap invariants in M1.9c-iii, because
+  the test-rig plan's owed table names tasks, not parts, and those are the parts that
+  build what each checks.
+- In a shared group a removed person's lines are hidden by a local mark written by M2.7a,
+  and no general mute control is exposed there, because mute as a feature is the people
+  plan's.
+- The governance catch-up path is designed in D4 (d) and built in M1.11d, not in D7 and
+  M1.13, because reconciliation's key space is the dataplane's (P2:824).
 
 ## Review Log
 
@@ -3173,6 +3891,127 @@ the sibling's text as it stands today and this plan's. Read-only probe run:
 - The Pass 3 entry's "ADVISORY: 8, 9, 10, 11, 18" is history and is left as written;
   question 18 is answered above.
 
+### Spec alignment pass — 2026-12-22
+
+Run by a fresh agent that did not write the plan. Only this file was edited; nothing was
+built and no git command that writes was run. Source: the workspace file
+`worktrees/drystone-apply/ALIGNMENT-ITEMS.md` (AL-1 to AL-59 and its Minor table), the brief
+`grounding/align-apply/BRIEF.md` and its `ADDENDUM.md` (the owner's later answers of the same
+day). Every spec line cited in the lines this pass added was opened and its words confirmed
+before it was written in. One line per item applied: the item, what changed, where.
+
+1. AL-3 (the clock rule is settled). "Held open" and "gated on item 39" replaced by the
+   settled rule: each device counts the hold window, `lapsed` and the 24 h cadence on its own
+   clock, declared on the profile; nothing waits on the spec-proposals plan's M0.2. Header
+   "Waits on"; D4 (c); M1.11d; M1.3 and M1.3d; § Next pass.
+2. AL-5 (seal late, then never again; decided by the owner after the brief, applied from the
+   addendum). The `Hold` no longer holds "the signed plaintext record, never sealed bytes":
+   it is unsealed until the first send, sealed once then, and the one envelope is held and
+   retried. The partial-send case and cases A, B and C are stated; the kept-key window
+   (`max_past_epochs`) is a declared value W with its forward-secrecy cost. No divergence row
+   and no spec proposal for a re-sealed push remains. Approach; M1.3 probe and Success;
+   M1.3b, M1.3b-i, M1.3b-ii; M1.3c; M1.14 (retitled, id kept, rewritten; M1.14a-iii and the
+   scenario `partial-send-then-return` added); D7 (b); M2.4a; M2.6b's log list; M1.4a.
+3. AL-6, option (a). A different record for a held position is kept beside the first, each
+   under its own content address, and the position is marked; nothing is decided by arrival
+   order. Approach; M1.9 probe and Success; M1.9b-ii, M1.9b-iii, M1.9c-i, M1.9c-ii; M1.13a;
+   M1.13d (`equivocation-converges`); M1.14 Risks; Documentation Impact; D10's first row.
+4. AL-7, option (b). The hold window is the group's value; a device may stop earlier only
+   for itself and says so. M1.3 probe; M1.3d-ii (two pins); Open Questions 1.
+5. AL-8. A governance fact or a commit that arrives ahead of its predecessor is held as a
+   gap and applied when the predecessor arrives, never refused. Approach; M1.9 probe and
+   Success; D12 (restated, a second pin); M1.9b-ii; M1.9c-i; M1.11d (the out-of-order commit
+   is held and applies itself); M1.13c (the governance refusal is of the path, not the fact).
+6. AL-9. A lapsed message is never withheld from reconciliation. D2 (b) narrowed to the
+   word; M1.3d-ii (a pin); M1.3e-i Risks; M1.15d; Open Questions 8.
+7. AL-10. Serving history is opt-in, never a duty, and retention is at least the group's
+   liveness window. D4; D7 (a); M1.11d; M1.13c; "Out of scope"; Open Questions 19 narrowed
+   to the default for small groups.
+8. AL-11. Two commits on one epoch: the spec's order and tiebreak, cited in D4 (a) and
+   asserted in M1.11d. A held message at a fork belongs to both sides: Open Questions 7
+   answered, M1.5d, the M1 questions paragraph. A foreground service is not a helper: Open
+   Questions 10 answered, the M4 questions paragraph.
+9. AL-12. A path for missed governance facts and the governance-generation stamp: D4 (d)
+   and (e); M1.11d (scenario `returning-after-membership-change`; a divergence row if no
+   stamp exists); M1.13's "history only, never governance" reworded; Documentation Impact.
+10. AL-13. A contest does not switch off sending. M1.12e (a pin); M1.5d (assertion 1).
+11. AL-14. A send into an empty swarm is not sent. D2 (c) narrowed to the word; M1.4a-i
+    (a pin); M1.4b named as the rig row.
+12. AL-15. What the contested view must carry is cited and pinned in M1.12e; M1.5d reads
+    it; Open Questions 17 narrowed to the follow rules; M2.6a writes the "not shown on any
+    screen" sentence into a release that is cut before a fork screen exists.
+13. AL-18. A freshness state for a view (current, behind, unverified): new part M1.16c,
+    with M2.6a's release sentence.
+14. AL-19. "Primary" carries no authority; `delivered to <persona>` under each fan-out
+    model and the no-acknowledgement states are read from D2 (d). D2; M1.15a; M1.15c.
+15. AL-21. The contested subject's state and the member count: two pins in M1.12e. The
+    muted-line and mute-control parts of the item are other plans'.
+16. AL-35. Before M3 a principal is a device: M1.13's Success and M1.13d's evidence line
+    cite neither §4.5, §5.7 nor the admission clause of §6.6.5; M1.5's rule that no scenario
+    puts two devices of one persona into one threshold.
+17. AL-37, option (a). In a two-person chat a removed person's messages are dropped; in a
+    shared group they are recorded, not shown, and that person is served no history. M2.7
+    probe and Success; M2.7a (two pins); M2.7b; M2.7d (`take-back-in-a-shared-group`); Open
+    Questions 20, whose three sub-questions stay open.
+18. AL-39. Open Questions 20 notes that its three sub-questions are the people plan's and
+    are asked once. Nothing else of the item is this plan's.
+19. AL-44 (from the addendum). Where M4.4 and M2.1 said the relay is a meeting point only,
+    they now say the owner superseded that: the relay is fallback carriage for chat, with a
+    stub admission on a separate listener, all of it the helpers plan's work.
+20. AL-53, option (a) for the fold vectors. New part M1.9d runs the spec's §9 fold vectors
+    and must-reject cases against croft's fold; the other categories are not run here.
+21. AL-55. M1.14b's re-pointed stale-seal scenario treats a late joiner's refusal as the
+    spec's requirement and names the dropped-Add direction as the defect.
+22. AL-56. The four rig invariants owed: missing predecessor and named gap in new step
+    M1.9c-iii; loss never silent in M1.4b; behind never shown as current in new part M1.16d;
+    clock skew in M1.7c, with the `clock skew` executor. M1 Exit; MC.
+23. AL-59. M1.5c, M1.5d and M1.5e cite re-plant (P2:1301) and say this client has no
+    re-plant of its own; M1.5d names `stale-returner-does-not-cosign` for the freshness
+    precondition (P2:1184), which no code enforces; M1.12e says the under-determination
+    shape (P2:1293) has no projection.
+24. Minor 6: P2:166, "a per-branch counter", cited at M1.9b-iii. Minor 7: P2:898,
+    "self-signed by the endpoint's own key", cited at D9. Minor 8: P2:764 cited at M1.15a.
+
+**Not applied, and why:**
+- AL-52 (loopback results: `Verified` or `Modeled`). The item's "Plans and tasks touched"
+  does not name this plan, so the sixteen `Verified (rung A, ...)` tags here are unchanged.
+  *Followed up the same day by the main session:* plain loopback delivery with nothing stood in
+  now reads "`Verified` at loopback grade"; results under injected faults read `Modeled`; the
+  device tags are unchanged (they are real phones).
+  They are the same kind of tag the item re-labels in the test-rig plan and the parent, and
+  each needs a judgement of what is stood in; left for the main session.
+- AL-4 names no task here. The clock uses this pass touched (the cadence, the hold window,
+  the freshness horizon, the offer schedule) are each said to be handed to the
+  spec-proposals plan's M0.4; that plan's list is not this file's.
+- The parent's decision rows 14 and 15, the test-rig plan's owed table, the social-app
+  plan's screens and the helpers plan's relay work are named above where this plan now
+  leans on them; none is this file's to edit.
+
+**Awaiting the owner:** nothing of the five items the brief first held. AL-5 and AL-44 were
+decided on 2026-12-22 and are applied above; AL-32, AL-42 and AL-43 name no task of this
+plan. Still the owner's, and each stops only the part named: the three sub-questions of
+Open Questions 20 (M2.7a); the default for peer reconciliation in small groups (Open
+Questions 19); the value of the kept-key window W (M1.14a-iii, set to 2 for override).
+
+**Places two items pull one passage in different directions:**
+- AL-5 and M2.4a (dedup on sealed bytes before MLS): a retried envelope is now the same
+  bytes, so an envelope the recipient could not open yet (case A) must not be remembered
+  as seen, or the retry is dropped. A pin was added to M2.4a.
+- AL-6 and the `(device, lamport)` key with no group in it: a record sent to another group
+  at the same position would now read as an equivocation. M1.9b-iii says so; it strengthens
+  the case for a key with the group in it, which is still that step's decision.
+- AL-8 and AL-12 against P2:748 and P2:824: governance is still not folded from the
+  reconciliation path, but may never be refused for good; M1.13c's test now asserts both.
+- AL-9 and the rig's "exactly one resting state": `lapsed` can be followed by a delivery,
+  so whether it is a resting state is left to D2 (b).
+
+**Quality gates re-checked on the changed lines:** no task id changed, moved or was
+deleted. New ids: M1.9c-iii, M1.9d, M1.14a-iii, M1.16c, M1.16d. New dependencies: M1.14 on
+M1.11d (already earlier in the order); M1.16c on M1.13c and M1.9c-iii (both earlier); no
+cycle. Write-sets that grew: M1.9b-iii and M1.9c-i each say where they split; M1.13d and
+M2.7d gain a scenario file each; M1.7c gains an executor and says it splits past three
+files. Not done: no test, build or device run; the conformance crate was listed, not read.
+
 ## Execution Log
 
 Empty. Nothing is started.
@@ -3204,16 +4043,24 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
   blocks the start. The PHASE-GATED questions and the part each stops are in the Pass 3
   entry's last paragraph; the other plans' walks this plan waits on are the spec-proposals
   plan's M0.1 (status words and the `delivered` evidence rule, D2: before M1.3a and
-  M1.15c-i), M0.2 (true-up item 39: before M1.3d-ii and the cadence half of M1.11d) and
+  M1.15c-i) and
   M0.3 (follow rules: before M1.5d), and the persona-identity plan's IF.4 (before M1.15a).
+  That plan's M0.2 is no longer waited on: true-up item 39 was settled on 2026-12-22, and
+  M1.3d-ii and the cadence half of M1.11d read this device's own clock.
 - **Order of the first tasks:** M1.9a (the divergence row, a discovery PR); M1.10 (the MLS
   probe, expected rows written from the library source first); M1.9b-i (the five-file
   mechanical step, checked by its four diffs); D12; M1.9b-ii (the rule, ten boundary pins);
   M1.9b-iii (the store answers the slot question; the first wiring test through the
   session); M1.9c-i (three outcomes); D1; M1.9c-ii (the scenario, the social enforcement
-  matrix and its walker, three mutation runs). Then M1.11a-i onward in the listed order.
+  matrix and its walker, three mutation runs); M1.9c-iii (the gap invariants join the rig);
+  M1.9d (the §9 fold vectors, its reading step first). Then M1.11a-i onward in the listed
+  order. The fields of M1.9, M1.11d, M1.13, M1.3, M1.14, M1.16 and M2.7 changed in the
+  spec alignment pass of 2026-12-22 (the newest Review Log entry); read that entry first.
 - **Locked decisions:** parent plan decisions 14-17, 20, 24, 25, 29, 30, 32, and the owner's
-  walk answers of 2026-12-21, as the Pass 2 entry lists them. Task ids are kept; parts are
+  walk answers of 2026-12-21, as the Pass 2 entry lists them; and the owner's answers of
+  2026-12-22 as the spec alignment entry lists them, which change how decisions 14 and 15
+  are read (a second record for a position is kept, not refused; a held message is sealed
+  late and never again). Task ids are kept; parts are
   lettered, steps numbered. The "Decided by agent" list in § Open Questions is for the
   owner to override, and its Pass 3 lines are the newest.
 - **Risk targets for execution, in order:** (1) M1.9b-iii's wiring test rests on M1.10's
@@ -3225,4 +4072,6 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
   readable on a phone until the test-rig plan's MH.8.
 - **Next deliverable:** M1.9 complete. **Done when:** two peers exchange message 6 then 5
   and both timelines show both at T1 and T2, the twin fails, the social matrix's walker has
-  been watched red and green, and the three mutation runs are triaged in the Execution Log.
+  been watched red and green, the three mutation runs are triaged in the Execution Log, the
+  two gap invariants have each caught their stand-in (M1.9c-iii), and the §9 fold vectors
+  have run with the count run stated beside the count that exists (M1.9d).
