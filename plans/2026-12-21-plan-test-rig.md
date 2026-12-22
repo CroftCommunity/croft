@@ -2,7 +2,7 @@
 
 date: 2026-12-21
 **Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21,
-the owner's walk answers (P1-1, P1-8) applied the same day. Pass 2 done 2026-12-21. Pass 3 done 2026-12-21; next is execution, which waits on the parent ACCEPTED. This is one plan of a
+the owner's walk answers (P1-1, P1-8) applied the same day. Pass 2 done 2026-12-21. Pass 3 done 2026-12-21, cross-plan reconcile 2026-12-22; next is execution, which waits on the parent ACCEPTED. This is one plan of a
 family of twelve (the parent, nine children, the people plan and the persona-identity plan); it was split out of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision.
@@ -11,7 +11,7 @@ how the plans are laid out and linked"), moving text without changing any decisi
 parent's log), the open questions and the learnings. Read it first.
 **Serves:** parent milestone MH; every later milestone runs on it. Owns task ids MH.1–MH.8 and, with their first-draft ids kept, M1.1, M1.2 and M2.2 (the parent's milestone numbers M1 and M2 are otherwise the delivery-engine plan's).
 **Waits on:** the parent plan ACCEPTED (M0.6). The owner, 2026-12-21, on what may start before that (walk item P1-1, option 12, "looking may start, building waits"): "12". For this plan that means every task and every throwaway spike waits on ACCEPTED; the only work of the family that may start earlier is the real-constraints plan's witnessed run and its reading tasks. Takes the wake model's numbers from the real-constraints plan when they exist; does not wait for them.
-**Gates:** the delivery-engine plan's M1 gates on this plan's Exit as § Exit now defines it (walk item P1-8): the rig exits with the invariants checkable today and at the group size today's code can form (two members; V19), and the rest arrive with the code they check. "Gate" in this plan means a CI check that goes red: croft `main` has no branch protection today (V20), so a red check does not stop a merge (Open Question 8).
+**Gates:** the delivery-engine plan's M1 gates on this plan's Exit as § Exit now defines it (walk item P1-8): the rig exits with the invariants checkable today and at the group size today's code can form (two members; V19), and the rest arrive with the code they check. "Gate" in this plan means a CI check that goes red. Since 2026-12-22 `gate`, `core-purity` and `ports-and-ffi` are required checks on croft `main`: a red run blocks the merge (the repository's admin can override) (Open Question 8, answered; V33). Every other check, `helpers-off` included, turns red and blocks nothing (Open Question 10).
 **Standing principle (first line of every milestone):** all with local authority, REQUIRING no
 central authority or processing, BUT able to leverage it when desired.
 **Evidence:** every Success and Exit states `tag (fidelity rung, stand-ins)` in the spec's A.9
@@ -35,7 +35,8 @@ clock, seeded randomness and the real MLS key layer; T2 several real copies on o
 real iroh gossip, with faults injected at a transport seam and partitions made at the network
 level; T3 the registered phones plus laptop peers. Each fault and each invariant ships with a
 scenario it must catch and one it must pass. The all-helpers-off library is a permanent CI check
-on every pull request (what a red check stops is Open Question 8).
+on every pull request (what a red check stops is in § Delivery shape; whether this one becomes
+required is Open Question 10).
 
 ## Reasoning
 
@@ -79,8 +80,8 @@ Nothing was built or run.
 | V16 | The prior art exists where the parent says: a seeded `Scenario` with a logical clock and deterministic RNG, and forage's scenario library. | discovery `alpha/Proofs/lineage-groups/crates/lineage-sim/src/lib.rs:35-52`; `ls forage/scenarios` → twelve entries, `index.js` among them (Pass 2 recount; the first count said ten). |
 | V17 | No status word of the delivery vocabulary exists in code yet as an identifier or a status string. The word "held" does occur: as a private field name (`held`) in three fold test helpers and in `SwarmLock`, and in prose comments. `lapsed` does not occur. | `grep -rnwlE 'lapsed\|Lapsed\|held\|Held'` over `core ports ffi/src bin android/social/src` → 25 files (Pass 2; the first evidence line said two). Read 2026-12-21: the non-comment hits are the field `held` in `core/social-tree-core/tests/{fold_pins.rs,common/mod.rs}`, `ports/keylayer-openmls/tests/fold_harness/mod.rs` and `ports/transport-iroh/src/testing.rs:63`; the rest is prose. No enum variant, constant or rendered string of either word. |
 | V18 | Parent decisions 23, 26, 27, 31, 34, 36 and decision 6 item 4 say what this plan says they say. | parent Decision log rows of those numbers; parent "maintainability deliverables" item 4. |
-| V19 | An invite hands back the Welcome only; the Add commit it produced is dropped, and nothing in the session, the frame or the headless binaries carries or applies an ordinary commit. So a member already in the group does not advance when a third is invited, and by this reading the largest group in which every member can open every seal is two. Read from code, not run: D9 runs it. | `ffi/src/session.rs:972` (`Ok(artifacts.welcome)`); `ports/keylayer-openmls/src/lib.rs:532` (`commit_wire` built, no reader); `grep -rn 'commit_wire\|stage_commit' ffi/src ports/transport-iroh/src bin` → 0 hits; `ArtifactKind` is `Welcome`, `Sealed`, `Record` (`ports/transport-iroh/src/frame.rs:41-53`); `stage_commit` refuses a commit with no external-PSK proposal (`ports/keylayer-openmls/src/lib.rs:435, 476-478`). The delivery-engine plan says the same and owns the fix (its M1.11). |
-| V20 | croft `main` has no branch protection and the repository has no rulesets. A red check on a pull request does not stop `gh pr merge`. | 2026-12-21: `gh api repos/CroftCommunity/croft/branches/main/protection` → 404 "Branch not protected"; `gh api repos/CroftCommunity/croft/rulesets` → `[]`; `gh api repos/CroftCommunity/croft/rules/branches/main` → `[]`. The release-path plan's V3 records the same. |
+| V19 | An invite hands back the Welcome only; the Add commit it produced is dropped, and nothing in the session, the frame or the headless binaries carries or applies an ordinary commit. So a member already in the group does not advance when a third is invited, and by this reading the largest group in which every member can open every seal is two. Read from code, not run: D9 runs it. | `ffi/src/session.rs:972` (`Ok(artifacts.welcome)`); `ports/keylayer-openmls/src/lib.rs:532` (`commit_wire` built, no reader); `grep -rn 'commit_wire\|stage_commit' ffi/src ports/transport-iroh/src bin` → 0 hits; `ArtifactKind` is `Welcome`, `Sealed`, `Record` (`ports/transport-iroh/src/frame.rs:41-53`); `stage_commit` refuses a commit with no external-PSK proposal (`ports/keylayer-openmls/src/lib.rs:435, 476-478`). The delivery-engine plan says the same and owns the fix (its M1.11; the Add commit is kept and handed on at its M1.11e-i). |
+| V20 | croft `main` has no branch protection and the repository has no rulesets. A red check on a pull request does not stop `gh pr merge`. | 2026-12-21: `gh api repos/CroftCommunity/croft/branches/main/protection` → 404 "Branch not protected"; `gh api repos/CroftCommunity/croft/rulesets` → `[]`; `gh api repos/CroftCommunity/croft/rules/branches/main` → `[]`. The release-path plan's V3 records the same. True on 2026-12-21; superseded on 2026-12-22 by V33. |
 | V21 | `SwarmLock` is stolen from a holder after 180 s and a waiter runs unlocked after 240 s. 29 call sites in seven test files take it today. | `ports/transport-iroh/src/testing.rs:44` (`STALE_AFTER`), `:52` (`WAIT_LIMIT`), `:88-90`, `:100-111`; `grep -rn 'SwarmLock::' --include=*.rs` → 29 lines in seven test files. |
 | V22 | A package's integration tests get `CARGO_BIN_EXE_<name>` for that package's own binaries only; the one use in the repository is `croft-arc`'s own test. `croft-arc` keeps its command surface in `src/args.rs`. | `grep -rn CARGO_BIN_EXE --include=*.rs` → `bin/croft-arc/tests/live_arc.rs:74` only; `ls bin/croft-arc/src` → `arc.rs args.rs lib.rs main.rs`. |
 | V23 | `ffi/src/android.rs` is compiled for Android only. `ffi/tests/tracing_pins.rs` already exists and its `every_refusal_warns` already shows a refusal reaching a capturing subscriber. croft's own records choose the sink: a `tracing-subscriber` writer into `__android_log_write`, no new crate. | `ffi/src/lib.rs:18-19` (`#[cfg(target_os = "android")] pub mod android`); `ffi/tests/tracing_pins.rs:55, 79`; `TODO.md:55-56`; `ops/RUNBOOK-two-device-call-test.md:1195-1197`. |
@@ -94,6 +95,7 @@ Nothing was built or run.
 | V30 | (Pass 3, D10 by reading.) `SwarmLock` has one public function, `acquire`; whether the lock was really held is a private field, so a test cannot tell that it ran unlocked. A waiter runs unlocked after 240 s of waiting. This plan adds about twenty lock-holding tests (two in `b0_loopback`, one in `state_lines`, three or four in `t2_b0`, eight in `faults`, three in `partition`, two in `tiers_agree`, one or two in `library_t2`). The tests of one test binary run as threads and all wait at once, so the last of eight waits for the other seven. | `ports/transport-iroh/src/testing.rs:44, 52, 59-66, 73, 84-86`; the test names in the tasks below. Consequence: the 60 s budget per test is not the binding number; seven holders at 60 s is 420 s, past the 240 s wait. The binding numbers are in Decided by agent 22. Against the `gate` job's 30 minutes (`ci.yml:22`) the estimate is small: about twenty tests at an expected 5 to 15 s each. An estimate, replaced by the measurement in M2.2a's Done-when. |
 | V31 | (Pass 3, D6 in part.) Moving `tracing-subscriber` from a dev-dependency to a dependency of `croft-ffi` adds no package to `Cargo.lock`: 0.3.23 is already locked with its own dependencies. What the move adds to the Android library's size, and the NDK declaration of `__android_log_write`, were not read (no NDK header was found under `~/Library/Android/sdk/ndk` in this pass). | `Cargo.lock:4977-4989`; `ffi/Cargo.toml:57, 67-69`. D6 keeps the two unread halves. |
 | V32 | (Pass 3.) `cargo-mutants` is installed on this laptop; the repository names no mutation step in `Makefile`, `ci.yml` or `CLAUDE.md`. `make gate` runs no clippy and no fmt; those run only in the CI jobs `core-purity` and `ports-and-ffi`. The social app's existing log tag is `croft.social`. | `ls ~/.cargo/bin` → `cargo-mutants`; `grep -rn mutants Makefile .github CLAUDE.md` → 0 hits; `Makefile:73-77`; `ci.yml:49-66, 84-119`; `ops/RUNBOOK-s2-two-device-sealed-chat.md:144`. |
+| V33 | (Cross-plan reconcile, 2026-12-22.) croft `main` has branch protection with three required status checks, `gate`, `core-purity` and `ports-and-ffi`; admins are not enforced, so the repository's admin can merge over a red run; there are still no rulesets. `shell-apple`, `security / deps` and `security / secrets` are not required, and `helpers-off` does not exist yet. | 2026-12-22, read-only: `gh api repos/CroftCommunity/croft/branches/main/protection` → `required_status_checks.contexts` = `["gate","core-purity","ports-and-ffi"]`, `strict: false`, `enforce_admins.enabled: false`; `gh api repos/CroftCommunity/croft/rulesets` → `[]`. The owner's answer is Open Question 8. |
 
 Not observed live, carried as risks: the harness sweep figures in § Grounding (46/46, 101/101,
 21/21, 41/41) are from the review's sweep of 2026-11-29 and were not re-run for this pass.
@@ -157,8 +159,8 @@ in docs (README.md, CLAUDE.md, TODO.md, CHANGELOG.md, `shell/apple/README.md`,
 - **PRs.** One per task or lettered part, each a branch of its own worktree
   (`worktrees/test-rig/croft`, branch `claude/test-rig`; the directory does not exist yet and is
   created when the parent is ACCEPTED). Merge order is the order of § Phases. Every PR is rebased
-  on `origin/main`, pushed and opened without asking, and merged with a merge commit after the
-  owner's word (workspace rule 2).
+  on `origin/main`, pushed and opened without asking, and merged with a merge commit once its checks
+  are green (parent decision 65, owner 2026-12-22).
 - **Gates.** croft's declared gate is `make gate`, run under the pinned toolchain
   (`PATH="$HOME/.rustup/toolchains/1.97.1-aarch64-apple-darwin/bin:$PATH"`, resolved with
   `rustup which cargo`, never bare `cargo`). `make gate` runs no clippy and no fmt (V32), so
@@ -167,12 +169,14 @@ in docs (README.md, CLAUDE.md, TODO.md, CHANGELOG.md, `shell/apple/README.md`,
   autofix (`clippy --fix`) is never committed unread. CI: `gate`, `core-purity`, `ports-and-ffi`,
   `shell-apple`, `security / deps`, `security / secrets`. A new dependency is checked against
   `CroftC/.claude/SUPPLY-CHAIN.md` and the osv gate before the PR opens.
-- **What a red check does today.** croft `main` has no branch protection and no rulesets (V20).
-  Every CI check named in this plan, the existing ones included, turns red on the pull request
-  and stops nothing: the merge is still possible, and the only block is that a session asks
-  before merging and the owner reads the checks. Whether to turn protection on with these
-  checks required is the owner's (Open Question 8, one question for the family). Until it is
-  answered, no line of this plan says "cannot merge".
+- **What a red check does.** Since 2026-12-22 croft `main` has branch protection (V33; the
+  owner's answer is Open Question 8). `gate`, `core-purity` and `ports-and-ffi` are each a
+  required check: a red run blocks the merge (the repository's admin can override). Every
+  other check named in this plan turns red on the pull request and blocks nothing:
+  `shell-apple`, `security / deps`, `security / secrets`, and the `helpers-off` job MH.6a
+  adds, which is not on the required list (Open Question 10). For those the only block is
+  that the checks are read before the merge. No line of this plan says "cannot merge" of a
+  check outside the three.
 - **Red on `main`.** Decided by agent 13: the session whose merge turned a push-to-main run red
   fixes or reverts before it does anything else, says so in its PR, and no session of this
   family asks to merge over a red `main`.
@@ -339,8 +343,8 @@ Read-only probes and throwaway spikes, run before the task that cites them. Find
     at n and the seal is current for it. This is not the same probe as the delivery-engine
     plan's M1.10, which tests `OpenMlsKeyLayer::seal` and `open` in
     `ports/keylayer-openmls/tests/` and cannot say what the session returns; the two are two
-    probes at two layers, and each cites the other's table (that plan's text still says one
-    file serves both: for other plans). Each seal is offered to each receiver exactly once and
+    probes at two layers, and each cites the other's table (that plan's M1.10 says the same
+    since its reconcile of 2026-12-22). Each seal is offered to each receiver exactly once and
     on a fresh session state: `receive_sealed` also returns `Ok(false)` for a duplicate (V27),
     so a seal offered twice would read as "refused by the fold" when it was only a repeat. The
     probe records the reason text and the WARN line beside the return value, which is what
@@ -515,7 +519,7 @@ Each task keeps its text; the fields under it are this pass's additions.
       M1.1e. Swarm-free by design, so `SwarmLock` is not needed at T1. openmls draws its own
       randomness, so the seed governs the scenario (ordering, fault schedule), not the
       ciphertext. The scenario value has no helper actor (a relay, a meer); the helpers plan
-      asks whether a modelled holder for a meer can be expressed at T1 (its D3 and M5.2d), and
+      asks whether a modelled holder for a meer can be expressed at T1 (its D7 item (3) and M5.2d), and
       by Decided by agent 11 that actor type is added by the helpers plan's task that needs it.
     - **Done when:** (1) B0 (two clients, one message, read on the other) runs at T1 twice to the
       same logical end state, and the same scenario with its invariant inverted fails on that
@@ -684,9 +688,11 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Risks:** the ports have no production caller until the delivery engine's queue (M1.3); in
       this plan their caller is the harness. If M1.2b slips, the traits are dead code. The lint
       covers `std::time` only; a randomness read in a core is not linted (Open Question 4).
-      A red `core-purity` does not stop a merge today (V20, Open Question 8).
+      `core-purity` is a required check: a red run blocks the merge (the repository's admin
+      can override) (V33, Open Question 8).
     - **Done when:** (1) a clock read in `chat-core` turns the `core-purity` check red on its
-      pull request (nothing stops the merge today; Open Question 8); (2) the two CI runs above,
+      pull request (a required check: a red run blocks the merge, and the repository's admin
+      can override; V33); (2) the two CI runs above,
       plus `make gate` green locally; and the meta-repo PR that adds one pointer line to the
       workspace's `DECISIONS.md` § Deterministic time (croft's port and its ADR; V29) is open
       and cited. No `SHARED-CODE.md` row: nothing is copied.
@@ -856,7 +862,8 @@ Each task keeps its text; the fields under it are this pass's additions.
     this checker. The helper-dependency fixture of MH.6 is that plan's M1.3c-iii, and a
     group-size invariant with the larger-group scenarios its M1.11f. (Pass 2 found these
     hand-overs one-sided; the delivery-engine plan has since written the three parts, read in
-    its working copy on 2026-12-21, not yet committed. The close-out re-reads the ids.)
+    its working copy on 2026-12-21 and found committed under the same ids on 2026-12-22. The
+    close-out re-reads the ids.)
     Decided by agent, Pass 2: this task's
     write-set stays at three, and the table of what is present and what is owed goes into
     `HARNESS.md` with M2.2c's edit of that file. It has seven rows: the five invariants above,
@@ -898,8 +905,8 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Risks:** where the trait lives is the ADR's question (a core trait breaks "ports are held
       by the shell" unless it stays in `ports/`). The Android app and the Kotlin bindings ride
       this surface; `make gate` runs both. The helpers plan's M5.1 also wants an ADR on this
-      transport (parent decision 34). This part writes one ADR, for the seam; whether the
-      helpers plan amends it or writes its own is that plan's to say (for other plans).
+      transport (parent decision 34). This part writes one ADR, for the seam; the helpers
+      plan writes its own, for the relay, in its M5.1a.
     - **Done when:** (1) `GossipLink` reaches the social transport only through the seam and
       every existing test passes (the headless peer follows in MH.3a-ii; until then it still
       calls `GossipTransport::start` directly, and this part does not claim otherwise);
@@ -920,8 +927,9 @@ Each task keeps its text; the fields under it are this pass's additions.
       than zero": a wrapper that sees only some frames is a seam on only part of the path.
     - **Depends on:** MH.3a, M2.2a.
     - **Write-set:** `bin/croft-peer/src/lib.rs`; `bin/croft-peer/tests/b0_loopback.rs`.
-    - **Risks:** the delivery-engine plan's M1.3c later moves the peer onto its driver; the seam
-      must be on that driver's path too, and that plan is told (for other plans).
+    - **Risks:** the delivery-engine plan later moves the peer onto its driver (the driver is
+      its M1.3c-i, the move its M1.3c-ii); the seam must be on that driver's path too, and
+      that plan is told (for other plans).
     - **Done when:** (1) no code outside `ports/transport-iroh` names `GossipTransport::start`
       except through the seam (`grep -rn 'GossipTransport::start' ffi/src bin` → the seam's
       construction sites only); (2) `cargo test -p croft-peer --test b0_loopback`.
@@ -1096,14 +1104,16 @@ Each task keeps its text; the fields under it are this pass's additions.
   live on every pull request and has gone red once, on a library scenario that fails (watched
   through a pushed PR). *Gates:* M1.1.
   "Gate" is decision 34's word. What exists after this task is a check that runs on every pull
-  request and turns red; on today's repository nothing stops a merge over it (V20). Whether it
-  becomes a required check is Open Question 8, the owner's.
+  request and turns red. It is not one of the three required checks of 2026-12-22 (V33), so
+  nothing stops a merge over it. Whether it joins them once it exists is Open Question 10,
+  the owner's.
   Reworded under the owner's answer to walk item P1-8 ("Accept all as recommended"; the answer
   is quoted in MH.2). The first draft's Success, "a change that makes the queue wait on a helper
   fails the gate", needs a queue and a helper, and neither exists at MH's Exit. That refusal is
   a must-catch like the invariants: the fixture is added to the library by the delivery-engine
   plan's part M1.3c-iii, beside the task that builds the offer loop, and the helper switch it
-  turns by the helpers plan's M5. (Pass 2 found that hand-over one-sided; the delivery-engine
+  turns by the helpers plan's M5 (its D7 names where the switch is set; its M5.1e sets it
+  and watches this job go red). (Pass 2 found that hand-over one-sided; the delivery-engine
   plan has since written M1.3c-iii, which depends on this task and is watched red through a
   pushed PR there.) It is listed as owed in `HARNESS.md`'s table (M2.2c) until it lands. What
   the job asserts in between is Open Question 5, still open.
@@ -1147,17 +1157,20 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Write-set:** `harness/tests/library.rs` + `bin/croft-peer/tests/library_t2.rs` (one
       unit: the library's two entry points); `.github/workflows/ci.yml`; `HARNESS.md`.
     - **Risks:** a red job on an inverted invariant proves the job is wired; it does not stop a
-      merge today (V20), and it does not prove that a helper dependency is caught. `HARNESS.md`
-      says both until Open Question 8 is answered and the delivery-engine plan's fixture lands.
+      merge, because `helpers-off` is not a required check (V33), and it does not prove that
+      a helper dependency is caught. `HARNESS.md` says both until Open Question 10 is
+      answered and the delivery-engine plan's fixture lands.
       "No relay contacted", if that is Open Question 5's answer, must be read from something
       the run observed (what each peer's endpoint reported), not from the `RelayMode::Disabled`
       the code asked for: croft's own rule is that a configured value is intent, not a signal.
+      The helpers plan's M5.1c adds an endpoint-level signal and its D7 item (7) checks that
+      this job reads it and not a dial card.
       What that observation is gets named when Open Question 5 is answered, and the edit takes
       the gap-analysis step and Pass 3 on the changed part before the assertion is written.
     - **Done when:** (1) a change that breaks a library scenario turns `helpers-off` red on its
       pull request with every helper off (today: no relay contacted, per Open Question 5's
-      answer), and the red run's logs can be read from the run page; nothing stops the merge
-      today (Open Question 8); (2) the three runs (red on a failing scenario, red on an empty
+      answer), and the red run's logs can be read from the run page; nothing stops the merge,
+      since the job is not a required check (Open Question 10); (2) the three runs (red on a failing scenario, red on an empty
       run, green on `main`'s own push run after the merge), with URLs.
     - **Validation:** broad — the red runs are watched on GitHub and the uploaded per-peer logs
       and report are downloaded and opened once. The part is done when the green run on
@@ -1312,13 +1325,17 @@ Each task keeps its text; the fields under it are this pass's additions.
       `SocialJourneyTest.kt` provokes and compares the set rendered with the set logged, as
       sets. And the device run: `make logcat` on the Samsung shows a refusal and a
       state change of the social app.
-    - **Depends on:** MH.8a-ii, D7; the social-app plan's rebuild of `android/social` (see Risks).
+    - **Depends on:** MH.8a-ii, D7; Open Question 6, and, if its answer is to wait for the
+      rebuilt app, the social-app plan's A1c-i and no later part (see Risks).
     - **Write-set:** `android/social/src/main/java/ing/croft/social/SocialActivity.kt`;
       `android/social/src/test/java/ing/croft/social/LogSinkTest.kt`;
       `ops/RUNBOOK-s2-two-device-sealed-chat.md`.
     - **Risks:** the social-app plan rebuilds `android/social` in place (parent decision 45), so
       the file this part edits may not exist in this form; which plan lands first is Open
-      Question 6. Counters that need MR's method wait for it. The family's ownership rule for
+      Question 6. The part of the rebuild this one can need is that plan's A1c-i, the last A1
+      part that edits `SocialActivity.kt`; a wait for the whole rebuild would be a circle,
+      because the delivery-engine plan's M2.6 gates on MH.8 and on the social-app plan's A3.
+      Counters that need MR's method wait for it. The family's ownership rule for
       `android/social` applies: "The social-app plan owns layout, wording and composables. The
       sibling task owns the engine call, the FFI surface and the journey test. Where both touch
       one Kotlin file, the sibling's wiring lands first and the social-app task follows." Here
@@ -1380,7 +1397,7 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Changes:** a workspace crate `bin/croft-peer`: reads a scenario export and its own peer
       name, opens a `Session`, starts a `GossipTransport`, performs its events, prints states as
       JSON lines. Its command surface is one file, `bin/croft-peer/src/args.rs` (the shape
-      `croft-arc` uses, V22), which is the file the delivery-engine plan's M1.7a adds its
+      `croft-arc` uses, V22), which is the file the delivery-engine plan's M1.7a-ii adds its
       subcommand to. It depends on `croft-harness` for the scenario value; the harness does not
       depend back. `ci.yml` gains its clippy and fmt steps.
     - **Call chain:** `bin/croft-peer/tests/b0_loopback.rs` → two `croft-peer` processes →
@@ -1406,7 +1423,9 @@ Each task keeps its text; the fields under it are this pass's additions.
       Pairing between processes needs the dial card passed by the orchestrator, not typed.
       This is the first half of `croft-peer`'s life: here it is built directly on the session and
       the transport. The delivery-engine plan's M1.3c introduces a Rust-side peer driver (the
-      offer loop both the phone and this binary share) and moves `croft-peer` onto it; that plan
+      offer loop both the phone and this binary share; the driver is its M1.3c-i) and moves
+      `croft-peer` onto it (its M1.3c-ii, whose peer-binary test lands in this binary's
+      tests); that plan
       owns that edit and its own open question on it. The state-line contract of M2.2b is what
       must survive the move. The peer is fixed at `RelayMode::Disabled`; a relay-on variant is
       the helpers plan's M5.1e, which edits this binary then. This is the first long holder of
@@ -1434,10 +1453,10 @@ Each task keeps its text; the fields under it are this pass's additions.
     - **Write-set:** `bin/croft-peer/src/report.rs` with its `mod` line in
       `bin/croft-peer/src/lib.rs` (one unit); `bin/croft-peer/tests/state_lines.rs`.
     - **Risks:** the line format is read by the T2 runner and by people; a change is a contract
-      change and is pinned for that reason. The delivery-engine plan's M1.7a adds a subcommand to
+      change and is pinned for that reason. The delivery-engine plan's M1.7a-ii adds a subcommand to
       this binary (`verify_integrity` and the diagnostics export); the command surface is
-      `bin/croft-peer/src/args.rs`, created in M2.2a, and M1.7a's write-set should name it (it
-      says "path per M2.2" today: for other plans).
+      `bin/croft-peer/src/args.rs`, created in M2.2a, and M1.7a-ii's write-set names it (since that
+      plan's reconcile of 2026-12-22).
     - **Done when:** (1) a run leaves one log per peer and every line parses; (2) `cargo test -p
       croft-peer --test state_lines`.
     - **Validation:** narrow.
@@ -1447,8 +1466,10 @@ Each task keeps its text; the fields under it are this pass's additions.
     commit and members already seated never advance (V19); the fix is the delivery-engine
     plan's M1.11, which is gated on this plan's Exit. So the orchestrator takes N from the
     scenario, this part proves it at the group size today's code forms, two, and "seven peers
-    in one group at T2" is added by the delivery-engine plan in the task that carries commits.
-    It is listed for that plan.)
+    in one group at T2" is added by the delivery-engine plan in the task that carries commits
+    (its M1.11f writes the `seven-form` scenario once M1.11e hands the Add commit on, and its
+    M1.5b re-runs it). This plan runs no seven-peer scenario at any level, sealed or
+    unsealed: there is no unsealed frame kind. It is listed for that plan.)
     - **Changes:** `croft_harness::run_t2` takes the path of the `croft-peer` binary, starts N
       processes from one scenario, hands out dial cards, collects the JSON lines into the same
       `Report` T1 produces, and ends every child it started, on success, on panic and on
@@ -1487,8 +1508,9 @@ Each task keeps its text; the fields under it are this pass's additions.
       test is not optional. The endpoint stall itself is MH.7's.
       "The extra client of the M3 ring" (parent decision 27) needs one persona on several
       clients, which is M3's work, not this part's. T2 is several processes on ONE host; this
-      plan provides no "T2 across two networks" (the helpers plan's M5.1 text asks for it), so
-      two networks means T3 or a mechanism no task here builds.
+      plan provides no "T2 across two networks", so two networks means T3 or a mechanism no
+      task here builds (the helpers plan's M5.1e now reads so: its T2 variant is two peers
+      with the direct path blocked and the relay reachable, on MH.4's block).
     - **Done when:** (1) two peers on one host, started by the orchestrator, exchange a message
       and the report matches T1's shape; a larger group is refused with its reason; a killed
       run leaves no peer process; (2) `cargo test -p croft-peer --test t2_b0`, then the second
@@ -1526,13 +1548,16 @@ adds each (MH.2's table); the helpers-off check is live and has gone red once on
 library scenario and once on a run that executed nothing; B0 at T1 and T2 with compared end
 states; a real split of two peers, healed (MH.4); the stall diagnosed or bounded; a
 `HARNESS.md` in croft saying what each tier can and cannot prove. Red means red on a pull
-request; nothing stops a merge over it today (V20, Open Question 8). ("Refused" is kept in
+request. For `gate`, `core-purity` and `ports-and-ffi` that is a required check: a red run
+blocks the merge (the repository's admin can override) (V33, Open Question 8). For
+`helpers-off` nothing stops a merge over it (Open Question 10). ("Refused" is kept in
 this plan for the report state of M1.1c and for what a lint or a runner does; the earlier
 wording used it here for a red check as well.) Every
 T2 result at this Exit is at the group size today's code can form, two members (V19, D9): the
 orchestrator, the faults, the split and the tier comparison are all proven at two peers. A
 group of seven, the 4|3 split and any scenario that needs more than two members in one group
-arrive with the delivery-engine plan's M1.11, in that plan (Decided by agent 10). `Modeled (rung A for the seal,
+arrive with the delivery-engine plan's M1.11 (the scenarios at its M1.11f, re-run with
+sealed traffic by its M1.5b and M1.5c), in that plan (Decided by agent 10). `Modeled (rung A for the seal,
 rung B for the carriage)` at T1 and `Verified (rung A; real MLS, real iroh, loopback, one host)`
 at T2, as the tasks state.
 
@@ -1583,8 +1608,14 @@ Owner-owned, to be walked one per message before the pass that needs each.
    T3 runners take", and the Approach names T3 as the registered phones plus laptop peers, but
    how a scenario drives a phone is not known (D8). After D8 the task is added here or handed by
    id to the plan whose first phone run needs it. Pass 2 found nothing that settles it.
-8. **PHASE-GATED (before M1.2a merges; one question for the whole family, put once by the main
-   session; the release-path plan carries it as its Q3).** croft `main` has no branch
+8. **ANSWERED 2026-12-22 (was PHASE-GATED, before M1.2a merges; one question for the whole
+   family, put once by the main session; the release-path plan carries it as its Q3).** The
+   owner, verbatim: "sure, I'm fine w/ turning on branch protection, but it's just us for now
+   so it's not a huge deal". Applied as the main session read it: protection is on for croft
+   `main` with the code checks required (`gate`, `core-purity`, `ports-and-ffi`), the
+   security scans and the macOS job left advisory, admins not enforced (V33). `helpers-off`
+   was in the question as put and is not on the required list; that remainder is Open
+   Question 10. The question as it was put: croft `main` has no branch
    protection and no rulesets (V20), so every check this plan calls a gate turns red and stops
    nothing. Turn branch protection on for croft `main` with the checks required (`gate`,
    `core-purity`, and `helpers-off` once it exists), or accept that a red check is advisory and
@@ -1598,6 +1629,13 @@ Owner-owned, to be walked one per message before the pass that needs each.
    endpoint ids. Should the sink be in debug builds only, or in release builds too, and at what
    level (warnings only, or more)? *Why it is yours:* it is what the released app writes on
    people's phones.
+10. **ADVISORY (added by the cross-plan reconcile, 2026-12-22; wanted when MH.6a's green run
+    on `main` is observed, and no part waits on it).** The owner's answer to Open Question 8
+    made three checks required. The question had also named `helpers-off`, "once it exists",
+    and parent decision 34 calls that library a "permanent CI gate". When the job is live on
+    `main`, does it join the required checks, or stay a check that turns red and blocks
+    nothing? *Why it is yours:* it changes what can merge into your repository. Until it is
+    answered this plan words `helpers-off` as not required.
 
 Decided by agent (yours to override):
 
@@ -1618,7 +1656,8 @@ Decided by agent (yours to override):
    wake-model numbers into the new part M1.2c; the `Clock`/`Rng` ADR into M1.2a; the stale-seal
    scenario's re-pointing stays with the delivery-engine plan's M1.14b; `croft-peer` is built on
    the session and transport at M2.2a and moved onto the peer driver by the delivery-engine
-   plan's M1.3c, and both plans say both halves.
+   plan's M1.3c (the driver at its M1.3c-i, the move at its M1.3c-ii), and both plans say
+   both halves.
 3. The headless peer and the T1 runner use the Rust types the uniffi objects wrap
    (`croft_ffi::session::Session`, `transport_iroh::GossipTransport`), not the generated
    bindings, because a Rust process has no reason to cross the FFI to reach Rust.
@@ -1635,7 +1674,7 @@ Added by Pass 2, 2026-12-21:
 10. This plan's Exit, M2.2c, MH.4 and MH.7 are scoped to the group size today's code can form,
     two members, and the scenarios that need a larger group (seven peers in one group, the 4|3
     split) are added by the delivery-engine plan in the task that carries MLS commits (its
-    M1.11) or the task that uses the block (its M1.5c). Because: an invite drops the Add commit,
+    M1.11, the scenarios at its M1.11f) or the task that uses the block (its M1.5c). Because: an invite drops the Add commit,
     so members already seated never advance (V19); the fix is M1.11, which is gated on this
     plan's Exit, so asking for seven here re-creates the cycle the owner closed. This applies
     the principle the owner already decided for the same shape of problem (ledger P1-8, "Accept
@@ -2080,6 +2119,40 @@ Deliverable: a three-tier test rig in croft (`croft-harness`, `croft-peer`, `HAR
 **For other plans (not edited here):** the delivery-engine plan's M1.11f, M1.7c and M1.3c-iii should say their fixtures are run by this plan's registry self-test; its T1 scenarios with faults are refused until MH.3b-i. The parent's count of events, if it has one, should read thirteen.
 **Confirmed ready:** yes, to start when the parent is ACCEPTED. No BLOCKING owner question is open. PHASE-GATED, each with the part it gates: Open Question 1 (MH.4a, and so MH.4b), 5 (MH.6a's assertion), 6 (MH.8b), 8 (before M1.2a merges; one question for the family, asked 2026-12-21 and not yet answered), 9 (MH.8c). ADVISORY: 3, 4, 7. Decided by agent 22 to 29 are open to override.
 
+### Pass 3: Quality Gates, cross-plan reconcile — 2026-12-22
+Run by a fresh agent with no prior context, under the main session's reconcile brief; this file only, no git write, nothing built or run. Sources: every "for other plans" and Pass 3 bullet of `worktrees/drystone-apply/ROADMAP-DECISIONS.md`, its "Pass 2, carried items", its closing State section and the owner answers of 2026-12-22; the newest Pass 3 entry of each sibling. Each item was re-read against the sibling's text as it reads now and against this file. Two read-only commands were run: `gh api repos/CroftCommunity/croft/branches/main/protection` and `…/rulesets` (V33).
+
+**Found:**
+- Owner decision, 2026-12-22: branch protection is on for croft `main`, with `gate`, `core-purity` and `ports-and-ffi` required and admins not enforced. Open Question 8 asked exactly this, and seven places here said a red check stops nothing. `helpers-off` was named in the question and is not on the required list.
+- delivery-engine Pass 3, "for the main session" (1): that plan cut its M1.3c into steps; the driver is M1.3c-i and the move of `croft-peer` is M1.3c-ii. This plan said "M1.3c" for the move in three places. Likewise its M1.7a is now M1.7a-i (the store half) and M1.7a-ii (the session and the `croft-peer` subcommand).
+- delivery-engine vetting (ledger): this plan should name M1.11e/f, M1.5b/c, M1.3c-iii and M1.7c and define the Exit at two members, sealed. M1.5c, M1.3c-iii, M1.7c and M1.11f were named; M1.11e and M1.5b were not, and the M2.2c note named no part for "seven in one group".
+- helpers vetting (ledger): the "cannot merge" wording, and the helper switch, which is now that plan's D7 (its item 4) with M5.1e setting it. That plan's Pass 3 moved the T1 holder question from its D3 to D7 item (3), writes its own relay ADR at M5.1a, and reworded "T2 across two networks".
+- social-app vetting (ledger): MH.8b's dependence on "the social-app plan's rebuild" should name A1c-i.
+- The MH.2 Risks note and Next pass said the delivery-engine plan's receiving parts were read uncommitted; they are committed (`git show HEAD:plans/2026-12-21-plan-delivery-engine.md` holds M1.3c-iii, M1.7c, M1.11f).
+
+**Changed:**
+- Open Question 8 marked ANSWERED 2026-12-22 with the owner's words; V33 added and V20 dated; the header's Gates line, the Approach clause, § Delivery shape ("What a red check does"), M1.2a's Risks and Done-when, MH.6's note, MH.6a's Risks and Done-when and § Exit reworded: the three checks are required (a red run blocks the merge; the repository's admin can override), and `helpers-off` is not.
+- Open Question 10 added (ADVISORY): whether `helpers-off` joins the required checks once it exists. Not decided here; it is the owner's.
+- Cited ids corrected to the part that does the thing: M1.3c-i and M1.3c-ii (MH.3a-ii Risks, M2.2a Risks, Decided by agent 9); M1.7a-ii (M2.2a Changes, M2.2b Risks); M1.11e-i (V19); M1.11f and M1.5b (the M2.2c note, § Exit, Decided by agent 10).
+- Hand-off sentences: MH.6 names the helpers plan's D7 and M5.1e for the switch, and MH.6a its M5.1c and D7 item (7) for the no-relay signal; M1.1a cites the helpers plan's D7 item (3); MH.3a says the helpers plan writes its own ADR at M5.1a; M2.2c's "two networks" line says what the helpers plan now reads; MH.8b's Depends-on and Risks name the social-app plan's A1c-i, conditional on Open Question 6.
+- The M2.2c note states that this plan runs no seven-peer scenario at any level.
+- Status line, Next pass (open items, order of first tasks, locked decisions, risks).
+
+**Quality gates re-checked on the changed lines:**
+- Dependencies still acyclic. The one Depends-on line changed is MH.8b's: it names A1c-i in place of "the rebuild", which narrows it; A1c-i depends on nothing of this plan. No other dependency moved.
+- Write-sets untouched: no part's files changed, so none passes three units.
+- Nothing depends on moved work: every sibling id this plan cites was looked up by grep in the sibling as it reads now (delivery-engine M1.3, M1.3c, M1.3c-i, M1.3c-ii, M1.3c-iii, M1.3d, M1.3e-i, M1.4b, M1.5b, M1.5c, M1.5e, M1.6, M1.7a, M1.7a-ii, M1.7b, M1.7c, M1.8, M1.9, M1.10, M1.11, M1.11e-i, M1.11f, M1.13d, M1.14b, M1.15d, M2.1, M2.5, M2.6; helpers D7, M5.1, M5.1a, M5.1c, M5.1e, M5.2d; real-constraints MR.1, MR.3, MR.4; spec-proposals M0.1 and its Open Question 6; release-path Q3 and V3; social-app A1c-i and A3; parent M0.6) and exists under that id.
+- No task id of this plan was added, removed or renamed. Device tags are still bare.
+
+**Already agreeing (no edit):** MH.2's invariant 3 wording (spec-proposals vetting); bare device tags and M1.2c's citation of the Measured tables (real-constraints vetting; that plan now names M1.2c as its receiver); the hand-over ids M1.3e-i, M1.15d, M1.4b, M1.13d, M1.3c-iii, M1.7c, M1.14b; the Exit at two members with sealed traffic; Decided by agent 11 as the helpers plan's V26 quotes it.
+
+**Not applied, with the reason:**
+- The owner's third answer of 2026-12-22, as the main session reads it (a pull request is merged once its checks are green, without asking). § Delivery shape still says "after the owner's word". It was not among the facts given for this reconcile, and the committed workspace rule still says ask; left for the main session.
+- One disagreement that is the sibling's to fix, not this file's, still standing when this entry was written: the delivery-engine plan's M1.11 Gates line, M1.11f Risks and M1.5c say this plan runs seven peers and the 4|3 split "at frame level", and its M1.5b names a seven-peer scenario of M2.2c; this plan runs neither (two peers, sealed; a third is refused; there is no unsealed frame kind).
+- Settled in the siblings while this reconcile ran, and the two notes here that called them open were reworded (D3, M2.2b Risks): the delivery-engine plan's M1.10 now says it and D3 are two probes at two layers; its M1.7a-ii write-set now names `bin/croft-peer/src/args.rs`; the parent now names M1.2c as the receiver of the wake numbers.
+
+**Confirmed:** ready as the Pass 3 entry of 2026-12-21 says, to start when the parent is ACCEPTED. No BLOCKING owner question is open. PHASE-GATED: Open Questions 1, 5, 6, 9. ADVISORY: 3, 4, 7, 10.
+
 ## Execution Log
 
 (empty; nothing has started)
@@ -2098,23 +2171,25 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
   ../worktrees/test-rig/croft -b claude/test-rig`, with a `FEATURE.md` beside it.
 - **Pass file:** `/Users/cpettet/git/chasemp/coding-agents/skills/phase-plan/execute.md`.
 - **Commit OK:** none standing. Each part is a PR; pushing and opening it needs no asking,
-  merging needs the owner's word.
+  and it is merged once its checks are green (parent decision 65, owner 2026-12-22).
 - **Must be true before the first task starts:** the parent plan is ACCEPTED (M0.6; the
   owner's answer to P1-1, "12"). Nothing else. No BLOCKING question is open.
 - **Order of the first tasks:** Phase 0's D2, D3 and D9 (a clippy run and two scratch tests),
   with D5, D6 and D8's reading beside them; then M1.1a, M1.1e, M1.1b, M1.1c, M1.1d and the
-  first checkpoint; then M1.2a. Open Question 8 (branch protection) is wanted before M1.2a
-  merges and Open Question 4 (a randomness lint) before M1.2a is written; neither stops
-  M1.1a to M1.1d.
+  first checkpoint; then M1.2a. Open Question 4 (a randomness lint) is wanted before M1.2a
+  is written; it does not stop M1.1a to M1.1d. Open Question 8 (branch protection) is
+  answered and applied (V33).
 - **Locked decisions:** parent decisions 23, 26, 27, 31, 34, 36 and decision 6 item 4; the task
   ids; three tiers on one scenario format; the helpers-off library on every pull request; the
-  owner's answers P1-1 and P1-8. Not locked, the owner's to override: Decided by agent 1 to 29.
-- **Open items:** Open Questions 1, 5, 6, 8, 9 (PHASE-GATED, each named with its part in the
-  Pass 3 entry) and 3, 4, 7 (ADVISORY); none walked yet. D2, D3, D5, D6, D7, D8, D9 unrun or
+  owner's answers P1-1 and P1-8, and the answer to Open Question 8 (2026-12-22). Not locked, the owner's to override: Decided by agent 1 to 29.
+- **Open items:** Open Questions 1, 5, 6, 9 (PHASE-GATED, each named with its part in the
+  Pass 3 entry) and 3, 4, 7, 10 (ADVISORY); none walked yet. Open Question 8 was answered on
+  2026-12-22. D2, D3, D5, D6, D7, D8, D9 unrun or
   part-read. MH.4a's verification command is unwritten until Open Question 1 is answered, and
   writing it re-opens the gap-analysis step and Pass 3 for that part.
 - **Risks to watch in execution:** V19 is still read, not run (D9); the lock totals of Decided
-  by agent 22 are estimates until M2.2a measures them; the delivery-engine plan's receiving
-  parts (M1.3c-iii, M1.7c, M1.11f) were read in an uncommitted working copy.
+  by agent 22 are estimates until M2.2a measures them; the delivery-engine plan's text, as
+  read on 2026-12-22, still describes this plan as running seven peers and the 4|3 split "at
+  frame level", which this plan does not do (the reconcile entry of 2026-12-22).
 - **Deliverable and done-when for execution:** § Exit, read against the Execution Log, with
   `make gate` and `helpers-off` green on `main`'s own push run after the last merge.

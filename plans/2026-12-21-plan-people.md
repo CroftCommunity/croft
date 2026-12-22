@@ -5,7 +5,8 @@ date: 2026-12-21
 answers applied the same day. Pass 2 done 2026-12-21. Pass 3 done 2026-12-21: not confirmed
 ready as a whole, judged per task (PP.1a and PP.1b are specified and wait only on their named
 gates; PP.2 waits on Open Question 9, BLOCKING; PP.3 is not specified and cannot be executed
-until Open Questions 1 and 2 are answered). Next is execution, after the parent is ACCEPTED.
+until Open Questions 1 and 2 are answered). Cross-plan reconcile applied 2026-12-22 (Review
+Log). Next is execution, after the parent is ACCEPTED.
 Nothing below is started. This is one plan of a family
 of twelve (the parent, nine children, this plan and the persona-identity plan); it is new on
 2026-12-21, written at the owner's
@@ -128,7 +129,7 @@ carries the answers into this plan's note on a second kind of connection.
 **Why the projection lives in `social-tree-core`.** ADR-0002 (`docs/adr/0002-core-layering.md:52-66`)
 says the connections aspect is foundation-layer and "lands beside the fold as its own
 module(s)", and lists what hangs on an edge: edges outward, bindings, grants, and the personal
-annotations mute and block. The connections plan's C1 would add `social-tree-core::connections`
+annotations mute and block. The connections plan's C1a would add `social-tree-core::connections`
 beside it. A people module in the same crate is the sibling that later meets it. Rejected: a
 module in `chat-core` (the people list is not a chat concern, and ADR-0002 warns against a pond
 owning its own copy of who people are); a new `people-core` crate (a crate for one function).
@@ -205,7 +206,7 @@ Rows 22 and 23 added at Pass 3.
 | 2 | The local store holds one local-truth fact, the group title | `ports/store-redb/src/local.rs` is 41 lines: `group_title` `:16`, `put_group_title` `:33`; no peer, pairing or removed-peer table |
 | 3 | Today's pairing code has no principal field of its own; it carries the principal inside its key package (row 17) | `ports/transport-iroh/src/pairing.rs:62-72`: `PairingBlob { card, key_package, group_id }`; `grep -n -i principal` on that file → 0; an empty key package is refused on encode (`:82-86`) and on decode (`:247`) |
 | 4 | A personal mute set exists in the chat core, keyed by persona key | `core/chat-core/src/model.rs:103` (`muted: BTreeSet<PrincipalId>`), intents `:141, :143`, effect `:167`; drawn at `core/chat-core/src/project.rs:41, :56` |
-| 5 | The mute set is not stored: the session drops the effect | `ffi/src/session.rs:347`: `Effect::PersistMuted(_) => Ok(())`, with a comment that it has no home in the store yet |
+| 5 | The mute set is not stored: the session drops the effect. No shell can set a mute: nothing across the FFI sends the intent (added at the reconcile, 2026-12-22) | `ffi/src/session.rs:347`: `Effect::PersistMuted(_) => Ok(())`, with a comment that it has no home in the store yet. `grep -rnE 'ToggleMute\|SetMuted\|toggle_mute\|set_muted' ffi/src android/social/src` → 0 hits, 2026-12-22 |
 | 6 | The persona key type is `PrincipalId`, 32 opaque bytes, ordered. Until M3.1c its value is the device key (row 18) | `core/social-tree-core/src/model.rs:62` |
 | 7 | `social-tree-core` forbids clock reads mechanically, and CI checks it for wasm | `core/social-tree-core/clippy.toml:3-10`; `.github/workflows/ci.yml` `core-purity` job: `cargo check -p social-tree-core --target wasm32-unknown-unknown` and `cargo clippy -p social-tree-core -- -D warnings --force-warn missing_docs` |
 | 8 | The core's modules are registered in `lib.rs`; there is no `connections` or `people` module | `core/social-tree-core/src/lib.rs:29-36` (admission, charter, metrics, model, ports, project, update, wire) |
@@ -216,7 +217,7 @@ Rows 22 and 23 added at Pass 3.
 | 13 | The prefix PP is used by this plan only; siblings cite its ids | At drafting `grep -rnE '\bPP\.[0-9]'` over croft plans and discovery `alpha/plans` → 0. At Pass 2, this file excluded → 83 lines, all citations of this plan's tasks |
 | 14 | The family calls the home of the graph "the social-graph plan" in three files | `grep -rn 'social-graph plan'`, this file excluded, at Pass 2 → 14 lines: the social-app plan 6, the identity-and-pairing plan 4, the parent 4 (15 at drafting) |
 | 15 | What the sibling tasks say they will persist (plan text, not code; none is built) | delivery-engine M2.7a: "`store_redb::local` (a removed-peers set)"; identity-and-pairing M3.4a: "a `PairingRecord` table beside the group title", provenance a closed set of three (scan, typed, archive), "this record feeds it and is not a graph edge" |
-| 16 | The persona-identity plan exists and names this plan as a consumer | discovery `alpha/plans/2026-12-21-plan-identity-flows-from-the-persona.md`: tasks IF.1 to IF.8, discovery IF.D1 to IF.D3; its Serves line names "the people plan's later second kind of connection"; IF.5's wiring check has this plan's later-connection note cite its section 5 after IF.7; IF.7a's write-set includes this file; its questions 6, 14, 15 and 17 each say they gate the people plan (`:493`, `:541`, `:546`, `:556` at Pass 2: 6 names PP.2a, 15 names PP.2a and PP.2b, 17 names PP.1a and PP.3). This plan does not accept those gates (header "Waits on"; Review Log, Pass 2); the rewording is that plan's |
+| 16 | The persona-identity plan exists and names this plan as a consumer | discovery `alpha/plans/2026-12-21-plan-identity-flows-from-the-persona.md`: tasks IF.1 to IF.8, discovery IF.D1 to IF.D3; its Serves line names "the people plan's later second kind of connection"; IF.5's wiring check has this plan's later-connection note cite its section 5 after IF.7; IF.7a's write-set includes this file; its questions 6, 15 and 17 said at Pass 2 that they gate PP.2a, PP.2a and PP.2b, and PP.1a and PP.3. Re-read at the reconcile, 2026-12-22: since that plan's third pass all three say "informs, and does not gate" (its agent decision 21, which changes back only if the owner overrides this plan's decision that no PP task waits); its question 14 gates only the second kind of connection this plan defers at PP.4; its IF.7a carries answers into this plan's Open Questions 6, 7 and 8 and the item PP.4 defers, and may add a stub where an answer would add to a person's row. The two plans agree |
 | 17 | A paired peer's principal can be read today from the code it showed (PP-D2, answered at Pass 2 by reading) | `ports/keylayer-openmls/src/lib.rs:108-127` `principal_in_key_package`: the key package's credential holds the 32-byte `PrincipalId`. Every pairing code carries a key package: `SocialSurface.kt:131-133` always passes `session.mlsKeyPackage()`, and `pairing.rs:82-86, :247` refuse an empty one. `read_pairing_code` hands the key package to the caller (`ffi/src/link.rs:269-276`). The session already makes this read, inside `Session::invite` only (`ffi/src/session.rs:898-910`); no call returns it on its own, so a peer that paired and is in no group has no read today |
 | 18 | In M2 the principal is the device key | `ffi/src/session.rs:137-138`: `DeviceId::new(signer.device_id().0)` and `PrincipalId::new(signer.device_id().0)`; the doc comment at `:122-126` calls it an S0 simplification. The link's endpoint key is the same key: `SocialSurface.kt:27, :111, :156` pass `deviceKey` to `GossipLink.start`; `ports/transport-iroh/src/transport.rs:190` `.secret_key(SecretKey::from_bytes(&key))` |
 | 19 | Pairing is not on the session, and the link holds no store | `grep -n 'pub fn' ffi/src/session.rs` → 17 functions, none for pairing. Pairing is `read_pairing_code` (`ffi/src/link.rs:269`), `GossipLink::add_peer` (`:139`) and a Kotlin field `pairedPeer` (`SocialSurface.kt:149`). `ffi/src/link.rs:4`: "The session owns MLS state and the store; the link owns a socket and a swarm". `grep -n 'redb\|store' ports/transport-iroh/Cargo.toml` → two comment lines, no dependency. A second handle on an open store is refused (`ffi/tests/session_pins.rs:409-412`, redb's exclusive lock) |
@@ -237,7 +238,7 @@ Reverse search for every name this plan adds is Verified Assumption 1 (0 hits ev
 - `docs/adr/0002-core-layering.md` — the connections-aspect passage (`:52-67`) gains one
   sentence naming the people module as the paired-person half of that aspect, and that mute's
   eventual home is Open Question 4's (the code comment at `ffi/src/session.rs:344-346` already
-  names `store_redb::local`; the connections plan's C6 would move mute to the edge); PP.1a. If the reviewer of that
+  names `store_redb::local`; the connections plan's C6a and C6b would move mute to the edge, and that plan says its C6 conforms to Open Question 4's answer); PP.1a. If the reviewer of that
   change judges it a new decision and not a note, it is recorded as an ADR at the next free
   number at write time (no number is named here).
 - `core/social-tree-core/src/lib.rs` — the module map in its doc comment (`:15-27`) gains a
@@ -256,9 +257,12 @@ Reverse search for every name this plan adds is Verified Assumption 1 (0 hits ev
   owners to name this plan; listed in the Review Log, not edited here.
 - This plan itself — its note on a second kind of connection (Approach item 4, Reasoning, Open
   Question 6) is re-pointed at the walked section by the persona-identity plan's IF.7a, after
-  IF.5 is walked. That edit is IF.7a's, in its croft pull request.
+  IF.5 is walked. IF.7a also carries that plan's answers into Open Questions 7 and 8 and the
+  second-kind item PP.4 defers, and may leave a stub in Open Questions where an answer would
+  add to a person's row. Those edits are IF.7a's, in its croft pull request.
 - No runbook and no `ENFORCEMENT-SCENARIOS.md` row is added unless PP.3 adds a refusal
-  (then the row goes where the delivery-engine plan's D10 puts social refusals).
+  (then the row goes where the delivery-engine plan's D10, now answered, puts social
+  refusals: `docs/ENFORCEMENT-SCENARIOS-social.md`).
 
 ## Delivery shape
 
@@ -273,8 +277,9 @@ Reverse search for every name this plan adds is Verified Assumption 1 (0 hits ev
   output before each push. CI: `core-purity`, `ports-and-ffi`, `shell-apple`, `gate`,
   `security / deps`, `security / secrets`.
 - **Device runs.** None of this plan's own. The people list is seen on phones in the
-  delivery-engine plan's M2.7d and M2.6b runs and the identity-and-pairing plan's M3.3c run;
-  those tasks carry the device tags and the test-bed claim.
+  delivery-engine plan's M2.6b run (its take-back rung; M2.7d is that scenario on the laptop
+  and has no phone rung) and the identity-and-pairing plan's M3.3c run; M2.6 and M3.3c carry
+  the device tags and the test-bed claim.
 - **`android/social`.** This plan writes no Kotlin. The family's ownership rule applies: "The
   social-app plan owns layout, wording and composables. The sibling task owns the engine call,
   the FFI surface and the journey test. Where both touch one Kotlin file, the sibling's wiring
@@ -300,7 +305,7 @@ Reverse search for every name this plan adds is Verified Assumption 1 (0 hits ev
 - **Calendar.** PP.1 cannot start before M2.1 and M2.7a are on main; PP.2 before M3.4a.
 - **Rollback.** Each pull request is one revert while it has no caller outside this plan.
   Once the social-app plan's A3 calls `people()`, reverting PP.1 alone breaks the Kotlin build
-  and the M2.7d run, so the order is A3's revert first, then PP.1's; the same holds for A4's
+  and the take-back rung of M2.6b's run, so the order is A3's revert first, then PP.1's; the same holds for A4's
   people part and PP.2. Nothing here writes to a store or a server, so a revert leaves no data
   behind.
 
@@ -500,8 +505,8 @@ PP-D4's count before PP.1a's last step. PP-D2 is answered.
   the generated Kotlin above it is built by the bindings step of `make gate` and is first
   called by the social-app plan's A3 journey test.
   **Wiring test:** `ffi/tests/people_pins.rs::a_paired_peer_is_listed_and_a_removed_one_is_not_after_restart`.
-  **Depends on:** PP.1a; the delivery-engine plan's M2.1 (the persisted peer) and M2.7a (the
-  removed set); PP-D1 items 2 and 5.
+  **Depends on:** PP.1a; the delivery-engine plan's M2.1 (its part M2.1a writes the persisted
+  peer) and M2.7a (the removed set); PP-D1 items 2 and 5.
   **Write-set:** `ffi/src/session.rs`; `ffi/src/lib.rs`; `ffi/tests/people_pins.rs`.
   `CHANGELOG.md` `[Unreleased]` is written in the same commit (the workspace rule; counted
   with the FFI surface it describes).
@@ -516,8 +521,8 @@ PP-D4's count before PP.1a's last step. PP-D2 is answered.
      the generated-binding check in Delivery shape, Checkpoints (3).
   **Validation:** moderate. This plan writes no Kotlin, so the part of "moderate" that is
   outside the test harness is not this task's to run: it is seen on screen when the
-  social-app plan's A3 lands, and on two phones in the delivery-engine plan's M2.7d and M2.6b
-  runs. Until then PP.1b's state is "built and merged", not "observed"; PP.4 records the run
+  social-app plan's A3 lands, and on two phones in the delivery-engine plan's M2.6b run (the
+  take-back rung; M2.7d is laptop work). Until then PP.1b's state is "built and merged", not "observed"; PP.4 records the run
   that observed it.
 
 ### PP.2 — The M3 view: how and when, on each person (two parts)
@@ -539,7 +544,9 @@ PP-D4's count before PP.1a's last step. PP-D2 is answered.
   pairing; a peer with no pairing record is still listed, with how and when absent (an
   explicit "not recorded", never a guessed provenance or time); a removed peer is still not
   listed when it has a pairing record; a person with two pairing records shows the rule Open
-  Question 3's answer gives (earliest, latest or all); provenance never changes whether a
+  Question 3's answer gives (earliest, latest or all; M3.4a keeps one record per root and
+  client, and the same card read again keeps its first time and method, so one person has
+  two records only through two clients of one root); provenance never changes whether a
   person is listed (plan decision 39: context, never a gate), asserted for all three values.
   The edges: with two records for one person, the times in the fixture differ and the test
   names which one the row carries, and a second case gives both records the same time and
@@ -559,6 +566,10 @@ PP-D4's count before PP.1a's last step. PP-D2 is answered.
   **Write-set:** `core/social-tree-core/src/people.rs`;
   `core/social-tree-core/tests/people_pins.rs`; `docs/PEOPLE.md`.
   **Risks:** the time is a local clock reading recorded at pairing; the core only carries it.
+  A record says a card was read and its signature checked, which is before any contact
+  (M3.4a's Risks): the row carries how and when and reads nothing about reachability or
+  "connected" from a record, and no field of the row says so. The identity-and-pairing
+  plan's open question 13 may add a field to the record; the fields are read as built.
   A new table reads as empty on a store written before it existed (Verified Assumption 20),
   so a projection over records alone would be silently short after the update; the join and
   its test are the guard, whichever way Open Question 9 is answered.
@@ -640,7 +651,8 @@ PP-D4's count before PP.1a's last step. PP-D2 is answered.
   discovery `alpha/plans`, this file excluded):** no sibling task waits on it. The social-app
   plan's A3 and A4 wait on PP.1b and PP.2b only; the delivery-engine plan's M2.7a and M2.7b do
   not cite it; the connections plan and the parent only list it. The persona-identity plan
-  says its question 17 gates PP.3, which this plan does not accept (Decided by agent,
+  says its question 17 informs, and does not gate, PP.1a and PP.3 (its agent decision 21),
+  which agrees with this plan's decision that no PP task waits on it (Decided by agent,
   Pass 2). Inside this plan two things wait on it, and both are stated so that neither waits
   silently: PP.4 (the close-out rides PP.3's pull request), and the "Not decided yet" section
   of `docs/PEOPLE.md`, which keeps Open Questions 1 and 2 listed until PP.3 lands. The first
@@ -660,9 +672,9 @@ PP-D4's count before PP.1a's last step. PP-D2 is answered.
 - [ ] **PP.4 Close-out.** Outcome Summary; Status; the parent's family row and State cell
   updated (a discovery pull request); `TODO.md` rows closed; deferred work filed with ids (the
   second kind of connection and its dependence on E120 and on the persona-identity plan's IF.5;
-  mute's home, with the connections plan's C6); the worktree removed; Discoveries, each answering "which pass should have caught
+  mute's home, where Open Question 4's answer leaves any of it unbuilt; the connections plan's C6 conforms to that answer); the worktree removed; Discoveries, each answering "which pass should have caught
   this?". The Outcome Summary names the run in which each read was observed on a phone
-  (M2.7d or M2.6b for PP.1b, M3.3c for PP.2b), by its runbook entry, or says it was not
+  (M2.6b for PP.1b, M3.3c for PP.2b), by its runbook entry, or says it was not
   observed. **Wiring check:** `grep -n 'PP\.' TODO.md` shows no open row, and the parent's
   State cell for row 11 reads as closed on discovery `origin/main`; either can fail.
   **Depends on:** PP.3. If PP.3 is still unspecified when PP.2 has landed, the plan is not
@@ -683,14 +695,22 @@ gates.
    decision 46, later). Options: messaging only; messaging now and calling when the apps merge;
    a per-person choice. Rationale for the tag: nothing before PP.3 depends on it.
 2. **What does removing a person mean?** — **PHASE-GATED (PP.1a for the list; PP.3 for the
-   rule).** Facts: M2.7 is a local act; the removed peer's offers are refused with a reason
-   that their own phone is told. Options: the person vanishes from your list, or stays shown
+   rule).** Facts: M2.7 is a local act; the removed peer's offers and
+   reconciliation attempts are refused on your phone. Whether their phone is told anything is
+   not built and is asked in the delivery-engine plan's open question 20 (below). Options: the person vanishes from your list, or stays shown
    as removed; removal is one-sided, or the other phone drops you too; the other person is
    told, or only sees refusals; a removed person can be paired again freely, or only by you.
    Two of these go beyond a local act and would amend plan decision 30 and the delivery-engine
-   plan's M2.7 as written ("a local act"; "its sender is told why it was refused"): "the other
-   phone drops you too", and any telling of the other person beyond that refusal. Choosing
-   either is choosing to change that row. The pairing-again option also decides what M2.7a
+   plan's M2.7 as written ("a local act"): "the other phone drops you too", and any telling
+   of the other person, which needs a refusal sent back to their phone that no task builds
+   (that plan withdrew its first draft's "its sender is told why it was refused"). Choosing
+   either is choosing to change that row. The delivery-engine plan's open question 20
+   (PHASE-GATED before M2.7a) overlaps this one: it asks whether the removed person's
+   phone is told and whether a removal can be undone, and also what your own waiting
+   messages read, which is not asked here.
+   M2.7a does not start before it is answered and PP.1 waits on M2.7a, so the two questions
+   are walked together, and an answer to either is read by both plans; which plan records
+   the row is the main session's to settle. The pairing-again option also decides what M2.7a
    does to a removed entry when the same key pairs again (PP-D1 item 4).
 3. **How is a person named, and how is the list ordered and grouped?** — **PHASE-GATED (PP.1a
    for order; PP.2a for names).** Facts: nothing names a person today but a key; a group title
@@ -700,7 +720,11 @@ gates.
    of contact; a note field or none.
 4. **Mute, block and remove: one thing, two or three?** — **PHASE-GATED (PP.2).** Facts: a
    mute set exists and is not stored (Verified Assumptions 4, 5); ADR-0002 names mute and
-   block as annotations on the edge; the connections plan's C6 would move mute there and its
+   block as annotations on the edge; no call across the FFI sets a mute, so no shell can set
+   one today, and no plan of the family schedules that call (Verified Assumption 5; the
+   connections plan's C6b waits on it and says who adds it follows this question); the
+   connections plan's C6a and C6b would move mute there, that plan says its C6 conforms to
+   this question's answer, and its
    Open Question 7 notes a mute by persona key cannot stop a call that arrives by atproto
    account; the code comment where the effect is dropped already names a home, "it lands in
    `store_redb::local` beside the group titles" (`ffi/src/session.rs:344-346`), and whichever
@@ -1149,6 +1173,71 @@ sessions at the time, so those readings are of one moment.
 - For the owner's override: the agent decision that no PP task waits on the persona-identity
   plan.
 
+### Pass 3: Quality Gates, cross-plan reconcile — 2026-12-22
+
+Run by a fresh agent with no prior context, from the ledger's "for other plans" items, "Pass 2,
+carried items for other plans", the closing state section, and each sibling's newest Review Log
+entry. Only this file was edited. Siblings were read as they stood at that moment; none had
+uncommitted edits (`git status --porcelain` empty in both worktrees). Nothing was built.
+**Found:**
+- Connections vetting: this plan said mute's home "is decided with the connections plan's C6",
+  and its assumptions omitted that no shell can set a mute. The first survived in one place
+  (PP.4's deferred list); the second held (`grep` over `ffi/src` and `android/social/src` for
+  the mute intents → 0).
+- Connections split C1 and C6 into lettered parts: the module is C1a; the mute move is C6a
+  and C6b.
+- Identity-and-pairing vetting and Pass 3: PP.2a must not read reachability from a record;
+  M3.4a keeps one record per root and client; its open question 13 may add a field.
+- Delivery-engine Pass 2 and Pass 3: M2.7d is now "the scenario, on the laptop" and the phone
+  rung of take-back is in M2.6b's run; this plan named M2.7d as a phone run in four places.
+  Its "its sender is told why it was refused" was withdrawn and became its open question 20,
+  which this plan's Open Question 2 quoted as written and overlaps. D10 is answered.
+- Persona-identity Pass 3: its questions 6, 15 and 17 now say "informs" (its agent decision
+  21). This plan still said, in three places, that the two plans disagree.
+- Family fact, branch protection on croft main (owner, 2026-12-22): this plan has no open
+  question about it and no wording that a red check stops or does not stop a merge. Nothing
+  to change.
+- Carried items with nothing here: device tags (none in this file), the dry-run tag form (no
+  release task), "MR's results file" (not mentioned), M2.6b cited as "the release" (cited
+  here only as a run; the first release is cited as M2.6).
+**Changed:**
+- C1 → C1a (Reasoning); C6 → C6a and C6b (Documentation Impact, Open Question 4); PP.4's
+  deferred mute item no longer points back at C6.
+- Verified Assumption 5 and Open Question 4 gain the fact that no shell can set a mute.
+- PP.2a: a clause on when one person has two records, and a Risks sentence that the row
+  reads no reachability from a record and that the record's fields are read as built.
+- Delivery shape (device runs, rollback), PP.1b's Validation and PP.4: the phone run is
+  M2.6b's; M2.7d is laptop work. PP.1b's Depends on names M2.1a as the part that writes the
+  peer; the gate stays M2.1. Documentation Impact names D10's answer.
+- Open Question 2: the stale quote replaced, and a pointer to the delivery-engine plan's
+  open question 20. No option added or removed; the tag unchanged.
+- Verified Assumption 16, PP.3's "What depends on PP.3", Documentation Impact (what IF.7a
+  carries here) and § Next pass: the persona-identity plan agrees.
+- Status line and § Next pass open items.
+**Confirmed:**
+- Already agreeing: delivery-engine M2.1a, M2.7a and M2.7c name PP.1b and PP-D1;
+  identity-and-pairing M3.4a names PP.2a and PP.2b, M3.4b adds no contact read, and M3.6
+  reads Open Question 9; social-app A3 and A4's people part depend on PP.1b and PP.2b and
+  expect an error, never an empty list, on a failed read; the parent's family row 11 and its
+  decision rows 50, 51 and 57; the release-path plan's checklist item 9.
+- Every sibling id cited in live text exists under that id (by `grep`, 2026-12-22):
+  delivery-engine M2.1, M2.1a, M2.6, M2.6b, M2.7, M2.7a, M2.7b, M2.7c, M2.7d, D10;
+  identity-and-pairing M3.1, M3.1c, M3.2, M3.3c, M3.4, M3.4a, M3.4b, M3.6, agent decision 2;
+  social-app A3, A4; connections C1a, C6a, C6b, Open Questions 6 and 7; persona-identity IF.1,
+  IF.2, IF.5, IF.7a, questions 6, 14, 15, 16 and 17. Earlier Review Log entries keep the ids
+  as they read then.
+- Quality gates re-checked on the changed lines. Dependencies still acyclic: M2.1, M2.7a →
+  PP.1 → A3 → M2.6b → M2.6c; M2.7d waits on M2.7c and on nothing here; M3.4a → PP.2 → A4's
+  people part → M3.6. Write-sets unchanged, each within three files. Nothing here depends on
+  moved work: the take-back phone rung moved into M2.6b, which this plan only observes.
+- Not applied, and why: the five requirements for M2.1a and M2.7a, and naming PP.3 as a
+  possible second writer of the accept check, are still absent from the delivery-engine plan;
+  those are that plan's edits. Which of Open Question 2 here and the delivery-engine plan's
+  open question 20 records the owner's answer is not settled by either text; left for the
+  main session. Open Question 3's options do not list "earliest, latest or all" for a person
+  with two records, which PP.2a cites; adding the option is a change to an owner question
+  and was not made.
+
 ## Execution Log
 
 (empty)
@@ -1171,7 +1260,7 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
   `FEATURE.md`. It does not exist today. (The plan text itself lives on
   `claude/drystone-apply` until croft #39 lands.)
 - **Commit OK:** none standing for this plan. Ask before each commit; push and open the pull
-  request without asking; merge only on the owner's word.
+  request without asking; merge once its checks are green (parent decision 65, owner 2026-12-22).
 - **Before the first task starts, all of these:**
   1. The parent plan is ACCEPTED (owner, ledger P1-1, *"12"*: nothing of this plan starts
      before it, the discovery tasks included).
@@ -1181,7 +1270,9 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
      If item 1 is "cannot be", Open Question 5 is walked first.
   4. Open Question 2 (the list half: is a removed peer absent or shown as removed) and Open
      Question 3 (the order half) are walked with the owner, one per message, or the owner
-     defers them and PP.1a builds the stated defaults (absent; ordered by key).
+     defers them and PP.1a builds the stated defaults (absent; ordered by key). Open
+     Question 2 is walked with the delivery-engine plan's open question 20, which gates
+     M2.7a.
 - **Order of the first tasks:** PP.1's opening commit (`FEATURE.md`, `TODO.md` rows) → PP.1a
   tests, one at a time, each seen to fail → PP.1a module and rules page → PP-D4's count and
   the mutation run, its own commit → PP.1b tests → PP.1b session and export → `make gate`,
@@ -1203,10 +1294,11 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
   between an account and a persona is designed in the persona-identity plan (owner, ledger
   P1-3, *"8"*).
 - **Open items that are not this plan's to close:** the five requirements handed to the
-  delivery-engine plan's M2.1a and M2.7a are not in that plan's text yet (read at Pass 3);
-  the persona-identity plan still says its question 17 gates PP.1a and PP.3; the agent
-  decision that no PP task waits on that plan is for the owner's override; Open Questions 6
-  to 8 are walked in the persona-identity plan.
+  delivery-engine plan's M2.1a and M2.7a are not in that plan's text yet (read again at the
+  reconcile, 2026-12-22); that plan's open question 20 overlaps Open Question 2 here and the
+  two are walked together; the agent decision that no PP task waits on the persona-identity
+  plan is for the owner's override (that plan now says "informs" and agrees; it changes back
+  if the owner overrides); Open Questions 6 to 8 are walked in the persona-identity plan.
 - **Risk targets for execution, in order:**
   1. The writer of the persisted peer. Nothing today names the object or the call, and the
      transport crate has no store. PP-D1 item 2 is the first thing read.

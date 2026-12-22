@@ -3,7 +3,8 @@
 date: 2026-12-21
 **Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21;
 Pass 2 done 2026-12-21; Pass 3 done 2026-12-21; Q5 answered by the owner the same day: this plan waits on
-the parent's ACCEPTED and starts after it. This is one plan of a family; it was split out of
+the parent's ACCEPTED and starts after it. Cross-plan reconcile 2026-12-22 (Q3 answered by the owner;
+sibling ids and hand-offs brought into agreement). This is one plan of a family; it was split out of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision.
 **Parent:** discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the scene, the standing principle, the scenario ladder
@@ -53,7 +54,7 @@ Anything not listed here is unverified and appears as a discovery task or an ope
 |---|---|---|
 | V1 | The published v0.5.0 release carries one asset, `croft-call-0.5.0-rc.2-debug.apk`. | `gh release view v0.5.0 --repo CroftCommunity/croft --json assets` → one asset, that name. |
 | V2 | croft has two workflows, `ci.yml` (name `gate`; jobs `gate`, `core-purity`, `ports-and-ffi`, `shell-apple`) and `security.yml`. Neither builds an APK or reads a secret. | `ls .github/workflows`; `ci.yml` read in full. |
-| V3 | The repository has no environments, no rulesets and no Actions secrets, and `main` has no branch protection. The repository is public; the organisation is on the free plan. | `gh api repos/CroftCommunity/croft/environments` → `{"total_count":0,"environments":[]}`; `…/rulesets` → `[]`; `gh secret list` → empty; `…/branches/main/protection` → 404 "Branch not protected"; `gh api repos/CroftCommunity/croft --jq .visibility` → `public`; `gh api orgs/CroftCommunity --jq .plan.name` → `free`. |
+| V3 | The repository has no environments, no rulesets and no Actions secrets, and `main` has no branch protection. The repository is public; the organisation is on the free plan. | `gh api repos/CroftCommunity/croft/environments` → `{"total_count":0,"environments":[]}`; `…/rulesets` → `[]`; `gh secret list` → empty; `…/branches/main/protection` → 404 "Branch not protected"; `gh api repos/CroftCommunity/croft --jq .visibility` → `public`; `gh api orgs/CroftCommunity --jq .plan.name` → `free`. The branch-protection half of this row is as read on 2026-12-21 and is replaced by V34; the rest was read again on 2026-12-22 and stands. |
 | V4 | `.gitignore` covers `*.apk` and `*.aab` and no keystore file. | `git check-ignore -q <path>` run once per path (`-q` takes one pathname; with four it exits 128, "--quiet is only valid with a single pathname") on `x.jks`, `x.keystore`, `keystore.properties`, `android/keystore.properties` → exit 1 for each. |
 | V5 | `android/social/build.gradle.kts` has no `signingConfigs`, no `buildTypes`, `versionCode = 1`, `versionName = "0.1.0"`, `applicationId = "ing.croft.social"`. `android/app/build.gradle.kts` has no `signingConfigs` either. | File read in full; `grep -n 'signingConfig\|keystore\|buildTypes'` over both → no code hits. |
 | V6 | The social manifest has no `allowBackup` attribute; the calling app's has `android:allowBackup="false"` (`android/app/src/main/AndroidManifest.xml:11`). | Both files read. |
@@ -84,6 +85,7 @@ Anything not listed here is unverified and appears as a discovery task or an ope
 | V31 | (D2 c.) A ruleset's rules ("Restrict creations", "Restrict updates", "Restrict deletions"; each lets only bypass actors do that to a matching tag) apply to every pattern the ruleset targets, and rulesets that target the same tag are added together, most restrictive wins. Two patterns treated differently therefore need TWO rulesets. Rulesets are available on croft as it stands. | GitHub Docs, "Available rules for rulesets" and "About rulesets", read 2026-12-21; `gh api repos/CroftCommunity/croft/rulesets` → `[]` (HTTP 200) where the private `croft-stack` answers 403 "make this repository public to enable this feature". |
 | V32 | (D2 d.) `github.run_number` "begins at 1 for the workflow's first run, and increments with each new run. This number does not change if you re-run the workflow run." The documentation says nothing about a renamed or recreated workflow file. | GitHub Docs, contexts reference, read 2026-12-21. |
 | V33 | `chasemp` is the only collaborator on croft, with the admin role. No second human account exists to play "someone outside the bypass list". | `gh api repos/CroftCommunity/croft/collaborators`, 2026-12-21. |
+| V34 | Since the owner's decision of 2026-12-22 (Q3), croft `main` has branch protection with three required checks, `gate`, `core-purity` and `ports-and-ffi`: a red run blocks the merge (the repository's admin can override, `enforce_admins` is off). `shell-apple`, `security / deps` and `security / secrets` are not required and stay advisory. The branch need not be up to date before merging (`strict: false`); force pushes and deletion of `main` are off. It is classic branch protection, not a ruleset: the repository still has no rulesets, so the two tag rulesets of M0.5d will be its only ones and their read-backs are unchanged. It says nothing about tags, environments or secrets. | `gh api repos/CroftCommunity/croft/branches/main/protection` → `required_status_checks.contexts` `["gate","core-purity","ports-and-ffi"]`, `strict` false, `enforce_admins.enabled` false, `allow_force_pushes.enabled` false, `allow_deletions.enabled` false; `gh api repos/CroftCommunity/croft/rulesets` → `[]`; `gh api repos/CroftCommunity/croft/rules/branches/main` → `[]`. 2026-12-22. |
 
 Not observed live (carried as risks): a signing step refusing on a wrong digest; an environment
 refusing a ref, and where that refusal appears; a ruleset refusing a tag push, and its wording;
@@ -108,7 +110,7 @@ and `.jks` (this plan and the parent only), `release.yml` (croft 0), `apksigner`
 | I5 | `ops/JOURNAL.md:844`, `ops/RUNBOOK-two-device-call-test.md:950,980,1221`, `TODO.md:27` | the "CI-signed" sentences gain a dated correction | M0.5g |
 | I6 | `CroftC/.claude/VERSIONING.md:48`, `.claude/bin/deployed-versions.sh` with its test and the regenerated `DEPLOYED.md` | second artifact; a social row. A different repository (the `CroftC` meta-repo), so its own PR | M0.5e |
 | I6b | `CroftC/.claude/CLAUDE.md:75` and `:102-103`, `CroftC/.claude/CI-PATTERN.md:113` | the sixth "CI-signed" sentence; the superseded "v0.6.0 cut from CI with the key that signed v0.5.0" (V24); the croft row's workflow count and its recorded rule-9 position (Q7) | M0.5e2 |
-| I7 | `CLAUDE.md` (croft, `:74` "dev-only module"), `README.md:87`, `android/settings.gradle.kts:25`, `android/social/build.gradle.kts:1` | "dev-only" stops being true when the first social release is published. That release is the delivery-engine plan's M2.6, not this plan; the dry run here publishes a pre-release only. Handed to the delivery-engine plan's M2.6, which carries the wording fix with the first real release | not this plan; delivery-engine M2.6 |
+| I7 | `CLAUDE.md` (croft, `:74` "dev-only module"), `README.md:87`, `android/settings.gradle.kts:25`, `android/social/build.gradle.kts:1` | "dev-only" stops being true when the first social release is published. That release is the delivery-engine plan's M2.6c (the real tag), not this plan; the dry run here publishes a pre-release only. Handed to the delivery-engine plan's M2.6a, which lands the wording fix before any tag of that release | not this plan; delivery-engine M2.6a |
 | I8 | discovery `alpha/plans/2026-09-14-plan-workspace-triage-queue.md:35` | a supersession note pointing at parent decision 18 | not in any write-set here (a fourth repository); handed to the parent's M0.7 |
 | I9 | `CroftC/.claude/TESTBED.md:51` (a reinstall resets identity) | re-worded only if M0.5h names the cause | M0.5h, PHASE-GATED on its result |
 | I10 | `TODO.md` (croft) | a row for what the v0.6.0 cut needs from this path: a calling job in the release workflow, the `v*` pattern added to the environment and ruleset, and the planned uninstall on both phones with `self` re-published (`CroftC/.claude/TESTBED.md:48-51`). The triage queue row that held this is marked superseded by the parent's M0.7, so without this row the move has no home | M0.5g |
@@ -137,7 +139,12 @@ and `.jks` (this plan and the parent only), `release.yml` (croft 0), `apksigner`
   is what keeps the workspace changelog check from demanding a section for it (V18), and a new
   N is a new workflow run, so `versionCode` rises (D2 confirms the run-number behaviour). A
   dry-run tag and its pre-release are always deleted after the run that needed them
-  (`gh release delete <tag> --cleanup-tag --yes`); none is ever kept. Sibling release tasks
+  (`gh release delete <tag> --cleanup-tag --yes`); none is ever kept. "The run that needed
+  them" is the whole device run, and this plan sets no shorter limit: the delivery-engine
+  plan keeps its M4 dry-run build on the phones through M4.3b and M4.6, which take days, and
+  deletes that tag once M4.7's real tag is read back. Nothing here is in the way of that: a
+  dry tag is outside the lock ruleset, the changelog check and the version register (M0.5d,
+  V18, M0.5e). Sibling release tasks
   that say "the dry-run tag first" (delivery-engine M2.6b, M4.7; identity-and-pairing M3.6;
   helpers M5.4) use this form with their own version and the next N.
 - **Probe refs (M0.5d only):** two refusals belong to GitHub's settings and not to the workflow
@@ -149,7 +156,13 @@ and `.jks` (this plan and the parent only), `release.yml` (croft 0), `apksigner`
 - **Gate:** croft's declared gate is `make gate`, run with
   `PATH="$HOME/.rustup/toolchains/1.97.1-aarch64-apple-darwin/bin:$PATH"` (bare `cargo` is
   Homebrew's). CI jobs on every PR: `gate`, `core-purity`, `ports-and-ffi`, `shell-apple`,
-  `security / deps`, `security / secrets`. The meta-repo's check is
+  `security / deps`, `security / secrets`. Of these, `gate`, `core-purity` and `ports-and-ffi`
+  are required checks on `main` since 2026-12-22 (Q3, V34): a red run blocks the merge (the
+  repository's admin can override). `shell-apple` and the two security scans are advisory.
+  This plan's own `release-social / build` check (M0.5b) is not among the three, so its red
+  runs block nothing by themselves: the RED commits of M0.5b and M0.5d turn only that check
+  red, and PR 1 is merged with it green on the session's rule and the owner's word. The
+  meta-repo's check is
   `bash .claude/bin/workspace-audit.sh` and `bash .claude/bin/test-deployed-versions.sh`.
 - **Manual, external and owner-present steps:** generating the keystore; writing four Actions
   secrets; creating the `release` environment and the two tag rulesets; pushing the dry-run
@@ -388,7 +401,8 @@ calling APK is not built here. A release build may strip or shrink differently f
 (D3 says). The job is slow (a full release build of the iroh stack); size the timeout from the
 first run. The emulator load is skipped in CI: "it built" is not "it loads", and the load is
 proven only by M0.5h's install. The social-app plan's A1b also edits this module's manifest and
-resources; it follows this part (it needs the `release` build type), and M0.5h's one-attribute
+resources. Only A1b's release-label check waits on this part (it needs the `release` build
+type); its debug label waits on nothing here and may land first. M0.5h's one-attribute
 manifest edit rebases over whichever of the two landed.
 **Done when:** 1. *Behavioural:* a PR touching the social app, the core, the ports or the
 scripts shows a `release-social / build` check that produced an unsigned APK with the native
@@ -580,7 +594,10 @@ digest, checks the tag against the manifest version, and publishes; anything els
   task. *(external write, owner-approved: each ruleset's name, targets, rules and bypass
   list stated first, then created, then read back with
   `gh api repos/CroftCommunity/croft/rulesets` and `…/rulesets/<id>`: enforcement `active`,
-  target `tag`, the stated patterns and rules. Today that call returns `[]`, V3.)*
+  target `tag`, the stated patterns and rules. Today that call returns `[]`, V3, read again
+  2026-12-22, V34: the required checks on `main` are classic branch protection and not a
+  ruleset, so these two are the repository's only rulesets, they target tags only, and
+  neither repeats or touches what protects `main`.)*
 - [ ] Last, after the six refusals are watched: the four environment secrets are overwritten
   with the real key's values from stdin (`gh secret set <NAME> --env release`), and
   `gh secret list --env release` is read back (the updated-at times move; the repository-level
@@ -634,7 +651,7 @@ for (V30, V31) and not what a refusal looks like, so each is watched. A third-pa
 the secrets; the job uses only `actions/checkout` and `actions/setup-java`, SHA-pinned, and
 neither runs in the signing step. If `check-signer.sh` itself were broken, refusal (3) would
 publish a throwaway-signed pre-release on a dry tag that nobody installs; it is removed by
-delete, and no `croft-social-v*` tag is pushed before M2.6.
+delete, and no `croft-social-v*` tag is pushed before delivery-engine M2.6c.
 **What the pull request proves, and what it cannot.** PR 1's own checks prove the two scripts
 (every named case, in the `build` job, red first) and that the workflow file parses. They do
 not prove one refusal of the release job: that job cannot run until the file is on `main`. So
@@ -681,7 +698,7 @@ body has a social row showing `croft-social-v0.1.0` and the calling row still sh
 appears anywhere in the body (catches a prefix match that is too loose); (3) with no
 `croft-social-v` tag at all, the social row is present and its tag cell is the generator's
 existing "none" form, not an error and not a missing row (the state from this part until
-M2.6); (4) with `croft-social-v0.1.0` and `croft-social-v0.2.0`, the row shows `0.2.0`. The
+delivery-engine M2.6c); (4) with `croft-social-v0.1.0` and `croft-social-v0.2.0`, the row shows `0.2.0`. The
 expected cells are written by hand in the test from the fixture's tags, not copied from the
 generator's output.
 **Depends on:** nothing in croft; lands before M0.5h's tags. The register is already out of
@@ -694,7 +711,7 @@ first.
 **Risks:** the generator writes beside the script, into whichever checkout runs it; run it from
 the meta-repo worktree.
 **Done when:** 1. *Behavioural:* asking "what is released" shows the social app as its own line,
-empty until M2.6 publishes one. 2. *Verification:* `bash .claude/bin/test-deployed-versions.sh`
+empty until delivery-engine M2.6c publishes one. 2. *Verification:* `bash .claude/bin/test-deployed-versions.sh`
 and `bash .claude/bin/workspace-audit.sh` pass (check 18 green, which it is not today, V23).
 **Validation:** narrow. The generator's test and the audit.
 
@@ -809,7 +826,7 @@ release page.
   `gh release view <tag> --json assets,isDraft,isPrerelease` must show the same one asset as
   before, not two and not a replaced one. A re-run that goes green, or that fails anywhere
   else, is a defect in step 3 and is fixed before the phone is touched.
-- [ ] On the Samsung (TESTBED claim, device queue): uninstall the debug-signed social app,
+- [ ] [device: android=samsung] On the Samsung (TESTBED claim, device queue): uninstall the debug-signed social app,
   download the pre-release APK from the release page in the phone's browser and install it,
   create some state (a group and a message). Then push a second dry-run tag (`-rc.5`) from the
   same commit: a new run, so a higher `versionCode` with the same `versionName`. Install that
@@ -819,12 +836,17 @@ release page.
   GitHub.
 - [ ] Both dry-run tags and their pre-releases are deleted
   (`gh release delete <tag> --cleanup-tag --yes`).
-- [ ] `ops/RELEASING.md` § Current: the run recorded (tags, digest, device, what survived, and
-  what the phone showed at install).
+- [ ] `ops/RELEASING.md` § Current: the run recorded (tags, digest, device, the launcher label
+  the phone showed, what survived, and what the phone showed at install).
 **What the owner sees, written down before the run:** on the release page, a pre-release with
-one APK, not marked Latest (v0.5.0 keeps that mark). On the phone, the launcher label is still
-"Croft Social (dev)" even though this is a release build (V19): the name changes with the
-social-app plan's A1b, and the "dev-only" wording with delivery-engine M2.6a. Installing from
+one APK, not marked Latest (v0.5.0 keeps that mark). On the phone, the launcher label depends
+on whether the social-app plan's A1b is on `main` at the tagged commit: if it is, a release
+build reads "Croft" (A1b gives the release and the development build their own labels); if it
+is not, the label is still "Croft Social (dev)" even though this is a release build (V19).
+Which of the two is expected is stated before the run, and the label seen goes into the run
+record: where the module had no release variant before M0.5b, this install is where A1b's
+release label is checked, and that plan ticks A1b's release half from this record (social-app
+Decided by agent 18). The "dev-only" wording changes with delivery-engine M2.6a. Installing from
 the browser is expected to ask for permission to install unknown apps and may show a Play
 Protect prompt; both are recorded as seen, since neither has been observed for this app.
 **Call chain:** the M0.5d chain, ending at `gh release create` → the release page → the phone's
@@ -845,8 +867,11 @@ shares the development build's application id, this run's uninstall is what it c
 **Write-set:** `android/social/src/main/AndroidManifest.xml`, `ops/RELEASING.md`.
 **Risks:** the in-place update loses data for a reason nobody has named (the runbook §16 cause
 was recorded as a signer difference and the signers were the same). If it does, the first real
-release (M2.6) is blocked until the cause is known, and that is a finding, not a failure of this
-plan. The Samsung's existing social app is debug-signed, so the first install is necessarily an
+release (delivery-engine M2.6c) is blocked until the cause is known, and that is a finding, not
+a failure of this plan. Either way the result is a fact two siblings wait for: the people
+plan's Open Question 9 (what happens to the people already listed when a phone updates) and
+identity-and-pairing M3.6's risk both cite checklist step 9, and they read it from the run
+record in `ops/RELEASING.md` § Current. The Samsung's existing social app is debug-signed, so the first install is necessarily an
 uninstall; its test state is lost and that is stated before the run.
 **Done when:** 1. *Behavioural:* the Samsung runs a social app installed from the release page,
 signed by the recorded key, and an update over it either keeps its data or the loss is recorded
@@ -891,13 +916,21 @@ six sentences are corrected. Not a normative claim; carries no A.9 tag.
   to this repository on its present plan (V30). The same answer names who is on the list of
   people allowed to create a release tag (M0.5d's first ruleset); today that can only be you
   (V33).
-- **Q3 (owner; ADVISORY).** `main` has no branch protection at all (V3). The workflow checks that
-  a tagged commit is on `main`, but nothing restricts what reaches `main`. Turn protection on
-  (required checks before merge) as part of this work, or leave it as it is? *Why advisory:* the
-  release path works either way; it is a hardening choice outside the eight agreed items.
+- **Q3 (owner; ANSWERED 2026-12-22, was ADVISORY).** Asked, once for the whole family, whether
+  to turn branch protection on for croft `main` (it had none, V3), the owner answered *"sure,
+  I'm fine w/ turning on branch protection, but it's just us for now so it's not a huge
+  deal"*. It is on (V34): `gate`, `core-purity` and `ports-and-ffi` are required checks, so a
+  red run blocks the merge (the repository's admin can override); the security scans and the
+  macOS job stay advisory. For this plan: the workflow's ancestor step still checks that a
+  tagged commit is on `main`, and those three checks are now what restricts what reaches
+  `main`. No task here creates or changes that setting; the `release` environment (M0.5c) and
+  the two tag rulesets (M0.5d) are separate settings beside it. As asked on 2026-12-21: turn
+  protection on (required checks before merge) as part of this work, or leave it as it is.
 - **Q4 (owner; ADVISORY).** Checklist step 9 (an update keeps app data) was added by the reviewer
   and is not covered by decision 19, which names items 1–8. Keep it in this plan? *Why advisory:*
-  it costs one extra install on the Samsung and guards the first real release.
+  it costs one extra install on the Samsung and guards the first real release. Since the
+  siblings' reviews, two other plans read its result: the people plan's Open Question 9 and
+  identity-and-pairing M3.6 (M0.5h, Risks).
 
 - **Q6 (owner; PHASE-GATED, before M0.5b).** Today the development build and the future release
   build of the social app are the same app to Android (`ing.croft.social`), so only one of them
@@ -930,9 +963,10 @@ Decided by agent:
   lands first and the social-app task follows." This plan writes the module's build file, its
   manifest and one digest file (M0.5b, M0.5c, M0.5h) and no Kotlin, because the release
   configuration is the release path's; the social-app plan's A1b (the name "Croft" on a release
-  build) needs the `release` build type M0.5b creates, so A1b follows M0.5b.
+  build) needs the `release` build type M0.5b creates for its release-label check only, so
+  that check follows M0.5b (or is read at M0.5h's install); A1b's debug label does not wait.
 - Every later release task bumps the social `versionName` to its tag in the same change, because
-  the workflow refuses a tag that differs from it (M0.5d): delivery-engine M2.6 (v0.1.0) and
+  the workflow refuses a tag that differs from it (M0.5d): delivery-engine M2.6a (v0.1.0) and
   M4.7 (v0.3.0), identity-and-pairing M3.6 (v0.2.0), helpers M5.4 (v0.4.0). The version file is
   `android/social/build.gradle.kts`; those tasks name it in their own write-sets.
 - No ADR is planned here; if one is written it takes the next free number at write time (ADR-0005
@@ -965,7 +999,8 @@ Decided by agent:
 - `versionCode` in CI is the workflow run number, because `docs/VERSIONING.md` says it is
   derived, never decided, and must only increase.
 - The workflow refuses a tag whose commit is not on `main`, because nothing else ties a release
-  to reviewed code while `main` is unprotected.
+  tag to `main`. What reaches `main` is, since 2026-12-22, held by three required checks (Q3,
+  V34); before that date `main` was unprotected and this step was the only tie.
 - Journal and runbook sentences are corrected by a dated note beside them, not rewritten,
   because those files record what was believed on the day.
 - M0.5 is split into parts a–i (with M0.5e2); its nine checklist steps and its text are unchanged above them.
@@ -1257,6 +1292,63 @@ Everything else is ready: with Q5 answered, D3 and M0.5a can start.
 
 *Main session, after the pass, 2026-12-21:* the owner answered Q5 the same day (this plan waits on the parent's ACCEPTED). No BLOCKING question remains; D3 and M0.5a start once the parent is ACCEPTED.
 
+### Pass 3: Quality Gates, cross-plan reconcile — 2026-12-22
+Run by a fresh agent that wrote none of the plans. Input: every item the other plans' reviews
+recorded for this plan (the ledger's "for other plans" bullets, its carried Pass 2 items and
+its state sections; the newest Review Log entry of each sibling; the parent's M0.7 row 5),
+each read against the sibling as it reads now, and the owner's answer of 2026-12-22 on
+branch protection. Live settings re-read the same day, read-only (V34). No task id changed.
+**Found:**
+- Branch protection (the family-wide question, this plan's Q3; test-rig Open Question 8,
+  helpers and delivery-engine point at Q3). Answered by the owner and turned on. This plan
+  said `main` was unprotected in V3, Q3, § Delivery shape's Gate line and one agent decision.
+- Social-app (its Pass 2 vetting and its Pass 3 "owed by sibling plans"): this plan said A1b
+  as a whole follows M0.5b, twice, where only A1b's release-label check does; and M0.5h told
+  the owner to expect "Croft Social (dev)" on the release build, which is wrong once A1b has
+  landed. Social-app's agent decision 18 reads the release label at M0.5h's install.
+- Delivery-engine (its vetting): its M2.6 is now parts a, b, c. This plan cited "M2.6" for
+  three different things: the wording hand-off and the version bump (M2.6a), and the first
+  real tag (M2.6c). Checked by grep: M2.6a, M2.6b, M2.6c, M4.7, identity-and-pairing M3.6,
+  helpers M5.4, social-app A1b, the parent's M0.6 and M0.7 all exist under those ids.
+- Delivery-engine (its vetting and Pass 3, risk target 8): can a dry-run build stay installed
+  for the days M4.3b and M4.6 take before its tag is deleted. That plan answers yes and says
+  this plan's text does not shorten it; this plan did not say so itself.
+- People (its vetting): checklist step 9's result is a fact its Open Question 9 needs;
+  identity-and-pairing M3.6 cites the same step. This plan named neither reader.
+- Parent M0.7 row 5: this plan's one device task carried no device tag.
+**Changed:**
+- Q3 marked ANSWERED 2026-12-22 with the owner's words; V34 added and V3 pointed at it; the
+  Gate line names the three required checks and says `release-social / build` is not one of
+  them; the agent decision on the ancestor step reworded. M0.5d's ruleset read-back says the
+  two tag rulesets stay the repository's only rulesets and do not repeat what protects `main`.
+- M0.5b Risks and the ownership agent decision: only A1b's release-label check waits on
+  M0.5b. M0.5h: the expected label is stated for both cases and the label seen is recorded.
+- I7, M0.5d Risks, M0.5e (twice), M0.5h Risks and the version-bump agent decision cite M2.6a
+  or M2.6c, whichever does the thing.
+- § Delivery shape, dry-run tags: "the run that needed them" is the whole device run, with
+  the delivery-engine plan's M4 case named.
+- M0.5h Risks and Q4 name the people plan's Open Question 9 and identity-and-pairing M3.6 as
+  readers of step 9's result.
+- M0.5h's Samsung bullet carries a bare device tag for that phone.
+- Header and § Next pass updated (Q3 is no longer open).
+**Not applied:**
+- Splitting M0.5d in two (this plan's own Pass 3 suggestion, repeated in the ledger): a
+  restructure, the owner's to approve.
+- Whether `release-social / build` should become a fourth required check: not asked of the
+  owner and not decided here; the answer given covers three checks and this plan words the
+  job as advisory.
+**Confirmed:**
+- Already agreeing: the dry-tag form with delivery-engine M2.6b and M4.7, identity-and-pairing
+  M3.6 and helpers M5.4; Q6's tag and gate as social-app cites them; the `android/social`
+  ownership rule, word for word; I8 at the parent's M0.7 row 1; Q5 and the header on walk
+  item P1-1; `allowBackup` in M0.5h as identity-and-pairing V12 cites it; no device tag in a
+  code span; no sibling cited by line number.
+- Quality gates re-checked on the changed lines: dependencies still acyclic (the A1b
+  wording removes an ordering, it adds none; no "Depends on" line changed); every write-set
+  unchanged and within three files; nothing depends on moved work (no task moved, and no
+  task waits on branch protection). The red commits of M0.5b and M0.5d turn only
+  `release-social / build` red, so the three required checks do not stand in their way.
+
 ## Execution Log
 
 (empty)
@@ -1266,7 +1358,8 @@ Everything else is ready: with Q5 answered, D3 and M0.5a can start.
 Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-release-path.md`
 
 - **Plan:** the path above. **Pass file:** `skills/phase-plan/execute.md`. All three planning
-  passes are in the Review Log; the newest entry is `Pass 3: Quality Gates — 2026-12-21`.
+  passes are in the Review Log; the newest entry is
+  `Pass 3: Quality Gates, cross-plan reconcile — 2026-12-22`.
 - **Base:** croft `origin/main` `a5a154f`; re-check with
   `git -C /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft rev-parse origin/main`
   and, if it has moved, `git diff --stat a5a154f origin/main` over the files the Verified
@@ -1276,7 +1369,7 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
   `/Users/cpettet/git/chasemp/CroftC/worktrees/release-path/CroftC`. Neither exists; M0.5a and
   M0.5e create them. Probe refs of M0.5d: `claude/release-path-probe`,
   `croft-social-lockprobe-v0.0.0-rc.1`, both removed in that task.
-- **Commit OK:** none standing. Push and open pull requests without asking; ask before merging;
+- **Commit OK:** none standing. Push and open pull requests without asking; merge once checks are green (parent decision 65, owner 2026-12-22);
   every external write (environment, rulesets, secrets, tags, probe refs, the phone) is stated
   first and done with the owner present.
 - **Locked decisions:** parent decisions 7, 18, 19 (one new key in GitHub Actions secret storage
@@ -1287,7 +1380,8 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
 - **Must be answered before a named task:** Q6 before M0.5b (does the development build get its
   own application id); Q1 before M0.5c (when the key is made, where the backup lives); Q2
   before M0.5c (an approval click on every signing run or not, and who may create a release
-  tag). Advisory, no task waits: Q3, Q4, Q7.
+  tag). Advisory, no task waits: Q4, Q7. Q3 is answered (2026-12-22): `main` requires
+  `gate`, `core-purity` and `ports-and-ffi` before a merge (V34).
 - **Order of the first tasks:** (1) claim files for landing on croft `main` and for the release
   pins, `ListAgents` first; (2) M0.5a, which creates the worktree and lands the ignore rows;
   (3) D3, the one discovery task left, in that worktree (it also records the unsigned verify

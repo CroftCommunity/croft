@@ -1,7 +1,7 @@
 # The delivery engine — late messages, the offline queue, reconciliation, and finding the peer again
 
 date: 2026-12-21
-**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21, with a cross-plan re-check and the owner's walk answers applied the same day. Pass 2 done 2026-12-21. Pass 3 done 2026-12-21: ready to execute once the parent plan is ACCEPTED, with the owner questions listed in § Next pass each gating a named part. This is one plan of a family; it was split out of
+**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21, with a cross-plan re-check and the owner's walk answers applied the same day. Pass 2 done 2026-12-21. Pass 3 done 2026-12-21: ready to execute once the parent plan is ACCEPTED, with the owner questions listed in § Next pass each gating a named part. A cross-plan reconcile was applied 2026-12-22 (the newest Review Log entry). This is one plan of a family; it was split out of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision. The family
 is twelve plans: the parent, nine children, the people plan and the persona-identity plan.
@@ -9,7 +9,7 @@ is twelve plans: the parent, nine children, the people plan and the persona-iden
 (B0…B+8), the milestone order, the Decision log ("plan decision N" below means a row of the
 parent's log), the open questions and the learnings. Read it first.
 **Serves:** parent milestones M1, M2 and M4.
-**Waits on:** the parent plan ACCEPTED, for every task and discovery task here (the owner's answer of 2026-12-21, "12": looking may start, building waits; the looking that may start is the real-constraints plan's witnessed run and reading tasks, none of it this plan's; Open Questions 15); the test rig's exit (MH), which by the owner's answer is the rig with the invariants checkable today (Open Questions 16); the real-constraints results (MR.2, MR.4, MR.5); the spec proposals for the status words (M0.1) and follow rules (M0.3), and through M0.1 on that plan's M0.2, which is true-up item 39 (T7, whose clock), held open: `lapsed`, the hold window (M1.3d) and the 24 h refresh cadence (M1.11d) rest on it; M0.1 also carries the evidence rule for `delivered to <persona>` that M1.15c waits on; the persona-identity plan's IF.4 walk for the ring work (M1.15a, M1.5a; Open Questions 3); the release path (M0.5) for M2.6; the social-app plan's A3 for M2.6 and A5a for M4.3b and M4.7 (A5a waits on this plan's M2.1c-i, which builds the no-path state, and on M4.3a; M4.4 waits on nothing of A5a); the people plan's PP.1b through A3; the identity-and-pairing plan (M3.7) for M4.6. Nothing here waits on the helpers plan: the relay-dependent cellular leg moved into M5 (Open Questions 4).
+**Waits on:** the parent plan ACCEPTED, for every task and discovery task here (the owner's answer of 2026-12-21, "12": looking may start, building waits; the looking that may start is the real-constraints plan's witnessed run and reading tasks, none of it this plan's; Open Questions 15); the test rig's exit (MH), which by the owner's answer is the rig with the invariants checkable today (Open Questions 16); the real-constraints results (MR.2, MR.4, MR.5); the spec proposals for the status words (M0.1) and follow rules (M0.3), and through M0.1 on that plan's M0.2, which is true-up item 39 (T7, whose clock), held open: `lapsed`, the hold window (M1.3d) and the 24 h refresh cadence (M1.11d) rest on it; M0.1 also carries the evidence rule for `delivered to <persona>` that M1.15c waits on; the persona-identity plan's IF.4 walk for the ring work (M1.15a, M1.5a; Open Questions 3); the release path (M0.5) for M2.6; the social-app plan's A3 for M2.6 and A5a for M4.3b and M4.7 (A5a waits on this plan's M2.1c-i, which builds the no-path state, and on M4.3a; M4.4 waits on nothing of A5a); the people plan's PP.1b through A3; the identity-and-pairing plan (M3.3, the QR, and M3.7, the persona-bound invite) for M4.6. Nothing here waits on the helpers plan: the relay-dependent cellular leg moved into M5 (Open Questions 4).
 **Standing principle (first line of every milestone):** all with local authority, REQUIRING no
 central authority or processing, BUT able to leverage it when desired.
 **Evidence:** every Success and Exit states `tag (fidelity rung, stand-ins)` in the spec's A.9
@@ -162,7 +162,11 @@ Anything not listed here is unverified and is carried by a discovery task or an 
     `.github/workflows/security.yml:24-25`. croft `main` has no branch protection and the
     repository has no rulesets (`gh api repos/CroftCommunity/croft/branches/main/protection`
     answers 404 "Branch not protected"; `.../rulesets` answers `[]`; both run 2026-12-21), so a
-    red check stops no merge by itself.
+    red check stopped no merge by itself on that date. Read again 2026-12-22 after the owner's
+    decision (Open Questions 18): the same `.../protection` call answers with required status
+    checks `gate`, `core-purity` and `ports-and-ffi` (`strict` false, `enforce_admins` false,
+    no required reviews); `.../rulesets` still answers `[]`. So a red run of one of those
+    three blocks the merge, and the repository's admin can override.
 21. **Spec citations opened and confirmed** in discovery
     `beta/drystone-spec/part-2-certifiable-design.md`: §11.9 heading at 2344, commit ordering at
     2354; §11.6 at 2148 with the quoted sentence on line 2160 and the hot-N ceiling on 2181; §6.7
@@ -336,18 +340,20 @@ record offer); `PairingRecord` 0 / 1 / 1.
   worktree, `worktrees/delivery-engine/croft` on `claude/delivery-engine`, created when M1.9a
   starts (decided by agent; no worktree was named before).
 - **PRs.** One PR per lettered part or unsplit task, each a merge commit into croft `main`
-  (`gh pr merge --merge --subject 'land: …'`), opened without asking, merged on the owner's word.
+  (`gh pr merge --merge --subject 'land: …'`), opened without asking, merged once its checks are green (parent decision 65, owner 2026-12-22).
   Discovery edits (the register row, retag evidence) are separate discovery PRs. Where a part
   is cut in two only to keep each write-set at three files and gate G2 wants the claim beside
   the code (M2.1c-i with M2.1c-ii), the two land in one PR.
-- **What a red check does.** croft `main` has no branch protection and no rulesets (Verified
-  Assumptions 20), so GitHub will merge a PR whose checks are red. Nothing in this plan says a
-  red check "cannot merge". What holds instead is the session's rule: no PR of this plan is
-  merged while any required job named under Gates is red or still running, and the merge is
-  on the owner's word. Whether to turn protection on, or to keep checks advisory, is one
-  family-wide question the main session is putting to the owner (the release-path plan carries
-  it as its Q3; Open Questions 18 here points at it). If protection is turned on, this
-  paragraph is rewritten to say so.
+- **What a red check does.** By the owner's decision of 2026-12-22 (Open Questions 18), croft
+  `main` has branch protection for the code checks: `gate`, `core-purity` and `ports-and-ffi`
+  are each a required check: a red run blocks the merge (the repository's admin can
+  override), read back in Verified Assumptions 20. The security scans (`security / deps`,
+  `security / secrets`) and the macOS job (`shell-apple`) are left advisory: GitHub will
+  merge over a red run of those, and so it will over the test-rig plan's all-helpers-off
+  check unless the owner adds it to the required list (that plan's question, not this
+  one's). Nothing in this plan says a red advisory check "cannot merge". For those the
+  session's rule holds as before: no PR of this plan is merged while a job named under Gates
+  is red or still running, and the merge follows green checks (parent decision 65, owner 2026-12-22).
 - **Merge order.** The order of the task list, except inside M1.11, whose parts are listed in
   the order they run (a-i, a-ii, b, c-i, c-ii, d, e-i, e-ii, f). Nothing in M2 merges before
   the M1 exit; nothing in M4 before the first published social release (M2.6c).
@@ -439,6 +445,10 @@ D3").
    that is not a scenario (a crate test, a JVM test, a probe) runs at neither rig tier: it
    runs under `cargo test --workspace` or `./gradlew testDebugUnitTest` inside `make gate`,
    and the part says so only where a reader could take it for a scenario (M1.10, M1.8).
+   The rig's runner refuses a scenario with a fault schedule at T1 until the test-rig plan's
+   MH.3b-i (the fault layer) lands; every scenario here starts after that plan's Exit, so
+   none of this plan's is refused for that reason, and one that is means the gate was
+   skipped.
 5. *Logging.* Everything a part adds to the session, the link or the driver logs through
    `tracing` with `target: "croft.ffi"`, in the existing convention (Verified Assumptions
    30): `debug` for a thing that happened, `warn` for a refusal, fields not sentences
@@ -553,7 +563,10 @@ tasks that cite it re-read before they start.
   ring needs a new fact type before the identity-and-pairing plan's M3.1 or can be expressed with what
   exists. The persona-identity plan runs this probe once as its IF.D2 and this plan cites the
   result as "persona-identity IF.D2"; D8 is run here only if IF.D2 has not been when M1.15a is
-  reached, and then its answer is handed to that plan. *Success:* a yes/no and the type named.
+  reached, and then its answer is handed to that plan. IF.D2 reads the code half only (its
+  part (c)): the read of "the applied M0.1 text" is of M0.1's primary-device part, which
+  waits on the persona-identity plan's question 13, walked in IF.4, so that half of D8
+  waits on IF.4 and is read here after it. *Success:* a yes/no and the type named.
   *Disposition:* throwaway.
 - [ ] **D9: A stable port and local announcement, as the libraries actually offer them.**
   *When:* before M2.1. *Probe:* read iroh 1.1's endpoint builder for binding a fixed port and
@@ -842,9 +855,11 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
   production code changes. **Wiring test:** the probe is the test:
   `ports/keylayer-openmls/tests/epoch_window_probe.rs`, asserting what it observed so a library
   bump that changes the window fails. What catches the result being unconnected: M1.3 and M1.14
-  cite the table by row. The same probe answers test-rig D3 ("what does a stale seal look like
-  to the session"): one test file and one table serve both plans, whichever starts first writes
-  it, and the other cites it. *Order of work (Pass 3):* the expected rows are written first,
+  cite the table by row. This is not the same probe as test-rig D3 ("what does a stale seal
+  look like to the session"), which offers seals to three sessions and records what
+  `receive_sealed` returns: this one is at the key layer and cannot say what the session
+  returns. They are two probes at two layers, each with its own test file and table, and
+  each cites the other's table. *Order of work (Pass 3):* the expected rows are written first,
   from the library's own source (the sender-ratchet defaults and the past-epoch setting in
   the openmls 0.8.1 crate, cited by file and line in the test's comments), so the expected
   values do not come from running the test; then the test is run, and a row that differs
@@ -877,8 +892,8 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
   group of seven, and the rig's group-size invariant. *Success:* a client absent across N
   refreshes returns and reads new traffic, T1 and T2; a third member joins and every earlier
   member still opens what any member seals; seven form one group. *Gates:* M1.10; MH exit as
-  the test-rig plan defines it after its own Pass 2 (sealed traffic at N=2, larger sets at
-  frame level only), so nothing M1.11 waits on needs a group larger than today's code forms.
+  the test-rig plan defines it after its own Pass 2 (sealed traffic at N=2; it runs no larger set at
+  all), so nothing M1.11 waits on needs a group larger than today's code forms.
   *Phase fields (Pass 1; re-cut in Pass 2).* Nine parts, run in the order listed. The first
   cut added the frame kind in M1.11a and the Kotlin arm two parts later, which leaves the
   Android half of `make gate` red in between (Verified Assumptions 8).
@@ -1040,9 +1055,11 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     for M1.12d and this part says so in the Execution Log); test-rig MH.2. Nothing here needs
     M1.12: one group, one topic. **Write-set:** the two scenario files; the rig's checker
     with its invariant test (`harness/src/invariants.rs` and `harness/tests/invariants.rs`,
-    one unit, confirmed by D1). **Risks:** the test-rig plan's own seven-peer and 4|3 tasks
-    run at frame level until this part lands; the sealed forms of those (its M2.2c scenario
-    and MH.4's split with sealed traffic) are re-run by M1.5b and M1.5c, which name them.
+    one unit, confirmed by D1). **Risks:** the test-rig plan runs two peers, sealed, and no larger set; the seven-peer and 4|3
+    scenarios exist only from this part on, and M1.5b and M1.5c run them and name them.
+    Once registered, the invariant's must-catch and must-pass fixtures are also run by
+    the test-rig plan's registry self-test (its MH.2, `every_registered_invariant_is_caught_by_its_own_fixtures`),
+    so they are exercised on every run of the rig's own tests and not only by this part.
     **Done when:** both scenarios pass and both twins fail at both tiers, and the must-catch
     fixture fails the run; verification: the D1 commands and the rig's invariant test
     command. **Validation:** moderate.
@@ -1371,7 +1388,9 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     plan's M5. It lands as **M1.3c-iii** (the fixture file and the gate's must-catch list, in
     the harness, paths per D1; **Depends on:** M1.3c, test-rig MH.6, D1; **Done when:** the
     all-helpers-off job goes red on the fixture, watched once through a pushed PR, and green
-    without it), so the M1 Exit's "helpers-off gate green" has a refusal behind it.
+    without it), so the M1 Exit's "helpers-off gate green" has a refusal behind it. That
+    plan's Pass 3 says the fixture is also run by its registry self-test (its MH.2), which is
+    a second guard and not this part's proof.
     **Risks:** the largest
     structural addition in M1. A clock that goes backward: M2.6b and M4.5 change a phone's
     date and restore it, which leaves a persisted last-exchange time in the future; the rig
@@ -1682,7 +1701,8 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     commit carriage, and the scenario says so. This is also where the test-rig plan's
     seven-peer scenario (its M2.2c) first runs with sealed traffic in one group.
   - **M1.5c B+5, partition and heal** (`four-three-split`, the test-rig plan's MH.4 split
-    with seven members of one sealed group, which that plan runs at frame level only).
+    with seven members of one sealed group; the test-rig plan builds the split mechanism and
+    exercises it at two peers only).
     **Depends on:** MH.4; M1.11f.
   - **M1.5d B+6, mutual expulsion to fork to follow rule** (`mutual-expulsion-fork`, asserting
     bystanders see both lineages, the subject is not offered "both", and John ends in exactly
@@ -1734,8 +1754,8 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     `make gate`. The fields below are M1.7a-ii, which depends on M1.7a-i. **Wiring test:** `ffi/tests/session_pins.rs`
     `verify_integrity_reports_a_derived_table_that_was_tampered_with`. **Depends on:** M1.3;
     test-rig M2.2, whose binary gains this subcommand here (the test-rig plan builds the binary
-    without it). **Write-set:** `ffi/src/session.rs`; the `croft-peer` command file (path per
-    M2.2);
+    without it). **Write-set:** `ffi/src/session.rs`; the `croft-peer` command file
+    (`bin/croft-peer/src/args.rs`, the command surface the test-rig plan's M2.2a creates);
     `ffi/tests/session_pins.rs`. **Risks:** an export holds private message text; it is written
     only where the person points it and the doc says so. The subcommand itself is first run by a test in M1.7b (the round trip exports
     through it) and M1.7c (the rig calls it after every scenario); until M1.7b lands, the
@@ -1754,6 +1774,8 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     scenario run → the rig's checker → `verify_integrity`. **Wiring test:** the rig's
     invariant test file, RED until registered. **Depends on:** M1.7a; test-rig MH.2; D1.
     **Write-set:** the rig's checker with its invariant test (one unit, as in M1.3e-i).
+    Once registered, its must-catch and must-pass are also run by
+    the test-rig plan's registry self-test (its MH.2, `every_registered_invariant_is_caught_by_its_own_fixtures`).
     **Done when:** the must-catch fails the run; verification: the rig's invariant test
     command (D1). **Validation:** narrow.
   - **M1.7b The round trip.** **Wiring test:** harness test `any-scenario-export-reimports`
@@ -1871,7 +1893,16 @@ faults; peers survive a restart and find each other again; the first social APK 
     `ports/store-redb/src/local.rs`; the loopback test. **Risks:** the port is taken on restart;
     the refusal is worded and the fallback is a new port announced, never a silent bind. The
     people plan's PP.1b reads the persisted peers this part writes, and its PP-D1 records how
-    a peer is keyed here; the key is chosen in this part and stated in its PR.
+    a peer is keyed here; the key is chosen in this part and stated in its PR. That plan's
+    Reasoning hands this part three requirements, taken here: (1) each persisted peer is
+    stored with the principal read from the peer's key package, not only its dial card (the
+    card holds an endpoint id, which equals the principal today only by the S0
+    simplification); (2) before its first test this part names which object writes the
+    persisted peer and by which call, since pairing today is on the link and in Kotlin and
+    the transport holds no store, and if the writer is the link or the session an `ffi/`
+    file joins the write-set and the part splits before it starts, as for the port below;
+    (3) the PR says at which moment a peer is persisted, one code read or both. The other two
+    of that plan's five are M2.7a's.
     *Cases:* a first start with no stored port binds, stores the port and announces it; a
     restart binds the same port; a restart with the port taken by another process is
     refused with words, then binds a new port, stores it and logs the change at `warn`
@@ -1908,7 +1939,13 @@ faults; peers survive a restart and find each other again; the first social APK 
       `make logcat` before any screen draws it (the line is a `debug` each time the state
       changes, with what it was derived from: stored cards tried, cards that answered,
       announcements heard; reading it on a phone needs the test-rig plan's MH.8, Verified
-      Assumptions 30, which M2.6 already gates on). **Wiring test:** driver tests
+      Assumptions 30, which M2.6 already gates on). This step puts the state in the view
+      and in the log; it does not tell a screen to redraw. Today the social screen redraws
+      only after a person's action or an inbound artifact, and a path lost or found is
+      neither. Which event republishes the view then is named by the social-app plan's D6
+      (its per-milestone tracing, run before A5a is built); if D6 finds that no part
+      provides one, that is a finding for this plan, and the engine side of it is added
+      here as a task before A5a starts, not invented now. **Wiring test:** driver tests
       `after_both_restart_the_held_message_is_delivered_without_re_pairing` and
       `the_view_reports_no_path_only_while_no_stored_card_answers_and_no_announcement_is_heard`
       (true with the peer unreachable, false again the moment a neighbour appears: the claim
@@ -2028,13 +2065,23 @@ faults; peers survive a restart and find each other again; the first social APK 
     second reader: the people plan's PP.1b reads it, with M2.1a's persisted peers, to build
     the list of people (that plan is the home of the social graph for messaging, by the
     owner's answer of 2026-12-21; the connections plan stays parked as the calling-side
-    rule). What the set is keyed on is recorded for that plan's PP-D1. **Done when:** as the
+    rule). What the set is keyed on is recorded for that plan's PP-D1, and by the people
+    plan's requirement it is the same principal M2.1a stores with each peer, or a value from
+    which that principal is reached, so one key serves both tables. This part's PR also says
+    what pairing again does to an entry in the removed set; what it does follows the answer
+    to Open Questions 20 (c) and is not chosen here. The check this part puts in
+    `receive_sealed` and at the reconciliation start may gain a second writer: the people
+    plan's PP.3 (the owner's rule for what a connection grants), which changes this check
+    with this plan and updates M2.7b's row in the same pull request if its answers change
+    behaviour. No part here waits on PP.3. **Done when:** as the
     test name says, with the must-pass cases; verification:
     `cargo test -p croft-ffi --test session_pins take_back`, then `make gate`.
     **Validation:** narrow.
   - **M2.7b The enforcement row.** **Write-set:** `docs/ENFORCEMENT-SCENARIOS-social.md` (D10,
     answered; the walker `ffi/tests/enforcement_matrix.rs` exists since M1.9c-ii and is not
-    edited). One row per door of M2.7a, each pinned to its test.
+    edited). One row per door of M2.7a, each pinned to its test. These rows pin the
+    behaviour the people plan's PP.3 reads as "the behaviour today"; if PP.3's answers add
+    or change a refusal, that plan updates the rows with its change.
     **Wiring test:** the walker fails when a row's pin names a test that does not exist.
     **Depends on:** M2.7a. **Done when:** `make gate` is green with the rows, and was
     watched red once with one pin misspelt (the output kept in the Execution Log, the
@@ -2289,9 +2336,10 @@ M4.7, since the real tag follows one green build.
   on A5a and A5a does not wait on this task, which builds nothing. The first cut had each
   waiting on the other (Pass 2, Lens B). *Gates:* M4.2.
   *Phase fields (Pass 1; narrowed to one leg when the walk answers were applied).* **Call
-  chain:** none new; the released app. **Wiring test:** none; one measurement. **Depends on:**
+  chain:** none new; the newest published social release at the time of the run (the M4
+  preamble), which carries M2.1c-i's state and its log line. **Wiring test:** none; one measurement. **Depends on:**
   M4.2; the Pixel (borrowed, the only cellular device); claim and queue. Nothing of the
-  helpers plan and nothing of the social-app plan's A5a. **Write-set:** the runbook; the no-helper leg's row on the profile is the
+  helpers plan and nothing of the social-app plan's A5a. **Write-set:** the runbook (`ops/RUNBOOK-s2-two-device-sealed-chat.md`, as M4.2); the no-helper leg's row on the profile is the
   helpers plan's (its M5.3, "profile rows per helper"), which cites this run. **Risks:** the
   expected result is "no path"; the state must read so only when it is true, and if A5a has
   landed by the time of the run the runbook also records what the screen showed. A path found
@@ -2314,10 +2362,11 @@ M4.7, since the real tag follows one green build.
   formation by QR (phones) and persisted cards (peers); B+4 with the phones absent; B+5 with the
   laptop peers split by MH.4; B+6 fork shown on both screens with each phone's follow rule.
   *Success:* `Verified (rung A; two phones and five headless laptop peers, named as such)`.
-  *Gates:* M4.2, M2.5, M3.7.
+  *Gates:* M4.2, M2.5, M3.3, M3.7.
   *Phase fields (Pass 1).* **Call chain:** none new. **Wiring test:** none; a runbook rung
   over two phones and five `croft-peer` processes. **Depends on:** M4.2, M2.5, the identity-and-pairing
-  plan's M3.7 (the QR invite); claim and queue. **Write-set:** the runbook; the orchestrator
+  plan's M3.3 (the QR display and camera scan, for formation by QR on the phones) and M3.7
+  (the persona-bound invite); claim and queue. **Write-set:** the runbook; the orchestrator
   configuration for five peers (D1). **Risks:** five laptop peers and two phones share one
   Wi-Fi; the partition (MH.4) separates laptop peers only. "B+6 fork shown on both screens with
   each phone's follow rule" needs a follow rule in the engine and a fork screen in the app, and
@@ -2448,12 +2497,15 @@ Owner-owned, to be walked one per message by the main session:
     fork screen. After the M0.3 walk this plan gains the rule task and the social-app plan the
     screen task. No task is invented before that walk.
 
-18. **ADVISORY here; asked once for the whole family by the main session.** croft `main` has
-    no branch protection and no rulesets, so a red check stops no merge (Verified Assumptions
-    20). Turn protection on, or keep checks advisory and rely on the session's rule not to
-    merge on red? The release-path plan carries the question as its Q3. Until it is answered
-    this plan promises only what Delivery shape says ("What a red check does"), and no task
-    waits.
+18. **ANSWERED 2026-12-22, verbatim: "sure, I'm fine w/ turning on branch protection, but
+    it's just us for now so it's not a huge deal".** The question, asked once for the whole
+    family by the main session (the release-path plan carries it as its Q3): croft `main` had
+    no branch protection and no rulesets, so a red check stopped no merge; turn protection
+    on, or keep checks advisory and rely on the session's rule not to merge on red? The
+    decision: protection is on for the code checks (`gate`, `core-purity`, `ports-and-ffi`),
+    each a required check: a red run blocks the merge (the repository's admin can override);
+    the security scans and the macOS job stay advisory. Applied to Verified Assumptions 20,
+    Delivery shape ("What a red check does") and § Next pass. No task waited on it.
 19. **PHASE-GATED (before M1.13c and M1.5b).** When two people's phones are in a group
     together, may each phone fill in the other's missing history whenever they meet, or only
     if each person has switched that on? The spec makes it a service a member opts into and
@@ -2544,7 +2596,8 @@ Decided by agent (listed for override):
   status words have.
 - M1.10 waits on the parent ACCEPTED, because a new test file is building, not looking.
 - (Cross-plan re-check, rulings of the main session, each for override.) Dependencies on the
-  social-app plan are by lettered part: A3 depends on M2.7a to c, M2.7d and M2.6 depend on A3;
+  social-app plan are by lettered part: A3 depends on M2.7a to c; M2.6b (the phone rung) and M2.6c (the tag) depend on A3, and
+  M2.7d is laptop work that does not (superseded in Pass 2; this line corrected 2026-12-22);
   M4.7 depends on A5a only, because A5 as one task put M4.7 behind the helpers plan and the
   helpers plan behind M4.7.
 - One ownership rule for `android/social` (§ Phases), because two plans each said the other
@@ -3026,6 +3079,100 @@ Deliverable: a client that takes late messages, holds what it cannot deliver wit
 
 **Confirmed ready:** yes, for execution in the order § Next pass gives, once the parent plan is ACCEPTED (the owner's answer "12": building waits) and the test rig has exited. No BLOCKING owner question is open. PHASE-GATED, each stopping only the part named: 1 (queue bounds, M1.3d-i); 2 (foreground service, M4.3a); 3 (the ring before M3.1, M1.15a and M1.5a, walked in the persona-identity plan); 6 (Pixel dates, M4.5); 7 (held message to a forked group, M1.5d); 17 (follow rules and fork screen, M1.5d and M4.6); 19 (reconciling between different people, M1.13c and M1.5b); 20 (what take-back tells the other person, M2.7a). ADVISORY: 8, 9, 10, 11, 18.
 
+### Pass 3: Quality Gates, cross-plan reconcile — 2026-12-22
+
+Run by a fresh agent that did not write the plan, on 2026-12-22 at about 9:00 AM (UTC-6). Only
+this file was edited; nothing was built, and no git command that writes was run. The
+checklist was every item the ledger (`ROADMAP-DECISIONS.md`: "Pass 2, carried items for other
+plans", each "From <plan> vetting, for other plans" bullet, the walk answers, the closing
+state) and the siblings' newest Pass 3 entries record for this plan. Each was read against
+the sibling's text as it stands today and this plan's. Read-only probe run:
+`gh api repos/CroftCommunity/croft/branches/main/protection` (required checks `gate`,
+`core-purity`, `ports-and-ffi`; `enforce_admins` false) and `.../rulesets` (`[]`).
+
+**Found (still true, so changed):**
+- Branch protection. The owner's decision of 2026-12-22 turns it on for the code checks;
+  Verified Assumptions 20, Delivery shape, Open Questions 18 and § Next pass still said
+  croft `main` had none.
+- Test-rig plan (its D3; its M2.2b Risks; its Pass 3 entry): M1.10 said one probe and one
+  table serve both plans, where that plan says two probes at two layers; M1.7a's write-set
+  said "path per M2.2" for a file that plan names; M1.11f, M1.7c and M1.3c-iii did not say
+  their fixtures are run by that plan's registry self-test; no line said a fault scenario
+  is refused at T1 until its MH.3b-i.
+- People plan (its Reasoning; its Pass 3 risk target 7): M2.1a and M2.7a named PP.1b and
+  PP-D1 but carried none of the five requirements, and neither M2.7a nor M2.7b named PP.3.
+- Identity-and-pairing plan: M4.6, its Gates line and the header cited M3.7 as "the QR
+  invite". M3.7 is the persona-bound invite; the QR display and camera scan are M3.3.
+- Persona-identity plan (its IF.D2 part (c)): D8 said IF.D2 runs its probe, where IF.D2
+  reads the code half only and the M0.1 half waits on IF.4.
+- Social-app plan (its Pass 3, "still open across plans"; its D6): no part here said what
+  republishes the view when a path is lost or found.
+- Helpers and social-app vettings: M4.4's write-set said only "the runbook" and its call
+  chain "the released app".
+
+**Changed:**
+- Verified Assumptions 20: the 2026-12-22 read-back added beside the 2026-12-21 one.
+  Delivery shape, "What a red check does": rewritten; for `gate`, `core-purity` and
+  `ports-and-ffi` it now reads "a required check: a red run blocks the merge (the
+  repository's admin can override)"; the security scans, the macOS job and the
+  all-helpers-off check are named as advisory, with the session's rule kept for them.
+  Open Questions 18: ANSWERED 2026-12-22 with the owner's words. § Next pass, Commit OK:
+  reworded to match.
+- M1.10: two probes at two layers, each citing the other's table. M1.7a: the command file
+  is `bin/croft-peer/src/args.rs` (test-rig M2.2a creates it). M1.11f, M1.7c, M1.3c-iii:
+  one sentence each naming the registry self-test (test-rig MH.2). § Phases rule 4: the
+  T1 refusal of fault schedules until test-rig MH.3b-i.
+- M2.1a: takes three of the people plan's requirements (the principal stored with the
+  peer; the writer named before the first test, with the split if an `ffi/` file joins;
+  the moment of persistence stated in the PR). M2.7a: the removed set keyed by the same
+  principal; what pairing again does is stated in its PR and follows Open Questions 20 (c);
+  PP.3 named as a possible second writer of the accept check. M2.7b: PP.3 named against
+  its rows.
+- M4.6, its Gates line and the header's "Waits on": M3.3 for the QR, M3.7 for the
+  persona-bound invite.
+- D8: the M0.1 half waits on the persona-identity plan's IF.4 (its question 13).
+- M2.1c-i: a hand-off sentence; the event that republishes the view is named by the
+  social-app plan's D6, and an engine-side task is added here only if D6 finds none.
+- M4.4: the build named as the newest published social release (the M4 preamble); the
+  runbook named by file.
+- Status line: one clause pointing at this entry.
+
+**Confirmed (already agrees, nothing changed):**
+- The dry-run tag form `croft-social-dry-v<versionName>-rc.<N>` in Delivery shape, M2.6a,
+  M2.6b and M4.7 (release-path vetting). Device tags are bare on all eight tagged tasks
+  (real-constraints vetting). The header and Open Questions 15 carry the answer "12"
+  (P1-1); Open Questions 5, 4 and 16 carry P1-5, P1-6 and P1-8.
+- Test-rig vetting: seven in one group at T2 is M1.11f's `seven-form`; M1.5c keeps the
+  4|3 split and depends on M1.11f; the helper-dependency fixture is M1.3c-iii; the
+  integrity replay joins the checker in M1.7c; no T2 command here names a package (all are
+  "the D1 commands").
+- Social-app vetting and Pass 3: M4.4 and A5a do not wait on each other; M4.3b depends on
+  A5a's screen; M2.1c-i says A3 does not draw the sentence.
+- People: M2.7a says PP.1b reads the removed set. Persona-identity: Open Questions 3 and
+  M1.15a point at IF.4 and its questions 12 and 13. Identity-and-pairing: D10 here is
+  answered, which is what its D7 remainder cites.
+- Every sibling task id cited above the Review Log was searched for in its plan as it
+  reads today and found under that id: test-rig MH.1 to MH.4, MH.6 to MH.8, MH.8a-ii,
+  MH.8b, MH.3b-i, M1.2, M2.2, M2.2a, M2.2c, D1, D3; release-path M0.5, M0.5f, M0.5h, Q3;
+  helpers M5.1, M5.1f, M5.3; social-app A3, A5a, A5b, D6; real-constraints MR.0 to MR.6;
+  spec-proposals M0.1 to M0.4; people PP.1b, PP.3, PP-D1; persona-identity IF.4, IF.D2;
+  identity-and-pairing M3.1, M3.3, M3.4, M3.6, M3.7. None was renamed.
+- Quality gates re-checked on the changed lines. Dependencies are still acyclic: the one
+  added arrow is M4.6 on identity-and-pairing M3.3, which waits on nothing of M4, and M3.6
+  already gates on M3.3 ahead of M4.7. Write-sets are still within three files: M1.7a-ii
+  names a file it already counted; M2.1a and M2.7a add no file, and M2.1a states the split
+  if one joins; M4.4 names the one runbook. Nothing depends on moved work: no task id
+  changed and no task moved.
+
+**Not applied, and why:**
+- What pairing again does to a removed entry, and at which moment a peer is persisted, are
+  not chosen here: the first is part of Open Questions 20 (c), the owner's; the second is
+  the part's own engineering choice, stated in its PR as the people plan asks.
+- No task is added for redrawing the screen on a path lost or found; that waits on the
+  social-app plan's D6, as that plan says.
+- The Pass 3 entry's "ADVISORY: 8, 9, 10, 11, 18" is history and is left as written;
+  question 18 is answered above.
+
 ## Execution Log
 
 Empty. Nothing is started.
@@ -3046,8 +3193,10 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
   `claude/delivery-engine`, created when M1.9a starts (Delivery shape), with a `FEATURE.md`
   and, for the discovery register row, `worktrees/delivery-engine/discovery`.
 - **Commit OK:** none standing. One commit and one PR per part; push and open the PR without
-  asking; merge on the owner's word; no merge while a required check is red or running
-  (croft `main` has no branch protection, Open Questions 18).
+  asking; merge once checks are green (parent decision 65, owner 2026-12-22); no merge while a check is red or running (`gate`,
+  `core-purity` and `ports-and-ffi` are required checks on croft `main` since 2026-12-22
+  and block the merge themselves; the others are advisory and held by the session's rule;
+  Open Questions 18).
 - **Before the first task starts, all of:** (1) the parent plan is ACCEPTED by the owner (the
   walk answer "12": building waits; this covers M1.9a and M1.10 too); (2) the test rig has
   exited (MH, with the invariants checkable today), for M1.9b-i onward; (3) D12's remaining

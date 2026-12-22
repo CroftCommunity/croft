@@ -401,7 +401,7 @@ phone and the relay each record when a call token is minted and used (P0.8).
 
 - **PRs.** Four repositories, so not one PR. croft: one PR per part (C1a, C1b, C2a, C2b,
   C4a–C4d, C5, C6a–C6c, and croft's file of C3h), each a merge commit with a `land:` subject,
-  opened without asking, merged on the owner's word. croft-stack: one PR each for C3d, C3e,
+  opened without asking, merged once its checks are green (parent decision 65, owner 2026-12-22). croft-stack: one PR each for C3d, C3e,
   C3a, C3f and C3g, plus its file of C3h. The workspace layer (`CroftC/.claude/`) takes one
   PR for C3b and one for C4d; connect takes one for its file of C3h and one for C4d.
 - **Merge order.** C1a → C1b → C2a → C2b on croft `main` first. Then C3's eight parts, in

@@ -275,7 +275,7 @@ Review Log).
    `claude/real-constraints`, with its own `FEATURE.md` (workspace rule 1). MR.0 writes one
    runbook entry and may ride on the same branch.
 2. **Pull requests.** Three, each a merge commit with a `land:` subject, pushed and opened
-   without asking, merged only on the owner's word: (a) the probe module and the runbook with
+   without asking, merged once its checks are green (parent decision 65, owner 2026-12-22): (a) the probe module and the runbook with
    D1–D4's findings (MR.Pa–MR.Pf; the Pixel's column of D1's command table and its row of D2's stay empty
    until Open Question 34 is answered); (b) the results, one commit per experiment, each
    carrying its run-relative log, its battery extract where it has one, and its table; (c) the close-out, which removes the probe module.

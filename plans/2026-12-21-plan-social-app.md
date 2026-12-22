@@ -1,7 +1,7 @@
 # The social app — our own Android shell, built milestone by milestone
 
 date: 2026-12-21
-**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21, and the answers of the Pass 1 walk applied the same day; Pass 2 done 2026-12-21; Pass 3 done 2026-12-21; next is execution, which waits on the parent ACCEPTED (§ Next pass). This is one plan of a family of twelve (the parent, nine children, the people plan and the persona-identity plan); it was written beside the split of
+**Status: DRAFT.** Nothing below is started. Pass 1 and its gap-analysis step done 2026-12-21, and the answers of the Pass 1 walk applied the same day; Pass 2 done 2026-12-21; Pass 3 done 2026-12-21, with a cross-plan reconcile on 2026-12-22; next is execution, which waits on the parent ACCEPTED (§ Next pass). This is one plan of a family of twelve (the parent, nine children, the people plan and the persona-identity plan); it was written beside the split of
 the parent on 2026-12-21 at the owner's direction ("this is a family of plans … we could refactor
 how the plans are laid out and linked"), moving text without changing any decision.
 **Parent:** discovery `alpha/plans/2026-11-29-plan-async-messaging-base-case.md` — the scene, the standing principle, the scenario ladder
@@ -208,7 +208,11 @@ Anything not listed here is unverified.
     (people; `grep -n 'PP\.[12]b' plans/2026-12-21-plan-people.md` shows both as tasks with
     fields). Read again at the Pass 2 vetting, with the parts first named then: M2.1c, M4.3b
     (delivery-engine); M3.9 (identity-and-pairing); M5.1d, M5.1e, M5.1f, M5.2b, M5.2c, M5.2d
-    (helpers); M0.5b, M0.5h and Q6 (release-path).
+    (helpers); M0.5b, M0.5h and Q6 (release-path). Read again at the cross-plan reconcile,
+    2026-12-22, each by `grep` for its task line in the sibling as it then read: every id
+    this plan cites outside its Review Log is a task or part there under that id, with the
+    parts first named then: M2.1c-i, M2.6b and M2.6c (delivery-engine); M3.4c
+    (identity-and-pairing).
 15. **`docs/` in croft** holds `CONTRACT.md`, `ENFORCEMENT-SCENARIOS.md`, `PLATFORM-POSTURE.md`,
     `VERSIONING.md` and `adr/`; the README lists documents in a table (`README.md:195`).
 16. **What today's one screen carries** (`SocialScreen.kt:61-117`): its own
@@ -332,11 +336,15 @@ Reverse search of every name this plan adds or changes is in the Review Log. By 
   `claude/drystone-apply` until then.
 - **Pull requests.** One per task: A0; A1 (five commits: A1a, A1b, A1c-i, A1c-ii, A1d, each
   green); then one per later task as its gates open, A5b-i and A5b-ii each its own. Each rebased on `origin/main`, merged with a merge commit and a
-  `land:` subject. Push and open without asking; ask before merging.
+  `land:` subject. Push and open without asking; merge once checks are green (parent decision 65, owner 2026-12-22).
 - **The gate.** croft's declared gate is `make gate`, run with
   `PATH="$HOME/.rustup/toolchains/1.97.1-aarch64-apple-darwin/bin:$PATH"` from the worktree,
   and named in the PR. CI: `gate`, `core-purity`, `ports-and-ffi`, `shell-apple`,
-  `security / deps`, `security / secrets`. A dependency added to `social` updates
+  `security / deps`, `security / secrets`. By the owner's decision of 2026-12-22, branch
+  protection is on for croft `main` for the three code checks, `gate`, `core-purity` and
+  `ports-and-ffi`: each is a required check, and a red run blocks the merge (the
+  repository's admin can override). `shell-apple` and the two security scans stay advisory:
+  a red run of one of those is read and reported and does not block. A dependency added to `social` updates
   `android/social/gradle.lockfile` in the same commit and is read against `SUPPLY-CHAIN.md`
   before it is added.
 - **Device and emulator runs.** Any run on a phone claims `testbed--<device>` and seats the
@@ -421,7 +429,7 @@ Reverse search of every name this plan adds or changes is in the Review Log. By 
   `cd android && ./gradlew :social:testDebugUnitTest`.
 - **Contested surface.** `android/social/**` is also written by sibling tasks: the
   delivery-engine plan's M1.16, M2.7c and M4.3a; the identity-and-pairing plan's M3.1d, M3.2c,
-  M3.3a, M3.3b, M3.4b, M3.5c and M3.7c; the test-rig plan's MH.8b; the helpers plan's M5.1d
+  M3.3a, M3.3b, M3.4b, M3.4c, M3.5c and M3.7c; the test-rig plan's MH.8b; the helpers plan's M5.1d
   and M5.2c; the release-path plan's M0.5b, M0.5c and M0.5h (the build file, the manifest and
   a digest file, no Kotlin); and the release tasks that bump the module's version in
   `build.gradle.kts` (delivery-engine M2.6a and M4.7, identity-and-pairing M3.6, helpers
@@ -437,9 +445,9 @@ Reverse search of every name this plan adds or changes is in the Review Log. By 
   M3.3b's scan screen, M3.5c "a plain screen"; delivery-engine M1.16 writes `Rendering.kt`).
   That is read as inside the rule: a sibling part may land the plainest composable its test
   needs, marked provisional, and the social-app task that follows replaces it (Decided by
-  agent 16). The test-rig plan's MH.8b says it depends on "the social-app plan's rebuild";
-  the part it can need is A1c-i, the last A1 part that edits `SocialActivity.kt`, and no
-  later one, because M2.6 gates on MH.8 and on A3 and a wait for the whole rebuild would be a
+  agent 16). The test-rig plan's MH.8b depends on this plan only if that plan's Q6 is
+  answered "wait for the rebuilt app", and then on A1c-i, the last A1 part that edits
+  `SocialActivity.kt`, and no later one (that plan now names A1c-i itself), because M2.6 gates on MH.8 and on A3 and a wait for the whole rebuild would be a
   circle (which lands first is still that plan's Q6, the owner's). While any sibling holds a
   worktree on croft, the two sessions message each other before either edits the module
   (COORDINATION rule 3).
@@ -457,8 +465,8 @@ Reverse search of every name this plan adds or changes is in the Review Log. By 
   delivery-engine plan's Delivery shape says; an installed build is not downgraded in place;
   (3) A5a stores two preferences (the theme choice, the background choice); a build without
   A5a ignores them, and a revert of A5a says so in its commit;
-  (4) reverting A3 would leave M2.7c's "remove" with no screen and M2.7d and M2.6 without
-  what they depend on, so A3 is fixed forward once M2.7d has run;
+  (4) reverting A3 would leave M2.7c's "remove" with no screen and M2.6b's run without
+  what it depends on, so A3 is fixed forward once M2.6b's run has started;
   (5) the meta-repo rows (`MOCKS.md`, `TESTBED.md`, `SHARED-CODE.md`) and ArcaneChat on the
   test phone are outside any croft revert; each is undone by hand, and A6 lists them.
 - **Calendar.** None. A0 needs the owner to read two notes; A1d and later need the owner to
@@ -751,10 +759,11 @@ Conversations place (§ "Today's controls and where each one lives").
   `android/social/src/debug/res/values/strings.xml` (new; one unit, because they give one
   resource name its two values and neither is correct alone);
   `android/social/src/test/java/ing/croft/social/AppLabelTest.kt` (new).
-  **Risks:** two sibling statements disagree with the order above and are reported to that
-  plan, not edited from here: the release-path plan says A1b as a whole follows its M0.5b,
-  and its M0.5h tells the owner to expect "Croft Social (dev)" on the release build, which is
-  wrong once A1b has landed. The development and release
+  **Risks:** the release-path plan now states the same order from its side (read at the
+  cross-plan reconcile, 2026-12-22): only A1b's release-label check waits on its M0.5b, the
+  debug label may land first, and its M0.5h says before the run which label is expected,
+  "Croft" if A1b is on `main` at the tagged commit, and records the label seen, from which
+  A1b's release half is ticked. The development and release
   builds share one application id today, so a phone holds one of them at a time; whether the
   development build gets its own id is the release-path plan's open question Q6 (the owner's,
   PHASE-GATED there, before M0.5b). Until a release build is installed on a phone this does
@@ -1099,16 +1108,19 @@ refusal, the enforcement row, the binding and the "remove" action), not all of M
 plan's PP.1b (who is in the list: a peer you paired with and have not removed, read across the
 FFI; it lands with PP.1a's rules page in one pull request); A2; D4. PP.1b owns the read and the
 rule behind it; A3 owns the screen and draws nothing the read does not return.
-In the other direction: M2.7d (the scenario and the run on both phones) depends on A3, and M2.6
-(the first release) depends on A3 and M2.7d. M2.7c's wiring lands first and A3 follows with the
+In the other direction, as the delivery-engine plan reads since its Pass 2: M2.7d is the
+take-back scenario on the laptop, depends on M2.7c and does not wait on A3; the phone rung of
+take-back is a rung of M2.6b's run on the dry-run build, and M2.6b depends on A3 on main; the
+real tag, M2.6c, follows a green M2.6b. So the first release waits on A3 through M2.6b.
+M2.7c's wiring lands first and A3 follows with the
 screen (the ownership rule in § Delivery shape).
 **Risks:** "remove" is destructive; the wording says what it does and what it does not (it is
 local; it is not removal from a shared Group). A list of people keyed by a hex string is not a
 people view; how a person is named and how the list is ordered are the people plan's open
 question 3 (the owner's, before PP.1a for order and PP.2a for names), not decided here: D4
-reads what PP.1b returns and A3 shows that. The delivery-engine plan's M2.1c builds the
+reads what PP.1b returns and A3 shows that. The delivery-engine plan's M2.1c-i builds the
 no-path state in this milestone; A3 draws no sentence for it, because decision 10's table
-puts it in M4 (that plan now says the same: "A3 does not draw it"), so from M2.1c until A5a
+puts it in M4 (that plan now says the same: "A3 does not draw it"), so from M2.1c-i until A5a
 the state is in the view and in that plan's log and nothing on screen reads it. The pairing panel stays
 where A2 put it and the people list links to it (controls table, row 6); typed pairing is
 how a person is added in the first release.
@@ -1140,8 +1152,10 @@ from D5 without these behaviours, each RED before its screen exists:
   identity-and-pairing plan keeps; the card drawn as a code is the engine's bytes, checked
   by reading it back.
 - *The pairing record on a person.* Each of the provenance values that plan defines (scan,
-  typed, archive) has its own words; a person with no record shows no "how and when", and
-  never a default.
+  typed, archive) has its own words; a person with no record is still listed and still
+  removable, shows no "how and when", and never a default (the people plan's PP.2a lists
+  such a peer with both absent; what that row says after an update from the first release
+  is the people plan's open question 9, the owner's, BLOCKING there for PP.2).
 - *Invitations.* An accept that folds nothing and an accept that folds are drawn
   differently, from the count the engine returns; a decline is a shown outcome.
 - *Backup and restore.* "Backed up" is said only after the export returns and what it
@@ -1166,7 +1180,8 @@ on a screen or run on phones depend on A4: M3.3c, M3.5d, and M3.6 (the
 `croft-social-v0.2.0` release). That plan also places its M3.9 (the ring on hardware: two
 phones as one persona, a gate of M3.6) after A4, and M3.9 needs a person to put a second
 phone into a persona. No part of A4 draws that screen (Risks, below), so M3.9 has no screen
-owner today: Open Question 8. That plan's M3.2c and M3.5c write wiring into the module
+owner today: Open Question 8. That plan's M3.2c, M3.4c (the app writes the pairing record
+when a card is read) and M3.5c write wiring into the module
 and land before A4, which depends on them; its M3.4b is now the diagnostics export only (the
 contact read is the people plan's PP.2b), and whether M3.4b touches the module at all is that
 plan's D4 (reconciled with that plan's own Depends-on lines
@@ -1185,7 +1200,11 @@ without the full view is not decided here and no task assumes it.
 comment says a permission we cannot justify is not added, so the justification is written
 there. The people view's facts belong to the people plan; a screen drawn before PP.2b lands
 would invent them, and that plan's open questions 3 and 4 (how a person is named; whether mute,
-block and remove are one thing or three) are the owner's and shape what the row shows. The
+block and remove are one thing or three) are the owner's and shape what the row shows.
+Whether the row says anything about a person being attested or verified is the
+persona-identity plan's question 15 (PHASE-GATED there; it informs this view and gates no
+part of A4): until its answer is carried here by that plan's IF.7c, the row shows the
+provenance as recorded and claims nothing more. The
 re-study of flow 3 (adding a second device) is study only: how a second device joins a persona
 is the persona-identity plan's question 4 (discovery
 `alpha/plans/2026-12-21-plan-identity-flows-from-the-persona.md`), open in that plan's own walk,
@@ -1223,7 +1242,7 @@ and A5b-ii.
   option saying what it costs and what it gets; the stored theme choice (Decided by agent 4);
   the "no path" sentence on a conversation. Re-study of flow 4 first.
   **Call chain:** starts as Verified Assumption 4; from the shell on it depends on what M4.3a
-  (the posture mechanism behind a setting) and the delivery-engine plan's M2.1c (the no-path
+  (the posture mechanism behind a setting) and the delivery-engine plan's M2.1c-i (the no-path
   state carried in the view when true) land. M4.4 lands no code: it is a measurement, the
   Pixel on LTE with no helper, read from the log; neither it nor this part waits on the
   other, and its runbook also records what the screen showed if this part has landed.
@@ -1231,7 +1250,7 @@ and A5b-ii.
   **Wiring test:** not nameable today (D6). Its shape: a journey test that changes the
   background choice on the settings screen and reads the mechanism's state back through the
   session, and one, through the view model, that shows the "no path" sentence when the view
-  carries M2.1c's state and removes it when the state clears, with the screen told to redraw
+  carries M2.1c-i's state and removes it when the state clears, with the screen told to redraw
   and not asked (Verified Assumption 17; D6 names the event that republishes on a path lost
   or found, and if no part provides one that is a finding for the delivery-engine plan before
   this part is built).
@@ -1258,14 +1277,15 @@ and A5b-ii.
   **Mutation step:** by hand: the unknown state folded into "no path"; the row made to read
   the stored choice; the stored theme ignored; one posture string altered.
   **Logging:** `place: settings`; the `state:` line gains `noPath=true|false|unknown` and
-  the posture asked for and in effect; the delivery-engine plan's M2.1c writes the same
+  the posture asked for and in effect; the delivery-engine plan's M2.1c-i writes the same
   state to its own log target, so the two lines can be read side by side on a phone.
   **Phone checks:** 1, 3 and 5 for the settings place; the system's battery-exemption
   dialog and the service's notification as each phone's maker draws them, which no
   emulator shows.
   **Depends on:** the real-constraints plan's results, read from the Measured tables in
-  `docs/PLATFORM-POSTURE.md`; the delivery-engine plan's M4.3a and M2.1c; A4; D6. Not M4.4:
-  it is a measurement that builds nothing, the state is built by M2.1c, and the
+  `docs/PLATFORM-POSTURE.md`; the delivery-engine plan's M4.3a and M2.1c-i (the step of M2.1c that builds the
+  state); A4; D6. Not M4.4:
+  it is a measurement that builds nothing, the state is built by M2.1c-i, and the
   delivery-engine plan now says the same from its side (read at Pass 3: M4.4 depends on
   M4.2 and "nothing of the social-app plan's A5a", and its runbook records the screen if
   A5a has landed). So the sentence is proven by this part's own tests and its own phone
@@ -1346,9 +1366,10 @@ and A5b-ii.
   a refusal is a warn line with the relay's words.
   **Depends on:** the helpers plan's M5.1d; A5a; D6. Nothing later in that plan: not its
   M5.1e, M5.1f or anything of M5.2. In the other direction, the helpers plan's M5.1e (the
-  phone run with the relay on) depends on A5b-i, and M5.1f follows M5.1e; M5.1e's Depends-on
-  does not name A5b today, and M5.1f says A5b "relies on" its run, which reads as the reverse
-  of this (both reported to that plan). A5b-i proves the sentence in its journey test and on
+  phone run with the relay on) depends on A5b-i, and M5.1f follows M5.1e; that plan now says
+  the same from its side (read at the cross-plan reconcile, 2026-12-22: M5.1e's Depends-on
+  names this part, and M5.1f says its run depends on the screen and the screen does not
+  wait on the run). A5b-i proves the sentence in its journey test and on
   the emulator; what the screen says on the Pixel on LTE with the relay on is seen in M5.1f's
   run, which is the helpers plan's to record. M5.1d owns the engine call, the FFI surface and
   the journey test; A5b-i follows with the screen (the ownership rule in § Delivery shape).
@@ -1402,12 +1423,14 @@ and A5b-ii.
   **Depends on:** the helpers plan's M5.2c (and through it M5.2b and M5.1e); A5b-i; D6. M5.2c
   owns the engine call, the FFI surface and the journey test; A5b-ii follows with the screen.
   In the other direction: the helpers plan's M5.2d (the phone run with the meer) and M5.4
-  (`croft-social-v0.4.0`) depend on A5b-ii, and M5.4 so depends on both parts.
+  (`croft-social-v0.4.0`) depend on A5b-ii, and M5.4 so depends on both parts, unless the
+  helpers plan's open question 10 (may that release ship with the relay alone; the owner's)
+  is answered that way, in which case M5.4 waits on A5b-i only.
   **Write-set:** traced by D6, within three files; expected: the settings composable, the
   status line's composable or its test, `CHANGELOG.md`.
   **Risks:** helper custody drawn as delivery. What the author's screen says when the meer's
-  window has passed and the message is gone from it is not this plan's to decide: the helpers
-  plan's review raised it against M5.2c, and A5b-ii draws whatever state M5.2c then carries
+  window has passed and the message is gone from it is not this plan's to decide: it is the
+  helpers plan's open question 9 (the owner's, BLOCKING there for M5.2c), and A5b-ii draws whatever state M5.2c then carries
   and invents none. The same naming and stored-value risks as A5b-i.
   **Done when:**
   1. *Behavioural:* the meer can be turned on and off and its row says what it is and how
@@ -1439,8 +1462,8 @@ and A5b-ii.
 
 All five questions this plan opened with were answered in the walk (decisions 4–9). The Pass 1
 walk has since answered question 2 below, the start gate (header, walk item P1-1: "12") and the
-cellular-leg cycle A5a carried as a risk (walk item P1-6). Pass 2 added 8, 9 and 10 and
-Pass 3 added 11. Open now: 1, 3, 4, 5, 7, 8, 9, 10 and 11; none is BLOCKING. One owner question in another plan bears on a
+cellular-leg cycle A5a carried as a risk (walk item P1-6). Pass 2 added 8, 9 and 10,
+Pass 3 added 11 and the cross-plan reconcile of 2026-12-22 added 12. Open now: 1, 3, 4, 5, 7, 8, 9, 10, 11 and 12; none is BLOCKING. One owner question in another plan bears on a
 task here: the release-path plan's Q6 (does the development build get its own application
 id), PHASE-GATED there before its M0.5b, which A1b cites.
 
@@ -1486,7 +1509,11 @@ id), PHASE-GATED there before its M0.5b, which A1b cites.
    create-group and a control that leads to the typed pairing code, which is today's first
    run in the new layout (the controls table). Options: leave it so until a later milestone;
    add a first-run screen to M2, before the first release; add it to M3 with camera pairing.
-   Nothing is built for it until answered.
+   Nothing is built for it until answered. A neighbouring question, not the same one: the
+   persona-identity plan's question 3 (what a person sees and does at first run: a persona
+   made silently, or the person told and asked to back it up), PHASE-GATED there and walked
+   in that plan; whichever of the two is answered first is shown as a fact in the other's
+   walk, and that plan's IF.7c carries its answer to A0's flow 2 here.
 10. **ADVISORY.** The parent's open question 20 recommends that the integrity check a person
     runs from the app be "a social-app task added when M1.7 lands". No such task is here, and
     none is added until the delivery-engine plan's M1.7 lands and says what the command
@@ -1499,6 +1526,17 @@ id), PHASE-GATED there before its M0.5b, which A1b cites.
     keep it in development builds only; keep it. No task changes that line until answered,
     and no line this plan adds carries what a person wrote (Decided by agent 26). Found at
     Pass 3; not yet walked.
+12. **PHASE-GATED (A4's backup-and-restore part and its people part, at D5), the owner's.**
+    Handed here by the identity-and-pairing plan's review ("A4 is asked whether an archive's
+    age and a not-yet-reached person are shown"). After a restore, does the screen say how
+    old the backup was and that pairings made since it are not in it, and does a person
+    restored from a backup but not yet reached again look different from one who has been?
+    Neither is drawn today: A4's tests say a restore shows what is read from the store and
+    a row shows what PP.2b returns. Showing either needs a fact the engine does not carry
+    yet (that plan's open question 13, what a restore gives back, may add a field to the
+    record; the people plan's PP.2a must not read reachability from a record), so it is
+    walked with those two and no part is added until then. Added at the cross-plan
+    reconcile, 2026-12-22; not yet walked.
 
 Decided by agent (the owner can override any of these):
 
@@ -1531,8 +1569,11 @@ Decided by agent (the owner can override any of these):
 11. Decided by agent: A5 is split into A5a (M4's surfaces, gating M4.7) and A5b (the helper
     surfaces, depending on M5.1d and M5.2c, gating M5.4), because one task needed both
     milestones while the first one's release needed the task.
-12. Decided by agent: A3 depends on M2.7a to c; M2.7d depends on A3; M2.6 depends on A3 and
-    M2.7d, because M2.7's phone run starts at A3's screen.
+12. Decided by agent: A3 depends on M2.7a to c; M2.6b (the phone run on the dry-run build,
+    which carries take-back's phone rung) depends on A3, and M2.6c follows M2.6b; because the
+    phone run of take-back starts at A3's screen. Corrected at the cross-plan reconcile,
+    2026-12-22: this said M2.7d depends on A3, and the delivery-engine plan moved the phone
+    rung out of M2.7d, which is now laptop work that waits on nothing here.
 13. Decided by agent: the status words are the spec-proposals plan's M0.1 list, used exactly;
     sentences on screen that are not status words ("no path to this person right now", empty
     states, what "remove" does) are this plan's, and a sibling cites this plan for them.
@@ -1559,7 +1600,7 @@ Decided by agent (the owner can override any of these):
 18. Decided by agent: A1b lands both labels and tests the debug one; the release label is
     tested in A1b if D1 finds a release variant today, and otherwise read at the release-path
     plan's M0.5h install; because "whichever lands second checks" named no one.
-19. Decided by agent: A5a depends on the delivery-engine plan's M2.1c for the no-path state,
+19. Decided by agent: A5a depends on the delivery-engine plan's M2.1c-i for the no-path state,
     not on M4.4, and M4.4 does not depend on A5a either (corrected at Pass 3 to agree with
     that plan as it now reads); because M4.4 is a measurement read from the log that builds
     nothing, and A5a proves its sentence in its own tests and its own phone run. A5a's
@@ -2018,6 +2059,38 @@ Deliverable: the Android messaging app rebuilt in place, one milestone's screens
 
 **Confirmed ready:** yes, to begin at D1, D2 and A0 once the parent plan is ACCEPTED, which is the start gate the owner set and not an open question of this plan. Each later task starts only when its named sibling parts have landed and its discovery run has returned what this pass now requires of it.
 
+### Pass 3: Quality Gates, cross-plan reconcile — 2026-12-22
+
+Run by a fresh agent that wrote none of the plan. Input: every item the worktree ledger and the sibling plans' Pass 3 entries record for this plan, each opened in the sibling as it read on 2026-12-22 and in this file before anything changed. Five sibling plans were being reconciled at the same hour; each was read again after its own reconcile entry was written. Only this file was edited; siblings are cited by task id and plan name. Nothing was built or run.
+
+**Found:**
+- The identity-and-pairing plan's vetting: its wiring parts gained M3.4c (the app writes the pairing record when a card is read; "Not A4: this part lands first"), and this plan's list did not have it.
+- The delivery-engine plan's vetting: the no-path state is built by M2.1c-i, a step of M2.1c; this plan cited M2.1c whole.
+- The delivery-engine plan, by the id check: its M2.7d is now the take-back scenario on the laptop and waits on nothing here; the phone rung moved into M2.6b, which depends on A3 on main, and M2.6c is the real tag. This plan still said M2.7d runs on both phones and depends on A3 (A3's Depends on, rollback case 4, Decided by agent 12).
+- The helpers plan: M5.1e names A5b-i, M5.1f says its run depends on the screen, and its own reconcile lists this plan's A5b-i as still saying otherwise. The question A5b-ii's Risks pointed at is now that plan's open question 9, and its open question 10 may narrow M5.4 to A5b-i.
+- The release-path and test-rig plans, after their reconciles: each now says what this plan had reported to it (only A1b's release-label check waits on M0.5b; M0.5h states the expected label; MH.8b names A1c-i). A1b's Risks and the contested-surface paragraph still described them as disagreeing.
+- The people plan's vetting ("A4: draw a row without how and when"): A4 already said a person with no record shows no "how and when"; it did not say the row is still listed and removable, or name that plan's open question 9.
+- The persona-identity plan's vetting and Pass 3: no pointer here for its question 3 (first run) or its question 15 (attestation on a person's row).
+- The identity-and-pairing plan's Pass 2 hand-over: whether an archive's age and a not-yet-reached person are shown. That is a choice of what a screen says and rests on facts not yet in the engine.
+- The owner's decision of 2026-12-22 on branch protection ("sure, I'm fine w/ turning on branch protection, but it's just us for now so it's not a huge deal"): this plan had no question asking for it and no wording that a red check stops nothing; its gate line named the CI jobs without saying which of them block a merge.
+
+**Changed:**
+- § Delivery shape: M3.4c in the contested-surface list, and MH.8b's line as the test-rig plan now reads; the gate line says `gate`, `core-purity` and `ports-and-ffi` are required checks and the macOS job and the security scans are advisory; rollback case 4 names M2.6b.
+- A1b: Risks say what the release-path plan now says, in place of the two reported disagreements.
+- A3: the reverse dependency rewritten to the delivery-engine plan's present M2.7d, M2.6b and M2.6c; its Risks cite M2.1c-i. Decided by agent 12 corrected in place with the reason.
+- A4: Depends on names M3.4c among the wiring parts that land first; the pairing-record test says the row is still listed and removable and names the people plan's open question 9; Risks point at the persona-identity plan's question 15.
+- A5a: Call chain, Wiring test, Logging and Depends on cite M2.1c-i; Decided by agent 19 the same.
+- A5b-i: the two "reported to that plan" notes replaced by what that plan now says. A5b-ii: Risks name the helpers plan's open question 9; Depends on names its open question 10.
+- Open Question 9 gains the pointer to the persona-identity plan's question 3. Open Question 12 added (the archive's age and a person not yet reached again), PHASE-GATED at D5, the owner's, not walked.
+- Verified Assumption 14, Status and Next pass (open items; what siblings owe, which is now nothing; the redraw trigger as D6's to name).
+
+**Confirmed:**
+- Already agreeing, no edit: A1b's "both phones show Croft (dev)" cites the release-path plan's Q6; no device tag is in a code span (`grep -c` for a backtick before a device tag prints 0); A5b's two parts have ids and definitions; A3 and A4 name PP.1b and PP.2b; M4.4 and A5a do not wait on each other and M4.3b names A5a; the dry-run tag form is cited for M2.6b, the dry-run run, and not as the release; M3.9 names this plan's Open Question 8; D3 to D6 already say the redraw trigger is named before the screen is built and that a missing one is a finding for the sibling plan, which is what the delivery-engine plan's M2.1c-i now says from its side.
+- Not applied, with the reason: the persona-identity plan's own IF.7c carries the answers to its questions 3 and 15 here after its walk, so only pointers were written and no flow or row changed; Open Question 12 was recorded and not designed.
+- One disagreement left inside a sibling, not this plan's to edit: the delivery-engine plan's agent decisions still carry the line "M2.7d and M2.6 depend on A3", against its own M2.7d task and its later decision that moved the phone rung to M2.6b. This plan follows the task.
+- Sibling ids: every id cited outside the Review Log was found by `grep` as a task or part in its plan under that id (delivery-engine M1.3, M1.5, M1.7, M1.15, M1.16, M2.1, M2.1c-i, M2.6, M2.6a to c, M2.7, M2.7a to d, M4.2, M4.3, M4.3a, M4.3b, M4.4, M4.6, M4.7; identity-and-pairing M3.1d, M3.2b, M3.2c, M3.3, M3.3a to c, M3.4, M3.4a to c, M3.5, M3.5b to d, M3.6, M3.7, M3.7c, M3.9; helpers M5.1d to f, M5.2a to d, M5.3, M5.4; people PP.1a, PP.1b, PP.2a, PP.2b; release-path M0.5b, M0.5c, M0.5h, Q6; test-rig MH.8, MH.8b; spec-proposals M0.1, M0.3; real-constraints MR.0). Earlier Review Log entries keep the ids they were written with.
+- Quality gates re-checked on the changed lines. Dependencies still acyclic: M2.7a to c and PP.1b → A3 → M2.6b → M2.6c, with M2.7d beside it on M2.7c alone; M3.4a → M3.4c and PP.2b → A4's parts → M3.3c, M3.5d, M3.9, M3.6; M2.1c-i and M4.3a → A5a's screens → M4.3b → A5a's wording check → M4.7; M5.1d → A5b-i → M5.1e → M5.1f, and M5.2c → A5b-ii → M5.2d and M5.4. Write-sets: none changed, each named part is still within three files, and A2 to A5b-ii are still traced by D3 to D6. Nothing here depends on moved work: the one dependency that pointed at work a sibling moved (the phone rung of take-back) now points where it went.
+
 ## Execution Log
 
 Empty. Nothing is started.
@@ -2027,7 +2100,8 @@ Empty. Nothing is started.
 Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone-apply/croft/plans/2026-12-21-plan-social-app.md`
 
 - **Plan:** the path above; in croft it is `plans/2026-12-21-plan-social-app.md`. All three
-  planning passes are done (Review Log: `Pass 3: Quality Gates — 2026-12-21`).
+  planning passes are done (Review Log: `Pass 3: Quality Gates — 2026-12-21`, and
+  `Pass 3: Quality Gates, cross-plan reconcile — 2026-12-22`).
 - **Base:** croft `origin/main` `a5a154f`, worktree HEAD `4dd0435` at Pass 3; discovery
   `origin/main` `1c3be6b`. The plan rides croft PR 39 and discovery PR 89. The family is
   twelve plans. Before the first task, re-check with
@@ -2040,7 +2114,7 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
   file is edited on `claude/drystone-apply`.
 - **Pass file:** `/Users/cpettet/git/chasemp/coding-agents/skills/phase-plan/execute.md`.
 - **Commit OK:** none standing. Ask before the first commit; push and open pull requests
-  without asking; ask before merging.
+  without asking; merge once checks are green (parent decision 65, owner 2026-12-22).
 - **What must be true before the first task starts.**
   (1) The parent plan is ACCEPTED by the owner. Nothing here starts before that, the
   discovery tasks and A0 included (walk item P1-1, "12").
@@ -2067,17 +2141,24 @@ Paste: `/phase-plan execute /Users/cpettet/git/chasemp/CroftC/worktrees/drystone
   is approved and at the latest before M2.6); 11 (the draft text in the debug log, before
   M2.6; found at Pass 3 and not yet walked); 7 (the fork screen's builder, before the
   delivery-engine plan's M4.6); 8 (the second-device screen's builder, before the
-  identity-and-pairing plan's M3.9). ADVISORY: 4, 5, 10.
+  identity-and-pairing plan's M3.9); 12 (what a restore says about the backup's age and a
+  person not yet reached again, at D5 before A4's restore and people parts; added at the
+  cross-plan reconcile and not yet walked). ADVISORY: 4, 5, 10.
   Unrun: D1 and D2. D3 to D6 run at the start of their tasks.
-  Owed by sibling plans, read again at Pass 3. Still not written there: the release-path
-  plan says A1b as a whole follows its M0.5b, where only the release-label check does, and
-  its M0.5h tells the owner to expect "Croft Social (dev)" on the release build; the
-  test-rig plan's MH.8b depends on "the social-app plan's rebuild" and should name A1c-i;
-  and no plan names what makes the view republish when a state changes with no artifact
-  arriving (the delivery-engine plan's M2.1c or M1.16 is the likely home). Found already
-  written there: M4.4 and A5a do not wait on each other; M4.3b names A5a; M2.1c says A3
+  Owed by sibling plans, read again at Pass 3 and at the cross-plan reconcile of
+  2026-12-22, after the siblings' own reconciles of that day. Nothing this plan asked of a
+  sibling is still unwritten there. One thing is now this plan's to find: no plan names
+  what makes the view republish when a state changes with no artifact arriving, and the
+  delivery-engine plan's M2.1c-i says the event is named by this plan's D6 before A5a is
+  built, with an engine-side task added there only if D6 finds no part provides one. One
+  stale line stays in the delivery-engine plan's agent decisions ("M2.7d and M2.6 depend
+  on A3"), against its own M2.7d task, which this plan follows (A3, Depends on). Found
+  written there: the release-path plan has only A1b's release-label check waiting on its
+  M0.5b, and its M0.5h states the expected label before the run; the test-rig plan's
+  MH.8b names A1c-i; M4.4 and A5a do not wait on each other; M4.3b names A5a; M2.1c-i says A3
   does not draw the no-path sentence; the helpers plan's M5.1e, M5.1f and M5.4 name the
-  A5b parts. Confirm each against the sibling as it then reads.
+  A5b parts; the identity-and-pairing plan's M3.9 names this plan's Open Question 8.
+  Confirm each against the sibling as it then reads.
 - **Risk targets for execution, in this order:** (1) D1's outcome: if the activity does not
   launch under Robolectric, the theme's and the shell's wiring proofs live in the capture
   script on the emulator, outside the gate, and every part must run it; (2) the redraw
