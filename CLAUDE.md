@@ -111,7 +111,12 @@ behind the keyboard; Send under the navigation bar) — each now fixed with a te
 that fails without the fix. **E141 is confirmed on hardware and is not a bug:**
 the two phones name the same group differently, because titles are local truth
 and are never folded. Not run: **rung 7**, the departure and token-return arc,
-which is still not built.
+which is still not built. **The owner's baseline ran 2026-12-22 on `main`** (same runbook,
+"The owner's baseline"): with one group the exchange is green both ways; a second group made
+on a phone silently breaks the first (the sender is told nothing, the other phone refuses
+on a group-ID mismatch); a message sent while the other app is stopped shows as sent and is
+lost; and after a restart the two phones do not find each other. Those three are the
+"before" the delivery engine is measured against.
  The **android
 app** — the inherited croftcall client — builds, launches, and is published as
 **`v0.5.0`** (Latest, 2026-08-28 — call-time admission end to end; the

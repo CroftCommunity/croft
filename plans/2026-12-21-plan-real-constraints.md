@@ -1046,7 +1046,16 @@ platform allows, and the table labels it so.
 
 ### The experiments
 
-- [ ] **MR.0 The owner sees what works today (owner decision of 2026-12-21: "b", alongside the
+- [x] **MR.0 — ✅ RUN 2026-12-22** (entry: `ops/RUNBOOK-s2-two-device-sealed-chat.md`, "The owner's baseline"). Step 1 green
+  with one group; step 2 outcome (a), which fails TU:102 and P2:714 and is owed by
+  delivery-engine M1.4a; step 3 as expected. *Delivered differently from the spec below:* the
+  owner witnessed the first attempt and its result and then handed the buttons to the session,
+  so the clean run and steps 2 and 3 were driven over adb and reported, not seen in the
+  owner's hands; the codes were carried by the session (669 and 917 characters cannot be
+  typed); the first attempt failed and is not fully explained; and the run found that a
+  second group on a phone silently breaks the first (delivery-engine M1.12 on hardware).
+  Verified Assumption 8 (the sender is shown nothing) held.
+  **The owner sees what works today (owner decision of 2026-12-21: "b", alongside the
   experiments; nothing waits on it).** The owner has not personally seen the current app send
   and receive; the S2 runbook's rungs 1–6 were run by sessions on 2026-09-08/09 and not since.
   With the owner holding both phones on one Wi-Fi, in this order:

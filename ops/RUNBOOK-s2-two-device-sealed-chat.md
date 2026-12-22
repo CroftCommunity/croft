@@ -315,6 +315,109 @@ success, so a refusal followed by any successful guarded call vanishes before
 anything reads it. Defect 1 hid behind that for three attempts. `startLink` now
 logs its own failure rather than relying on the notice.
 
+### The owner's baseline, 2026-12-22 (real-constraints plan MR.0)
+
+**What this is.** The owner had never seen this app send and receive. This entry is the
+"before" the delivery engine is measured against (delivery-engine plan, M2.6b). Samsung
+SM-S947U1 as host, Pixel 9 Pro as joiner, one Wi-Fi, no relay. Build: `main` at `68cd186`,
+`social` debug, installed fresh on both phones (the social app's September test groups were
+erased; the calling app was not touched, its install time unchanged on both). The expected
+screen for each step was written down before the first tap.
+
+**How much of it the owner witnessed.** The owner made the group, tapped Invite, Accept and
+Send on the first attempt, and saw its result. The pairing codes are 669 and 917 characters,
+so the session carried them between the phones ("that code is way too long to type by hand,
+can you just do it?"). After the first attempt went wrong the owner handed over the buttons
+("you can do the debug and troubleshooting on your own, no need to get me to click the
+buttons now that we've seen this so far"), so everything from "The clean run" down was
+driven over adb and reported to the owner, not seen in their hands.
+
+**The first attempt: two messages went nowhere and neither phone said so.** A second group
+had been made on the Samsung by accident before pairing. Invite worked: the Samsung went to
+`members=2 epoch=1`, the Pixel was offered the group and accepted. The owner sent "foo" from
+the Samsung and "bar" from the Pixel. Each phone showed only its own line. The owner: "I
+only see what they "sent"". Both logs read `peers=0` at the moment of sending, and the
+Samsung's log had gone from `epoch=1` to `epoch=0` about forty seconds after the invite.
+The owner, afterwards: "I did accidentally make a second gruop on my first attempt, it
+likely broke things then and we didn't know". **Not fully explained:** the repeat below
+shows that two groups made first do not by themselves break the exchange, so what dropped
+both links and moved the epoch on that attempt is not established.
+
+**The clean run (one group): GREEN, both directions.**
+
+```
+HOST    groups=1 selected=1 members=2 peers=1 mls=true epoch=1
+JOINER  groups=1 selected=1 members=2 peers=1 mls=true epoch=1
+both:   c39e6e4d: bring bread    e3f8dea3: and cheese
+```
+
+Each line carried its true author on both phones. `Verified (rung A, two named phones, one
+Wi-Fi; driven over adb)`.
+
+**A second group on the host breaks the first, and the sender is told nothing.** On that
+working pair, one more tap on "New group" on the Samsung. Its log went `groups=2`,
+`epoch=0`. The Samsung then sent "third line": the line appeared on the Samsung like any
+other. The Pixel did not show it, and showed this notice:
+
+```
+the fold refused: the key layer refused to process the commit: Message group ID differs
+from the group's group ID.
+```
+
+Selecting the other group and coming back did not repair it. This is the "one MLS group
+per identity" limit (delivery-engine plan, M1.12) seen on hardware for the first time, and
+what was not known before is how it reads to a person: nothing at the moment of the
+mistake, nothing on the phone that made it, and a sentence about group IDs on the other.
+
+**The repeat of the owner's sequence (two groups made first, the second one paired):
+GREEN.** Invite, accept, sixty seconds idle with `peers=1` on both, then "foo" and "bar"
+each way, both on both phones.
+
+**Step 2, a message lost: outcome (a).** The joiner's app was force-stopped
+(`am force-stop ing.croft.social`; no process left). The host sent "are you there".
+
+```
+HOST    fb39c55d: are you there        <- shown like every other line
+HOST    groups=2 selected=1 timeline=3 members=2 peers=0 mls=true epoch=1
+```
+
+Nothing on the line, and no notice, says it did not arrive. The Pairing panel changed from
+"1 other device(s) here" to "nobody else on this group yet", but only at the moment of the
+send: ten seconds after the joiner's app was killed it still read "1 other device(s) here".
+**Fails TU:102 (true-up decision 21) and P2:714; owed by delivery-engine M1.4a.** This is
+that decision's croft check ("is state 3 surfaced to the user or only logged?"), run on
+hardware: it is logged, and the panel hints at it, and the message itself says nothing.
+
+**Step 3, not found again: as expected.** The joiner's app was opened again.
+
+```
+JOINER  groups=1 selected=1 timeline=2 members=2 peers=0 mls=true epoch=1
+JOINER  de3ccf0e: bar    fb39c55d: foo            <- "are you there" is not here
+HOST    timeline=3 peers=0                         <- forty-five seconds later, unchanged
+```
+
+The joiner kept its group, its members and both earlier lines across the restart. The lost
+message did not arrive and the phones exchanged nothing. "Expected, and not a defect", as
+above: a known limit of today's app, which the delivery engine's hold and its
+finding-the-peer-again task (M2.1) exist to remove.
+
+**Found on the way, none of them looked for.**
+
+- **Invite gives no confirmation on the inviting phone.** The owner: "tapping invite seems
+  to show nothing on the samsung". The member count changes; nothing says the invite went.
+- **Two launches in quick succession crash the app at start**: `FATAL EXCEPTION ...
+  redb database error: Database already open. Cannot acquire lock.` (seen once, on the
+  Pixel, when the session started the activity twice within a few seconds).
+- **The Pixel (Android 17) warns that the debug build "isn't 16 KB compatible"**, naming
+  `lib/arm64-v8a/libcroft_ffi.so`, `libjnidispatch.so` and `libandroidx.graphics.path.so`.
+- **`make ffi-android` exits non-zero with only phones attached**, because its load check
+  wants an emulator; the library it built was the one these phones loaded and ran.
+- **A fresh worktree has no generated Kotlin bindings**, so `:social:assembleDebug` fails
+  until `make bindings` has run. The rung-1 commands above do not say so.
+
+Log lines quoted here are the social app's own (`croft.social`), with the typed text and
+the times of day removed. The capture files were never committed.
+
 ## What this run does NOT show
 
 - **Anything about feel.** It was driven over adb. Nobody has used this with

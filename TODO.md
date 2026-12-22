@@ -12,6 +12,26 @@ in `ops/RUNBOOK-*.md`; environment history in `ops/JOURNAL.md`.
 
 ## Open
 
+- [ ] **A second group on a phone silently breaks the first (seen on hardware 2026-12-22).**
+  The session holds one MLS group; "New group" replaces it. The phone that did it shows its
+  next message as sent; the other phone refuses it with "Message group ID differs from the
+  group's group ID" (`ops/RUNBOOK-s2-two-device-sealed-chat.md`, "The owner's baseline").
+  The repair is the delivery-engine plan's M1.12 (more than one group per identity); that
+  task takes this entry as its "before".
+- [ ] **Two launches in quick succession crash the social app at start.**
+  `FATAL EXCEPTION … redb database error: Database already open. Cannot acquire lock.`
+  (same runbook entry; seen once on the Pixel when the activity was started twice within a
+  few seconds). A second `SocialViewModel` opens the store while the first holds it.
+- [ ] **The native library is not 16 KB page aligned.** Android 17 on the Pixel warns on a
+  debuggable build, naming `libcroft_ffi.so`, `libjnidispatch.so` and
+  `libandroidx.graphics.path.so` (same entry). Belongs with the release-path plan's first
+  signed build: a release for current Pixels needs the alignment.
+- [ ] **`make ffi-android` exits non-zero when only phones are attached**, because its load
+  check wants an emulator, and the runbook's rung 1 does not say `make bindings` must run
+  first in a fresh worktree (same entry). Both cost a build during the owner's visit.
+- [ ] **Invite shows nothing on the inviting phone** (the owner, 2026-12-22: "tapping invite
+  seems to show nothing on the samsung"). The social-app plan's A2 owns the surface; this is
+  its witnessed "before".
 - [x] **`security / deps` was red on main (11 blocking on 2026-10-27, 28 by 2026-12-21).**
   Cleared 2026-12-21 for croft, ahead of the workspace-wide pass (croft-stack `TODO.md` § Open,
   "Advisory triage, workspace-wide", which still owes the other repos): 15 packages fixed by
