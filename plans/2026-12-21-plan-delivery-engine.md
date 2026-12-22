@@ -1600,11 +1600,11 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
   fact; no device judges another's message by a time stamped on it ("timestamps cannot
   enter any computation that must converge or resolve authority", P1:192-193). So M1.3d no
   longer waits on that plan's M0.2; M1.3d-ii still waits on its M0.1, through D2, for the
-  word. How long the window is, by the owner's instruction of 2026-12-22 (AL-7 option (b)),
-  is the group's value and not an author's setting, because "Loss-tolerance is a Group
-  dial" (P2:714); a device may stop retrying earlier than the group's window only for its
-  own battery or storage, and then says so in words that differ from the group window
-  ending. The depth, byte and rate bounds above stay this device's own, owner-declared.
+  word. How long the window is, by the owner's answer of 2026-12-22 (parent decision 76:
+  "14, it's a local device option based on several factors"), is this device's own
+  setting, owner-declared like the depth, byte and rate bounds above. It is not a group
+  value: "Loss-tolerance is a Group dial" (P2:714) is about a Group accepting visible loss,
+  and a line that stops being retried reads `lapsed` and can still arrive by reconciliation.
   *Success:* B+1 at N=2 in T1 and T2: a message held across 365 simulated days under MR's wake
   model, delivered on the peer's return or lapsed with the author told; the bytes offered on
   the second and every later attempt equal the bytes of the first, compared byte for byte;
@@ -1788,20 +1788,16 @@ because it depends on M1.3 and M1.15, and it is still a prerequisite of the firs
     bounds of their own. **M1.3d-ii, `lapsed`:** at the window's end, with time passed in:
     one tick before the end the line reads held; at the end it reads `lapsed`; a message
     delivered one tick before the end never reads `lapsed` afterward. Added 2026-12-22: the
-    window's length is the group's value (AL-7 option (b)), read from where D2 says M0.1
-    puts it and never from a per-author setting, with two pins: two authors in one group see
-    the same window end for messages held at the same tick
-    (`two_authors_in_one_group_share_one_hold_window`), and a device that stops retrying
-    before the group's window ends reads the early-stop word D2 records and not the
-    group-window word (`a_device_that_stops_early_says_so_and_does_not_read_as_the_groups_window_ending`).
+    window's length is this device's own setting (parent decision 76), read from where D2
+    says M0.1 puts it, with one pin: two authors in one group with different settings each
+    see their own window end, and neither device judges the other's line
+    (`each_author_counts_its_own_hold_window`).
     The clock is this device's own (AL-3): a pin hands the pond a peer-stamped time a year
     off in each direction and the line's status does not change
     (`a_time_stamped_by_a_peer_never_moves_a_line_to_lapsed`). And `lapsed` withholds
     nothing from reconciliation (AL-9): a `lapsed` record is still served to a peer that
     asks for it, asserted in M1.13c's file once that exists
-    (`a_lapsed_record_is_still_served_in_reconciliation`). If Croft's groups have no place
-    for a group hold-window value when this step starts, the step stops and says so; it
-    does not fall back to an author's setting. **Write-set:** `core/chat-core/src/update.rs`
+    (`a_lapsed_record_is_still_served_in_reconciliation`). **Write-set:** `core/chat-core/src/update.rs`
     (inline tests) and `ffi/tests/session_pins.rs` in both steps; the social matrix in
     M1.3d-i; and, if the counts the bound needs reach the pond through the session,
     `ffi/src/session.rs` in M1.3d-i, which is then at four files and lands its matrix row
@@ -3096,11 +3092,9 @@ Owner-owned, to be walked one per message by the main session:
 
 1. **PHASE-GATED (M1.3d).** What are the default bounds of the offline queue: how many held
    messages, how many bytes, how many per peer per hour? The plan already says these are the
-   owner's, informed by MR; they cannot be set before MR reports. Narrowed 2026-12-22
-   (AL-7 option (b)): the hold window is not one of these bounds. How long an undelivered
-   message keeps being retried is the group's value ("Loss-tolerance is a Group dial",
-   P2:714); a device may stop earlier only for its own battery or storage and says so.
-   This question is about depth, bytes and rate, which are this device's own. Added by
+   owner's, informed by MR; they cannot be set before MR reports. Decided 2026-12-22
+   (parent decision 76): the hold window is one more of this device's own settings, beside
+   depth, bytes and rate; it is not a group value. Added by
    AL-5: the kept-key window W (M1.14a-iii), set to 2 by the agent for override, is also
    the owner's to change, with its forward-secrecy cost stated beside it.
 2. **PHASE-GATED (M4.3a).** May the social app ship a foreground service and a battery-exemption
@@ -3917,7 +3911,9 @@ before it was written in. One line per item applied: the item, what changed, whe
    order. Approach; M1.9 probe and Success; M1.9b-ii, M1.9b-iii, M1.9c-i, M1.9c-ii; M1.13a;
    M1.13d (`equivocation-converges`); M1.14 Risks; Documentation Impact; D10's first row.
 4. AL-7, option (b). The hold window is the group's value; a device may stop earlier only
-   for itself and says so. M1.3 probe; M1.3d-ii (two pins); Open Questions 1.
+   for itself and says so. M1.3 probe; M1.3d-ii (two pins); Open Questions 1. *Reversed the
+   same day by the owner (parent decision 76): the sending device's own setting; M1.3d-ii
+   carries one pin and no longer stops for a missing group value.*
 5. AL-8. A governance fact or a commit that arrives ahead of its predecessor is held as a
    gap and applied when the predecessor arrives, never refused. Approach; M1.9 probe and
    Success; D12 (restated, a second pin); M1.9b-ii; M1.9c-i; M1.11d (the out-of-order commit
